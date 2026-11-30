@@ -83,7 +83,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
   const focusedRide=(data?.trips || []).find(t=>String(t.id)===(pendingOfferId || pinnedRide) && !taken.includes(t) && !available.includes(t));
   return <div className="wz rz" style={edge("var(--orange)")}>
     <div className="rz-mode" role="group" aria-label="Ride direction">{(["going","departing"] as Dir[]).map(d=><button aria-pressed={direction===d} className={"chip wz-cat-chip"+(d===direction?" is-on":"")} key={d} onClick={()=>setDirection(d)}>{d}</button>)}</div>
-    <p className="stub-note"><b>Sandbox</b> Members match their own requests and offers here.</p>
+
     <WorldFeedback error={error}/>{missing && <p className="wz-row-sub">That ride is no longer available.</p>}
     {!data && !error && <p role="status">Loading rides…</p>}
     {data && !data.signedIn && <SignIn text="Sign in for Ridez"/>}
@@ -131,4 +131,4 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
     </>}
   </div>;
 }
-export default function Ridez(props:Props) {return preview?<p className="wz-empty">Ride offers and requests are available in the connected app.</p>:<LiveRidez {...props}/>;}
+export default function Ridez(props:Props) {return preview?<div className="wz rz" style={edge("var(--orange)")}><p className="eyebrow">Going · Departing</p><p className="wz-empty">Sign in to see ride offers and requests.</p></div>:<LiveRidez {...props}/>;}

@@ -661,6 +661,15 @@ export default function Placez({ nav, active, boardOnly = false, pendingEventId,
         ))}
       </div>
 
+      {upcoming[0] && <section aria-label="What's next">
+        <p className="eyebrow">What's next</p>
+        <article className="drawer-count">
+          <div className="drawer-count__art"><EventArtwork event={upcoming[0]} /></div>
+          <button type="button" className="drawer-count__open" onClick={e => openEventCard(upcoming[0],e.currentTarget)}>
+            <span>{eventStatus(upcoming[0],now)}</span><strong>{upcoming[0].title}</strong><span>{upcoming[0].venue_name}</span>
+          </button>
+        </article>
+      </section>}
       <section aria-label="Upcoming event flyers">
         <p className="eyebrow">{nearTerm.length ? "Next 3 days" : "Coming up"}</p>
         <div className="board-rail discovery-rail">

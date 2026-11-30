@@ -1287,10 +1287,14 @@ export default function Outzide({
       ) : (
         <>
           <header className="oz-header">
-            <h2 className="display oz-title">OUTZIDE</h2>
-            <p className="eyebrow oz-eyebrow">Featured Destinations</p>
+            
+            <p className="eyebrow oz-eyebrow">Destinations + buddies</p>
           </header>
 
+          <label className="oz-top-search"><span className="eyebrow">Search Outzide</span>
+            <input className="oz-input" type="search" placeholder="Search name or region…" value={query}
+              onChange={e => {setQuery(e.target.value);setPage("favorites");}} />
+          </label>
           <div className="oz-chips" role="tablist" aria-label="Outzide categories">
             {pages.map((p) => (
               <button
@@ -1337,7 +1341,8 @@ export default function Outzide({
                   </div>
                 </div>
               )}
-              <div className="oz-card-list">
+              <h3 className="eyebrow oz-eyebrow">Featured this season</h3>
+              <div className="oz-card-list oz-featured-rail">
                 {featured.map((c) => (
                   <DestFrontCard key={c.id} card={c} onOpen={openDestination} />
                 ))}

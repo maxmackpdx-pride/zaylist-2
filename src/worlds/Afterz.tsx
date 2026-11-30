@@ -31,7 +31,7 @@ function LiveAfterz({active,pendingRoomId,clearPendingRoom}:Props) {
   return <div className="wz az" style={yellow}>
     <p className="az-window mono">DOORS 9 PM – 6 AM · PORTLAND</p>
     <div className="wz-btn-row" role="group" aria-label="Afterz pages">{["rooms","board"].map(p=><button key={p} className="chip wz-cat-chip" aria-pressed={page===p} onClick={()=>setPage(p)}>{p}</button>)}</div>
-    <p className="stub-note"><b>Sandbox</b> Rooms, guest decisions and board posts are saved here.</p>
+    <p className="eyebrow">Invitation · Tonight</p>
     <WorldFeedback error={error}/>
     {missing && <p className="wz-row-sub">That room has closed.</p>}
     {!data && !error && <p role="status">Loading Afterz…</p>}
@@ -87,4 +87,4 @@ function LiveAfterz({active,pendingRoomId,clearPendingRoom}:Props) {
     </section>}
   </div>;
 }
-export default function Afterz(props:Props) {return preview?<p className="wz-empty">Afterz rooms and guest lists are available in the connected app.</p>:<LiveAfterz {...props}/>;}
+export default function Afterz(props:Props) {return preview?<div className="wz az" style={yellow}><p className="az-window mono">DOORS 9 PM – 6 AM · PORTLAND</p><p className="eyebrow">Invitation · Tonight</p><p className="wz-empty">Sign in to see available rooms and manage invitations.</p><p className="eyebrow">Your RSVPs</p><p className="wz-empty">Your saved events appear here.</p></div>:<LiveAfterz {...props}/>;}
