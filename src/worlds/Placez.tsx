@@ -108,7 +108,7 @@ function EventPoster({ e }: { e: EventRow }) {
   );
 }
 
-function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
+export function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
   e: EventRow;
   pool: EventRow[];
   upcoming: EventRow[];

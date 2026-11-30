@@ -1,0 +1,9 @@
+.git
+node_modules
+dist
+preview-dist
+.vite-cache
+**/*.db
+**/*.db-*
+**/*.sqlite*
+.env*

@@ -330,3 +330,27 @@ button.fw-row {width:100%;color:var(--ink);text-align:left;background:var(--z-bl
 }
 .fw-countdown { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
 .fw-card-tags .fw-countdown { width: 100%; }
+
+/* Connected member drawers: house button, glass, font and edge tokens. */
+.world-drawer-intro,.world-drawer-section,.world-drawer-window {
+  min-width: 0; display: grid; gap: 8px; align-content: start;
+}
+.world-drawer-intro .eyebrow,.world-drawer-window p,.world-card-head .eyebrow,
+.world-drawer-kicker { margin: 0; }
+.world-drawer-title { margin: 0; font-size: clamp(24px, 8vw, 32px); line-height: 1.02; overflow-wrap: anywhere; }
+.world-drawer-rail { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: 8px; }
+.world-drawer-rail .btn-word { min-width: 0; padding-inline: 4px; white-space: normal; text-align: center; line-height: 1.04; }
+.world-drawer-rail .btn-word[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--btn-edge) 18%, var(--surface));
+  border-color: var(--btn-edge); color: var(--ink);
+}
+.world-drawer-window { padding: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--btn-edge) 16%, var(--surface)), var(--surface)); }
+.world-card-head { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.world-card-head > div { min-width: 0; }
+.world-card-head .az-spots { letter-spacing: .07em; }
+.world-drawer-scroll { display: flex; gap: 8px; overflow-x: auto; padding-block: 2px 8px; }
+.world-drawer-scroll .drawer-mini { flex: 0 0 136px; }
+.world-drawer-primary { align-self: start; }
+.az .az-host-btn { background: var(--afterz-yellow); color: var(--z-black); border-color: var(--afterz-yellow); }
+.rz-mode > button { flex: 1; }
+.zd-chat-input-row .wz-input { min-width: 0; }

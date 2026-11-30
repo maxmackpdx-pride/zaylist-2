@@ -225,6 +225,9 @@ export default function AccountDialog() {
           </header>
           <hr className="seam you-seam" />
           <div className="account-panel">
+            {import.meta.env.VITE_CONNECTED_REVIEW && (view === "register" || view === "login") && (
+              <p className="stub-note">Zaylist 2.0 review. Use a separate sandbox account and password, not your production credentials.</p>
+            )}
             {import.meta.env.VITE_PREVIEW ? (
               <p className="stub-note">
                 Accounts are available in the server-backed sandbox. This

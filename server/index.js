@@ -28,6 +28,10 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4173;
 
+const connectedReview = process.env.ZAYLIST_CONNECTED_REVIEW === "1";
+if (connectedReview && (process.env.ZAYLIST_SNAPSHOT_DB || !process.env.ZAYLIST_SANDBOX_DB?.startsWith("/data/"))) {
+  throw new Error("Connected review requires its own /data database and the public catalogue.");
+}
 const { db: snap, source: snapshotSource, attendance } = openSnapshot(here);
 const box = new Database(process.env.ZAYLIST_SANDBOX_DB || path.join(here, "sandbox.db"));
 box.exec(`
@@ -252,6 +256,10 @@ const withLogo = (place) => {
 };
 
 const app = express();
+if (connectedReview) app.use((_req,res,next)=>{
+  res.set("X-Robots-Tag","noindex, nofollow");
+  next();
+});
 // 1mb so a profile avatar data URL (~700KB cap, enforced in the PUT route) parses.
 app.use("/api/sandbox/profile", express.json({limit:"2mb"}));
 app.use(express.json({ limit: "1mb" }));

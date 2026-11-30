@@ -243,8 +243,10 @@ export default function App() {
       if (/^#invite=[A-Za-z0-9_-]{43}$/.test(url.hash)) { nav.openHub("hub"); return; }
       const params=url.searchParams;
       const eventId=Number(params.get("event"));
+      const requestedWorld=WORLDS.find(world=>world.key===params.get("open"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
-      else if(params.get("open")==="bulletin" || params.get("open")==="placez") nav.goWorld("placez");
+      else if(params.get("open")==="bulletin") nav.goWorld("placez");
+      else if(requestedWorld) nav.goWorld(requestedWorld.key);
       else if(params.get("open")==="events") nav.openFlyerWall();
       else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
     };
