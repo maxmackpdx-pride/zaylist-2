@@ -7,6 +7,15 @@ src/store.tsx (StoreProvider, useStore, Nav/WorldKey/HubName/Detent types),
 src/components/MapView.tsx (MapLibre, OpenFreeMap tiles, darkened canvas, labels prop),
 src/components/art.css (.art-screenprint treatment, .art-contour fallback).
 
+## Approved reference sources (outbound, for reference)
+Approved outbound traffic for reference — these two, nothing implied beyond them:
+- https://zaylist.com — production, the reference of record for porting: live
+  artwork, the worldmark vector, computed styles, production behavior. Copies
+  are made by moving bytes or by measuring from it, never by eye.
+- https://zaylist-foundation-library.maxmackpdx.workers.dev/ — the Foundation
+  Library, the design guide of record: tokens, card law, standards.
+(Added Nov 30, 2026, on Tucker's order.)
+
 ## Hard rules (design guide as filter)
 - UI CSS uses ONLY token vars from tokens.css. No raw hex in UI CSS except the token
   definitions themselves. Artwork exempt (screenprint recipe governs art).
