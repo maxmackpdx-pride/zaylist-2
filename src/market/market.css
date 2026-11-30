@@ -1,0 +1,9 @@
+.glitz-market,.glitz-detail,.glitz-form,.glitz-filter-fields{display:grid;gap:14px;min-width:0;--btn-edge:var(--acid-yellow)}
+.glitz-market .glitz-listing{color:var(--ink);width:100%;text-align:left;min-height:52px}
+.glitz-market details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.glitz-detail{overflow-wrap:anywhere}.glitz-detail h3,.glitz-form h3{font-size:28px;margin:4px 0}
+.glitz-detail h4,.glitz-detail p{margin:3px 0}.glitz-detail .btn-word{justify-self:start}
+.glitz-photo{display:block;max-width:100%;max-height:50vh;object-fit:contain;justify-self:start}
+.community-form .glitz-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.community-form .glitz-check input{width:22px;min-height:22px;flex:none}
+.glitz-coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

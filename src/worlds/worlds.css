@@ -301,3 +301,32 @@
 
 /* Business SVG logo slot (production white-vector marks). */
 .wz-row-logo { width: 46px; height: 46px; object-fit: contain; flex: none; }
+
+.wz-headliner,.fw-card-wrap {position:relative;}
+.card-hit-area {position:absolute;inset:0;z-index:2;width:100%;border:0;background:transparent;cursor:pointer;border-radius:inherit;}
+.card-hit-area:focus-visible {outline:2px solid var(--cyan);outline-offset:-3px;}
+button.fw-row {width:100%;color:var(--ink);text-align:left;background:var(--z-black);font:inherit;cursor:pointer;}
+.fw-type {display:flex;align-items:center;gap:8px;font:14px var(--font-body);}
+.fw-type select,.catalog-filter {min-height:44px;color:var(--ink);background:var(--z-black);border:1px solid var(--line);border-radius:8px;padding:0 8px;}
+
+.hz-card {position:relative;}
+
+/* Weekday artwork sits behind the existing tape, pin, and title. */
+.event-motif-ground {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--z-black);
+}
+.event-motif-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  mask-image: linear-gradient(to bottom, var(--ink), color-mix(in srgb, var(--ink) 45%, transparent));
+}
+.fw-countdown { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+.fw-card-tags .fw-countdown { width: 100%; }

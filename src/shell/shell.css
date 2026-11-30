@@ -128,7 +128,7 @@
    the mark painted at half width, distorted. The explicit 400px
    box (4px side padding) stays inside the 402px frame while the
    transparent artwork margins carry the letterforms to their 340px. */
-.worldmark-home { top: calc(31dvh - 74px); padding: 6px 4px; width: 400px; }
+.worldmark-home { z-index: 28; top: calc(31dvh - 74px); padding: 6px 4px; width: 400px; }
 .worldmark-home .wm-art { height: 135px; }
 .worldmark-world { top: 8px; }
 .worldmark-world .wm-art { height: 36px; }
@@ -377,6 +377,7 @@
    live snapshot of the MapLibre canvas. Before ready / without WebGL
    or Canvas 2D, the fallback below is the build's new-glass recipe;
    under reduced transparency the shell is opaque. */
+.mdock-optics-host { display: contents; }
 .mdock-optics {
   position: absolute;
   inset: 0;
@@ -413,8 +414,8 @@
 }
 .mdock[data-detent="peek"] { height: 90px; }
 .mdock[data-detent="apps"] { height: 142px; }
-.mdock[data-detent="rest"] { height: 460px; }
-.mdock[data-detent="full"] { height: calc(100dvh - 102px); }
+.mdock[data-detent="rest"] { height: clamp(142px, 52.63158dvh, min(460px, calc(100dvh - 102px))); }
+.mdock[data-detent="full"] { height: max(142px, calc(100dvh - 102px)); }
 .mdock[data-dragging="true"] { transition: none; }
 .mdock[data-optics="ready"] {
   background: transparent;
@@ -467,11 +468,11 @@
   height: 44px;
   display: grid;
   align-items: center;
-  grid-template-columns: minmax(88px, 1fr) 44px minmax(132px, 1fr);
+  grid-template-columns: minmax(96px, 1fr) 44px minmax(148px, 1fr);
   padding: 0 6px;
   background: linear-gradient(151deg, rgba(227, 244, 250, 0.024), transparent 52%);
 }
-.mdock-lip-side { display: flex; align-items: center; }
+.mdock-lip-side { display: flex; align-items: center; gap: 8px; }
 .mdock-lip-left { justify-self: start; }
 .mdock-lip-right { justify-self: end; }
 .mdock-lip-btn {
@@ -691,7 +692,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
+  gap: 8px;
   margin: 0 12px;
   padding: 2px 0 3px;
   height: 52px;

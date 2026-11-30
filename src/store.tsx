@@ -49,11 +49,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const requests = useRef(new Set<string>());
   useEffect(() => {
-    api.state().then((s) => {
-      setHearts(new Set(s.hearts.map((h) => `${h.kind}:${h.ref_id}`)));
-      setRsvps(new Set(s.rsvps));
-    }).catch(() => {});
+    let active=true, sequence=0;
+    const refresh = () => {
+      const current=++sequence;
+      api.state().then(s => {
+        if(!active || current!==sequence) return;
+        setHearts(new Set(s.hearts.map(h => h.kind+":"+h.ref_id)));
+        setRsvps(new Set(s.rsvps));
+      }).catch(()=>{});
+    };
+    refresh(); window.addEventListener("account-changed",refresh);
+    return () => {active=false;window.removeEventListener("account-changed",refresh);};
   }, []);
 
   const toast = useCallback((msg: string) => {
@@ -64,14 +72,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const toggleHeart = useCallback(async (kind: string, refId: string | number) => {
     const key = `${kind}:${refId}`;
-    setHearts((prev) => { const n = new Set(prev); n.has(key) ? n.delete(key) : n.add(key); return n; });
-    try { await api.heart(kind, refId); } catch { /* optimistic UI stands in sandbox */ }
-  }, []);
+    if (requests.current.has(key) || (hearts.has(key) && !window.confirm("Remove this heart?"))) return;
+    requests.current.add(key);
+    try {
+      const {hearted} = await api.heart(kind,refId);
+      setHearts(prev=>{const next=new Set(prev); if(hearted) next.add(key); else next.delete(key); return next;});
+    } catch(e) { toast((e as Error).message || "Couldn’t save this heart."); }
+    finally {requests.current.delete(key);}
+  }, [hearts,toast]);
 
   const toggleRsvp = useCallback(async (id: number) => {
-    setRsvps((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
-    try { await api.rsvp(id); } catch { /* optimistic */ }
-  }, []);
+    const key="rsvp:"+id;
+    if(requests.current.has(key) || (rsvps.has(id) && !window.confirm("Cancel this RSVP?"))) return;
+    requests.current.add(key);
+    try {
+      const {rsvped}=await api.rsvp(id);
+      setRsvps(prev=>{const next=new Set(prev); if(rsvped) next.add(id); else next.delete(id); return next;});
+    } catch(e) {toast((e as Error).message || "Couldn’t save this RSVP.");}
+    finally {requests.current.delete(key);}
+  }, [rsvps,toast]);
 
   return <Ctx.Provider value={{ hearts, toggleHeart, rsvps, toggleRsvp, toastMsg, toast }}>{children}</Ctx.Provider>;
 }

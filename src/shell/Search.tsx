@@ -1,3 +1,4 @@
+import { loadResources, matchResources, focusResource } from "../needz/Directory";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { api, type DestinationCard } from "../api";
@@ -14,10 +15,14 @@ const EMPTY: Results = { events: [], businesses: [], destinations: [] };
 export default function Search({ nav }: { nav: Nav }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
+  const [resources,setResources] = useState<{id:string;name:string;scope:string}[]>([]);
+  const [error,setError] = useState(false);
+  const [attempt,retry] = useState(0);
   const [searched, setSearched] = useState(false);
 
   useEffect(() => {
     const query = q.trim();
+    setError(false);setSearched(false);setResources([]);setResults(EMPTY);
     if (!query) {
       setResults(EMPTY);
       setSearched(false);
@@ -25,6 +30,7 @@ export default function Search({ nav }: { nav: Nav }) {
     }
     let live = true;
     const t = setTimeout(() => {
+      loadResources().then(d=>{if(live)setResources(matchResources(d.resources,query).slice(0,12));}).catch(()=>{if(live)setError(true);});
       api
         .search(query)
         .then((r) => {
@@ -36,7 +42,7 @@ export default function Search({ nav }: { nav: Nav }) {
         .catch(() => {
           if (live) {
             setResults(EMPTY);
-            setSearched(true);
+            setError(true);setSearched(true);
           }
         });
     }, 220);
@@ -44,9 +50,9 @@ export default function Search({ nav }: { nav: Nav }) {
       live = false;
       clearTimeout(t);
     };
-  }, [q]);
+  }, [q,attempt]);
 
-  const total = results.events.length + results.businesses.length + results.destinations.length;
+  const total = resources.length + results.events.length + results.businesses.length + results.destinations.length;
 
   return (
     <div className="overlay" role="dialog" aria-label="Search">
@@ -71,9 +77,15 @@ export default function Search({ nav }: { nav: Nav }) {
         />
 
         {!searched && <p className="search-hint">Search events, places, and destinations.</p>}
-        {searched && total === 0 && (
+        {error && <p role="alert">Some results couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
+        {searched && !error && total === 0 && (
           <p className="search-hint">Nothing matched “{q.trim()}” in the sandbox snapshot.</p>
         )}
+
+        {resources.length>0 && <section><h2 className="search-group-title eyebrow">Needz</h2>{resources.map(r=>
+          <button className="search-row" key={r.id} onClick={()=>{focusResource("",r.id);nav.openHub("needz");}}>
+            <span className="search-row-main"><strong>{r.name}</strong><span>{r.scope}</span></span>
+          </button>)}</section>}
 
         {results.events.length > 0 && (
           <section>

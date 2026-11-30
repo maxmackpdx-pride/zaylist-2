@@ -1,11 +1,4 @@
-// You back end client — profile, settings, and the /me summary.
-// Server mode talks to the sandbox server's /api/sandbox/* You endpoints.
-// Preview builds (VITE_PREVIEW) have no server, so profile/settings persist
-// in localStorage under dedicated keys and /me is composed from the same
-// local sources the pages use. In server mode a failed GET falls back to
-// the localStorage mirror (last good copy) so the pages never hard-crash
-// while the back end is landing; a failed PUT throws so the pages can show
-// an honest error instead of pretending a save happened.
+import type { SourceCrop } from "./profileCrop";
 import { api } from "../api";
 import {
   normalizeAvatarChoice,
@@ -20,7 +13,10 @@ export interface YouProfile {
   pronouns: string;
   location: string;
   links: string[];
-  avatar: string | null; // data URL, or null → preset choice / house avatar photo
+  avatar: string | null;
+  cover: string | null;
+  avatarCrop: SourceCrop | null;
+  coverCrop: SourceCrop | null;
   avatarRing: AvatarRingId; // production's flag-ring registry (shared/avatarRings)
   avatarChoice: number | null; // production preset face id 1–22, or null → house photo
   memberSince: string | null; // ISO date, server-owned
@@ -55,6 +51,9 @@ export const EMPTY_PROFILE: YouProfile = {
   location: "",
   links: [],
   avatar: null,
+  cover: null,
+  avatarCrop: null,
+  coverCrop: null,
   avatarRing: "none",
   avatarChoice: null,
   memberSince: null,
@@ -75,7 +74,7 @@ const LS_SETTINGS = "zaylist-you-settings-v1";
 
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init });
-  if (!r.ok) throw new Error(`${url} -> ${r.status}`);
+  if (!r.ok) throw new Error((await r.json().catch(()=>({}))).error || "The account server is unavailable.");
   return r.json() as Promise<T>;
 }
 
@@ -91,7 +90,7 @@ function lsWrite(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* private mode — the in-memory copy still serves this session */
+    throw new Error("Your browser could not save these changes. Free some browser storage and try again.");
   }
 }
 
@@ -105,6 +104,9 @@ function normProfile(p: Partial<YouProfile> | null | undefined): YouProfile {
     location: String(p.location ?? ""),
     links: Array.isArray(p.links) ? p.links.map((l) => String(l)).slice(0, 5) : [],
     avatar: typeof p.avatar === "string" && p.avatar ? p.avatar : null,
+    cover: p.cover || null,
+    avatarCrop: p.avatarCrop || null,
+    coverCrop: p.coverCrop || null,
     avatarRing: normalizeAvatarRing(p.avatarRing),
     avatarChoice: normalizeAvatarChoice(p.avatarChoice),
     memberSince: typeof p.memberSince === "string" && p.memberSince ? p.memberSince : null,
@@ -133,13 +135,7 @@ export function applyCalmMode(on: boolean) {
 
 export async function getProfile(): Promise<YouProfile> {
   if (!PREVIEW) {
-    try {
-      const p = normProfile(await j<YouProfile>("/api/sandbox/profile"));
-      lsWrite(LS_PROFILE, p);
-      return p;
-    } catch {
-      /* fall through to the mirror */
-    }
+    return normProfile(await j<YouProfile>("/api/sandbox/profile"));
   }
   return normProfile(lsRead<YouProfile>(LS_PROFILE));
 }
@@ -154,7 +150,7 @@ export async function putProfile(p: YouProfile): Promise<YouProfile> {
     saved = normProfile(
       await j<YouProfile>("/api/sandbox/profile", { method: "PUT", body: JSON.stringify(clean) })
     );
-    lsWrite(LS_PROFILE, saved);
+
   }
   // Shell surfaces (the drawer's You button, the menu header face) hold
   // their own copy of the profile; tell them it changed so a ring or
@@ -170,14 +166,9 @@ export async function putProfile(p: YouProfile): Promise<YouProfile> {
 export async function getSettings(): Promise<YouSettings> {
   let s: YouSettings;
   if (!PREVIEW) {
-    try {
-      s = normSettings(await j<YouSettings>("/api/sandbox/settings"));
-      lsWrite(LS_SETTINGS, s);
-      applyCalmMode(s.calmMode);
-      return s;
-    } catch {
-      /* fall through to the mirror */
-    }
+    s = normSettings(await j<YouSettings>("/api/sandbox/settings"));
+    applyCalmMode(s.calmMode);
+    return s;
   }
   s = normSettings(lsRead<YouSettings>(LS_SETTINGS));
   applyCalmMode(s.calmMode);
@@ -194,7 +185,7 @@ export async function putSettings(s: YouSettings): Promise<YouSettings> {
   const saved = normSettings(
     await j<YouSettings>("/api/sandbox/settings", { method: "PUT", body: JSON.stringify(clean) })
   );
-  lsWrite(LS_SETTINGS, saved);
+
   applyCalmMode(saved.calmMode);
   return saved;
 }
@@ -224,14 +215,8 @@ export async function countMyPosts(): Promise<number> {
 
 export async function getMe(): Promise<YouMe> {
   if (!PREVIEW) {
-    try {
-      const me = await j<YouMe>("/api/sandbox/me");
-      const profile = normProfile(me.profile);
-      lsWrite(LS_PROFILE, profile);
-      return { profile, counts: { ...me.counts } };
-    } catch {
-      /* compose from local sources below */
-    }
+    const me = await j<YouMe>("/api/sandbox/me");
+    return {profile:normProfile(me.profile),counts:me.counts};
   }
   const [profile, state, posts] = await Promise.all([
     getProfile(),

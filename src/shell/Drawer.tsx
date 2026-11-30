@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Nav, YouPage } from "../store";
 import UserAvatar from "../components/UserAvatar";
-import { getProfile, type YouProfile } from "../you/youApi";
+import { InboxContent, type InboxState } from "../inbox/Inbox";
+import { createContext, useContext } from "react";
+import { getMe, getProfile, type YouProfile } from "../you/youApi";
 
 /* This module now holds the shared sheet pieces the unified map dock
    (shell/Dock.tsx) and the Scenez/Glitz hub headers both use: the inbox
@@ -14,7 +16,8 @@ import { getProfile, type YouProfile } from "../you/youApi";
 /* A notification's typed target: the actual object the row concerns.
    App resolves the target into a navigation (pending-id deep link, the
    same pattern as event/business deep links) — no row is a dead end. */
-export type NotifKind = "mizzed" | "ride" | "house" | "gig";
+export const InboxStatus = createContext<InboxState["state"]>("loading");
+export type NotifKind = "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message";
 export interface NotifTarget {
   kind: NotifKind;
   refId: string | number;
@@ -23,6 +26,7 @@ export interface NotifTarget {
 export interface NotifRow {
   id: string;
   title: string;
+  unread?: boolean;
   sub: string;
   target: NotifTarget;
   onTap: () => void;
@@ -99,11 +103,7 @@ function useYouProfile(): YouProfile | null {
 
 function profileFace(profile: YouProfile | null) {
   return {
-    photoUrl:
-      profile?.avatar ??
-      (profile == null || profile.avatarChoice == null
-        ? `${import.meta.env.BASE_URL}you/avatar.jpg`
-        : null),
+    photoUrl: profile?.avatar ?? null,
     avatarChoice: profile?.avatarChoice ?? null,
     displayName: profile?.displayName ?? null,
     avatarRing: profile?.avatarRing ?? null,
@@ -164,21 +164,16 @@ export function YouMenu({ nav }: { nav: Nav }) {
   const [me, setMe] = useState<{ name: string; handle: string | null } | null>(null);
   useEffect(() => {
     let live = true;
-    fetch(`${import.meta.env.BASE_URL}api/sandbox/me`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!live || !d) return;
-        const p = d.profile ?? d;
-        const rawHandle = p.handle ?? p.username ?? null;
-        setMe({
-          name: p.displayName ?? p.name ?? "Tucker",
-          handle: rawHandle ? `@${String(rawHandle).replace(/^@/, "")}` : null,
-        });
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
+    let sequence=0;
+    const load = () => {
+      const current=++sequence;
+      getMe().then(({profile}) => {
+        if (live && sequence===current) setMe({name: profile.displayName || "Guest", handle: profile.handle ? "@" + profile.handle.replace(/^@/, "") : null});
+      }).catch(() => { if(live && sequence===current) setMe(null); });
     };
+    load();
+    window.addEventListener("you-profile-changed",load);
+    return () => {live=false;window.removeEventListener("you-profile-changed",load);};
   }, []);
 
   const page = (p: YouPage) => () => nav.openYou(p);
@@ -267,7 +262,7 @@ export function YouMenu({ nav }: { nav: Nav }) {
       <div className="you-profile">
         <YouFace />
         <span className="you-profile-main">
-          <span className="you-profile-name">{me?.name ?? "Tucker"}</span>
+          <span className="you-profile-name">{me?.name ?? (import.meta.env.VITE_PREVIEW ? "Tucker" : "Guest")}</span>
           {me?.handle && <span className="you-profile-handle">{me.handle}</span>}
         </span>
       </div>
@@ -292,6 +287,8 @@ export function NotificationList({
 }: {
   notifications: NotifRow[];
 }) {
+  const status = useContext(InboxStatus);
+  if (!import.meta.env.VITE_PREVIEW) return <InboxContent rows={notifications} state={status} />;
   return (
     <>
       <p className="notif-note mono">Sandbox sample notifications</p>

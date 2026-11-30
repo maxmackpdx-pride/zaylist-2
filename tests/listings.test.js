@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import {once} from "node:events";
+import test from "node:test";
+import {fileURLToPath} from "node:url";
+import express from "express";
+import Database from "better-sqlite3";
+import {mountInbox} from "../server/inbox.js";
+import {openSnapshot} from "../server/snapshot.js";
+import {mountListings} from "../server/listings.js";
+
+test("Housing decisions, full-house waitlist, workspace visibility, Gigz DM retry and isolated snapshots",async t=>{
+  const db=new Database(":memory:"),snap=openSnapshot(fileURLToPath(new URL("../server/",import.meta.url))).db;
+  db.exec("CREATE TABLE account_profiles(id INTEGER PRIMARY KEY,display_name TEXT,handle TEXT);INSERT INTO account_profiles VALUES(1,'House','house'),(2,'Requester','requester'),(3,'Applicant','applicant'),(4,'Other','other')");
+  const app=express();app.use(express.json());app.use((req,res,next)=>{if(req.get("x-test-account"))req.account={id:Number(req.get("x-test-account"))};next();});
+  mountInbox(app,db);mountListings(app,db,snap);
+  const server=app.listen(0,"127.0.0.1");await once(server,"listening");
+  t.after(()=>{server.closeAllConnections();server.close();db.close();snap.close();});
+  const base="http://127.0.0.1:"+server.address().port+"/api/";
+  async function api(path,who,body,expected=200){
+    const headers={"Content-Type":"application/json"};if(who)headers["x-test-account"]=String(who);
+    const res=await fetch(base+path,{method:body?"POST":"GET",headers,body:body?JSON.stringify(body):undefined});
+    const data=await res.json();assert.equal(res.status,expected,JSON.stringify(data));return data;
+  }
+  const house={type:"FORMING",title:"Seeker house",body:"Planning a house together.",openings:1};
+  await api("listings/housing",null,house,401);
+  const id=(await api("listings/housing",1,house)).id;
+  const route="listings/housing/"+id;
+  const feed=await api("housing");assert.ok(feed.find(r=>r.id===id));const snapId=feed.find(r=>r.id>0).id;
+  const snapshotData=(await api("listings/housing/"+snapId,2));
+  assert.equal(snapshotData.local,false);assert.match(snapshotData.sourceUrl,/https:/);
+  await api("listings/housing/"+snapId+"/request",2,{note:"test"},409);
+  await api(route+"/request",2,{intent:"JOIN",note:"Looking to join"});
+  await api(route+"/request",3,{intent:"JOIN",note:"I am also interested"});
+  assert.equal((await api(route,2)).requests,undefined);
+  const list=(await api(route,1)).requests;
+  await api(route+"/requests/"+list[0].id,3,{action:"accept"},404);
+  await api(route+"/requests/"+list[0].id,1,{action:"accept"});
+  await api(route+"/requests/"+list[1].id,1,{action:"accept"});
+  assert.equal((await api(route,2)).ask.kind,"JOIN");
+  assert.equal((await api(route,3)).ask.kind,"WAITLIST");
+  assert.equal((await api(route,3)).member,false);
+  const thread=(await api(route,2)).ask.thread;
+  await api("inbox/threads/"+thread,4,undefined,404);
+  await api(route+"/workspace",2,{kind:"date",title:"Tour",detail:"2027-01-05"});
+  assert.equal((await api(route,2)).workspace[0].title,"Tour");
+  assert.equal((await api(route,3)).workspace,undefined);
+  await api(route+"/workspace",3,{kind:"place",title:"No access",detail:"No access"},404);
+  await api(route+"/archive",2,{},404);
+  const post={type:"POSTING_GIG",title:"Light operator",body:"Lighting help for the evening.",price:"$25/hr",acceptRules:true};
+  const gig=(await api("listings/gig",1,post)).id, path="listings/gig/"+gig;
+  const message={note:"Available that evening",key:crypto.randomUUID()};
+  const result=await api(path+"/request",2,message);assert.equal((await api(path+"/request",2,message)).thread,result.thread);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM direct_messages WHERE request_id=?").get(message.key).n,1);
+  await api(path+"/edit",1,{...post,title:"Lighting operator"});
+  assert.equal((await api("gigs"))[0].title,"Lighting operator");
+  await api(path+"/archive",1,{});assert.ok(!(await api("gigs")).find(r=>r.id===gig));
+});

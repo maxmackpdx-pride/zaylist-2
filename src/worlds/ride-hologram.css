@@ -1,0 +1,73 @@
+.ride-holo {
+  display: inline-grid;
+  justify-items: center;
+  gap: 2px;
+  vertical-align: middle;
+  margin-right: 0.65rem;
+  color: var(--orange);
+}
+.ride-seat {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: var(--z-oled);
+  background: var(--text-hi);
+  text-align: center;
+  font-weight: 800;
+}
+.ride-car {
+  width: 32px;
+  height: 15px;
+  position: relative;
+  animation: car-orbit 5s infinite linear;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 2px 5px var(--orange));
+}
+.ride-car i,
+.ride-car b {
+  position: absolute;
+  background: var(--orange);
+  border: 1px solid var(--orange);
+}
+.ride-car i {
+  inset: 6px 0 2px;
+  border-radius: 5px;
+}
+.ride-car b {
+  inset: 1px 6px 7px;
+  border-radius: 5px 6px 0 0;
+  transform: translateZ(2px);
+}
+.ride-car em {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 2px solid var(--orange);
+  background: var(--z-black);
+  bottom: 0;
+  left: 3px;
+}
+.ride-car em:last-child {
+  left: auto;
+  right: 3px;
+}
+.ride-holo small {
+  font-size: 10px;
+  color: inherit;
+}
+@keyframes car-orbit {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ride-car {
+    animation: none;
+  }
+}
+
+.ride-route dl {display:grid;gap:.4rem;margin:.5rem 0;}
+.ride-route dl div {display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:baseline;gap:.25rem;border-left:2px solid var(--orange);padding-inline-start:.6rem}
+.ride-route dt {color:var(--orange);font-size:.85rem}
+.ride-route dd {overflow-wrap:anywhere;margin:0}

@@ -163,3 +163,8 @@ a { color: var(--cyan); }
   --text-mid: #ababab;
   --ab-accent: var(--magenta);
 }
+
+.section-title {display:inline-flex;align-items:center;gap:8px;min-width:0;}
+.section-mark {display:block;width:24px;height:24px;object-fit:contain;}
+
+.project-links{display:flex;gap:.5rem;flex-wrap:wrap;padding:1rem;align-items:center}.project-links a{min-height:44px;display:inline-flex;align-items:center}

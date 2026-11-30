@@ -1,3 +1,5 @@
+import { accountRequest } from "../you/account";
+import { parsePacificDateTime } from "../shared/pacific";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import type { Nav } from "../store";
@@ -64,34 +66,27 @@ export default function Home({
   useEffect(() => {
     if (sheetEngaged) setWelcome(false);
   }, [sheetEngaged]);
-  // Counter bar (production's home stat strip, Tucker, Nov 29, 2026).
-  // Both numbers are REAL, counted from the snapshot data the app already
-  // loads: EVENTZ = snapshot events starting within the next 7 days
-  // (today included), PLACEZ = the businesses/places the API serves.
-  // Production's third column (NEW USERS WITHIN 90 DAYS) is a live
-  // analytics value — it is not baked into the ported About fragment and
-  // the sandbox has no user data — so the column is OMITTED rather than
-  // invented. The bar renders only once the counts land (never a fake 0).
-  const [counts, setCounts] = useState<{ events: number; placez: number } | null>(null);
+  const [counts,setCounts] = useState<{events:number;placez:number}|null>(null);
+  const [signups,setSignups] = useState<number|null>(null);
   useEffect(() => {
-    let live = true;
-    Promise.all([api.events(200), api.businesses()])
-      .then(([events, businesses]) => {
-        if (!live) return;
-        const now = new Date();
-        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const end = new Date(start.getTime() + 7 * 24 * 60 * 60 * 1000);
-        const inWindow = events.filter((e) => {
-          const t = new Date(e.date_start.replace(" ", "T"));
-          return t >= start && t < end;
-        }).length;
-        setCounts({ events: inWindow, placez: businesses.length });
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
+    let active = true;
+    const loadSignups = () => accountRequest<{count:number}>("/api/metrics/signups")
+      .then(row=>{if(active) setSignups(row.count);}).catch(()=>{if(active) setSignups(null);});
+    if (import.meta.env.VITE_PREVIEW) {
+      Promise.all([api.events(200),api.businesses()]).then(([events,places])=>{
+        const today = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const start = parsePacificDateTime(today);
+        const lastDay = new Date(Date.parse(today+"T12:00:00Z")+7*86400000).toISOString().slice(0,10);
+        const end = parsePacificDateTime(lastDay);
+        if (active && start!==null && end!==null) setCounts({events:events.filter(e=>{const t=parsePacificDateTime(e.date_start);return t!==null && t>=start && t<end;}).length,placez:places.length});
+      }).catch(()=>{});
+    } else {
+      accountRequest<{eventsNext7:number;places:number}>("/api/catalogue/stats").then(row=>{if(active) setCounts({events:row.eventsNext7,placez:row.places});}).catch(()=>{});
+      void loadSignups();
+      window.addEventListener("account-changed",loadSignups);
+    }
+    return ()=>{active=false;window.removeEventListener("account-changed",loadSignups);};
+  },[]);
   const explore = () => nav.goWorld("placez");
   const still = usePrefersStillMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -134,22 +129,26 @@ export default function Home({
       <hr className="seam home-seam" aria-hidden="true" />
       <p className="home-tagline">Not your daddies Craigslist</p>
 
-      {counts && (
+      {(
         <div className="home-counters" aria-label="Zaylist right now">
           <div
             className="home-counter"
             style={{ "--counter-color": "var(--cyan)" } as CSSProperties}
           >
-            <span className="home-counter-num">{counts.events}</span>
+            <span className="home-counter-num">{counts?.events ?? "—"}</span>
             <span className="home-counter-label">Eventz · Next 7 days</span>
           </div>
           <div
             className="home-counter"
             style={{ "--counter-color": "var(--acid-green)" } as CSSProperties}
           >
-            <span className="home-counter-num">{counts.placez}</span>
+            <span className="home-counter-num">{counts?.placez ?? "—"}</span>
             <span className="home-counter-label">Placez to back</span>
           </div>
+          {!import.meta.env.VITE_PREVIEW && <div className="home-counter" style={{"--counter-color":"var(--magenta)"} as CSSProperties}>
+            <span className="home-counter-num">{signups ?? "—"}</span>
+            <span className="home-counter-label">New users within 90 days</span>
+          </div>}
         </div>
       )}
 

@@ -18,8 +18,7 @@ const PREVIEW_BASE = process.env.PREVIEW_BASE || "/zaylist-2/";
 const run = (cmd, args, env = {}) =>
   execFileSync(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
 
-// 1. Bake (requires the sandbox server on 127.0.0.1:4173).
-run(process.execPath, [path.join(here, "bake-preview.mjs")]);
+// Use the committed public catalogue and demo seeds. A preview build never reads a running member store.
 
 // 2. Build. --outDir on the CLI overrides vite.config's dist; emptyOutDir
 //    wipes any previous preview export.
@@ -39,35 +38,4 @@ for (const f of fs.readdirSync(path.join(root, "preview-data"))) {
 fs.writeFileSync(path.join(outDir, ".nojekyll"), "");
 fs.copyFileSync(path.join(outDir, "index.html"), path.join(outDir, "404.html"));
 
-// 5. Text-only payload: the GitHub connector's snapshot push rejects
-//    binaries (<=2,000 files, <=16 MiB, UTF-8 only). In preview mode every
-//    binary asset loads from production/CDN instead (destination photos,
-//    event posters and the globe textures via the preview rewrites; fonts
-//    via Google Fonts), so the local copies vite copied from public/ and
-//    emitted into assets/ are deleted here. The 147 directory-logo SVGs
-//    are UTF-8 text and stay.
-const BINARY_EXT = new Set([
-  ".webp", ".woff", ".woff2", ".png", ".jpg", ".jpeg", ".gif", ".avif",
-  ".ico", ".bmp", ".tif", ".tiff", ".ttf", ".otf", ".eot", ".mp4", ".webm",
-]);
-let removed = 0;
-const purge = (dir) => {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) { purge(p); if (fs.readdirSync(p).length === 0) fs.rmdirSync(p); }
-    else if (BINARY_EXT.has(path.extname(e.name).toLowerCase())) { fs.unlinkSync(p); removed++; }
-  }
-};
-purge(outDir);
-
-let files = 0, bytes = 0;
-const tally = (dir) => {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) tally(p);
-    else { files++; bytes += fs.statSync(p).size; }
-  }
-};
-tally(outDir);
-console.log(`purged ${removed} binary files; payload: ${files} files, ${bytes} bytes (${(bytes / 1048576).toFixed(2)} MiB)`);
-console.log(`preview build complete -> ${outDir} (base ${PREVIEW_BASE})`);
+console.log(`Preview ready at ${outDir} (base ${PREVIEW_BASE})`);

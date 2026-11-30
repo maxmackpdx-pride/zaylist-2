@@ -1,0 +1,111 @@
+.pass-wallet {
+  --btn-edge: var(--cyan);
+}
+.pass-wallet-card {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.pass-wallet-card > summary {
+  padding: 4px;
+}
+.pass-wallet-card > summary .pass-card-sub {
+  display: block;
+}
+.pass-wallet summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  color: var(--ink);
+}
+.pass-fold {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+}
+.pass-fold > summary {
+  font-weight: 600;
+}
+.pass-form {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0;
+  min-width: 0;
+}
+.pass-form label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-dim);
+  font-size: 14px;
+}
+.pass-form input:not([type="checkbox"]),
+.pass-form select,
+.pass-form textarea {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+.pass-form .pass-check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.pass-form video {
+  width: 100%;
+  max-height: 250px;
+}
+.pass-form p {
+  margin: 0;
+}
+.pass-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.pass-actions a {
+  text-decoration: none;
+}
+.pass-code {
+  margin: 16px 0;
+  text-align: center;
+}
+.pass-code img {
+  width: min(200px, 100%);
+  height: auto;
+  image-rendering: pixelated;
+}
+.pass-code code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.pass-entry {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pass-team-toggle {
+  max-width: 100%;
+  margin: 6px 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 16px;
+}
+.pass-invite-url {
+  display: grid;
+  gap: 6px;
+}
+.pass-invite-url input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}

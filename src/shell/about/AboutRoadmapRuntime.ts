@@ -1,12 +1,6 @@
 // @ts-nocheck
 // PORTED from production (site-live client/src/pages/AboutRoadmapRuntime.body.ts),
-// verbatim except two sandbox cuts, each marked inline where it lands:
-//   1. The live analytics fetch (/api/analytics/totals) — the sandbox has
-//      no analytics backend, so the counters keep the fragment's baked-in
-//      "latest verified" values and label, exactly production's fallback.
-//   2. The "Message Tucker" auth redirect (/api/auth/me -> location.href)
-//      — the sandbox has no auth and must never navigate the page away;
-//      the tap is swallowed instead of faking a destination.
+// Sandbox uses the historical analytics values and links to the official contact page.
 export function mountAboutRoadmap(pageRoot: ShadowRoot) {
       const controller = new AbortController(),
         signal = controller.signal;
@@ -445,47 +439,24 @@ export function mountAboutRoadmap(pageRoot: ShadowRoot) {
       });
       refreshAnalyticsTotals();
       const analyticsInterval = 0;
-      const ideaForm = pageRoot.querySelector(".idea-form"),
-        ideaStatus = pageRoot.querySelector(".idea-status"),
-        ideaFrame = pageRoot.querySelector(".idea-frame");
-      let ideaPending = false;
-      ideaForm.addEventListener("submit", () => {
-        ideaPending = true;
-        ideaStatus.textContent = "Sending your idea…";
-      }, { signal });
-      ideaFrame.addEventListener("load", () => {
-        if (!ideaPending) return;
-        ideaPending = false;
-        ideaStatus.textContent = "Idea submitted for private review.";
-        ideaForm.reset();
-      }, { signal });
-      const founderContactToggle = pageRoot.querySelector("[data-founder-contact-toggle]"),
-        founderContactForm = pageRoot.querySelector(".founder-contact-form"),
-        founderContactStatus = founderContactForm.querySelector(".idea-status"),
-        founderContactFrame = pageRoot.querySelector('iframe[name="collab-response"]');
-      let founderContactPending = false;
-      founderContactToggle.addEventListener("click", () => {
-        const isOpen = founderContactForm.classList.toggle("is-open");
-        founderContactToggle.setAttribute("aria-expanded", String(isOpen));
-        if (isOpen) founderContactForm.querySelector("input:not([type=hidden])").focus();
-      }, { signal });
-      founderContactForm.addEventListener("submit", () => {
-        founderContactPending = true;
-        founderContactStatus.textContent = "Sending to Tucker…";
-      }, { signal });
-      founderContactFrame.addEventListener("load", () => {
-        if (!founderContactPending) return;
-        founderContactPending = false;
-        founderContactStatus.textContent = "Sent directly to Tucker’s inbox.";
-        founderContactForm.reset();
-      }, { signal });
-      pageRoot.querySelector("[data-message-tucker]").addEventListener("click", (event) => {
-        // SANDBOX CUT (see file header): production checks the signed-in
-        // session and routes to Tucker's profile or registration. The
-        // sandbox has no auth — swallow the tap, fake nothing.
-        event.preventDefault();
-      }, { signal });
-    
+      const contactURL = "https://www.zaylist.com/contact";
+      function contactLink(label) {
+        const link = document.createElement("a");
+        link.className = "founder-action";
+        link.textContent = label;
+        link.href = contactURL;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        return link;
+      }
+      pageRoot.querySelector(".idea-form")?.replaceWith(contactLink("Submit an idea on Zaylist"));
+      pageRoot.querySelector(".founder-contact-form")?.remove();
+      pageRoot.querySelector("[data-founder-contact-toggle]")?.replaceWith(contactLink("Work with Tucker"));
+      const profile = pageRoot.querySelector("[data-message-tucker]");
+      if (profile) {
+        profile.target = "_blank";
+        profile.rel = "noopener noreferrer";
+      }
 
       pageRoot.querySelectorAll('.quick-nav a[href^="#"]').forEach((link) => {
         link.addEventListener("click", (event) => {

@@ -446,7 +446,10 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
     onReadyChange(next);
   }
 
+  const originalCanvas = canvas;
+
   function useCanvas() {
+    glRenderer = null;
     // A canvas that has already acquired a WebGL context cannot change its
     // context type. Swap the decorative element, keeping the UI untouched.
     const replacement = canvas.cloneNode(false) as HTMLCanvasElement;
@@ -484,6 +487,13 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
         imageDirty = false;
       } catch { useCanvas(); if (failed) return; }
     }
+    // The CPU shader samples an actual map image. Until one exists the
+    // shell must keep its CSS glass; an empty canvas is transparent.
+    if (cpuRenderer && !image?.naturalWidth) {
+      markReady(false);
+      previousGeometry = "";
+      return;
+    }
     if (cpuRenderer && now < nextCpuDraw) { schedule(); return; }
     const relativeBox = (node: HTMLElement | null): number[] => {
       if (!node) return EMPTY;
@@ -495,7 +505,8 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
     const thumbBox = relativeBox(thumb());
     const style = getComputedStyle(shell);
     const radii = [parseFloat(style.borderTopLeftRadius) || 0, parseFloat(style.borderBottomLeftRadius) || 0];
-    const railEnds = [railBox[0] + railBox[2] / 12, railBox[0] + railBox[2] * 11 / 12];
+    // The DOM rail already excludes both thumb-end insets.
+    const railEnds = [railBox[0], railBox[0] + railBox[2]];
     const railY = railBox[1] + railBox[3] / 2;
     const scene: LensScene = {
       cssW: rootBox.width, cssH: rootBox.height, shell: dockBox, panel: EMPTY,
@@ -586,6 +597,9 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
       if (pending) cancelAnimationFrame(pending);
       changes.disconnect();
       resizeObserver?.disconnect();
+      if (!resizeObserver) window.removeEventListener("resize", schedule);
+      originalCanvas.removeEventListener("webglcontextlost", onContextLost);
+      glRenderer?.gl.getExtension("WEBGL_lose_context")?.loseContext();
       for (const name of ["transitionrun", "transitionend", "transitioncancel"]) {
         shell.removeEventListener(name, watchTransition as EventListener);
       }

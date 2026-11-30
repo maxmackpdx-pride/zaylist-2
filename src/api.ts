@@ -1,12 +1,18 @@
+import { openAccount } from "./you/account";
 // API client for the sandbox server. Snapshot reads + sandbox writes.
 async function j<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init });
-  if (!r.ok) throw new Error(`${url} -> ${r.status}`);
+  if (!r.ok) {
+    if (r.status===401) openAccount();
+    const data=await r.json().catch(()=>({}));
+    throw new Error(data.error || "The request could not be completed. Try again.");
+  }
   return r.json() as Promise<T>;
 }
 const post = <T,>(url: string, body: unknown) => j<T>(url, { method: "POST", body: JSON.stringify(body) });
 
 export interface EventRow {
+  is_public?: number; is_house_party?: number; is_sex_positive?: number; nudity_ok?: number;
   id: number; title: string; description: string; venue_name: string; address: string | null;
   neighborhood: string | null; lat: number | null; lng: number | null;
   date_start: string; date_end: string; day_of_week: string | null;
@@ -14,6 +20,7 @@ export interface EventRow {
   ticket_url: string | null; poster_image_url: string | null; going: number;
 }
 export interface BusinessRow {
+  venueHero?:string|null;
   id: number; name: string; type: string; description: string; address: string | null;
   neighborhood: string | null; website: string | null; instagram: string | null;
   image_url: string | null; lat: number | null; lng: number | null; hours: string | null;
@@ -23,8 +30,9 @@ export interface DestinationCard {
   id: string; name: string; kind: string; kindLabel: string; region: string; hook: string;
   note: string; lat: number; lng: number; officialUrl: string; sourceName: string;
   accent: string; glyph: string; photo: string | null; photoFull: string | null;
+  overlay?:string|null; glow?:string|null; motif?:string|null;
   photoAlt: string; photoCredit: { author: string; license: string; sourceUrl: string } | null;
-  distMi: number; driveMin: number; goTime: string; featured: boolean;
+  directionsDisabled?:boolean; distMi: number|null; driveMin: number|null; goTime: string; featured: boolean;
 }
 export interface Waypoint { id: number; dest_id: string; lat: number; lng: number; tip: string; author: string; sample: number; created_at: string; }
 export interface DestinationDetail extends DestinationCard {

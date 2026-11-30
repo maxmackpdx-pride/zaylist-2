@@ -18,12 +18,7 @@ npm start          # builds the client and serves app + API on http://127.0.0.1:
 Dev mode: `node server/index.js` (API on 4173) + `npm run dev` (Vite on 5173,
 proxies /api). Typecheck/build only: `npm run build`.
 
-**Data files not in this repo:** the two SQLite databases the server opens —
-`server/snapshot.db` (the read-only production snapshot) and `server/sandbox.db`
-(the sandbox's own write store) — are binary and cannot ride this text-only
-repo. Copy them from the sandbox build / production checkout before starting
-the server, or the data-backed endpoints will be empty. The destination data
-that does travel as text lives in `server/data/` (`places.json`, `details.json`).
+A clean checkout opens the published catalogue in read-only memory. To use an authorized private snapshot, set `ZAYLIST_SNAPSHOT_DB` to its SQLite file. The server opens that file read-only. Set `ZAYLIST_SANDBOX_DB` to choose the sandbox write store. The default is `server/sandbox.db`. Both databases stay outside Git. `GET /api/health` reports the source in use.
 
 ## Design gate
 
@@ -54,33 +49,14 @@ The binding documents are:
 - `docs/21st-harvest.md` — 21st.dev pattern harvest for the You system.
 - `docs/build-readme.md` — the sandbox build's own README, verbatim (below).
 
-## What is real, what is sandbox, what is stub
+## Build and verification
 
-Condensed from the build's own accounting (full text: `docs/build-readme.md`):
+The [path inventory](docs/path-verification.md) accounts for the 107 paths in the 2.0 tree, the production ports and the gap audit. The [dated design record](docs/design-record.md) tracks the current work and outstanding decisions.
 
-- **Production snapshot (real, read-only):** events (425), businesses/places
-  (162), gigs, housing posts, sellz posts and attendances, served from
-  `server/snapshot.db` opened SQLite-readonly. Business entries carry the
-  finished white SVG directory logos in `public/directory-logos/` (pre-existing
-  finished work, carried in — 147 of 162 businesses; the remaining 15 are a
-  data-carry gap, no logo was fabricated). Destination data: 385 places with
-  coordinates/hooks/official sources; 152 detail records; only 19 destinations
-  have art files in this source — the rest render the contour fallback.
-  Destination photography (`public/dest/*.webp`) is binary and is **not** in
-  this repo; the preview and production serve those files from zaylist.com.
-- **Sandbox store (the app's own writes):** `server/sandbox.db` — hearts,
-  RSVPs, check-ins, buddy marks, star ratings, trail-tip waypoints, Mizzed
-  posts/replies, board posts, and the You profile/settings. Delete the file to
-  reset; it reseeds on start. Seeded sample content is flagged `sample` and
-  labeled in the UI (Mizzed posts, destination star ratings, trail-tip
-  waypoints — the three things the snapshot genuinely lacks).
-- **Honest gaps, labeled in the UI:** destination weather/wind ("Unavailable"
-  + official-source link); ZayDark presence + city chat (simulated, labeled);
-  Ridez matching (simulated, labeled); Hub guest passes (simulated stubs);
-  Afterz rooms (sample rooms, labeled); Outzide location chat (not wired,
-  labeled); Hub passes count in the You system (null → dash, no source).
-- **Maps:** MapLibre on OpenFreeMap tiles (the production tile source). No
-  Leaflet. ZayDark's map hides all labels (presence only).
+- The server supports sandbox accounts, invitations, passes, messaging and member activity. Its public catalogue can use either the private SQLite snapshot or the public records shipped here.
+- The GitHub Pages build reads committed demo data. Build it with `node scripts/build-preview.mjs`. The generated site is in `preview-dist/` and expects the `/zaylist-2/` base path.
+- Run `npm ci`, `npx tsc --noEmit`, `npm run build` and `node --test` to check the source. Provider credentials and a compatible camera or phone are necessary for provider-signed or device-specific verification.
+- Production source repositories are [pdx-pride-guide](https://github.com/maxmackpdx-pride/pdx-pride-guide) and [zaylist-maps](https://github.com/maxmackpdx-pride/zaylist-maps).
 
 ## Layout
 
@@ -96,3 +72,11 @@ Condensed from the build's own accounting (full text: `docs/build-readme.md`):
   Posts) over the sandbox profile/settings endpoints.
 - `scripts/` — preview bake/build scripts and the patched-Chromium probes.
 - `CONTRACT.md` — the interface the workstreams were built against.
+
+### Sandbox accounts and sign-in providers
+
+Register from You → Settings in the server-backed build. Each account starts with the Guest role. An operator can assign a role to a registered handle with `node scripts/set-account-role.mjs HANDLE ROLE`. Accepted roles are `owner`, `full`, `promoter`, `staff`, `talent`, and `guest`. The command and server must point to the same `ZAYLIST_SANDBOX_DB`. Legacy sandbox activity without an identified owner stays unassigned.
+
+The Home and Owner Desk count registrations in this sandbox. `GET /api/metrics/signups` returns its trailing 90-day count. Pass a past ISO timestamp in the `end` query parameter for a historical window. Static Pages cannot create accounts or retrieve this counter.
+
+Password and QR sign-in run against the sandbox database. Set `SANDBOX_ORIGIN` to the public HTTPS sandbox origin behind a reverse proxy. A phone scanning the QR needs access to that same origin. A reset email provider additionally requires `SANDBOX_RESEND_API_KEY` and `SANDBOX_RESEND_FROM_EMAIL`. Google sign-in requires `SANDBOX_GOOGLE_CLIENT_ID`, `SANDBOX_GOOGLE_CLIENT_SECRET`, and the registered redirect URI `SANDBOX_ORIGIN/api/auth/google/callback`. Existing members can link Google in Settings. Configure only the providers enabled for this sandbox. Keep credentials outside the repository.

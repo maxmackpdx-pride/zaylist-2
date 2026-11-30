@@ -249,7 +249,7 @@ export default function Dock({
   children: ReactNode;
 }) {
   const shellRef = useRef<HTMLElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const opticsHost = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
@@ -261,6 +261,7 @@ export default function Dock({
   /* ---- rail slider (the build's continuous drag, kept) ---- */
   const [dragP, setDragP] = useState<number | null>(null);
   const dragSnapRef = useRef(false);
+  const railPointer = useRef<number | null>(null);
   const activeIdx = Math.max(0, worlds.findIndex((w) => w.key === activeWorld));
   const last = worlds.length - 1;
   const shownP = dragP ?? activeIdx;
@@ -290,6 +291,15 @@ export default function Dock({
   /* ---- world-name announcement (the brief's brief name on selection) ---- */
   const [label, setLabel] = useState<{ text: string; on: boolean }>({ text: "", on: false });
   const labelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (labelTimer.current) clearTimeout(labelTimer.current);
+  }, []);
+  const cancelRail = (e: ReactPointerEvent) => {
+    if (railPointer.current !== e.pointerId) return;
+    railPointer.current = null;
+    setDragP(null);
+    setLabel({ text: "", on: false });
+  };
   const announce = (name: string, hold = false) => {
     if (labelTimer.current) clearTimeout(labelTimer.current);
     setLabel({ text: name, on: true });
@@ -326,7 +336,9 @@ export default function Dock({
 
     const rungHeights = () => {
       const phoneH = shell.parentElement?.clientHeight ?? window.innerHeight;
-      return [...RUNGS, phoneH - 102];
+      const full = Math.max(RUNGS[1], phoneH - 102);
+      const rest = Math.min(full, RUNGS[2], Math.max(RUNGS[1], phoneH * 460 / 874));
+      return [RUNGS[0], RUNGS[1], rest, full];
     };
     const applyDragHeight = (total: number) => {
       shell.style.height = `${total}px`;
@@ -418,11 +430,14 @@ export default function Dock({
 
   /* ---- key-lens glass ---- */
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const host = opticsHost.current;
     const shell = shellRef.current;
-    if (!canvas || !shell) return;
+    if (!host || !shell) return;
     const root = shell.closest(".phone") as HTMLElement | null;
     if (!root) return;
+    const canvas = document.createElement("canvas");
+    canvas.className = "mdock-optics";
+    host.append(canvas);
     const lens = mountKeyLens({
       canvas,
       root,
@@ -434,6 +449,7 @@ export default function Dock({
     lensRef.current = lens;
     return () => {
       lens.destroy();
+      host.replaceChildren();
       lensRef.current = null;
     };
   }, []);
@@ -457,7 +473,7 @@ export default function Dock({
 
   return (
     <>
-      <canvas ref={canvasRef} className="mdock-optics" aria-hidden="true" />
+      <div ref={opticsHost} className="mdock-optics-host" aria-hidden="true" />
       <section
         ref={shellRef}
         className="mdock drawer"
@@ -571,10 +587,16 @@ export default function Dock({
                 e.preventDefault();
                 const w = worlds[Math.max(0, activeIdx - 1)];
                 selectWorld(w.key, w.name);
+              } else if (e.key === "Home" || e.key === "End") {
+                e.preventDefault();
+                const w = worlds[e.key === "Home" ? 0 : last];
+                selectWorld(w.key, w.name);
               }
             }}
             onPointerDown={(e) => {
-              (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+              if (!e.isPrimary || e.button !== 0 || railPointer.current !== null) return;
+              railPointer.current = e.pointerId;
+              e.currentTarget.setPointerCapture(e.pointerId);
               dragSnapRef.current =
                 typeof window !== "undefined" &&
                 typeof window.matchMedia === "function" &&
@@ -582,7 +604,7 @@ export default function Dock({
               setDragP(progressFromEvent(e));
             }}
             onPointerMove={(e) => {
-              if (dragP !== null) {
+              if (railPointer.current === e.pointerId) {
                 const p = progressFromEvent(e);
                 setDragP(p);
                 const w = worlds[Math.round(p)];
@@ -590,13 +612,15 @@ export default function Dock({
               }
             }}
             onPointerUp={(e) => {
-              if (dragP !== null) {
+              if (railPointer.current === e.pointerId) {
                 const w = worlds[Math.round(progressFromEvent(e))];
+                railPointer.current = null;
                 selectWorld(w.key, w.name);
                 setDragP(null);
               }
             }}
-            onPointerCancel={() => setDragP(null)}
+            onPointerCancel={cancelRail}
+            onLostPointerCapture={cancelRail}
           >
             <div className="dock-rail" ref={railRef} data-swiping={dragP !== null || undefined}>
               <div className="dock-track" />

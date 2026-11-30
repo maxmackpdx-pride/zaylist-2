@@ -1,3 +1,7 @@
+import { admissionDisplayLabel } from "../shared/admission";
+import { EventArtwork } from "../components/EventArtwork";
+import { eventStatus, useEventClock } from "../shared/eventCountdown";
+import { eventDate } from "../shared/pacific";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { api, type EventRow } from "../api";
 import type { Nav } from "../store";
@@ -14,9 +18,19 @@ type Filter = "ALL" | "TODAY" | "WEEKEND";
 function dayKey(d: Date): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" }).format(d);
 }
-function isWeekendDay(d: Date): boolean {
-  const wd = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d);
-  return wd === "Sat" || wd === "Sun";
+const pacificDate = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+});
+function dayNumber(date: Date) {
+  const parts = pacificDate.formatToParts(date);
+  const part = (type: string) => Number(parts.find(entry => entry.type === type)?.value);
+  return Date.UTC(part("year"), part("month") - 1, part("day")) / 86400000;
+}
+
+const EVENT_FILTERS=["SEX POSITIVE","NUDITY OK","FREE","TICKETED","DOOR FEE","21+","ALL AGES","PUBLIC","HOUSE PARTY"];
+function eventFilterTags(e:EventRow) {
+  return [e.admission?.replace(/_/g," "), e.age_requirement==="21_PLUS"?"21+":e.age_requirement?.replace(/_/g," "),
+    e.is_public&&"PUBLIC",e.is_house_party&&"HOUSE PARTY",e.is_sex_positive&&"SEX POSITIVE",e.nudity_ok&&"NUDITY OK"].filter(Boolean);
 }
 
 export default function FlyerWall({ nav }: { nav: Nav }) {
@@ -25,58 +39,73 @@ export default function FlyerWall({ nav }: { nav: Nav }) {
   const [mizzedCount, setMizzedCount] = useState<number | null>(null);
   const [mizzedPosts, setMizzedPosts] = useState<any[]>([]);
   const [filter, setFilter] = useState<Filter>("ALL");
+  const [tag,setTag]=useState("");
+  const [catalogState,setCatalogState]=useState("loading");
+  const [attempt,retry]=useState(0);
   const [limit, setLimit] = useState(12);
   const [submitMsg, setSubmitMsg] = useState(false);
 
   useEffect(() => {
-    api.events(120).then(setEvents).catch(() => {});
+    setCatalogState("loading");
+    api.events(200).then(rows=>{setEvents(rows);setCatalogState("ready");}).catch(()=>setCatalogState("error"));
     api.gigs().then((g) => setGigCount(g.length)).catch(() => {});
     api.mizzed().then((m) => { setMizzedCount(m.length); setMizzedPosts(m.slice(0, 3)); }).catch(() => {});
-  }, []);
+  }, [attempt]);
 
-  const now = Date.now();
+  const now = useEventClock();
   const in3h = now + 3 * 3600000;
-  const todayKey = dayKey(new Date());
+  const todayKey = dayKey(new Date(now));
+  const today = dayNumber(new Date(now));
+  const weekday = new Date(today * 86400000).getUTCDay();
+  const saturday = today + (weekday === 0 ? -1 : 6 - weekday);
+  const thisWeekend = (date: Date) => {
+    const day = dayNumber(date);
+    return day === saturday || day === saturday + 1;
+  };
 
   const passes = (e: EventRow) => {
+    if(tag && !eventFilterTags(e).includes(tag)) return false;
     if (filter === "ALL") return true;
-    const s = new Date(e.date_start);
+    const s = eventDate(e.date_start);
+    if (!Number.isFinite(s.getTime())) return false;
     if (filter === "TODAY") return dayKey(s) === todayKey;
-    return isWeekendDay(s);
+    return thisWeekend(s);
   };
 
   const upcoming = useMemo(() =>
     [...events]
-      .filter((e) => new Date(e.date_end || e.date_start).getTime() >= now - 3600000)
-      .sort((a, b) => new Date(a.date_start).getTime() - new Date(b.date_start).getTime()),
-    [events]); // eslint-disable-line react-hooks/exhaustive-deps
+      .filter((e) => Number.isFinite(eventDate(e.date_start).getTime()) && eventDate(e.date_end || e.date_start).getTime() > now)
+      .sort((a, b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime()),
+    [events,now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const visible = upcoming.filter(passes);
   const happeningNow = visible.filter((e) => {
-    const s = new Date(e.date_start).getTime();
-    const en = new Date(e.date_end || e.date_start).getTime();
+    const s = eventDate(e.date_start).getTime();
+    const en = eventDate(e.date_end || e.date_start).getTime();
     return (s <= now && now <= en) || (s > now && s <= in3h);
   });
   const laterToday = visible.filter((e) => !happeningNow.includes(e)
-    && dayKey(new Date(e.date_start)) === todayKey && new Date(e.date_start).getTime() > now);
+    && dayKey(eventDate(e.date_start)) === todayKey && eventDate(e.date_start).getTime() > now);
   const weekend = visible.filter((e) => !happeningNow.includes(e) && !laterToday.includes(e)
-    && isWeekendDay(new Date(e.date_start)));
+    && thisWeekend(eventDate(e.date_start)));
   const planAhead = visible.filter((e) => !happeningNow.includes(e) && !laterToday.includes(e) && !weekend.includes(e));
   const planShown = planAhead.slice(0, limit);
 
+  const countdown = (event: EventRow) => {
+    const label = eventStatus(event, now);
+    return label && <span className="fw-countdown mono" role="timer">{label}</span>;
+  };
+
   const eventRow = (e: EventRow) => (
-    <div key={e.id} className="fw-row">
-      {e.poster_image_url
-        ? <img className="fw-row-thumb" src={e.poster_image_url} alt="" />
-        : <span className="fw-row-thumb fw-row-fallback" style={{ borderColor: dayColor(eventDayCode(e.date_start)) }}>
-            <span className="display">{e.title.slice(0, 2)}</span>
-          </span>}
+    <button key={e.id} className="fw-row" onClick={()=>nav.openEvent(e.id)}>
+      <EventArtwork event={e} small className="fw-row-thumb" loading="lazy"/>
       <div className="wz-row-main">
         <span className="wz-row-title">{e.title}</span>
+        {countdown(e)}
         <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
       </div>
-      {e.admission && <span className="chip">{e.admission}</span>}
-    </div>
+      {e.admission && <span className="chip">{admissionDisplayLabel(e.admission)}</span>}
+    </button>
   );
 
   const posterCard = (e: EventRow) => {
@@ -84,25 +113,27 @@ export default function FlyerWall({ nav }: { nav: Nav }) {
     return (
       <article key={e.id} className="fw-card-wrap boardz-punk-scope fx"
         style={{ "--c": dc } as CSSProperties}>
+        <button className="card-hit-area" aria-label={"Open "+e.title} onClick={()=>nav.openEvent(e.id)} />
         <BoardPushPin postKey={`fw-${e.id}`} />
         {e.poster_image_url ? (
           <div className="fw-card">
-            <img className="fw-card-img" src={e.poster_image_url} alt={e.title} />
+            <EventArtwork event={e} className="fw-card-img" loading="lazy"/>
             <div className="fw-card-tags">
-              <span className="chip fw-tag">Share</span>
-              {e.admission && <span className="chip fw-tag">{e.admission}</span>}
+              {countdown(e)}
+              {e.admission && <span className="chip fw-tag">{admissionDisplayLabel(e.admission)}</span>}
             </div>
             <p className="fw-card-title">{e.title}</p>
             <p className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</p>
           </div>
         ) : (
-          <div className="fw-card fw-card-posterless">
+          <div className="fw-card fw-card-posterless event-motif-ground">
+            <EventArtwork event={e} className="event-motif-backdrop" loading="lazy"/>
             <span className="fw-tape" style={{ background: dc }} aria-hidden="true" />
             <p className="display fw-card-bigtitle">{e.title}</p>
             <p className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</p>
             <div className="fw-card-tags">
-              <span className="chip fw-tag">Share</span>
-              {e.admission && <span className="chip fw-tag">{e.admission}</span>}
+              {countdown(e)}
+              {e.admission && <span className="chip fw-tag">{admissionDisplayLabel(e.admission)}</span>}
             </div>
           </div>
         )}
@@ -112,11 +143,6 @@ export default function FlyerWall({ nav }: { nav: Nav }) {
 
   return (
     <div className="fw">
-      <div className="fw-head">
-        <h2 className="display fw-title">Flyer Wall</h2>
-        <button className="wz-x fw-close" aria-label="Close Flyer Wall" onClick={() => nav.closeFlyerWall()}>✕</button>
-      </div>
-
       <div className="fw-filters" role="tablist" aria-label="Flyer filter">
         {(["ALL", "TODAY", "WEEKEND"] as Filter[]).map((f) => (
           <button key={f} role="tab" aria-selected={filter === f}
@@ -125,9 +151,12 @@ export default function FlyerWall({ nav }: { nav: Nav }) {
             {f}
           </button>
         ))}
-        <span className="fw-count mono">{visible.length} EVENTS</span>
+        <label className="fw-type">Event type<select value={tag} onChange={e=>setTag(e.target.value)}><option value="">All types</option>{EVENT_FILTERS.map(t=><option key={t}>{t}</option>)}</select></label>
+        {catalogState==="ready" && <span className="fw-count mono">{visible.length} EVENTS</span>}
       </div>
 
+      {catalogState==="error" && <p role="alert">Couldn’t load events. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
+      {catalogState==="loading" && <p role="status">Loading events…</p>}
       <div className="fw-counters">
         <span className="chip" style={{ "--chip-edge": "var(--violet)" } as CSSProperties}>
           GIGZ · {gigCount && gigCount > 0 ? gigCount : "—"}
@@ -142,7 +171,7 @@ export default function FlyerWall({ nav }: { nav: Nav }) {
 
       {happeningNow.length > 0 && (
         <section>
-          <p className="eyebrow fw-section-head">Happening Now</p>
+          <p className="eyebrow fw-section-head">Now and starting soon</p>
           {happeningNow.map(eventRow)}
         </section>
       )}

@@ -3,7 +3,13 @@ import maplibregl from "maplibre-gl";
 import { api, type DestinationCard, type DestinationDetail, type Waypoint } from "../api";
 import type { Nav } from "../store";
 import { useStore } from "../store";
+import { AccessMessage, ConversationView, ReportButton } from "../community/Controls";
+import DayPlan from "../community/DayPlan";
+import { request, staticPreview, reasonText } from "../community/client";
 import MapView from "../components/MapView";
+import {installPublicTrails} from "../mapz/terrain";
+import DestinationBlend from "../mapz/DestinationBlend";
+import DestinationConditions from "../components/DestinationConditions";
 import BoardPushPin from "../mizzed/BoardPushPin";
 import "../mizzed/push-pins.css";
 import "../mizzed/distortion.css";
@@ -119,23 +125,30 @@ function HeartBtn({ id }: { id: string }) {
 
 function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean }) {
   const src = full ? card.photoFull || card.photo : card.photo;
-  if (src) {
+  const [failed,setFailed]=useState<string|null>(null);
+  const [failedMotif,setFailedMotif]=useState<string|null>(null);
+  if (src && src!==failed) {
     return (
       <div className="art-screenprint oz-art">
         {/* Two-layer treatment of the one photo: the sky layer (full frame,
             oversized) parallaxes against the foreground band as the sheet
             moves — driven by --sky-p from the Outzide parallax loop. */}
         <div className="art-sky" aria-hidden="true">
-          <img className="art-sky-img" src={src} alt="" loading="lazy" />
+          <img className="art-sky-img" src={src} alt="" loading="lazy" onError={()=>setFailed(src)} />
         </div>
-        <img className="art-img art-fg" src={src} alt={card.photoAlt || card.name} loading="lazy" />
+        <img className="art-img art-fg" src={src} alt={card.photoAlt || card.name} loading="lazy" onError={()=>setFailed(src)} />
+        {card.overlay && <img className="oz-art-overlay" src={card.overlay} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+        {card.glow && <img className="oz-art-overlay oz-art-glow" src={card.glow} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
         <div className="art-mesh" />
+        <DestinationBlend id={card.id}/>
       </div>
     );
   }
   return (
     <div className="art-screenprint oz-art">
-      <div className="art-contour" />
+      {card.motif && failedMotif!==card.motif
+        ? <img className="oz-motif" src={card.motif} alt="" loading="lazy" onError={()=>setFailedMotif(card.motif || null)}/>
+        : <div className="art-contour" />}
       <div className="art-mesh" />
     </div>
   );
@@ -272,7 +285,7 @@ function DestFrontCard({
         <p className="eyebrow oz-card-eyebrow">OUTZIDE · {card.region}</p>
         <h3 className="display oz-card-name">{card.name}</h3>
         <p className="mono oz-card-data">
-          {card.distMi} MI · ~{card.driveMin} MIN DRIVE · GO-TIME {card.goTime}
+          {card.distMi ?? "—"} MI · {card.driveMin==null?"—":"~"+card.driveMin+" MIN DRIVE"} · GO-TIME {card.goTime}
         </p>
         <p className="oz-card-kind">{card.kindLabel}</p>
         <p className="oz-card-hook">{card.hook}</p>
@@ -294,61 +307,43 @@ function DestFrontCard({
 
 /* ---------- area map (graphic map state + MAPS tab) ---------- */
 
-/* Dashed orange route in from the southwest, the shield at the destination,
-   one tappable dot per trail waypoint. Map paint hexes are artwork. */
-function AreaMap({
-  detail,
-  onTip,
-  onMapClick,
-}: {
-  detail: DestinationDetail;
-  onTip: (wp: Waypoint) => void;
-  onMapClick?: (ll: { lat: number; lng: number }) => void;
+/* Only source-mapped public trails appear on the area map. */
+function AreaMap({detail,onTip,onMapClick}: {
+  detail:DestinationDetail; onTip:(wp:Waypoint)=>void;
+  onMapClick?:(ll:{lat:number;lng:number})=>void;
 }) {
-  const handleReady = useCallback(
-    (map: maplibregl.Map) => {
-      const dest: [number, number] = [detail.lng, detail.lat];
-      const start: [number, number] = [detail.lng - 0.06, detail.lat - 0.06];
-      if (!map.getSource("oz-route")) {
-        map.addSource("oz-route", {
-          type: "geojson",
-          data: {
-            type: "Feature",
-            properties: {},
-            geometry: { type: "LineString", coordinates: [start, dest] },
-          },
-        });
-        map.addLayer({
-          id: "oz-route-line",
-          type: "line",
-          source: "oz-route",
-          paint: { "line-color": "#FF7B00", "line-width": 2.5, "line-dasharray": [2, 2] },
-        });
-      }
-      const el = document.createElement("div");
-      el.className = "oz-shield-marker";
-      el.innerHTML = shieldMarkerHTML(detail);
-      new maplibregl.Marker({ element: el }).setLngLat(dest).addTo(map);
-      for (const wp of detail.waypoints) {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "oz-wp-dot";
-        dot.setAttribute("aria-label", "Waypoint tip");
-        dot.addEventListener("click", (e) => {
-          e.stopPropagation();
-          onTip(wp);
-        });
-        new maplibregl.Marker({ element: dot }).setLngLat([wp.lng, wp.lat]).addTo(map);
-      }
-      if (onMapClick) {
-        map.on("click", (e) => onMapClick({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
-      }
-    },
-    [detail, onTip, onMapClick]
-  );
-  return (
-    <MapView center={[detail.lng, detail.lat]} zoom={13} onReady={handleReady} className="oz-map" />
-  );
+  const [map,setMap]=useState<maplibregl.Map|null>(null);
+  useEffect(()=>{
+    if(!map) return;
+    return installPublicTrails(map);
+  },[map]);
+  useEffect(()=>{
+    if(!map) return;
+    const dest:[number,number]=[detail.lng,detail.lat];
+    const el=document.createElement("div");
+    el.className="oz-shield-marker";
+    el.innerHTML=shieldMarkerHTML(detail);
+    const marker=new maplibregl.Marker({element:el}).setLngLat(dest).addTo(map);
+    map.jumpTo({center:dest});
+    return ()=>{marker.remove();};
+  },[map,detail.id,detail.lat,detail.lng]);
+  useEffect(()=>{
+    if(!map) return;
+    const markers=detail.waypoints.map(wp=>{
+      const dot=document.createElement("button");
+      dot.type="button";dot.className="oz-wp-dot";dot.setAttribute("aria-label","Waypoint tip");
+      dot.addEventListener("click",e=>{e.stopPropagation();onTip(wp);});
+      return new maplibregl.Marker({element:dot}).setLngLat([wp.lng,wp.lat]).addTo(map);
+    });
+    return ()=>{markers.forEach(marker=>marker.remove());};
+  },[map,detail.waypoints,onTip]);
+  useEffect(()=>{
+    if(!map || !onMapClick) return;
+    const click=(e:maplibregl.MapMouseEvent)=>onMapClick({lat:e.lngLat.lat,lng:e.lngLat.lng});
+    map.on("click",click);
+    return ()=>{map.off("click",click);};
+  },[map,onMapClick]);
+  return <MapView center={[detail.lng,detail.lat]} zoom={13} onReady={setMap} className="oz-map"/>;
 }
 
 /* Paper trail-tip card body — the production glitch pin seated on the
@@ -370,7 +365,8 @@ function TipBody({ wp, onClose }: { wp: Waypoint; onClose: () => void }) {
       </button>
       {wp.sample ? <span className="oz-sample-tag">Sample Tip</span> : null}
       <p className="oz-tip-text">{wp.tip}</p>
-      <p className="oz-tip-author">— {wp.author}</p>
+      <p className="oz-tip-author">{wp.author}</p>
+      <ReportButton key={wp.id} kind="waypoint" id={wp.id}/>
     </>
   );
 }
@@ -417,6 +413,8 @@ function OpenDestination({
   const [dropAt, setDropAt] = useState<{ lat: number; lng: number } | null>(null);
   const [dropTip, setDropTip] = useState("");
   const [hostTitle, setHostTitle] = useState("");
+  const [hostDate,setHostDate]=useState("");
+  const outingKey=useRef("");
   const [busy, setBusy] = useState(false);
   const [tabSel, setTabSel] = useState<OpenTab>("info");
   const [tabTip, setTabTip] = useState<Waypoint | null>(null);
@@ -428,6 +426,7 @@ function OpenDestination({
 
   const hearted = hearts.has(`destination:${detail.id}`);
   const accent = accentVar(detail.accent);
+  const hasCoordinates=Number.isFinite(detail.lat) && Number.isFinite(detail.lng);
   // The rating payload flags seeded sandbox ratings so they never read as real.
   const ratingSample = detail.rating.sample === true;
 
@@ -532,12 +531,20 @@ function OpenDestination({
     if (!title || busy) return;
     setBusy(true);
     try {
-      await api.postBoard("outzide", "outing", `${detail.name}: ${title}`);
+      if(staticPreview) {
+        await api.postBoard("outzide", "outing", `${detail.name}: ${title}`);
+      } else {
+        if(!hostDate){toast("Choose a start time."); return;}
+        outingKey.current ||= crypto.randomUUID();
+        await request("/api/community/destinations/"+encodeURIComponent(detail.id)+"/outings","POST",{title,startsAt:new Date(hostDate).toISOString(),requestId:outingKey.current});
+        outingKey.current="";setHostDate("");
+        await refreshDetail();
+      }
       setHostTitle("");
       setPanel(null);
-      toast("Outing posted to the Outzide board");
-    } catch {
-      toast("Could not post the outing");
+      toast(staticPreview ? "Outing saved to the preview board" : "Outing published in Placez and search");
+    } catch(e) {
+      toast(reasonText(e));
     } finally {
       setBusy(false);
     }
@@ -568,7 +575,7 @@ function OpenDestination({
     const dy = e.clientY - start.y;
     // Swipe switches art -> map only. In map state the dots switch back, so
     // horizontal map panning never flips the graphic by accident.
-    if (graphic === "art" && dx < -48 && Math.abs(dx) > Math.abs(dy)) {
+    if (hasCoordinates && graphic === "art" && dx < -48 && Math.abs(dx) > Math.abs(dy)) {
       setGraphic("map");
       setTipWp(null);
     }
@@ -704,7 +711,7 @@ function OpenDestination({
         >
           ✕
         </button>
-        <div className="oz-dots" role="tablist" aria-label="Graphic view">
+        {hasCoordinates && <div className="oz-dots" role="tablist" aria-label="Graphic view">
           <button
             type="button"
             role="tab"
@@ -721,32 +728,11 @@ function OpenDestination({
             className={`oz-dot${graphic === "map" ? " on" : ""}`}
             onClick={() => setGraphic("map")}
           />
-        </div>
+        </div>}
       </div>
 
       <div className="oz-open-body">
-        <section className="oz-conditions" aria-label="Conditions">
-          <div className="oz-cond">
-            <span className="eyebrow">Weather</span>
-            <span className="oz-cond-value">{detail.conditions.weather ?? "Unavailable"}</span>
-          </div>
-          <div className="oz-cond">
-            <span className="eyebrow">Wind</span>
-            <span className="oz-cond-value">{detail.conditions.wind ?? "Unavailable"}</span>
-          </div>
-          <div className="oz-cond">
-            <span className="eyebrow">Access</span>
-            <span className="oz-cond-value">{detail.conditions.access}</span>
-          </div>
-        </section>
-        <a
-          className="oz-official"
-          href={detail.conditions.officialUrl || detail.officialUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Official destination information ↗
-        </a>
+        <DestinationConditions detail={detail} />
 
       <button
         type="button"
@@ -792,31 +778,30 @@ function OpenDestination({
         >
           <span>Host an Outing</span>
         </button>
-        <a
+        {hasCoordinates && !detail.directionsDisabled && <a
           className="oz-action"
           href={`https://www.google.com/maps/dir/?api=1&destination=${detail.lat},${detail.lng}`}
           target="_blank"
           rel="noreferrer"
         >
           <span>Directions</span>
-        </a>
+        </a>}
       </nav>
 
       {panel === "chat" && (
-        <div className="stub-note oz-panel">
-          <b>SANDBOX NOTE</b>
-          Location chat is not wired in the sandbox yet. In production this opens the
-          live chat for {detail.name}.
+        <div className="oz-panel">
+          {staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
         </div>
       )}
       {panel === "plan" && (
         <div className="oz-panel oz-plan">
           <p className="mono oz-plan-gotime">
-            GO-TIME {detail.goTime} · {detail.distMi} MI · ~{detail.driveMin} MIN DRIVE
+            GO-TIME {detail.goTime} · {detail.distMi ?? "—"} MI · {detail.driveMin==null?"—":"~"+detail.driveMin+" MIN DRIVE"}
           </p>
           <p className="mono oz-plan-events">
             EVENTS NEAR HERE {counterText(detail.counters.events)}
           </p>
+          <DayPlan key={detail.id} id={detail.id}/>
         </div>
       )}
       {panel === "host" && (
@@ -831,14 +816,15 @@ function OpenDestination({
             maxLength={120}
             placeholder="Sunset swim + picnic, Saturday"
             value={hostTitle}
-            onChange={(e) => setHostTitle(e.target.value)}
+            onChange={(e) => {setHostTitle(e.target.value);outingKey.current="";}}
           />
+          {!staticPreview && <label className="community-form">Start time<input type="datetime-local" className="oz-input" value={hostDate} onChange={e=>{setHostDate(e.target.value);outingKey.current="";}}/></label>}
           <button
             type="button"
             className="btn-word"
             style={cssVar("--btn-edge", "var(--orange)")}
             onClick={doHost}
-            disabled={!hostTitle.trim() || busy}
+            disabled={!hostTitle.trim() || (!staticPreview && !hostDate) || busy}
           >
             Post Outing
           </button>
@@ -927,6 +913,7 @@ function OpenDestination({
 
           {activeTab === "people" && (
             <div className="oz-tab-panel">
+              {detail.buddyMarked && <section><h3>Buddy chat</h3><ConversationView path={"/api/community/rooms/buddy/"+encodeURIComponent(detail.id)}/></section>}
               {detail.waypoints.length > 0 && (
                 <p className="oz-empty">
                   People have left {detail.waypoints.length} trail waypoint
@@ -965,7 +952,7 @@ function OpenDestination({
                 <p className="mono oz-credit">Destination data: {detail.sourceName}</p>
               ) : null}
               <p className="mono oz-credit">
-                {detail.region} · {detail.lat.toFixed(4)}, {detail.lng.toFixed(4)}
+                {detail.region}{hasCoordinates ? " · "+detail.lat.toFixed(4)+", "+detail.lng.toFixed(4) : ""}
               </p>
             </div>
           )}
@@ -1030,7 +1017,7 @@ function BuddyRow({ card, onOpen }: { card: DestinationCard; onOpen: (id: string
     <button type="button" className="oz-dir-row" data-dest-id={card.id} onClick={() => onOpen(card.id)}>
       <span className="oz-dir-name">{card.name}</span>
       <span className="mono oz-dir-meta">
-        BUDDIES {buddies == null ? "—" : counterText(buddies)} · {card.distMi} MI
+        BUDDIES {buddies == null ? "—" : counterText(buddies)} · {card.distMi ?? "—"} MI
       </span>
     </button>
   );
@@ -1191,6 +1178,7 @@ export default function Outzide({
   // sets. Distances are straight-line miles from the open destination.
   const nearbyFor = useCallback(
     (d: DestinationDetail) => {
+      if(!Number.isFinite(d.lat) || !Number.isFinite(d.lng)) return [];
       const byId = new Map<string, DestinationCard>();
       for (const c of [...directory, ...featured]) {
         if (!byId.has(c.id)) byId.set(c.id, c);
@@ -1311,7 +1299,7 @@ export default function Outzide({
                         >
                           <span className="oz-dir-name">{c.name}</span>
                           <span className="mono oz-dir-meta">
-                            {c.region} · {c.distMi} MI
+                            {c.region} · {c.distMi ?? "—"} MI
                           </span>
                         </button>
                       )
@@ -1347,7 +1335,7 @@ export default function Outzide({
                     >
                       <span className="oz-dir-name">{d.name}</span>
                       <span className="mono oz-dir-meta">
-                        {d.region} · {d.distMi} MI
+                        {d.region} · {d.distMi ?? "—"} MI
                       </span>
                     </button>
                   ))}
@@ -1397,7 +1385,7 @@ export default function Outzide({
                   >
                     <span className="oz-dir-name">{c.name}</span>
                     <span className="mono oz-dir-meta">
-                      RIDES · {c.distMi} MI · ~{c.driveMin} MIN
+                      RIDES · {c.distMi ?? "—"} MI · {c.driveMin==null?"—":"~"+c.driveMin+" MIN"}
                     </span>
                   </button>
                 ))}

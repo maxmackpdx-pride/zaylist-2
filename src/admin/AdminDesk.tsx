@@ -1,14 +1,10 @@
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import "./admin.css";
+import {AccountReviewDesk} from "../you/AccountReview";
+import ReportQueue from "../community/ReportQueue";
 
-// The Owner Desk — the sandbox's admin surface, mounted as the Hub's
-// Owner Desk tab content. The sandbox has a single user, the owner, so
-// this desk is owner-only by construction: in the permissions tree a
-// surface a role cannot see is ABSENT, not locked, and here there is
-// simply no one else. Every number comes from the sandbox server's
-// admin endpoints (snapshot counts + sandbox store activity); a value
-// with no real source renders as a dash, never a faked zero.
+// The server and the wallet both enforce platform-owner access.
 
 type Overview = {
   events: { total: number; next7Days: number };
@@ -141,6 +137,7 @@ export default function AdminDesk() {
   }, []);
 
   const remove = async (item: QueueItem) => {
+    if (!window.confirm("Permanently remove this item from the sandbox?")) return;
     const key = `${item.kind}:${item.id}`;
     setRemoving(key);
     setRemoveError(null);
@@ -166,14 +163,6 @@ export default function AdminDesk() {
 
   return (
     <div className="admin-desk">
-      <div className="stub-note">
-        <b>OWNER VIEW</b>
-        This is the sandbox owner view. The sandbox has one user — the owner — so this
-        desk is owner-only by construction: a surface a role cannot see is absent, not
-        locked. Counts are real, from the snapshot and the sandbox store; moderation
-        removes sandbox rows only — the snapshot is read-only and untouchable.
-      </div>
-
       <h3 className="admin-subhead eyebrow">Overview</h3>
       {overview.error ? (
         <p className="search-hint">Owner data unavailable — the admin endpoints did not answer.</p>
@@ -192,11 +181,7 @@ export default function AdminDesk() {
             <Stat value={o.sellz} label="Sellz posts" color="var(--magenta)" />
             <Stat value={o.signups90Days} label="Sign-ups · Rolling 90 days" color="var(--magenta)" />
           </div>
-          <p className="admin-footnote">
-            Sign-ups show a dash on purpose: there is no sign-up source in the sandbox —
-            sign-up measurement is Astra's build, and the desk will not invent the number.
-          </p>
-
+          <p className="admin-footnote">Goal: 1,000 new accounts in a rolling 90-day window.</p>
           <h4 className="admin-subhead eyebrow">Sandbox activity</h4>
           <div className="admin-stats">
             <Stat small value={a!.hearts} label="Hearts" color="var(--ink)" />
@@ -219,6 +204,8 @@ export default function AdminDesk() {
       )}
 
       <h3 className="admin-subhead eyebrow">Moderation</h3>
+      <ReportQueue />
+      <AccountReviewDesk />
       {queueError ? (
         <p className="search-hint">Moderation queue unavailable — the admin endpoints did not answer.</p>
       ) : queue === null ? (

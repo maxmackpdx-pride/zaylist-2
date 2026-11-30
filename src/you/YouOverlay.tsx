@@ -1,3 +1,5 @@
+import { AccountAccess } from "./AccountReview";
+import { useAccount } from "./account";
 import type { CSSProperties } from "react";
 import type { Nav } from "../store";
 import EditProfile from "./EditProfile";
@@ -35,6 +37,8 @@ export default function YouOverlay({
   nav?: Nav;
 }) {
   const { me, refresh } = useMe();
+  const account=useAccount();
+  const personal=!!import.meta.env.VITE_PREVIEW || !!account;
   const counts = me?.counts ?? null;
 
   return (
@@ -50,13 +54,14 @@ export default function YouOverlay({
       </header>
       <hr className="seam you-seam" />
       <div className="overlay-body you-body">
-        <YouIdentity profile={me?.profile ?? null} />
+        {personal ? <><YouIdentity profile={me?.profile ?? null} />
         <YouNav page={page} counts={counts} onNavigate={onNavigate} />
         {page === "edit-profile" && <EditProfile onSaved={refresh} />}
         {page === "settings" && <SettingsPage />}
         {page === "schedule" && <SchedulePage nav={nav} />}
         {page === "hearts" && <HeartsPage nav={nav} />}
-        {page === "posts" && <PostsPage />}
+        {page === "posts" && <PostsPage />}</> :
+        <AccountAccess page={TITLES[page]}/>}
       </div>
     </div>
   );

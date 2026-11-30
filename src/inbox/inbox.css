@@ -1,0 +1,9 @@
+.inbox-content {overflow-wrap:anywhere; color:var(--ink); font-family:var(--font-body);}
+.inbox-actions,.inbox-content form {display:flex;gap:8px;flex-wrap:wrap;}
+.inbox-content form {flex-direction:column;}
+.inbox-content label {display:grid;gap:6px;font-weight:600;}
+.inbox-content input,.inbox-content textarea {width:100%;box-sizing:border-box;background:var(--z-black);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:10px;font:inherit;}
+.inbox-thread {list-style:none;padding:0;}
+.inbox-thread li {padding:12px 0;border-bottom:1px solid var(--line);}
+.inbox-thread p {white-space:pre-wrap;margin:4px 0;}
+.inbox-thread time {font:12px var(--font-mono);color:var(--ink-dim);}

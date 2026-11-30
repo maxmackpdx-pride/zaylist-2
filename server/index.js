@@ -1,8 +1,20 @@
+import {destinationArt,venueHero} from "./destinationArt.js";
 // New Zaylist — read-only sandbox server.
 // snapshot.db is a byte copy of production data.db, opened READ-ONLY. It is never written.
 // sandbox.db is owned by this build: hearts, check-ins, trail-tip waypoints, ratings,
 // Mizzed posts/replies and RSVPs persist there and nowhere else.
 import express from "express";
+import { parsePacificDateTime } from "../src/shared/pacificTime.js";
+import { mountPasses, countPasses } from "./passes.js";
+import { mountListings } from "./listings.js";
+import { mountMapPlacements } from "./mapPlacements.js";
+import { mountMarket } from "./market.js";
+import { mountInbox } from "./inbox.js";
+import { mountDestinationConditions } from "./destinationConditions.js";
+import { mountCommunity, communityEvents, destinationCheckedIn } from "./community.js";
+import { mountWorlds } from "./worlds.js";
+import { installAuth, migrateAccountActivity, normalizeHandle, signupCount, validHandle } from "./auth.js";
+import { openSnapshot, publicEvent, eventFields, placeFields, marketFields } from "./snapshot.js";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,8 +23,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4173;
 
-const snap = new Database(path.join(here, "snapshot.db"), { readonly: true });
-const box = new Database(path.join(here, "sandbox.db"));
+const { db: snap, source: snapshotSource, attendance } = openSnapshot(here);
+const box = new Database(process.env.ZAYLIST_SANDBOX_DB || path.join(here, "sandbox.db"));
 box.exec(`
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS hearts (kind TEXT, ref_id TEXT, created_at TEXT, PRIMARY KEY(kind, ref_id));
@@ -140,24 +152,18 @@ const GLYPH = {
   atv: "atv", stay: "stay",
 };
 
-// Only photos actually copied into public/dest may be referenced — no broken art.
-const destFiles = new Set(fs.existsSync(path.join(here, "..", "public", "dest")) ? fs.readdirSync(path.join(here, "..", "public", "dest")) : []);
-const hasPhoto = (id) => destFiles.has(`${id}.webp`);
-
 function placeCard(p) {
-  const distMi = haversineMi(PORTLAND, p);
-  const photoOk = !!p.photo && hasPhoto(p.id);
+  const located = Number.isFinite(p.lat) && Number.isFinite(p.lng);
+  const distMi = located ? haversineMi(PORTLAND, p) : null;
   return {
     id: p.id, name: p.name, kind: p.kind, kindLabel: KIND_LABEL[p.kind] || p.kind,
     region: p.region, hook: p.detail, note: p.note, lat: p.lat, lng: p.lng,
     officialUrl: p.officialUrl, sourceName: p.sourceName, accent: p.accent || "#FF7B00",
     glyph: GLYPH[p.kind] || "pin",
-    photo: photoOk ? `/dest/${p.id}-640.webp` : null,
-    photoFull: photoOk ? `/dest/${p.id}.webp` : null,
-    photoAlt: p.photo?.alt || p.name,
-    photoCredit: photoOk ? { author: p.photo.author, license: p.photo.license, sourceUrl: p.photo.sourceUrl } : null,
-    distMi: Math.round(distMi * 10) / 10,
-    driveMin: Math.max(8, Math.round((distMi / 34) * 60)),
+    ...destinationArt(p),
+    directionsDisabled: !located || p.directionsDisabled === true,
+    distMi: located ? Math.round(distMi * 10) / 10 : null,
+    driveMin: located && !p.directionsDisabled ? Math.max(8, Math.round((distMi / 34) * 60)) : null,
     goTime: GO_TIME[p.kind] || "DAYLIGHT",
     featured: FEATURED_IDS.includes(p.id),
   };
@@ -188,12 +194,12 @@ function countersOf(destId) {
   const buddies = box.prepare("SELECT COUNT(*) c FROM buddy_marks WHERE dest_id=?").get(destId).c;
   const p = placeById.get(destId);
   let events = 0;
-  if (p) {
+  if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) {
     events = snap.prepare(
-      "SELECT COUNT(*) c FROM events WHERE lat IS NOT NULL AND lng IS NOT NULL AND date_start >= datetime('now') AND ((lat-?)*(lat-?) + (lng-?)*(lng-?)) < 0.008"
+      `SELECT COUNT(*) c FROM events WHERE (${publicEvent}) AND lat IS NOT NULL AND lng IS NOT NULL AND date_start >= datetime('now') AND ((lat-?)*(lat-?) + (lng-?)*(lng-?)) < 0.008`
     ).get(p.lat, p.lat, p.lng, p.lng).c;
   }
-  return { checkins, buddies, events };
+  return { checkins, buddies, events: events + communityEvents(box,placeById,{destId}).length };
 }
 
 // Business SVG logos — production's white-vector directory marks, copied
@@ -221,47 +227,68 @@ function logoFor(b) {
   for (const k of keys) if (logoByKey.has(k)) return `/directory-logos/${logoByKey.get(k)}`;
   return null;
 }
-const withLogo = (b) => ({ ...b, logoSvg: logoFor(b) });
+const publicPoster = row => ({...row, poster_image_url: row.poster_image_url?.startsWith("/event-posters/") ? "https://www.zaylist.com"+row.poster_image_url : row.poster_image_url});
+const withLogo = (b) => ({ ...b, logoSvg: logoFor(b), venueHero:venueHero(b.name) });
 
 const app = express();
 // 1mb so a profile avatar data URL (~700KB cap, enforced in the PUT route) parses.
+app.use("/api/sandbox/profile", express.json({limit:"2mb"}));
 app.use(express.json({ limit: "1mb" }));
+installAuth(app, box);
+migrateAccountActivity(box);
+mountInbox(app, box, snap);
+mountPasses(app, box, snap);
+mountWorlds(app, box, Date.now, snap);
+mountCommunity(app, box, {places:placeById,snapshot:snap});
+mountDestinationConditions(app, placeById);
+mountMapPlacements(app, snap, box);
+mountMarket(app, box, snap);
+mountListings(app, box, snap);
+app.get("/api/catalogue/stats", (_req,res)=>{
+  const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"});
+  const today=dateFormat.format(new Date());
+  const start=parsePacificDateTime(today);
+  const nextDate=new Date(Date.parse(today+"T12:00:00Z")+7*86400000).toISOString().slice(0,10);
+  const end=parsePacificDateTime(nextDate);
+  const candidates=snap.prepare(`SELECT date_start FROM events WHERE ${publicEvent}`).all().concat(communityEvents(box,placeById));
+  const eventsNext7=candidates.filter(row=>{const time=parsePacificDateTime(row.date_start);return time!==null&&time>=start&&time<end;}).length;
+  res.json({eventsNext7,places:snap.prepare("SELECT count(*) AS n FROM businesses WHERE active=1").get().n,source:snapshotSource});
+});
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, sandbox: true }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, sandbox: true, snapshotSource }));
 
 app.get("/api/events", (req, res) => {
-  const limit = Math.min(200, Number(req.query.limit || 60));
+  const limit = Math.max(1, Math.min(200, parseInt(String(req.query.limit), 10) || 60));
   const rows = snap.prepare(`
-    SELECT e.*, (SELECT COUNT(*) FROM attendances a WHERE a.event_id=e.id AND a.is_active=1) AS going
-    FROM events e WHERE e.status='LIVE' AND e.is_public=1 AND e.date_start >= datetime('now','-1 day')
+    SELECT ${eventFields.map(key => "e." + key).join(",")}, ${attendance} AS going
+    FROM events e WHERE (${publicEvent}) AND e.date_start >= datetime('now','-1 day')
     ORDER BY e.date_start ASC LIMIT ?`).all(limit);
-  res.json(rows);
+  const combined=rows.concat(communityEvents(box,placeById));
+  combined.sort((a,b)=>parsePacificDateTime(a.date_start)-parsePacificDateTime(b.date_start));
+  res.json(combined.slice(0,limit).map(publicPoster));
 });
 app.get("/api/event/:id", (req, res) => {
+  if(Number(req.params.id)<0) {
+    const [outing]=communityEvents(box,placeById,{id:Number(req.params.id)});
+    return outing?res.json(outing):res.status(404).json({error:"Outing unavailable."});
+  }
   const row = snap.prepare(`
-    SELECT e.*, (SELECT COUNT(*) FROM attendances a WHERE a.event_id=e.id AND a.is_active=1) AS going
-    FROM events e WHERE e.id=?`).get(Number(req.params.id));
+    SELECT ${eventFields.map(key => "e." + key).join(",")}, ${attendance} AS going
+    FROM events e WHERE e.id=? AND (${publicEvent})`).get(Number(req.params.id));
   if (!row) return res.status(404).json({ error: "not found" });
-  res.json(row);
+  res.json(publicPoster(row));
 });
 
 app.get("/api/businesses", (req, res) => {
   const type = req.query.type;
   const rows = type
-    ? snap.prepare("SELECT * FROM businesses WHERE active=1 AND type=? ORDER BY name").all(type)
-    : snap.prepare("SELECT * FROM businesses WHERE active=1 ORDER BY name").all();
+    ? snap.prepare(`SELECT ${placeFields.join(",")} FROM businesses WHERE active=1 AND type=? ORDER BY name`).all(type)
+    : snap.prepare(`SELECT ${placeFields.join(",")} FROM businesses WHERE active=1 ORDER BY name`).all();
   res.json(rows.map(withLogo));
 });
 
-app.get("/api/gigs", (_req, res) => {
-  res.json(snap.prepare("SELECT id, type, title, name, role, description, pay, compensation, location, gig_date, gig_time, status, created_at FROM gig_posts WHERE status='APPROVED' OR status='LIVE' ORDER BY created_at DESC").all());
-});
-
-app.get("/api/housing", (_req, res) => {
-  res.json(snap.prepare("SELECT * FROM housing_posts ORDER BY created_at DESC LIMIT 30").all());
-});
 app.get("/api/sellz", (_req, res) => {
-  res.json(snap.prepare("SELECT * FROM sellz_posts ORDER BY created_at DESC LIMIT 30").all());
+  res.json(snap.prepare(`SELECT ${marketFields.join(",")} FROM sellz_posts WHERE status='ACTIVE' ORDER BY created_at DESC LIMIT 30`).all());
 });
 
 app.get("/api/destinations", (_req, res) => {
@@ -274,7 +301,7 @@ app.get("/api/destination/:id", (req, res) => {
   const p = placeById.get(req.params.id);
   if (!p) return res.status(404).json({ error: "not found" });
   const det = detailsDoc[p.id] || {};
-  const waypoints = box.prepare("SELECT * FROM waypoints WHERE dest_id=? ORDER BY created_at ASC").all(p.id);
+  const waypoints = box.prepare("SELECT id,dest_id,lat,lng,tip,author,sample,created_at FROM waypoints WHERE dest_id=? ORDER BY created_at ASC").all(p.id);
   res.json({
     ...placeCard(p),
     facts: det.facts || [],
@@ -283,9 +310,9 @@ app.get("/api/destination/:id", (req, res) => {
     rating: ratingOf(p.id),
     counters: countersOf(p.id),
     waypoints,
-    hearted: !!box.prepare("SELECT 1 FROM hearts WHERE kind='destination' AND ref_id=?").get(p.id),
-    checkedIn: box.prepare("SELECT COUNT(*) c FROM checkins WHERE dest_id=?").get(p.id).c > 0,
-    buddyMarked: !!box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=?").get(p.id),
+    hearted: !!box.prepare("SELECT 1 FROM hearts WHERE kind='destination' AND ref_id=? AND account_id=?").get(p.id,req.account?.id ?? null),
+    checkedIn: destinationCheckedIn(box,p.id,req.account?.id),
+    buddyMarked: !!box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=? AND account_id=?").get(p.id,req.account?.id ?? null),
   });
 });
 
@@ -293,13 +320,13 @@ app.get("/api/search", (req, res) => {
   const q = String(req.query.q || "").trim().toLowerCase();
   if (!q) return res.json({ events: [], businesses: [], destinations: [] });
   const like = `%${q}%`;
-  const events = snap.prepare("SELECT id, title, venue_name, date_start, poster_image_url FROM events WHERE status='LIVE' AND (title LIKE ? OR venue_name LIKE ?) ORDER BY date_start ASC LIMIT 12").all(like, like);
+  const events = snap.prepare(`SELECT id, title, venue_name, date_start, poster_image_url FROM events WHERE (${publicEvent}) AND (title LIKE ? OR venue_name LIKE ?) ORDER BY date_start ASC LIMIT 12`).all(like, like);
   const businesses = snap.prepare("SELECT id, name, type, neighborhood, image_url FROM businesses WHERE active=1 AND name LIKE ? ORDER BY name LIMIT 12").all(like).map(withLogo);
   const destinations = ALL_PLACES.filter((p) => p.name.toLowerCase().includes(q) || (p.region || "").toLowerCase().includes(q)).slice(0, 12).map(placeCard);
-  res.json({ events, businesses, destinations });
+  res.json({ events:[...communityEvents(box,placeById,{query:q}),...events].slice(0,12), businesses, destinations });
 });
 
-app.get("/api/mizzed", (_req, res) => {
+app.get("/api/mizzed", (req, res) => {
   const fromSnap = snap.prepare("SELECT * FROM missed_connections WHERE status='ACTIVE' ORDER BY created_at DESC").all()
     .map((r) => {
       // The snapshot table has no world/source column, so the world is
@@ -334,106 +361,92 @@ app.get("/api/mizzed", (_req, res) => {
         const hit = matchBusiness(r.spotted);
         if (hit) bizId = hit.id;
       }
-      return { ...r, dayLabel: r.day_label, createdAt: r.created_at, sample: !!r.sample, expired: !!r.expired, destId, bizId, replies: box.prepare("SELECT COUNT(*) c FROM mizzed_replies WHERE post_id=?").get(r.id).c };
+      return { id:r.id,title:r.title,body:r.body,world:r.world,spotted:r.spotted,author: req.account && req.account.id===r.account_id ? "you" : "anonymous", dayLabel: r.day_label, createdAt: r.created_at, sample: !!r.sample, expired: !!r.expired, destId, bizId, replies: box.prepare("SELECT COUNT(*) c FROM mizzed_replies WHERE post_id=?").get(r.id).c };
     });
-  res.json([...mine, ...fromSnap]);
+  res.json([...mine, ...fromSnap].sort((a,b) => Number(a.expired)-Number(b.expired) || String(b.createdAt).localeCompare(String(a.createdAt))));
 });
 
-app.get("/api/sandbox/state", (_req, res) => {
+app.get("/api/sandbox/state", (req, res) => {
   res.json({
-    hearts: box.prepare("SELECT kind, ref_id FROM hearts").all(),
-    rsvps: box.prepare("SELECT event_id FROM rsvps").all().map((r) => r.event_id),
+    hearts: box.prepare("SELECT kind, ref_id FROM hearts WHERE account_id=?").all(req.account?.id ?? null),
+    rsvps: box.prepare("SELECT event_id FROM rsvps WHERE account_id=?").all(req.account?.id ?? null).map((r) => r.event_id),
   });
 });
 
 const now = () => new Date().toISOString();
 app.post("/api/sandbox/heart", (req, res) => {
   const { kind, refId } = req.body || {};
-  if (!kind || !refId) return res.status(400).json({ error: "kind and refId required" });
-  const exists = box.prepare("SELECT 1 FROM hearts WHERE kind=? AND ref_id=?").get(kind, String(refId));
-  if (exists) box.prepare("DELETE FROM hearts WHERE kind=? AND ref_id=?").run(kind, String(refId));
-  else box.prepare("INSERT INTO hearts (kind, ref_id, created_at) VALUES (?,?,?)").run(kind, String(refId), now());
+  if (typeof kind !== "string" || kind.length>40 || !["string","number"].includes(typeof refId) || !refId || String(refId).length>120) return res.status(400).json({ error: "kind and refId required" });
+  const exists = box.prepare("SELECT 1 FROM hearts WHERE account_id=? AND kind=? AND ref_id=?").get(req.account.id, kind, String(refId));
+  if (exists) box.prepare("DELETE FROM hearts WHERE account_id=? AND kind=? AND ref_id=?").run(req.account.id, kind, String(refId));
+  else box.prepare("INSERT INTO hearts (account_id, kind, ref_id, created_at) VALUES (?,?,?,?)").run(req.account.id, kind, String(refId), now());
   res.json({ hearted: !exists });
 });
 app.post("/api/sandbox/rsvp", (req, res) => {
   const id = Number(req.body?.eventId);
-  if (!id) return res.status(400).json({ error: "eventId required" });
-  const exists = box.prepare("SELECT 1 FROM rsvps WHERE event_id=?").get(id);
-  if (exists) box.prepare("DELETE FROM rsvps WHERE event_id=?").run(id);
-  else box.prepare("INSERT INTO rsvps (event_id, created_at) VALUES (?,?)").run(id, now());
+  if (!Number.isSafeInteger(id) || id === 0) return res.status(400).json({ error: "eventId required" });
+  if (id<0 && !communityEvents(box,placeById,{id}).length) return res.status(404).json({error:"Outing unavailable."});
+  if (id>0 && !snap.prepare(`SELECT 1 FROM events e WHERE e.id=? AND (${publicEvent})`).get(id)) return res.status(404).json({error:"Event unavailable."});
+  const exists = box.prepare("SELECT 1 FROM rsvps WHERE account_id=? AND event_id=?").get(req.account.id,id);
+  if (exists) box.prepare("DELETE FROM rsvps WHERE account_id=? AND event_id=?").run(req.account.id,id);
+  else box.prepare("INSERT INTO rsvps (account_id, event_id, created_at) VALUES (?,?,?)").run(req.account.id, id, now());
   res.json({ rsvped: !exists });
 });
 app.post("/api/sandbox/checkin", (req, res) => {
   const destId = String(req.body?.destId || "");
   if (!placeById.has(destId)) return res.status(400).json({ error: "unknown destination" });
-  box.prepare("INSERT INTO checkins (dest_id, created_at) VALUES (?,?)").run(destId, now());
+  box.prepare("INSERT INTO checkins (dest_id, created_at,account_id) VALUES (?,?,?) ON CONFLICT(account_id,dest_id) DO UPDATE SET created_at=excluded.created_at").run(destId, now(),req.account.id);
   res.json({ counters: countersOf(destId) });
 });
 app.post("/api/sandbox/buddy", (req, res) => {
   const destId = String(req.body?.destId || "");
   if (!placeById.has(destId)) return res.status(400).json({ error: "unknown destination" });
-  const exists = box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=?").get(destId);
-  if (exists) box.prepare("DELETE FROM buddy_marks WHERE dest_id=?").run(destId);
-  else box.prepare("INSERT INTO buddy_marks (dest_id, created_at) VALUES (?,?)").run(destId, now());
+  const exists = box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=? AND account_id=?").get(destId,req.account.id);
+  if (exists) box.prepare("DELETE FROM buddy_marks WHERE dest_id=? AND account_id=?").run(destId,req.account.id);
+  else box.prepare("INSERT INTO buddy_marks (dest_id, created_at,account_id) VALUES (?,?,?)").run(destId, now(),req.account.id);
   res.json({ buddyMarked: !exists, counters: countersOf(destId) });
 });
 app.post("/api/sandbox/waypoint", (req, res) => {
-  const { destId, lat, lng, tip, author } = req.body || {};
-  if (!placeById.has(String(destId)) || typeof lat !== "number" || typeof lng !== "number" || !String(tip || "").trim())
+  const { destId, lat, lng, tip } = req.body || {};
+  if (!placeById.has(String(destId)) || !(Number.isFinite(lat) && Math.abs(lat)<=90 && Number.isFinite(lng) && Math.abs(lng)<=180) || typeof tip!=="string" || !tip.trim() || tip.trim().length>280)
     return res.status(400).json({ error: "destId, lat, lng, tip required" });
-  const info = box.prepare("INSERT INTO waypoints (dest_id, lat, lng, tip, author, sample, created_at) VALUES (?,?,?,?,?,0,?)")
-    .run(String(destId), lat, lng, String(tip).slice(0, 280), String(author || "you").slice(0, 24), now());
-  res.json(box.prepare("SELECT * FROM waypoints WHERE id=?").get(info.lastInsertRowid));
+  const info = box.prepare("INSERT INTO waypoints (dest_id, lat, lng, tip, author, sample, created_at,account_id) VALUES (?,?,?,?,?,0,?,?)")
+    .run(String(destId), lat, lng, tip.trim(), "anonymous", now(),req.account.id);
+  res.json(box.prepare("SELECT id,dest_id,lat,lng,tip,author,sample,created_at FROM waypoints WHERE id=?").get(info.lastInsertRowid));
 });
 app.post("/api/sandbox/rating", (req, res) => {
   const { destId, stars } = req.body || {};
-  if (!placeById.has(String(destId)) || !(stars >= 1 && stars <= 5)) return res.status(400).json({ error: "destId and stars 1-5 required" });
-  box.prepare("INSERT INTO ratings (dest_id, stars, sample, created_at) VALUES (?,?,0,?)").run(String(destId), Math.round(stars), now());
+  if (!placeById.has(String(destId)) || !(Number.isInteger(stars) && stars >= 1 && stars <= 5)) return res.status(400).json({ error: "destId and stars 1-5 required" });
+  box.prepare("INSERT INTO ratings (dest_id, stars, sample, created_at,account_id) VALUES (?,?,0,?,?) ON CONFLICT(account_id,dest_id) DO UPDATE SET stars=excluded.stars,created_at=excluded.created_at").run(String(destId), stars, now(),req.account.id);
   res.json({ rating: ratingOf(String(destId)) });
 });
 app.post("/api/sandbox/mizzed", (req, res) => {
   const { body, spotted, world } = req.body || {};
   if (!String(body || "").trim()) return res.status(400).json({ error: "body required" });
   const days = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-  const info = box.prepare("INSERT INTO mizzed_posts (title, body, world, spotted, day_label, author, sample, expired, created_at) VALUES ('',?,?,?,?,?,0,0,?)")
-    .run(String(body).slice(0, 400), String(world || "PLACEZ").slice(0, 16), String(spotted || "").slice(0, 60), days[new Date().getDay()], "you", now());
-  res.json(box.prepare("SELECT * FROM mizzed_posts WHERE id=?").get(info.lastInsertRowid));
-});
-app.post("/api/sandbox/mizzed/:id/reply", (req, res) => {
-  const postId = Number(req.params.id);
-  if (!String(req.body?.body || "").trim()) return res.status(400).json({ error: "body required" });
-  box.prepare("INSERT INTO mizzed_replies (post_id, body, created_at) VALUES (?,?,?)").run(postId, String(req.body.body).slice(0, 400), now());
-  res.json({ ok: true, replies: box.prepare("SELECT COUNT(*) c FROM mizzed_replies WHERE post_id=?").get(postId).c });
+  const info = box.prepare("INSERT INTO mizzed_posts (title, body, world, spotted, day_label, author, sample, expired, created_at,account_id) VALUES ('',?,?,?,?,?,0,0,?,?)")
+    .run(String(body).slice(0, 400), String(world || "PLACEZ").slice(0, 16), String(spotted || "").slice(0, 60), days[new Date().getDay()], "anonymous", now(),req.account.id);
+  res.json(box.prepare("SELECT id,title,body,world,spotted,day_label,created_at,sample,expired FROM mizzed_posts WHERE id=?").get(info.lastInsertRowid));
 });
 app.post("/api/sandbox/board", (req, res) => {
   const { world, kind, body } = req.body || {};
   if (!String(body || "").trim()) return res.status(400).json({ error: "body required" });
-  const info = box.prepare("INSERT INTO board_posts (world, kind, body, author, created_at) VALUES (?,?,?, 'you', ?)")
-    .run(String(world || "placez"), String(kind || "post"), String(body).slice(0, 280), now());
-  res.json(box.prepare("SELECT * FROM board_posts WHERE id=?").get(info.lastInsertRowid));
+  const info = box.prepare("INSERT INTO board_posts (world, kind, body, author, created_at,account_id) VALUES (?,?,?, 'member', ?,?)")
+    .run(String(world || "placez"), String(kind || "post"), String(body).slice(0, 280), now(),req.account.id);
+  res.json(box.prepare("SELECT id,world,kind,body,author,created_at FROM board_posts WHERE id=?").get(info.lastInsertRowid));
 });
 app.get("/api/board/:world", (req, res) => {
-  res.json(box.prepare("SELECT * FROM board_posts WHERE world=? ORDER BY created_at DESC LIMIT 40").all(req.params.world));
+  res.json(box.prepare("SELECT id,world,kind,body,CASE WHEN account_id=? THEN 'you' ELSE 'member' END AS author,created_at FROM board_posts WHERE world=? ORDER BY created_at DESC LIMIT 40").all(req.account?.id ?? null,req.params.world));
 });
 
 // ---- You system: profile, settings, and the /me rollup. All sandbox-owned;
 // the snapshot is never touched. ----
 const AVATAR_MAX = 700 * 1024; // ~700KB data URL cap
-function profileRow() {
-  let row = box.prepare("SELECT * FROM you_profile WHERE id=1").get();
-  if (!row) {
-    box.prepare("INSERT OR IGNORE INTO you_profile (id, display_name, handle, bio, pronouns, location, links, avatar, avatar_ring, avatar_choice, member_since, sample) VALUES (1,'Tucker','@tucker','','','Portland','[]',NULL,'progress',NULL,'2026',1)").run();
-    row = box.prepare("SELECT * FROM you_profile WHERE id=1").get();
-  }
-  return row;
+function profileRow(req) {
+  return req.account ? box.prepare("SELECT * FROM account_profiles WHERE id=?").get(req.account.id) : { display_name:"Guest" };
 }
-function settingsRow() {
-  let row = box.prepare("SELECT * FROM you_settings WHERE id=1").get();
-  if (!row) {
-    box.prepare("INSERT OR IGNORE INTO you_settings (id, notify_replies, notify_rides, notify_events, calm_mode, show_presence, share_location) VALUES (1,1,1,1,0,1,0)").run();
-    row = box.prepare("SELECT * FROM you_settings WHERE id=1").get();
-  }
-  return row;
+function settingsRow(req) {
+  return req.account ? box.prepare("SELECT * FROM account_settings WHERE id=?").get(req.account.id) : {};
 }
 // Production's ring registry (site-live/shared/avatarRings.ts): the only
 // valid avatarRing values, and preset avatar choices are its ids 1–22.
@@ -442,7 +455,8 @@ const AVATAR_RING_IDS = [
   "transgender", "nonbinary", "pansexual", "genderfluid", "genderqueer",
   "intersex", "asexual", "aromantic", "agender", "leather", "bear", "chain",
 ];
-function profileShape(row) {
+function profileShape(row, editing=false) {
+  const media = JSON.parse(row.photo_media || "{}");
   let links = [];
   try { const parsed = JSON.parse(row.links || "[]"); if (Array.isArray(parsed)) links = parsed; } catch { links = []; }
   return {
@@ -453,6 +467,8 @@ function profileShape(row) {
     location: row.location || "",
     links,
     avatar: row.avatar ?? null,
+    cover: media.cover ?? null,
+    ...(editing ? {avatarCrop:media.avatarCrop ?? null,coverCrop:media.coverCrop ?? null} : {}),
     // Stored value or "none" — never production's silent "progress"
     // fallback (see the migration note above).
     avatarRing: AVATAR_RING_IDS.includes(row.avatar_ring) ? row.avatar_ring : "none",
@@ -474,16 +490,16 @@ function settingsShape(row) {
   return out;
 }
 
-app.get("/api/sandbox/profile", (_req, res) => {
-  res.json(profileShape(profileRow()));
+app.get("/api/sandbox/profile", (req, res) => {
+  res.json(profileShape(profileRow(req), true));
 });
 app.put("/api/sandbox/profile", (req, res) => {
   const body = req.body || {};
-  const cur = profileRow();
+  const cur = profileRow(req);
   const str = (v, max, fallback) => (typeof v === "string" ? v.trim().slice(0, max) : fallback);
   const next = {
     display_name: str(body.displayName, 60, cur.display_name),
-    handle: str(body.handle, 40, cur.handle),
+    handle: normalizeHandle(body.handle ?? cur.handle),
     bio: str(body.bio, 280, cur.bio),
     pronouns: str(body.pronouns, 40, cur.pronouns),
     location: str(body.location, 80, cur.location),
@@ -491,8 +507,10 @@ app.put("/api/sandbox/profile", (req, res) => {
     avatar: cur.avatar,
     avatar_ring: cur.avatar_ring,
     avatar_choice: cur.avatar_choice,
-    member_since: str(body.memberSince, 20, cur.member_since),
+    member_since: cur.member_since,
   };
+  if (!validHandle(next.handle)) return res.status(400).json({error:"Use 3–32 letters, numbers or underscores in your handle."});
+  if (box.prepare("SELECT 1 FROM account_profiles WHERE handle=? AND id<>?").get(next.handle,req.account.id)) return res.status(409).json({error:"That handle is already taken."});
   if (body.avatarRing !== undefined) {
     if (typeof body.avatarRing !== "string" || !AVATAR_RING_IDS.includes(body.avatarRing))
       return res.status(400).json({ error: "avatarRing must be one of the 18 production ring ids" });
@@ -524,49 +542,59 @@ app.put("/api/sandbox/profile", (req, res) => {
       return res.status(400).json({ error: "avatar must be a data:image URL up to ~700KB, or null" });
     next.avatar = body.avatar;
   }
-  box.prepare("UPDATE you_profile SET display_name=?, handle=?, bio=?, pronouns=?, location=?, links=?, avatar=?, avatar_ring=?, avatar_choice=?, member_since=?, sample=0 WHERE id=1")
-    .run(next.display_name, next.handle, next.bio, next.pronouns, next.location, next.links, next.avatar, next.avatar_ring, next.avatar_choice, next.member_since);
-  res.json(profileShape(profileRow()));
+  const media=JSON.parse(cur.photo_media || "{}");
+  const validPhoto=value=>typeof value==="string" && value.length<=225000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
+  if(body.cover!=null && !validPhoto(body.cover)) return res.status(400).json({error:"Choose a smaller cover photo."});
+  if(body.cover!==undefined) media.cover=body.cover;
+  for(const [key,max] of [["avatarCrop",4],["coverCrop",3]]) {
+    const crop=body[key];
+    if(crop===undefined) continue;
+    if(crop===null){delete media[key];continue;}
+    if(!validPhoto(crop.source) || ![crop.offsetX,crop.offsetY,crop.scale].every(Number.isFinite) ||
+      crop.scale<1 || crop.scale>max || crop.offsetX<0 || crop.offsetX>1 || crop.offsetY<0 || crop.offsetY>1)
+      return res.status(400).json({error:"Choose a valid photo crop."});
+    media[key]={source:crop.source,scale:crop.scale,offsetX:crop.offsetX,offsetY:crop.offsetY};
+  }
+  if(!next.avatar)delete media.avatarCrop;
+  if(!media.cover)delete media.coverCrop;
+  box.prepare("UPDATE account_profiles SET display_name=?, handle=?, bio=?, pronouns=?, location=?, links=?, avatar=?, avatar_ring=?, avatar_choice=?, member_since=?, photo_media=?, sample=0 WHERE id=?")
+    .run(next.display_name, next.handle, next.bio, next.pronouns, next.location, next.links, next.avatar, next.avatar_ring, next.avatar_choice, next.member_since,JSON.stringify(media),req.account.id);
+  res.json(profileShape(profileRow(req), true));
 });
-app.get("/api/sandbox/settings", (_req, res) => {
-  res.json(settingsShape(settingsRow()));
+app.get("/api/sandbox/settings", (req, res) => {
+  res.json(settingsShape(settingsRow(req)));
 });
 app.put("/api/sandbox/settings", (req, res) => {
   const body = req.body || {};
-  const cur = settingsRow();
+  const cur = settingsRow(req);
   const vals = SETTING_KEYS.map(([js, col]) => {
     if (typeof body[js] === "boolean") return body[js] ? 1 : 0;
     if (body[js] === 0 || body[js] === 1) return body[js];
     return cur[col];
   });
-  box.prepare("UPDATE you_settings SET notify_replies=?, notify_rides=?, notify_events=?, calm_mode=?, show_presence=?, share_location=? WHERE id=1").run(...vals);
-  res.json(settingsShape(settingsRow()));
+  box.prepare("UPDATE account_settings SET notify_replies=?, notify_rides=?, notify_events=?, calm_mode=?, show_presence=?, share_location=? WHERE id=?").run(...vals,req.account.id);
+  res.json(settingsShape(settingsRow(req)));
 });
-app.get("/api/sandbox/me", (_req, res) => {
+app.get("/api/sandbox/me", (req, res) => {
   res.json({
-    profile: profileShape(profileRow()),
-    counts: {
-      hearts: box.prepare("SELECT COUNT(*) c FROM hearts").get().c,
-      rsvps: box.prepare("SELECT COUNT(*) c FROM rsvps").get().c,
-      posts: box.prepare("SELECT COUNT(*) c FROM mizzed_posts WHERE author='you'").get().c
-        + box.prepare("SELECT COUNT(*) c FROM board_posts WHERE author='you'").get().c,
-      // No passes table exists in the sandbox store, and the snapshot has no
-      // pass records attributable to this user — honestly null (renders as a
-      // dash), never a fabricated zero.
-      passes: null,
-    },
+    profile: profileShape(profileRow(req)),
+    counts: req.account ? {
+      hearts: countRows(box,"SELECT COUNT(*) c FROM hearts WHERE account_id=?",req.account.id),
+      rsvps: countRows(box,"SELECT COUNT(*) c FROM rsvps WHERE account_id=?",req.account.id),
+      posts: countRows(box,"SELECT COUNT(*) c FROM mizzed_posts WHERE account_id=?",req.account.id)
+        + countRows(box,"SELECT COUNT(*) c FROM board_posts WHERE account_id=?",req.account.id),
+      passes: countPasses(box,req.account.id,snap),
+    } : {hearts:null,rsvps:null,posts:null,passes:null},
   });
 });
 
-// ---- Owner Desk (admin). The sandbox has a single user — the owner — so
-// these endpoints are owner-only by construction. Counts come from the
-// read-only snapshot + the sandbox store. Moderation deletes sandbox rows
-// ONLY; the snapshot is never written, ever. ----
+// Owner access is enforced by the account middleware before these routes.
+// Moderation changes sandbox content only.
 const countRows = (db, sql, ...args) => db.prepare(sql).get(...args).c;
 
 function moderationQueue() {
   const mizzed = box.prepare("SELECT id, author, body, world, sample, created_at FROM mizzed_posts ORDER BY created_at DESC").all()
-    .map((r) => ({ kind: "mizzed", id: r.id, author: r.author || "anonymous", text: r.body || "", context: r.world || "", sample: !!r.sample, createdAt: r.created_at }));
+    .map((r) => ({ kind: "mizzed", id: r.id, author: "anonymous", text: r.body || "", context: r.world || "", sample: !!r.sample, createdAt: r.created_at }));
   const board = box.prepare("SELECT id, author, body, world, created_at FROM board_posts ORDER BY created_at DESC").all()
     .map((r) => ({ kind: "board", id: r.id, author: r.author || "you", text: r.body || "", context: r.world || "", sample: false, createdAt: r.created_at }));
   const waypoints = box.prepare("SELECT id, author, tip, dest_id, sample, created_at FROM waypoints ORDER BY created_at DESC").all()
@@ -575,7 +603,7 @@ function moderationQueue() {
     .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 }
 
-app.get("/api/sandbox/admin/overview", (_req, res) => {
+app.get("/api/sandbox/admin/overview", (req, res) => {
   const eventsLive = "status='LIVE' AND is_public=1 AND date_start >= datetime('now','-1 day')";
   res.json({
     events: {
@@ -597,18 +625,15 @@ app.get("/api/sandbox/admin/overview", (_req, res) => {
       mizzedPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts"),
       mizzedReplies: countRows(box, "SELECT COUNT(*) c FROM mizzed_replies"),
       boardPosts: countRows(box, "SELECT COUNT(*) c FROM board_posts"),
-      youPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts WHERE author='you'")
-        + countRows(box, "SELECT COUNT(*) c FROM board_posts WHERE author='you'"),
+      youPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts WHERE account_id=?",req.account.id)
+        + countRows(box, "SELECT COUNT(*) c FROM board_posts WHERE account_id=?",req.account.id),
     },
     you: {
-      profilePresent: !!box.prepare("SELECT 1 FROM you_profile WHERE id=1").get(),
-      profileSample: !!profileRow().sample,
-      settingsPresent: !!box.prepare("SELECT 1 FROM you_settings WHERE id=1").get(),
+      profilePresent: !!profileRow(req),
+      profileSample: !!profileRow(req).sample,
+      settingsPresent: !!settingsRow(req),
     },
-    // No user/sign-up table exists in either store, so there is nothing to
-    // count — honestly null (the desk renders a dash), never a faked zero.
-    // Sign-up measurement is Astra's build.
-    signups90Days: null,
+    signups90Days: signupCount(box),
   });
 });
 
@@ -641,7 +666,7 @@ app.get("/api/sandbox/admin/content", (_req, res) => {
       boardPosts: boardOf("placez"),
     } },
     { world: "scenez", label: "Scenez", stats: {
-      scenes: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1 AND type IN ('group','bar','venue')"),
+      scenes: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1 AND type='group'"),
       boardPosts: boardOf("scenez"),
     } },
     { world: "outzide", label: "Outzide", stats: {
@@ -675,4 +700,10 @@ if (fs.existsSync(dist)) {
   });
 }
 
+app.use("/api", (_req,res)=>res.status(404).json({error:"This service is unavailable."}));
+app.use((err,req,res,next)=>{
+  if(res.headersSent) return next(err);
+  const status=Number(err.status)||500;
+  res.status(status).json({error:status===413?"This upload is too large.":status===400?"Check the submitted fields.":"The request could not be completed."});
+});
 app.listen(PORT, "0.0.0.0", () => console.log(`new-zaylist sandbox API on http://127.0.0.1:${PORT}`));

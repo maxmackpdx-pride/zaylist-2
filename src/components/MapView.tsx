@@ -1,81 +1,99 @@
-import { useEffect, useRef } from "react";
-import maplibregl from "maplibre-gl";
+import {useEffect, useRef, useState} from "react";
+import maplibregl, {type StyleSpecification} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import "../mapz/map.css";
 
-// Real MapLibre map on OpenFreeMap tiles — the same tile source production's
-// Outzide/Mapz surface uses (tiles.openfreemap.org). The light basemap is
-// darkened with a canvas filter so markers (DOM) stay true-colored.
-// No Leaflet anywhere — per the map skill's engine rule.
+// Providers and fallback order from zaylist-maps/src/data/providers.ts (80a3886).
+const providers = [
+  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  "https://tiles.openfreemap.org/styles/dark",
+];
 export default function MapView({
-  center = [-122.6784, 45.5152],
-  zoom = 11,
-  labels = true,
-  interactive = true,
-  className,
-  onReady,
-  attribution = "bottom-right",
+  center = [-122.6784,45.5152], zoom = 11, labels = true, interactive = true,
+  className, onReady, onDispose, attribution = "bottom-right",
 }: {
-  center?: [number, number];
-  zoom?: number;
-  labels?: boolean;
-  interactive?: boolean;
-  className?: string;
-  onReady?: (map: maplibregl.Map) => void;
-  attribution?: "bottom-right" | "top-left";
+  center?: [number,number]; zoom?:number; labels?:boolean; interactive?:boolean;
+  className?:string; onReady?:(map:maplibregl.Map)=>void; onDispose?:()=>void;
+  attribution?:"top-left"|"bottom-right";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const readyRef = useRef(onReady);
-  readyRef.current = onReady;
-  const mapRef = useRef<maplibregl.Map | null>(null);
-  const loadedRef = useRef(false);
-  const labelsRef = useRef(labels);
-  labelsRef.current = labels;
-
-  const applyLabels = (map: maplibregl.Map, show: boolean) => {
-    for (const layer of map.getStyle().layers || []) {
-      if (layer.type === "symbol") {
-        map.setLayoutProperty(layer.id, "visibility", show ? "visible" : "none");
+  const ref=useRef<HTMLDivElement>(null);
+  const ready=useRef(onReady); ready.current=onReady;
+  const disposed=useRef(onDispose); disposed.current=onDispose;
+  const [attempt,retry]=useState(0);
+  const [failure,setFailure]=useState("");
+  const initial=useRef({center,zoom,interactive,attribution});
+  useEffect(()=>{
+    const container=ref.current;
+    if(!container) return;
+    const abort=new AbortController();
+    let map:maplibregl.Map;
+    let styleIndex=0;
+    let styleGeneration=0;
+    let observer:ResizeObserver;
+    let loaded=false;
+    let announced=false;
+    let stallTimer:ReturnType<typeof setTimeout>;
+    setFailure("");
+    const nextStyle=()=>{
+      if(abort.signal.aborted) return;
+      clearTimeout(stallTimer);
+      if(styleIndex>=providers.length) {
+        setFailure("Basemap unavailable. You can still use the drawer.");
+        return;
       }
-    }
-  };
-
-  useEffect(() => {
-    if (!ref.current) return;
-    const map = new maplibregl.Map({
-      container: ref.current,
-      style: "https://tiles.openfreemap.org/styles/positron",
-      center,
-      zoom,
-      interactive,
-      attributionControl: false,
-      fadeDuration: 0,
-    });
-    map.addControl(
-      new maplibregl.AttributionControl({ compact: true }),
-      attribution === "top-left" ? "top-left" : "bottom-right"
-    );
-    mapRef.current = map;
-    // Darken from the first painted frame, not only after full load —
-    // otherwise tiles flash light while the style is still loading.
-    map.getCanvas().style.filter =
-      "invert(0.92) hue-rotate(185deg) saturate(0.5) brightness(0.92) contrast(1.05)";
-    map.on("load", () => {
-      loadedRef.current = true;
-      applyLabels(map, labelsRef.current);
-      readyRef.current?.(map);
-    });
-    return () => {
-      loadedRef.current = false;
-      mapRef.current = null;
-      map.remove();
+      const url=providers[styleIndex++];
+      const revision=++styleGeneration;
+      let styleStarted=false;
+      void (async()=>{
+        try {
+          // Pass the style itself to MapLibre. Filtering symbols before the first
+          // render prevents an address/POI-label flash on the anonymous map.
+          const r=await fetch(url,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(6000)])});
+          if(!r.ok) throw Error("Basemap unavailable");
+          const style:StyleSpecification=await r.json();
+          if(style.version!==8 || !style.sources || !Array.isArray(style.layers)) throw Error("Invalid basemap");
+          if(!labels) style.layers=style.layers.filter(layer=>layer.type!=="symbol");
+          if(abort.signal.aborted || revision!==styleGeneration) return;
+          // The provider can return relative sprite or glyph URLs in a style document.
+          if(typeof style.sprite==="string") style.sprite=new URL(style.sprite,url).href;
+          if(style.glyphs && !/^https?:/.test(style.glyphs)) style.glyphs=new URL(style.glyphs,url).href.replaceAll("%7B","{").replaceAll("%7D","}");
+          styleStarted=true;
+          map.setStyle(style,{diff:false});
+          stallTimer=setTimeout(()=>{if(!loaded && !announced) nextStyle(); else if(!loaded) setFailure("Map tiles are slow to load. Locations remain available.");},15000);
+        } catch { if(!styleStarted && !abort.signal.aborted && revision===styleGeneration) nextStyle(); }
+      })();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Label visibility follows the prop (ZayDark hides every place label).
-  useEffect(() => {
-    if (mapRef.current && loadedRef.current) applyLabels(mapRef.current, labels);
-  }, [labels]);
-
-  return <div ref={ref} className={className} style={{ position: "absolute", inset: 0, background: "var(--z-black)" }} />;
+    try {
+      map=new maplibregl.Map({container,style:null,center:initial.current.center,zoom:initial.current.zoom,interactive:initial.current.interactive,attributionControl:false,fadeDuration:0});
+      map.addControl(new maplibregl.AttributionControl({compact:true}),initial.current.attribution);
+      map.on("style.load",()=>{
+        if(!announced){announced=true;ready.current?.(map);}
+        // Ported markers and the camera can be operated as soon as the style
+        // exists. Slow glyphs or imagery must never hold a drawer destination.
+      });
+      map.once("load",()=>{
+        loaded=true;
+        clearTimeout(stallTimer);
+        setFailure("");
+        if(!announced){announced=true;ready.current?.(map);}
+      });
+      map.on("error",()=>{
+        // A failed optional glyph or individual tile can coexist with a usable
+        // map. Provider recovery is driven by a bounded initial-load deadline.
+      });
+      map.on("webglcontextlost",()=>setFailure("Map graphics paused. You can still use the drawer."));
+      map.on("webglcontextrestored",()=>setFailure(""));
+      observer=new ResizeObserver(()=>map.resize());
+      observer.observe(container);
+      nextStyle();
+    } catch { setFailure("Map graphics unavailable. You can still use the drawer."); }
+    return ()=>{
+      abort.abort(); clearTimeout(stallTimer); observer?.disconnect();
+      disposed.current?.(); map?.remove();
+    };
+  },[attempt,labels]);
+  return <>
+    <div ref={ref} className={className} style={{position:"absolute",inset:0,background:"var(--z-black)"}}/>
+    {failure && <div className="map-status" role="status"><span>{failure}</span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}
+  </>;
 }

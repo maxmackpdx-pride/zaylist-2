@@ -1,12 +1,15 @@
+import { useOverlayFocus } from "./shell/useOverlayFocus";
+import SectionMark from "./components/SectionMark";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import MapView from "./components/MapView";
-import { api, type DestinationCard } from "./api";
+import WorldMap from "./components/WorldMap";
+import AccountDialog from "./you/AccountDialog";
+import { useInbox } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
 import Dock, { type WorldDef } from "./shell/Dock";
-import { YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
+import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
 import Search from "./shell/Search";
@@ -44,6 +47,8 @@ type Overlay = "flyerwall" | "search" | "about" | null;
 type DrawerTab = "world" | "notifications" | "you";
 
 export default function App() {
+  const phoneRef = useRef<HTMLDivElement>(null);
+  useOverlayFocus(phoneRef);
   const { toastMsg } = useStore();
   const [screen, setScreen] = useState<"home" | WorldKey>("home");
   const [hub, setHub] = useState<HubName | null>(null);
@@ -68,65 +73,11 @@ export default function App() {
   const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
   const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
   const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
+  const [pendingAfterzId, setPendingAfterzId] = useState<string | null>(null);
+  const [pendingPassId,setPendingPassId] = useState<string | null>(null);
+  const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
   const [pendingGigId, setPendingGigId] = useState<number | null>(null);
   const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
-  const zdMarkers = useRef<maplibregl.Marker[]>([]);
-  const bgDestMarkers = useRef<maplibregl.Marker[]>([]);
-  const featuredDestCache = useRef<DestinationCard[] | null>(null);
-
-  // ZayDark backdrop: anonymous-presence dots only (simulated — the panel
-  // says so). Fixed offsets around Portland so the pattern is stable.
-  useEffect(() => {
-    for (const m of zdMarkers.current) m.remove();
-    zdMarkers.current = [];
-    if (!bgMap || screen !== "zaydark") return;
-    const OFF: Array<[number, number]> = [
-      [0.004, 0.012], [-0.011, 0.016], [0.017, 0.006], [-0.02, 0.002],
-      [0.009, 0.02], [-0.005, 0.008], [0.024, 0.014], [-0.016, 0.021],
-      [0.001, 0.004], [0.013, 0.017], [-0.008, 0.013], [0.02, 0.009],
-    ];
-    for (const [dlng, dlat] of OFF) {
-      const el = document.createElement("div");
-      el.className = "zd-dot";
-      const marker = new maplibregl.Marker({ element: el })
-        .setLngLat([-122.6784 + dlng, 45.5152 + dlat])
-        .addTo(bgMap);
-      zdMarkers.current.push(marker);
-    }
-  }, [bgMap, screen]);
-
-  // Outzide backdrop: small orange dots for the FEATURED destinations on the
-  // map behind the drawer. Destination list is fetched once and cached.
-  useEffect(() => {
-    for (const m of bgDestMarkers.current) m.remove();
-    bgDestMarkers.current = [];
-    if (!bgMap || screen !== "outzide") return;
-    let cancelled = false;
-    const plot = (featured: DestinationCard[]) => {
-      if (cancelled) return;
-      for (const d of featured) {
-        if (typeof d.lat !== "number" || typeof d.lng !== "number") continue;
-        const el = document.createElement("div");
-        el.className = "bg-dest-dot";
-        const marker = new maplibregl.Marker({ element: el })
-          .setLngLat([d.lng, d.lat])
-          .addTo(bgMap);
-        bgDestMarkers.current.push(marker);
-      }
-    };
-    if (featuredDestCache.current) plot(featuredDestCache.current);
-    else
-      api.destinations()
-        .then((data) => {
-          featuredDestCache.current = data.featured;
-          plot(data.featured);
-        })
-        .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [bgMap, screen]);
-
   // Key-lens feed: the dock's glass refracts the ACTUAL map. Capture the
   // MapLibre canvas (inside its own render event, the documented
   // snapshot window) with the canvas's display filter baked in, whenever
@@ -136,6 +87,7 @@ export default function App() {
   const [lensImage, setLensImage] = useState<HTMLImageElement | null>(null);
   const lensCapPending = useRef(false);
   useEffect(() => {
+    setLensImage(null);
     if (!bgMap || screen === "home") return;
     let alive = true;
     let objectUrl: string | null = null;
@@ -180,10 +132,13 @@ export default function App() {
     capture();
     return () => {
       alive = false;
+      lensCapPending.current = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       bgMap.off("moveend", capture);
     };
   }, [bgMap, screen]);
 
+  const inbox = useInbox();
   const [notifRead, setNotifRead] = useState(false);
 
   const nav: Nav = useMemo(
@@ -271,6 +226,21 @@ export default function App() {
     []
   );
 
+  useEffect(()=>{
+    const openLink=()=>{
+      const url = new URL(window.location.href);
+      if (/^#invite=[A-Za-z0-9_-]{43}$/.test(url.hash)) { nav.openHub("hub"); return; }
+      const params=url.searchParams;
+      const eventId=Number(params.get("event"));
+      if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
+      else if(params.get("open")==="events") nav.openFlyerWall();
+      else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
+    };
+    openLink();
+    window.addEventListener("hashchange", openLink);
+    return () => window.removeEventListener("hashchange", openLink);
+  },[nav]);
+
   const clearPendingDest = useMemo(() => () => setPendingDest(null), []);
   const clearPendingBiz = useMemo(() => () => setPendingBizId(null), []);
   const clearPendingEvent = useMemo(() => () => setPendingEventId(null), []);
@@ -293,7 +263,18 @@ export default function App() {
     } else if (t.kind === "house") {
       setPendingHouzId(Number(t.refId));
       nav.goWorld("houz");
-    } else {
+    } else if (t.kind === "pass") {
+      nav.openHub("hub");
+      setPendingPassId(String(t.refId));
+    } else if (t.kind === "afterz") {
+      nav.goWorld("afterz");
+      setPendingAfterzId(String(t.refId));
+    } else if (t.kind === "zaydark") {
+      nav.goWorld("zaydark");
+    } else if (t.kind === "giftz" || t.kind === "sellz") {
+      setPendingMarket({family:t.kind,id:t.refId});
+      nav.openHub("glitz");
+    } else if (t.kind === "gig") {
       setPendingGigId(Number(t.refId));
       nav.goWorld("placez");
     }
@@ -303,7 +284,7 @@ export default function App() {
   // loads: the seeded Mizzed post at Rooster Rock, Ridez's standing
   // incoming offer, the Sunnyside housing listing, and the Zaylist gig
   // posting in Services & Shops.
-  const notifications: NotifRow[] = [
+  const notifications: NotifRow[] = import.meta.env.VITE_PREVIEW ? [
     {
       id: "mizzed-reply",
       title: "Mizzed reply",
@@ -332,7 +313,9 @@ export default function App() {
       target: { kind: "gig", refId: 5 },
       onTap: () => openNotifTarget({ kind: "gig", refId: 5 }),
     },
-  ];
+  ] : inbox.rows.map(n => ({id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
+    target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId})}));
+  const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
 
   const overlayOpen = hub !== null || overlay !== null || youPage !== null;
   const activeWorld = screen === "home" ? null : WORLDS.find((w) => w.key === screen) ?? null;
@@ -373,14 +356,25 @@ export default function App() {
     setDetentState("rest");
   };
 
+  useEffect(()=>{
+    function escape(event:KeyboardEvent){
+      if(event.key!=="Escape"||event.defaultPrevented||document.querySelector("dialog[open]"))return;
+      if(youPage) nav.closeYou();
+      else if(overlay) setOverlay(null);
+      else if(hub) nav.closeHub();
+    }
+    document.addEventListener("keydown",escape);
+    return ()=>document.removeEventListener("keydown",escape);
+  },[nav,youPage,overlay,hub]);
   const youMenu = <YouMenu nav={nav} />;
 
   return (
-    <div className="phone">
+    <InboxStatus.Provider value={inbox.state}><div ref={phoneRef} className="phone">
       {/* Map behind everything on world screens; home hides it behind the globe. */}
       {screen !== "home" && (
-        <div className="map-wrap" aria-hidden="true">
-          <MapView labels={screen !== "zaydark"} onReady={setBgMap} attribution="top-left" />
+        <div className="map-wrap">
+          <WorldMap key={screen === "zaydark" ? "private" : "public"} world={screen} nav={nav} onReady={setBgMap}
+            onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
         </div>
       )}
       {screen !== "home" && <div className="map-top-scrim" aria-hidden="true" />}
@@ -422,7 +416,7 @@ export default function App() {
           onDetent={(d) => setDetentState(d)}
           tab={drawerTab}
           onTab={screen === "home" ? homeTab : pickTab}
-          badge={notifRead ? 0 : notifications.length}
+          badge={badge}
           onInbox={() => (screen === "home" ? homeTab("notifications") : worldInbox())}
           notifications={notifications}
           onYou={openYouView}
@@ -446,7 +440,7 @@ export default function App() {
                 />
               </div>
               <div style={{ display: screen === "afterz" ? "block" : "none" }}>
-                <Afterz nav={nav} active={screen === "afterz"} />
+                <Afterz nav={nav} active={screen === "afterz"} pendingRoomId={pendingAfterzId} clearPendingRoom={()=>setPendingAfterzId(null)} />
               </div>
               <div style={{ display: screen === "outzide" ? "block" : "none" }}>
                 <Outzide
@@ -483,8 +477,10 @@ export default function App() {
       {hub && hub !== "mizzed" && (
         <HubOverlay
           hub={hub}
+          pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
+          pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}
           nav={nav}
-          badge={notifRead ? 0 : notifications.length}
+          badge={badge}
           notifications={notifications}
           onInboxSeen={() => setNotifRead(true)}
         />
@@ -496,7 +492,7 @@ export default function App() {
             className="overlay-header"
             style={{ "--overlay-accent": HUB_ACCENTS.mizzed } as CSSProperties}
           >
-            <span className="overlay-title display">Mizzed</span>
+            <span className="overlay-title display"><SectionMark name="mizzed" label="Mizzed" /></span>
             <button type="button" className="overlay-close" onClick={nav.closeHub} aria-label="Close Mizzed">
               ✕
             </button>
@@ -513,7 +509,7 @@ export default function App() {
             className="overlay-header"
             style={{ "--overlay-accent": "var(--ink)" } as CSSProperties}
           >
-            <span className="overlay-title display">Flyer Wall</span>
+            <span className="overlay-title display"><SectionMark name="flyerwall" label="Flyer Wall" /></span>
             <button type="button" className="overlay-close" onClick={nav.closeFlyerWall} aria-label="Close Flyer Wall">
               ✕
             </button>
@@ -532,11 +528,12 @@ export default function App() {
         <YouOverlay page={youPage} onClose={nav.closeYou} onNavigate={nav.openYou} nav={nav} />
       )}
 
+      <AccountDialog />
       {toastMsg && (
         <div className="shell-toast" role="status">
           {toastMsg}
         </div>
       )}
-    </div>
+    </div></InboxStatus.Provider>
   );
 }

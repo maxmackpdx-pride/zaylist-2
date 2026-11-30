@@ -1,0 +1,97 @@
+import { publicEvent } from "./snapshot.js";
+
+// Only the receiving account can read a notice. Object routes recheck access.
+export function addNotice(db, accountId, kind, refId, title, sub = "") {
+  db.prepare("INSERT INTO inbox_notices (account_id, kind, ref_id, title, sub) VALUES (?,?,?,?,?)")
+    .run(accountId, kind, String(refId), title, sub);
+}
+
+export function mountInbox(app, db, snapshot) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS inbox_notices (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL,
+      kind TEXT NOT NULL, ref_id TEXT NOT NULL, title TEXT NOT NULL, sub TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS inbox_recipient ON inbox_notices(account_id,id DESC);
+    CREATE TABLE IF NOT EXISTS direct_threads (id INTEGER PRIMARY KEY, first_member INTEGER NOT NULL,
+      second_member INTEGER NOT NULL, UNIQUE(first_member,second_member), CHECK(first_member < second_member));
+    CREATE TABLE IF NOT EXISTS direct_messages (id INTEGER PRIMARY KEY, thread_id INTEGER NOT NULL,
+      sender INTEGER NOT NULL, body TEXT NOT NULL, sent_at TEXT NOT NULL, request_id TEXT NOT NULL, UNIQUE(sender,request_id));
+    CREATE INDEX IF NOT EXISTS direct_thread_messages ON direct_messages(thread_id,id DESC);
+  `);
+  app.use("/api/inbox", (req,res,next) => {
+    res.set("Cache-Control","no-store");
+    if (!req.account) return res.status(401).json({error:"Sign in to open your inbox."});
+    next();
+  });
+  const visibleEvent = snapshot?.prepare(`SELECT 1 FROM events WHERE id=? AND ${publicEvent}`);
+  const visibleNotices = "account_id=@account AND (kind<>'pass' OR @passIds IS NULL OR ref_id IN (SELECT value FROM json_each(@passIds)))";
+  const latestNotices = db.prepare(`SELECT id,kind,ref_id AS refId,title,sub,seen FROM inbox_notices WHERE ${visibleNotices} ORDER BY id DESC LIMIT 100`);
+  const unreadNotices = db.prepare(`SELECT count(*) AS n FROM inbox_notices WHERE seen=0 AND ${visibleNotices}`);
+  app.get("/api/inbox", (req,res) => {
+    const account = req.account.id;
+    // The catalogue and member activity use separate databases. Check each held
+    // pass against the current public catalogue before returning its notification.
+    const spots = visibleEvent ? db.prepare("SELECT id,event FROM pass_spots WHERE member=?").all(account) : null;
+    const passIds = spots && JSON.stringify(spots.filter(spot => visibleEvent.get(spot.event)).map(spot => String(spot.id)));
+    const params = {account, passIds};
+    res.json({rows:latestNotices.all(params), unread:unreadNotices.get(params).n});
+  });
+  app.post("/api/inbox/seen", (req,res) => {
+    const through=Number(req.body.through);
+    if (!Number.isSafeInteger(through) || through < 1) return res.status(400).json({error:"Choose a notification."});
+    db.prepare("UPDATE inbox_notices SET seen=1 WHERE account_id=? AND id<=?").run(req.account.id,through);
+    res.json({ok:true});
+  });
+  function threadFor(id, user) {
+    return db.prepare(`SELECT t.id, p.display_name AS name, p.handle FROM direct_threads t
+      JOIN account_profiles p ON p.id=CASE WHEN t.first_member=? THEN t.second_member ELSE t.first_member END
+      WHERE t.id=? AND (t.first_member=? OR t.second_member=?)`).get(user,id,user,user);
+  }
+  app.get("/api/inbox/threads", (req,res) => {
+    const user=req.account.id;
+    const rows=db.prepare(`SELECT t.id, p.handle, p.display_name AS name,
+      (SELECT sent_at FROM direct_messages WHERE thread_id=t.id ORDER BY id DESC LIMIT 1) AS latest
+      FROM direct_threads t JOIN account_profiles p ON p.id=CASE WHEN t.first_member=? THEN t.second_member ELSE t.first_member END
+      WHERE t.first_member=? OR t.second_member=? ORDER BY latest DESC`).all(user,user,user);
+    res.json(rows);
+  });
+  app.get("/api/inbox/threads/:id", (req,res) => {
+    const user=req.account.id, thread=threadFor(req.params.id,user);
+    if (!thread) return res.status(404).json({error:"Conversation unavailable."});
+    const upper=Number(req.query.before) || Number.MAX_SAFE_INTEGER;
+    const page=db.prepare("SELECT id, sender=? AS mine, body, sent_at AS sentAt FROM direct_messages WHERE thread_id=? AND id<? ORDER BY id DESC LIMIT 101")
+      .all(user,thread.id,upper);
+    res.json({thread, older:page.length>100, messages:page.slice(0,100).reverse()});
+  });
+  app.post("/api/inbox/messages", (req,res) => {
+    const user=req.account.id, body=typeof req.body.body==="string"?req.body.body.trim():"";
+    const key=req.body.requestId;
+    if (!body || body.length>2000 || typeof key!=="string" || !/^[a-z0-9-]{16,64}$/i.test(key))
+      return res.status(400).json({error:"Write a message of up to 2,000 characters."});
+    const result=db.transaction(() => {
+      let thread, recipient, members;
+      if (req.body.threadId!=null) {
+        thread=threadFor(req.body.threadId,user);
+        if (!thread) return null;
+        recipient=db.prepare("SELECT CASE WHEN first_member=? THEN second_member ELSE first_member END AS id FROM direct_threads WHERE id=?").get(user,thread.id).id;
+      } else {
+        const handle=String(req.body.handle || "").trim().replace(/^@/,"");
+        recipient=db.prepare("SELECT id FROM account_profiles WHERE handle=? COLLATE NOCASE").get(handle)?.id;
+        if (!recipient || recipient===user) return null;
+        members=[Math.min(user,recipient),Math.max(user,recipient)];
+        thread=db.prepare("SELECT id FROM direct_threads WHERE first_member=? AND second_member=?").get(...members);
+      }
+      const before=db.prepare("SELECT thread_id,body FROM direct_messages WHERE sender=? AND request_id=?").get(user,key);
+      if (before) return before.thread_id===thread?.id && before.body===body?{threadId:before.thread_id}:{conflict:true};
+      if (!thread) {
+        const row = db.prepare("INSERT INTO direct_threads(first_member,second_member) VALUES (?,?)").run(...members);
+        thread = {id:Number(row.lastInsertRowid)};
+      }
+      db.prepare("INSERT INTO direct_messages(thread_id,sender,body,sent_at,request_id) VALUES (?,?,?,?,?)").run(thread.id,user,body,new Date().toISOString(),key);
+      addNotice(db,recipient,"message",thread.id,"Direct message","Open conversation");
+      return {threadId:thread.id};
+    }).immediate();
+    if (!result) return res.status(404).json({error:"Conversation unavailable. Check the member’s handle."});
+    if (result.conflict) return res.status(409).json({error:"Message changed. Try sending again."});
+    res.json(result);
+  });
+}

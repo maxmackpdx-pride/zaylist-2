@@ -1,3 +1,6 @@
+import { EventArtwork } from "../components/EventArtwork";
+import EventCalendar from "../components/EventCalendar";
+import { eventDate } from "../shared/pacific";
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, type EventRow } from "../api";
 import { useStore } from "../store";
@@ -50,19 +53,15 @@ export default function SchedulePage({ nav }: { nav?: Nav }) {
 
   const now = Date.now();
   const sorted = [...events].sort((a, b) => a.date_start.localeCompare(b.date_start));
-  const upcoming = sorted.filter((e) => new Date(e.date_end || e.date_start).getTime() >= now);
+  const upcoming = sorted.filter((e) => eventDate(e.date_end || e.date_start).getTime() >= now);
   const past = sorted
-    .filter((e) => new Date(e.date_end || e.date_start).getTime() < now)
+    .filter((e) => eventDate(e.date_end || e.date_start).getTime() < now)
     .reverse();
   const unresolved = rsvps.size - events.length;
 
   const Row = ({ e }: { e: EventRow }) => (
-    <div className="you-row">
-      {e.poster_image_url ? (
-        <img src={e.poster_image_url} alt="" className="you-row-thumb" loading="lazy" />
-      ) : (
-        <span className="you-row-thumb you-row-thumb-blank" aria-hidden="true" />
-      )}
+    <div className="schedule-item"><div className="you-row">
+      <EventArtwork event={e} small className="you-row-thumb" />
       <button
         type="button"
         className="you-row-main"
@@ -85,12 +84,11 @@ export default function SchedulePage({ nav }: { nav?: Nav }) {
         title="Can't go anymore"
         onClick={() => {
           void toggleRsvp(e.id);
-          toast("Removed from your schedule");
         }}
       >
         ✕
       </button>
-    </div>
+    </div><EventCalendar event={e} /></div>
   );
 
   return (

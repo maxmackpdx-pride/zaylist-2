@@ -2,6 +2,8 @@
 
 You are working for Tucker Max Casey, sole developer and owner of zaylist.com. Every AI is his tool, not his teammate. His words as written are the spec — never strengthen, widen, or soften them. Design authority stays with Tucker, the Foundation Library, and the approved Second Take design; you build plumbing and systems under those authorities and do not redesign on your own initiative.
 
+> Muse is still landing design-side changes in the same repo — re-pull main and re-read docs/design-record.md before each workstream. CONTRACT.md is the surface truth; if it changed, the change wins.
+
 ## What the new build is
 
 The new Zaylist — the real app, built from the approved Second Take design — lives in its own repo:

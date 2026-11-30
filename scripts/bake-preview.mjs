@@ -1,9 +1,4 @@
-// Bake the sandbox server's API responses into static JSON for the
-// GitHub Pages PREVIEW export. Hits the locally running server so the baked
-// data is exactly what the app already consumes — same shapes, same state.
-// Output: preview-data/*.json (copied into preview-dist/data by
-// scripts/build-preview.mjs). The server is never written to; these are
-// all GETs against its read endpoints plus the sandbox state seed.
+// Refresh only read-only catalogue records. Member records never enter this export.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,40 +21,21 @@ const write = (name, data) => {
 };
 
 const health = await get("/api/health");
-if (!health.ok) throw new Error("server health check failed");
+if (!health.ok || !health.sandbox) throw new Error("Expected the 2.0 sandbox catalogue.");
 
-write("events.json", await get("/api/events?limit=200"));
-write("businesses.json", await get("/api/businesses"));
-write("gigs.json", await get("/api/gigs"));
-write("housing.json", await get("/api/housing"));
-write("sellz.json", await get("/api/sellz"));
+const snapshotRows = async (url) => (await get(url)).filter(row => Number.isSafeInteger(row.id) && row.id > 0);
+// The sandbox endpoints select published catalogue records. Carry their visibility
+// fields into the seed so a fresh read-only database can apply the same filters.
+const [events, businesses, gigs, housing, sellz] = await Promise.all([
+  snapshotRows("/api/events?limit=200"), snapshotRows("/api/businesses"),
+  snapshotRows("/api/gigs"), snapshotRows("/api/housing"), snapshotRows("/api/sellz"),
+]);
+write("events.json", events.map(row => ({...row, status:"LIVE", is_private:0})));
+write("businesses.json", businesses.map(row => ({...row, active:1})));
+write("gigs.json", gigs);
+write("housing.json", housing.map(row => ({...row, status:"ACTIVE", hidden:0, gone:0})));
+write("sellz.json", sellz.map(row => ({...row, status:"ACTIVE"})));
 
-const destinations = await get("/api/destinations");
-write("destinations.json", destinations);
-
-// Per-destination detail (facts, conditions, rating, counters, waypoints,
-// hearted/checkedIn/buddyMarked as of bake time) for every directory entry.
-const details = {};
-for (const card of destinations.directory) {
-  details[card.id] = await get(`/api/destination/${encodeURIComponent(card.id)}`);
-}
-write("destination-details.json", details);
-
-write("mizzed.json", await get("/api/mizzed"));
-
-const board = {};
-for (const world of ["placez", "scenez", "outzide", "afterz", "ridez", "houz", "zaydark"]) {
-  board[world] = await get(`/api/board/${world}`);
-}
-write("board.json", board);
-
-// Seed for the preview localStorage store: the sandbox state at bake time.
-write("state.json", await get("/api/sandbox/state"));
-
-// You system seeds: profile, settings, and the /me rollup, so the static
-// preview's You surfaces start from the same data as the live sandbox.
-write("profile.json", await get("/api/sandbox/profile"));
-write("settings.json", await get("/api/sandbox/settings"));
-write("me.json", await get("/api/sandbox/me"));
-
-console.log(`bake complete -> ${outDir}`);
+// Personal state, community activity and profiles never enter a public export.
+// Destination sample fixtures are maintained separately from the running store.
+console.log(`Public catalogue updated in ${outDir}`);

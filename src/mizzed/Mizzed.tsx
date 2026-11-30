@@ -1,6 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, type MizzedPost } from "../api";
 import { useStore, type Nav } from "../store";
+import MizzedReplies from "../community/MizzedReplies";
+import { ReportButton } from "../community/Controls";
 import BoardPushPin from "./BoardPushPin";
 import "./push-pins.css";
 import "./distortion.css";
@@ -21,7 +23,7 @@ export function dayColor(label?: string | null): string {
 // of truth; kept local so this file compiles against either shape).
 type PostLinks = { bizId?: number | null; destId?: string | null };
 
-const WORLDS = ["PLACEZ", "OUTZIDE", "SCENEZ", "ZAYDARK"] as const;
+const WORLDS = ["PLACEZ", "AFTERZ", "OUTZIDE", "RIDEZ", "HOUZ", "SCENEZ", "ZAYDARK"] as const;
 
 export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   nav: Nav;
@@ -38,11 +40,15 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   const [spotted, setSpotted] = useState("");
   const [world, setWorld] = useState<string>("PLACEZ");
   const [openId, setOpenId] = useState<number | string | null>(null);
-  const [replyBody, setReplyBody] = useState("");
+  const [boardError, setBoardError] = useState(false);
+  const [saving,setSaving] = useState(false);
   const [replyCounts, setReplyCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    api.mizzed().then((p) => { setPosts(p); setLoaded(true); }).catch(() => setLoaded(true));
+    let active=true;
+    const reload=()=>api.mizzed().then(p=>{if(active){setPosts(p);setLoaded(true);setBoardError(false);}}).catch(()=>{if(active)setBoardError(true);});
+    void reload(); window.addEventListener("community-moderated",reload);
+    return ()=>{active=false;window.removeEventListener("community-moderated",reload);};
   }, []);
 
   // Pending deep link: once the board is loaded, open the target post's
@@ -52,7 +58,7 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
     const found = posts.find((p) => String(p.id) === String(pendingPostId));
     if (found) {
       setOpenId(found.id);
-      setReplyBody("");
+
     }
     clearPendingPost?.();
   }, [pendingPostId, loaded, posts, clearPendingPost]);
@@ -71,41 +77,27 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
     else if (up === "OUTZIDE" || up === "OUTSIDE") nav.goWorld("outzide");
     else if (up === "SCENEZ") nav.openHub("scenez");
     else if (up === "ZAYDARK") nav.goWorld("zaydark");
+    else if (["AFTERZ","RIDEZ","HOUZ"].includes(up)) nav.goWorld(up.toLowerCase() as "afterz"|"ridez"|"houz");
     else nav.goWorld("placez");
   };
 
   const submit = async () => {
-    if (!body.trim()) return;
+    if (!body.trim() || saving) return;
+    setSaving(true);
     try {
       const created: any = await api.postMizzed(body.trim(), spotted.trim() || "SOMEWHERE IN PORTLAND", world);
       if (created?.id == null) throw new Error("post not saved");
-      const post: MizzedPost = {
-        id: created.id, bizId: null,
-        title: "", body: body.trim(), world,
-        spotted: (spotted.trim() || "SOMEWHERE IN PORTLAND").toUpperCase(),
-        dayLabel: created?.day_label || created?.dayLabel || "TODAY",
-        sample: false, expired: false,
-        createdAt: created?.created_at || new Date().toISOString(), replies: 0,
-      };
-      setPosts((prev) => [post, ...prev]);
       setBody(""); setSpotted(""); setComposing(false);
+      const pinned:MizzedPost={id:created.id,title:created.title||"",body:created.body,world:created.world,spotted:created.spotted,
+        dayLabel:created.day_label||created.dayLabel,sample:false,expired:false,createdAt:created.created_at||created.createdAt,replies:0,
+        destId:created.destId??null,bizId:created.bizId??null};
+      setPosts(prev=>[pinned,...prev.filter(p=>p.id!==pinned.id)]);
+      api.mizzed().then(rows=>setPosts(rows)).catch(()=>toast("Post saved. Reopen the board to refresh its place link."));
     } catch {
       // No fabricated local posts: the post exists in no store, so show the
       // failure and leave the composer open with the text intact for a retry.
-      toast("Couldn't pin that post — check your connection and try again.");
-    }
-  };
-
-  const sendReply = async () => {
-    if (!openPost || !replyBody.trim()) return;
-    const key = String(openPost.id);
-    try {
-      const r: any = await api.replyMizzed(openPost.id, replyBody.trim());
-      setReplyCounts((prev) => ({ ...prev, [key]: typeof r?.replies === "number" ? r.replies : (prev[key] ?? openPost.replies) + 1 }));
-    } catch {
-      setReplyCounts((prev) => ({ ...prev, [key]: (prev[key] ?? openPost.replies) + 1 }));
-    }
-    setReplyBody("");
+      toast("Couldn't pin that post. Check your connection and try again.");
+    } finally { setSaving(false); }
   };
 
   return (
@@ -140,7 +132,7 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
             </select>
           </label>
           <button className="btn-word" style={{ "--btn-edge": "var(--magenta)" } as CSSProperties}
-            onClick={submit} disabled={!body.trim()}>
+            onClick={submit} disabled={!body.trim() || saving}>
             Pin it to the board
           </button>
         </div>
@@ -153,7 +145,8 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
         </p>
       )}
 
-      {!loaded && <p className="mz-empty">Loading the board…</p>}
+      {boardError && <p role="alert">The board could not be loaded. Reopen Mizzed to try again.</p>}
+      {!loaded && !boardError && <p className="mz-empty">Loading the board…</p>}
       {loaded && posts.length === 0 && <p className="mz-empty">No posts yet. Yours could be the first.</p>}
 
       <div className="mz-board">
@@ -164,29 +157,27 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
             style={{ "--c": dayColor(p.dayLabel), transform: `rotate(${((i % 5) - 2) * 0.9}deg)` } as CSSProperties}
           >
             <BoardPushPin postKey={`mz-${p.id}`} />
-            <button className="mz-post" onClick={() => { setOpenId(p.id); setReplyBody(""); }}>
-              <span className="mz-post-body">{p.body}</span>
-              <span
-                className="mz-stamp"
-                role="button"
-                tabIndex={0}
-                onClick={(e) => { e.stopPropagation(); stampTap(p); }}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); stampTap(p); } }}
-              >
-                {p.spotted} · {p.world}
-              </span>
+            <article className="mz-post">
+              <button className="mz-open-post" onClick={() => setOpenId(p.id)}>{p.body}</button>
+              <button className="mz-stamp" onClick={() => stampTap(p)}>{p.spotted} · {p.world}</button>
               <span className="mz-post-foot">
                 <span className="chip mz-day-chip" style={{ "--chip-edge": dayColor(p.dayLabel) } as CSSProperties}>{p.dayLabel}</span>
-                <span className="mz-replies">{replyCounts[String(p.id)] ?? p.replies} replies</span>
+                <span className="mz-replies">{replyCounts[String(p.id)] ?? p.replies} {(replyCounts[String(p.id)] ?? p.replies)===1?"reply":"replies"}</span>
                 {p.expired && <span className="mz-expired-tag">Expired</span>}
               </span>
-            </button>
+            </article>
           </div>
         ))}
       </div>
 
       {openPost && (
-        <div className="mz-flip" role="dialog" aria-label="Mizzed post" onClick={() => setOpenId(null)}>
+        <div className="mz-flip" role="dialog" aria-label="Mizzed post" onClick={() => setOpenId(null)}
+          onKeyDown={event => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            event.stopPropagation();
+            setOpenId(null);
+          }}>
           <div className="mz-flip-paper" onClick={(e) => e.stopPropagation()}>
             <span
               className="mz-flip-pin"
@@ -200,16 +191,10 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
               {openPost.spotted} · {openPost.world}
             </button>
             <p className="mz-flip-when mono">WHEN: {openPost.dayLabel}</p>
-            <p className="mz-flip-replies">{replyCounts[String(openPost.id)] ?? openPost.replies} replies so far</p>
-            <div className="mz-reply-box">
-              <textarea value={replyBody} onChange={(e) => setReplyBody(e.target.value)} rows={3} maxLength={400}
-                placeholder="Write back — anonymously." aria-label="Your reply" />
-              <button className="btn-word" style={{ "--btn-edge": "var(--magenta)" } as CSSProperties}
-                onClick={sendReply} disabled={!replyBody.trim()}>
-                Reply
-              </button>
-            </div>
-            <p className="mz-promise">They never see your name until you both say yes.</p>
+            <p className="mz-flip-replies">{replyCounts[String(openPost.id)] ?? openPost.replies} {(replyCounts[String(openPost.id)] ?? openPost.replies)===1?"reply":"replies"} so far</p>
+            <MizzedReplies key={openPost.id} post={openPost} onCount={n=>setReplyCounts(prev=>({...prev,[String(openPost.id)]:n}))}/>
+            <ReportButton key={"report-"+openPost.id} kind="mizzed" id={Number(openPost.id)}/>
+            <button className="community-minor" onClick={()=>setOpenId(null)}>Close post</button>
           </div>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { eventDate } from "../shared/pacific";
 import { useEffect, useState } from "react";
 import { getMe, type YouCounts, type YouMe, type YouProfile } from "./youApi";
 import UserAvatar from "../components/UserAvatar";
@@ -6,7 +7,7 @@ import type { YouPage } from "./YouOverlay";
 export const TZ = "America/Los_Angeles";
 
 export function fmtDayTime(iso: string): string {
-  const d = new Date(iso);
+  const d = eventDate(iso);
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: TZ, weekday: "short", month: "short", day: "numeric",
@@ -17,7 +18,7 @@ export function fmtDayTime(iso: string): string {
 export function fmtDay(iso: string): string {
   // A bare year (e.g. memberSince "2026") stays a year — never a fake date.
   if (/^\d{4}$/.test(iso.trim())) return iso.trim();
-  const d = new Date(iso);
+  const d = eventDate(iso);
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: TZ, month: "short", day: "numeric", year: "numeric",
@@ -27,6 +28,11 @@ export function fmtDay(iso: string): string {
 export function useMe(): { me: YouMe | null; refresh: () => void } {
   const [me, setMe] = useState<YouMe | null>(null);
   const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const changed = () => setTick(t => t+1);
+    window.addEventListener("you-profile-changed",changed);
+    return () => window.removeEventListener("you-profile-changed",changed);
+  },[]);
   useEffect(() => {
     let live = true;
     getMe()
@@ -53,11 +59,7 @@ export function AvatarFace({
   size?: number;
   ring?: boolean;
 }) {
-  const photoUrl =
-    profile?.avatar ??
-    (profile == null || profile.avatarChoice == null
-      ? `${import.meta.env.BASE_URL}you/avatar.jpg`
-      : null);
+  const photoUrl = profile?.avatar ?? null;
   return (
     <UserAvatar
       photoUrl={photoUrl}

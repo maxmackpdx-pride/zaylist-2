@@ -8,14 +8,8 @@ import { VINE_ANCHORS, hitVines } from "./ponies-globe-vines";
 import { createVineRenderer } from "./ponies-globe-vine-renderer";
 import hologramData from "./portland-globe-holograms.json";
 
-// Base for the three /home-globe/ texture URLs. Sandbox builds use
-// BASE_URL exactly as before (identical URLs at the root; correct under
-// the preview subpath). PREVIEW builds (VITE_PREVIEW=1) ship a text-only
-// payload, so the binary textures load from production instead, which
-// serves the identical files at /home-globe/.
-const GLOBE_ASSET_BASE = import.meta.env.VITE_PREVIEW
-  ? "https://www.zaylist.com/"
-  : import.meta.env.BASE_URL;
+// These three production textures ship with the original renderer on both hosts.
+const GLOBE_ASSET_BASE = import.meta.env.BASE_URL;
 
 // A deliberately enlarged metro wrapped over a sphere, not an Earth-scale globe.
 // Built-up land-use and water mask: OpenFreeMap / OpenMapTiles / OSM,

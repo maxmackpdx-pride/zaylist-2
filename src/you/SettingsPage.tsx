@@ -1,3 +1,5 @@
+import ProjectLinks from "../components/ProjectLinks";
+import { accountRequest,sessionChanged } from "./account";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   applyCalmMode, DEFAULT_SETTINGS, getSettings, putSettings, type YouSettings,
@@ -59,6 +61,11 @@ function Switch({
 
 export default function SettingsPage() {
   const [settings, setSettings] = useState<YouSettings>({ ...DEFAULT_SETTINGS });
+  const [google,setGoogle]=useState(false);
+  useEffect(()=>{
+    if(!import.meta.env.VITE_PREVIEW) accountRequest<{google:boolean}>("/api/auth/options").then(row=>setGoogle(row.google)).catch(()=>{});
+  },[]);
+  const [saving,setSaving]=useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
 
@@ -71,11 +78,13 @@ export default function SettingsPage() {
           setLoaded(true);
         }
       })
-      .catch(() => { if (live) setLoaded(true); });
+      .catch(() => { if (live) setError("Couldn’t load settings. Reopen Settings to retry."); });
     return () => { live = false; };
   }, []);
 
   const toggle = async (key: keyof YouSettings) => {
+    if (saving) return;
+    setSaving(true);
     const next = { ...settings, [key]: !settings[key] };
     setSettings(next);
     if (key === "calmMode") applyCalmMode(next.calmMode);
@@ -87,12 +96,13 @@ export default function SettingsPage() {
       // Honest rollback: the switch goes back to what the back end holds.
       setSettings(settings);
       if (key === "calmMode") applyCalmMode(settings.calmMode);
-      setError("That change didn't save — the sandbox back end didn't answer. It has been put back.");
-    }
+      setError("Couldn’t save this setting. Try again.");
+    } finally { setSaving(false); }
   };
 
   return (
     <div className="you-page">
+      {!import.meta.env.VITE_PREVIEW && <section className="you-card glass you-account"><h2 className="you-group-title eyebrow">Sign in &amp; devices</h2>{google && <a className="btn-word" href="/api/auth/google?link=1">Link Google</a>}<button className="btn-word" onClick={async()=>{try {await accountRequest("/api/auth/logout",{});sessionChanged();window.location.reload();} catch(e){setError((e as Error).message);}}}>Sign out</button></section>}
       {GROUPS.map((group) => (
         <section
           key={group.title}
@@ -116,6 +126,7 @@ export default function SettingsPage() {
         </section>
       ))}
       {error && <p className="you-error" role="alert">{error}</p>}
+      <ProjectLinks />
       <div className="stub-note">
         <b>SANDBOX</b>
         These switches save to your sandbox profile. Production notification delivery

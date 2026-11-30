@@ -1,3 +1,4 @@
+import ProjectLinks from "../components/ProjectLinks";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 import type { Nav } from "../store";
@@ -18,8 +19,7 @@ import { mountAboutRoadmap } from "./about/AboutRoadmapRuntime";
 // destination photos and event posters. The fragment's quick-nav "Hub"
 // link (/dashboard) routes to the sandbox's Hub overlay instead of
 // navigating the page away; its external links (Tucker's profile,
-// contact, resume on zaylist.com) stay as production wrote them, and its
-// idea/contact forms keep their production endpoints.
+// contact, resume on zaylist.com) stay as production wrote them, and the contact controls take people to the official contact page.
 const ASSET_BASE = "https://www.zaylist.com";
 
 export default function AboutOverlay({ nav }: { nav: Nav }) {
@@ -70,6 +70,7 @@ export default function AboutOverlay({ nav }: { nav: Nav }) {
       </header>
       <div className="overlay-body about-overlay-body">
         <div ref={hostRef} className="about-roadmap-host" />
+        <ProjectLinks />
       </div>
     </div>
   );

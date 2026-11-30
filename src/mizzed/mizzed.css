@@ -44,7 +44,8 @@
   min-height: 44px;
 }
 .mz-post-wrap.is-expired .mz-post { filter: saturate(0.2) brightness(0.75); }
-.mz-post-body { font-weight: 600; font-size: 16px; line-height: 1.45; }
+.mz-open-post { width:100%; min-height:44px; text-align:left; background:transparent; border:0; padding:0; color:inherit; font-family:var(--font-body); cursor:pointer; }
+.mz-post-body, .mz-open-post { font-weight: 600; font-size: 16px; line-height: 1.45; }
 .mz-stamp {
   font-family: var(--font-mono);
   font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;

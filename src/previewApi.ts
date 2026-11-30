@@ -19,7 +19,7 @@ function load<T>(name: string): Promise<T> {
     cache.set(name, fetch(`${BASE}data/${name}`).then((r) => {
       if (!r.ok) throw new Error(`data/${name} -> ${r.status}`);
       return r.json();
-    }).then(fixAssets));
+    }).then(fixAssets).catch(error=>{cache.delete(name);throw error;}));
   }
   return cache.get(name) as Promise<T>;
 }

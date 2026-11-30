@@ -1,25 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api } from "../api";
-import type { Nav } from "../store";
+import {HousingActions,ListingComposer} from "./ListingActions";
+import { useStore, type Nav } from "../store";
 import "./worlds.css";
 
-const SKIP_KEYS = new Set(["id", "created_at", "updated_at", "status", "author_id", "user_id", "lat", "lng", "photo_urls"]);
-
-function lines(row: any, full = false): { label: string; value: string }[] {
-  const out: { label: string; value: string }[] = [];
-  for (const [k, v] of Object.entries(row || {})) {
-    if (SKIP_KEYS.has(k) || v === null || v === undefined || v === "") continue;
-    if (typeof v === "object") continue;
-    // JSON-encoded list fields ("[]", "[\"Southeast\"]") aren't readable copy.
-    if (typeof v === "string" && v.trim().startsWith("[")) continue;
-    out.push({ label: k.replace(/_/g, " ").toUpperCase(), value: String(v) });
-  }
-  return full ? out : out.slice(0, 6);
+const LABELS: Record<string,string>={rent:"Monthly rent",budget:"Budget",deposit:"Deposit",areas:"Areas",move_in:"Move-in",move_timeline:"Timing",beds:"Bedrooms",baths:"Bathrooms",parking:"Parking",outdoor:"Outdoor space",tags:"Tags",seeking:"Seeking",access:"Access",culture:"Household",living_style:"Living style"};
+function lines(row:any,full=false) {
+  const keys=full?Object.keys(LABELS):["rent","budget","areas","move_in"];
+  return keys.flatMap(k=>{
+    let value=row[k];
+    if(value===null||value===undefined||value==="")return [];
+    if(typeof value==="string" && value.trim().startsWith("[")){try{value=JSON.parse(value).join(", ");}catch{return [];}}
+    return value!==""?[{label:LABELS[k],value:String(value)}]:[];
+  });
 }
-
-function listingTitle(r: any): string {
-  return r?.title || r?.name || r?.headline || "Housing post";
-}
+function listingTitle(r:any){return r.headline||r.title||r.name||"Housing post";}
 
 export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
   nav: Nav;
@@ -28,6 +23,9 @@ export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
   pendingHouzId?: number | null;
   clearPendingHouz?: () => void;
 }) {
+  const {toast}=useStore();
+  const [failed,setFailed]=useState(false);
+  const [attempt,retry]=useState(0);
   const [rows, setRows] = useState<any[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [openRow, setOpenRow] = useState<any | null>(null);
@@ -42,9 +40,18 @@ export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
 
   useEffect(() => {
     if (!active) return;
-    api.housing().then(setRows).catch(() => {}).finally(() => setLoaded(true));
-  }, [active]);
+    let current=true;setFailed(false);
+    api.housing().then(r=>{if(current)setRows(r);}).catch(()=>{if(current)setFailed(true);}).finally(()=>{if(current)setLoaded(true);});
+    return ()=>{current=false;};
+  }, [active,attempt]);
 
+  useEffect(()=>{
+    const refresh=(e:Event)=>{if((e as CustomEvent).detail==="housing") retry(n=>n+1);};
+    window.addEventListener("listing-changed",refresh);return ()=>window.removeEventListener("listing-changed",refresh);
+  },[]);
+  useEffect(()=>{
+    if(openRowRef.current){const next=rows.find(r=>r.id===openRowRef.current?.id);if(next)setOpenRow(next);}
+  },[rows]);
   // Card-open law, same as the event cards: the listing grows to fill the
   // drawer (sheet to full); closing returns to the list at the saved scroll.
   const openListing = useCallback((r: any) => {
@@ -77,7 +84,7 @@ export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
   useEffect(() => {
     if (!active || pendingHouzId == null || !loaded) return;
     const found = rows.find((r) => r?.id === pendingHouzId);
-    if (found) openListing(found);
+    if (found) openListing(found); else toast("This listing is unavailable.");
     clearPendingHouz?.();
   }, [active, pendingHouzId, loaded, rows, openListing, clearPendingHouz]);
 
@@ -105,7 +112,8 @@ export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
               </div>
             ))}
           </dl>
-          <p className="wz-row-sub">House thread lives on this listing — message the house from here in production; the sandbox carries the listing record only.</p>
+          {openRow.sandbox && openRow.photo_urls && JSON.parse(openRow.photo_urls)[0] && <img alt={title+" cover"} src={JSON.parse(openRow.photo_urls)[0]} style={{maxWidth:"100%",maxHeight:"32dvh",objectFit:"contain"}}/>}
+          <HousingActions id={openRow.id} onArchived={()=>{closeListing();retry(n=>n+1);}}/>
         </article>
       </div>
     );
@@ -113,18 +121,19 @@ export default function Houz({ nav, active, pendingHouzId, clearPendingHouz }: {
 
   return (
     <div className="wz hz" ref={rootRef}>
+      <ListingComposer kind="housing" onSaved={()=>retry(n=>n+1)}/>
+      {failed&&<p role="alert">Couldn’t load housing. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
       {!loaded && <p className="wz-empty">Loading listings…</p>}
-      {loaded && rows.length === 0 && <p className="wz-empty">No housing posts in the snapshot.</p>}
+      {loaded && !failed && rows.length === 0 && <p className="wz-empty">No housing posts in the snapshot.</p>}
       {rows.map((r, i) => {
         const title = listingTitle(r);
         const rest = lines(r).filter((l) => l.value !== String(title));
         return (
           <article key={r?.id ?? i} className="hz-card glass" data-listing-id={r?.id ?? ""}
             style={{ "--glass-edge": "var(--cyan)", cursor: "pointer" } as CSSProperties}
-            onClick={() => openListing(r)}>
+            >
+            <button className="card-hit-area" aria-label={"Open "+title} onClick={()=>openListing(r)} />
             <h3 className="display hz-title">{title}</h3>
-            {r?.body && <p className="hz-body">{r.body}</p>}
-            {r?.description && r.description !== r.body && <p className="hz-body">{r.description}</p>}
             <dl className="hz-lines">
               {rest.filter((l) => l.label !== "BODY" && l.label !== "DESCRIPTION" && l.label !== "TITLE").map((l) => (
                 <div key={l.label} className="hz-line">

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import PhotoCrop from "./PhotoCrop";
+import type { PhotoKind, SourceCrop } from "./profileCrop";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   EMPTY_PROFILE, getProfile, putProfile, type YouProfile,
 } from "./youApi";
@@ -9,37 +11,10 @@ import {
 import UserAvatar from "../components/UserAvatar";
 import AvatarChoiceIcon from "../components/AvatarChoiceIcon";
 
-const HOUSE_AVATAR = `${import.meta.env.BASE_URL}you/avatar.jpg`;
+
 
 const BIO_MAX = 160;
 const LINKS_MAX = 5;
-
-// Downscale a picked photo to a ≤512px square-ish data URL so the profile
-// stays small enough to live in the sandbox store / localStorage.
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("canvas unavailable"));
-      ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL("image/jpeg", 0.85));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("That file could not be read as a photo."));
-    };
-    img.src = url;
-  });
-}
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -49,9 +24,6 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
   const [dirty, setDirty] = useState(false);
   const [save, setSave] = useState<SaveState>("idle");
   const [error, setError] = useState("");
-  const [photoError, setPhotoError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
-
   useEffect(() => {
     let live = true;
     getProfile()
@@ -61,7 +33,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
           setLoaded(true);
         }
       })
-      .catch(() => { if (live) setLoaded(true); });
+      .catch(() => { if (live) setError("Couldn’t load your profile. Reopen Edit Profile to retry."); });
     return () => { live = false; };
   }, []);
 
@@ -71,16 +43,11 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
     setSave("idle");
   };
 
-  const onPickPhoto = async (file: File | undefined) => {
-    if (!file) return;
-    setPhotoError("");
-    try {
-      const dataUrl = await fileToDataUrl(file);
-      set("avatar", dataUrl);
-    } catch (e) {
-      setPhotoError(e instanceof Error ? e.message : "That photo could not be used.");
-    }
-  };
+  function changePhoto(kind:PhotoKind,photo:string|null,crop:SourceCrop|null) {
+    setForm(previous=>({...previous,[kind]:photo,[kind+"Crop"]:crop}));
+    setDirty(true);
+    setSave("idle");
+  }
 
   const setLink = (i: number, value: string) => {
     const links = [...form.links];
@@ -112,9 +79,9 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
       setDirty(false);
       setSave("saved");
       onSaved?.();
-    } catch {
+    } catch(e) {
       setSave("error");
-      setError("Couldn't save — the sandbox back end didn't answer. Your edits are still here; try again.");
+      setError((e as Error).message || "Couldn’t save your edits. Try again.");
     }
   };
 
@@ -123,37 +90,16 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
       <section className="you-card you-card-photo glass" style={{ "--glass-edge": "var(--violet)" } as CSSProperties}>
         <div className="you-avatar-edit">
           <AvatarFace profile={form} size={96} />
-          <div className="you-avatar-actions">
-            <button
-              type="button"
-              className="btn-word you-btn-sm"
-              style={{ "--btn-edge": "var(--cyan)" } as CSSProperties}
-              onClick={() => fileRef.current?.click()}
-            >
-              Change photo
-            </button>
-            {form.avatar && (
-              <button type="button" className="you-text-btn" onClick={() => set("avatar", null)}>
-                Remove photo
-              </button>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="you-file-input"
-              aria-label="Choose a profile photo"
-              onChange={(e) => {
-                void onPickPhoto(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </div>
+          <PhotoCrop kind="avatar" photo={form.avatar} saved={form.avatarCrop} onChange={(photo,crop)=>changePhoto("avatar",photo,crop)} />
         </div>
-        {photoError && <p className="you-error" role="alert">{photoError}</p>}
         {form.memberSince && (
           <p className="you-member-since mono">MEMBER SINCE {fmtDay(form.memberSince).toUpperCase()}</p>
         )}
+      </section>
+
+      <section className="you-card glass" style={{"--glass-edge":"var(--line)"} as CSSProperties}>
+        <h2 className="you-group-title eyebrow">Profile cover</h2>
+        <PhotoCrop kind="cover" photo={form.cover} saved={form.coverCrop} onChange={(photo,crop)=>changePhoto("cover",photo,crop)} />
       </section>
 
       {/* Pride glow — production's AvatarEditor pattern: every ring in
@@ -173,7 +119,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
               onClick={() => set("avatarRing", option.id)}
             >
               <UserAvatar
-                photoUrl={form.avatar ?? (form.avatarChoice == null ? HOUSE_AVATAR : null)}
+                photoUrl={form.avatar}
                 avatarChoice={form.avatarChoice}
                 displayName={form.displayName}
                 avatarRing={option.id}
@@ -196,11 +142,11 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
             type="button"
             className={`you-face-swatch${form.avatarChoice == null ? " on" : ""}`}
             aria-pressed={form.avatarChoice == null}
-            title="House photo"
+            title="Initial"
             onClick={() => set("avatarChoice", null)}
           >
-            <img src={HOUSE_AVATAR} alt="" className="you-face-img" />
-            <span className="you-face-label">House photo</span>
+            <UserAvatar displayName={form.displayName} size={36} />
+            <span className="you-face-label">Initial</span>
           </button>
           {AVATAR_CHOICE_OPTIONS.map((choice) => (
             <button
