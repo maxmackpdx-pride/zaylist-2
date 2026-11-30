@@ -6,12 +6,12 @@
 
 .sandbox-chip {
   position: absolute;
-  /* Below the top chrome on the right: Home's top bar (44px tall from
-     top:10px) owns the top-right corner now — the glow avatar sits
-     there — so the marker drops to just under that row. Still clear of
+  /* Top-right corner. Home's top bar is gone (Tucker, Nov 29, 2026:
+     everything it held lives in the dock's lip now — only the logo
+     stays at the top), so the corner is free again. Still clear of
      the pinned worldmark on world screens and of the globe's BETA on
      Home. Always visible; that is the sandbox law. */
-  top: 64px;
+  top: 12px;
   right: 12px;
   z-index: 60;
   font-size: 9px;
@@ -42,106 +42,6 @@
   margin: 76px 0 0 10px;
 }
 
-.search-fab {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 40;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  padding: 0;
-}
-
-/* ---------- home top bar ---------- */
-/* Production's phone-home row (Tucker, Nov 29, 2026): HOME / ABOUT glass
-   pills top-left, the search button top-right. (The glow avatar started
-   in this bar and moved onto the drawer sheet the same day — see
-   .glow-avatar below.) Home only — world screens keep the pinned
-   worldmark chrome and the FAB above. The bar sits over the globe
-   layer; the welcome pop-up (z 45) layers above it, and at 402x874 the
-   centered pop-up never reaches this row anyway.
-   The pill recipe is production's LIVE znav-control glass, measured on
-   zaylist.com at 402x874 (Nov 29, 2026): resting = the 165deg dark-teal
-   gradient, 1px rgba(172,207,231,.16) edge, the four-part inset shadow
-   stack, #AEB7C4 text; active = ACID-YELLOW text, a color-mix(78%) acid
-   edge, the indicator fill (sky radial + panel-cyan-tinted 160deg
-   gradient) and the inset highlight stack. Glyphs stay ours. */
-.home-topbar {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
-  z-index: 35;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-.home-topbar-left,
-.home-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
-}
-.topbar-pill {
-  --glass-edge: var(--line);
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 22px;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--prod-chrome);
-  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
-  border-color: rgba(172, 207, 231, 0.16);
-  box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0.75px rgba(226, 244, 255, 0.2),
-    inset 0 -1px 0.75px rgba(112, 166, 196, 0.1),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
-}
-.topbar-pill-active {
-  --glass-edge: var(--acid-yellow);
-  color: var(--acid-yellow);
-  background:
-    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
-    linear-gradient(160deg, color-mix(in srgb, var(--panel-cyan) 8%, transparent), rgba(5, 12, 18, 0.65) 66%, color-mix(in srgb, var(--panel-cyan) 10%, transparent));
-  border-color: color-mix(in srgb, var(--acid-yellow) 78%, transparent);
-  box-shadow:
-    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
-    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
-    inset 0 0 6px 3px rgba(124, 214, 250, 0.05),
-    inset 0 -6px 9px -8px rgba(255, 255, 255, 0.38);
-}
-/* The search button, seated in the bar instead of floating top-left.
-   It takes production's utility-pill recipe (the .hub-disclosure
-   znav-control: same resting glass as ABOUT) with the utility glyph
-   color — production's panel cyan. Shape and glyph stay ours. */
-.topbar-search {
-  position: relative;
-  top: auto;
-  left: auto;
-  z-index: auto;
-  --glass-edge: var(--line);
-  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
-  border-color: rgba(172, 207, 231, 0.16);
-  box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0.75px rgba(226, 244, 255, 0.2),
-    inset 0 -1px 0.75px rgba(112, 166, 196, 0.1),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
-  color: var(--panel-cyan);
-}
 /* The You button: his avatar with its glow (standing design) — a 40px
    spectrum-ringed disc inside a 44px target. The ring is the canonical
    spectrum order as a conic token; the face is his photo, falling back

@@ -395,13 +395,13 @@ export default function App() {
         {import.meta.env.VITE_PREVIEW ? "SANDBOX · PREVIEW" : "SANDBOX"}
       </div>
 
-      {/* Search lives in the dock's lip now (the brief's top shortcuts);
-          Home also keeps its top-bar search button. The old floating
-          top-left search FAB on world screens is gone — the lip button
-          is the same action in the dock's left cluster. */}
+      {/* Search lives in the dock's lip now (the brief's top shortcuts).
+          Home's top bar is gone entirely (Tucker, Nov 29, 2026): only
+          the worldmark stays at the top — Home, About, Search and the
+          avatar all live in the top of the drawer. */}
 
       {screen === "home" && (
-        <Home nav={nav} aboutOpen={overlay === "about"} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
+        <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
       {/* The unified map dock: lip + drawer reveal + world rail + app

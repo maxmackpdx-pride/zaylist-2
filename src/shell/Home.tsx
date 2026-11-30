@@ -21,15 +21,13 @@ import { PortlandMetroGlobe } from "../components/PortlandMetroGlobe";
 // hologram/waypoint tiles, so the old hand-drawn CSS globe (dot field,
 // clusters, rim nodes, HTML Portland marker) is gone.
 //
-// The top bar is production's phone-home row (Tucker, Nov 29, 2026: "On
-// top Glow avatar over on right. Home and about top left."): HOME / ABOUT
-// glass pills at the left — HOME active with the acid-yellow edge, ABOUT
-// opening the ported production About page as a full-screen overlay —
-// and at the right the search button (moved here from its top-left spot;
-// App still renders it there on world screens). The glow avatar started
-// in this bar but moved onto the drawer sheet the same day (Tucker's
-// ruling: the avatar sits on top of the drawer) — it lives in the sheet's
-// lip now, rendered by Drawer as the shared YouButton.
+// There is no top bar anymore (Tucker, Nov 29, 2026, later): everything
+// it held — HOME / ABOUT pills, the search button, the glow avatar —
+// lives in the top of the drawer now (the dock's lip carries Home,
+// Search, bell, inbox and the avatar; About sits in the You menu).
+// Only the logo stays at the top: the worldmark. The bar this comment
+// replaced (HOME / ABOUT pills top-left, search top-right, avatar
+// top-right before it moved onto the drawer) is removed, not hidden.
 //
 // active/still mirror production's HomeFlight driver: active while the
 // globe is on screen and the document is visible; still while the user
@@ -54,11 +52,9 @@ function usePrefersStillMotion() {
 
 export default function Home({
   nav,
-  aboutOpen,
   sheetEngaged,
 }: {
   nav: Nav;
-  aboutOpen: boolean;
   // True once the user engages the Home sheet (raises it, or opens the
   // Notifications / You views): engaging the sheet dismisses the welcome
   // pop-up so it never floats over the sheet's own content.
@@ -121,39 +117,6 @@ export default function Home({
 
   return (
     <div className="home home-front">
-      <div className="home-topbar">
-        <div className="home-topbar-left">
-          <button
-            type="button"
-            className="topbar-pill glass topbar-pill-active"
-            onClick={nav.goHome}
-            aria-current="page"
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            className={`topbar-pill glass${aboutOpen ? " topbar-pill-active" : ""}`}
-            onClick={nav.openAbout}
-          >
-            About
-          </button>
-        </div>
-        <div className="home-topbar-right">
-          <button
-            type="button"
-            className="search-fab glass topbar-search"
-            onClick={nav.openSearch}
-            aria-label="Search"
-          >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-4.3-4.3" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
       <div className="globe-wrap" ref={wrapRef}>
         <PortlandMetroGlobe active={active} still={still} />
         <p className="globe-beta home-front__beta">BETA</p>

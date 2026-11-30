@@ -120,7 +120,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <div className="you-page">
-      <section className="you-card glass" style={{ "--glass-edge": "var(--violet)" } as CSSProperties}>
+      <section className="you-card you-card-photo glass" style={{ "--glass-edge": "var(--violet)" } as CSSProperties}>
         <div className="you-avatar-edit">
           <AvatarFace profile={form} size={96} />
           <div className="you-avatar-actions">

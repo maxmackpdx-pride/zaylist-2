@@ -113,17 +113,17 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   (5) Heights: the brief's 390×844 positions scaled to 402×874 ≈ 93/145/460;
   implemented 90/142/460 from the shell's own rows (lip 44 + rail 44 + 2px
   borders; +52 shelf), plus the build's fourth rung (full) for card-open.
-  (6) Home's top bar (HOME/ABOUT pills + its own search, Tucker's Nov 29
-  ruling) is untouched, so on Home the lip's Home/Search coexist with the
-  top bar's. (7) The Home peek strip (HOME label / TAP TO ENTER, strip tap
+  (6) Home's top bar (HOME/ABOUT pills + its own search) coexisted with the
+  lip at first; Tucker removed it later the same day — see the top-bar
+  bullet below: only the logo stays at the top now. (7) The Home peek strip (HOME label / TAP TO ENTER, strip tap
   → first world) is gone: the brief's apps-visible start state and handle
   mechanics replace it; EXPLORE on Home still enters Placez. (8) The old
   production-recipe dock fill (measured Nov 29) is superseded as the shell
   background by the key-lens glass + the fallback above; the recipe still
   governs other chrome.
   SANDBOX marker: small mono chip "SANDBOX" on the right side of the phone frame,
-  always — seated just below the top chrome row (top: 64px) since Home's top bar
-  owns the top-right corner.
+  always — top-right corner (top: 12px); it sat at 64px only while Home's top
+  bar owned that corner, and the bar is gone.
 - You pages (nav contract): App owns `youPage: null | "edit-profile" | "settings" |
   "schedule" | "hearts" | "posts"`; Nav carries `openYou(page)` / `closeYou()`.
   When set, App renders `YouOverlay` from src/you/YouOverlay with props
@@ -141,20 +141,14 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   Hoüz listing (id 1) opened full-drawer under the card-open law; Gig reply → Placez
   SERVICES AND SHOPS with the "Site Admins Needed: Zaylist" gig (id 5) revealed and
   ringed. No row is a dead end: an unresolved id still lands on its surface.
-- Home top bar (Tucker, Nov 29, 2026: "On top Glow avatar over on right. Home and
-  about top left."): one row at the very top of the frame, Home only. Left: HOME /
-  ABOUT glass pills (Barlow Condensed uppercase, 44px) — HOME active (tap = goHome);
-  ABOUT opens the About overlay and carries the active state while it is open.
-  Pill recipe = production's live znav-control glass (measured Nov 29, 2026):
-  resting = 165deg gradient rgba(15,22,29,.29)→rgba(0,2,6,.43), 1px
-  rgba(172,207,231,.16) edge, measured inset shadow stack, text --prod-chrome;
-  active = ACID-YELLOW text, color-mix(78%) acid edge, indicator fill (sky radial +
-  --panel-cyan-tinted gradient), inset highlight stack; radius 22px. Right: the
-  search button (in the bar on Home; App renders it top-left on world screens)
-  in production's utility-pill recipe (same resting glass, glyph in --panel-cyan).
-  The glow avatar opened this bar's right cluster and moved onto the drawer
-  sheet later the same day (see the Drawer bullet) — the bar's right side is
-  the search button alone now.
+- NO top bar (Tucker, Nov 29, 2026, later: "we don't need the things we have
+  up at the top anymore, other than the logo, because it's all in the top of
+  the drawer"). Home's top bar (HOME / ABOUT pills + search button, built that
+  morning) is REMOVED — markup, styles and the aboutOpen plumbing gone. Only
+  the logo stays at the top: the worldmark. Everything the bar held lives in
+  the top of the drawer: the dock's lip carries Home, Search, the bell, the
+  inbox and the avatar; About is a row in the You menu. Nothing at the top of
+  the frame duplicates a lip or menu control.
 - About overlay: production's About page (site-live pages/About.tsx, /about) ported
   whole — src/shell/AboutOverlay.tsx renders it the way production does (shadow
   root + verbatim roadmap stylesheet/fragment in src/shell/about/, production's
