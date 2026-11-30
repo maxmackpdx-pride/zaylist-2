@@ -29,6 +29,8 @@ that does travel as text lives in `server/data/` (`places.json`, `details.json`)
 
 Everything built from this repo goes through the design principles first. The gate is binding on every builder, Astra included, and it survives the coming new design guide. Read it before designing anything: [`docs/design-gate.md`](docs/design-gate.md).
 
+The living record of the designs — what changed, and where we're at — is [`docs/design-record.md`](docs/design-record.md), the document the new design guide will be made from.
+
 ## Live preview
 
 The static preview of this build is published from the
