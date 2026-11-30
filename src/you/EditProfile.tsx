@@ -3,6 +3,13 @@ import {
   EMPTY_PROFILE, getProfile, putProfile, type YouProfile,
 } from "./youApi";
 import { AvatarFace, fmtDay } from "./shared";
+import {
+  AVATAR_CHOICE_OPTIONS, AVATAR_RING_OPTIONS,
+} from "../shared/avatarRings";
+import UserAvatar from "../components/UserAvatar";
+import AvatarChoiceIcon from "../components/AvatarChoiceIcon";
+
+const HOUSE_AVATAR = `${import.meta.env.BASE_URL}you/avatar.jpg`;
 
 const BIO_MAX = 160;
 const LINKS_MAX = 5;
@@ -146,6 +153,81 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
         {photoError && <p className="you-error" role="alert">{photoError}</p>}
         {form.memberSince && (
           <p className="you-member-since mono">MEMBER SINCE {fmtDay(form.memberSince).toUpperCase()}</p>
+        )}
+      </section>
+
+      {/* Pride glow — production's AvatarEditor pattern: every ring in
+          the registry as a swatch button (your own face wearing that
+          ring) with its name; the current one is marked. The pick rides
+          the same Save flow as the rest of the form. */}
+      <section className="you-card glass" style={{ "--glass-edge": "var(--line)" } as CSSProperties}>
+        <h2 className="you-group-title eyebrow">Pride glow · optional</h2>
+        <div className="you-ring-grid">
+          {AVATAR_RING_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`you-ring-btn${form.avatarRing === option.id ? " on" : ""}`}
+              aria-pressed={form.avatarRing === option.id}
+              title={option.label}
+              onClick={() => set("avatarRing", option.id)}
+            >
+              <UserAvatar
+                photoUrl={form.avatar ?? (form.avatarChoice == null ? HOUSE_AVATAR : null)}
+                avatarChoice={form.avatarChoice}
+                displayName={form.displayName}
+                avatarRing={option.id}
+                size={40}
+              />
+              <span className="you-ring-label">{option.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Preset faces — production's PrideGlowNudge pattern: image faces
+          as picture swatches, icon faces as the glyph on its token
+          background. Production's precedence holds: an uploaded photo
+          (the avatar field) wins over a preset face. */}
+      <section className="you-card glass" style={{ "--glass-edge": "var(--line)" } as CSSProperties}>
+        <h2 className="you-group-title eyebrow">Avatar face</h2>
+        <div className="you-face-grid">
+          <button
+            type="button"
+            className={`you-face-swatch${form.avatarChoice == null ? " on" : ""}`}
+            aria-pressed={form.avatarChoice == null}
+            title="House photo"
+            onClick={() => set("avatarChoice", null)}
+          >
+            <img src={HOUSE_AVATAR} alt="" className="you-face-img" />
+            <span className="you-face-label">House photo</span>
+          </button>
+          {AVATAR_CHOICE_OPTIONS.map((choice) => (
+            <button
+              key={choice.id}
+              type="button"
+              className={`you-face-swatch${form.avatarChoice === choice.id ? " on" : ""}`}
+              aria-pressed={form.avatarChoice === choice.id}
+              title={choice.label}
+              onClick={() => set("avatarChoice", choice.id)}
+            >
+              {choice.img ? (
+                <img
+                  src={`${import.meta.env.BASE_URL}${choice.img.replace(/^\//, "")}`}
+                  alt=""
+                  className="you-face-img"
+                />
+              ) : (
+                <span className="you-face-icon" style={{ background: choice.bg || "#00FFFF" }}>
+                  <AvatarChoiceIcon id={choice.id} />
+                </span>
+              )}
+              <span className="you-face-label">{choice.label}</span>
+            </button>
+          ))}
+        </div>
+        {form.avatar && (
+          <p className="you-hint">Your uploaded photo shows first while one is set — remove it above and the preset face takes over.</p>
         )}
       </section>
 

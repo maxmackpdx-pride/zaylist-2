@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
 import { useStore, type HubName, type Nav } from "../store";
+import AdminDesk from "../admin/AdminDesk";
 import { HeartBtn } from "../worlds/Placez";
 import { InboxButton, NotificationList, YouButton, YouMenu, type NotifRow } from "./Drawer";
 
@@ -296,11 +297,7 @@ function TheHub() {
       </div>
 
       <h2 className="hub-section-title eyebrow">Owner Desk</h2>
-      <div className="stub-note">
-        <b>SIMULATED</b>
-        The Owner Desk — listings, doors, and payouts for venue owners — is a stub in the
-        sandbox. Nothing here is connected to a real account.
-      </div>
+      <AdminDesk />
     </div>
   );
 }

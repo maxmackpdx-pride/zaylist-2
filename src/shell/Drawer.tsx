@@ -1,11 +1,30 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import type { Detent, Nav, YouPage } from "../store";
+import type { Nav, YouPage } from "../store";
+import UserAvatar from "../components/UserAvatar";
+import { getProfile, type YouProfile } from "../you/youApi";
+
+/* This module now holds the shared sheet pieces the unified map dock
+   (shell/Dock.tsx) and the Scenez/Glitz hub headers both use: the inbox
+   disc, the glow-avatar You button, the You menu, the notifications
+   list, and the notification row types. The sheet itself — lip, reveal,
+   rail, app shelf — lives in Dock.tsx since the Map Dock integration
+   (Nov 29, 2026) merged the drawer and the dock into one glass shell. */
+
+/* A notification's typed target: the actual object the row concerns.
+   App resolves the target into a navigation (pending-id deep link, the
+   same pattern as event/business deep links) — no row is a dead end. */
+export type NotifKind = "mizzed" | "ride" | "house" | "gig";
+export interface NotifTarget {
+  kind: NotifKind;
+  refId: string | number;
+}
 
 export interface NotifRow {
   id: string;
   title: string;
   sub: string;
+  target: NotifTarget;
   onTap: () => void;
 }
 
@@ -49,14 +68,50 @@ export function InboxButton({
   );
 }
 
-/* The You button: the glow avatar (standing design) — a 40px spectrum-
-   ringed disc inside a 44px target, his photo with a person-glyph
-   fallback where the image cannot load (the text-only preview payload
-   purges binaries). One button, shared by the drawer lip (top-right,
+/* The You button: the glow avatar (standing design) — a 40px disc inside
+   a 44px target, badge-free, shared by the drawer lip (top-right,
    mirroring the inbox disc at top-left) and the Scenez/Glitz hub
-   headers. Badge-free. */
+   headers. The glow is the member's flag ring from production's system
+   (ported: shared/avatarRings + components/UserAvatar), driven by the
+   stored profile — the drawer's avatar, the You menu header and Edit
+   Profile all render the same data-ring mechanism. Face resolution
+   follows production's order (uploaded photo → preset choice) with the
+   sandbox's stand-in: the house photo (public/you/avatar.jpg) serves as
+   the photo until the member picks a face of their own. */
+function useYouProfile(): YouProfile | null {
+  const [profile, setProfile] = useState<YouProfile | null>(null);
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      getProfile()
+        .then((p) => { if (live) setProfile(p); })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener("you-profile-changed", load);
+    return () => {
+      live = false;
+      window.removeEventListener("you-profile-changed", load);
+    };
+  }, []);
+  return profile;
+}
+
+function profileFace(profile: YouProfile | null) {
+  return {
+    photoUrl:
+      profile?.avatar ??
+      (profile == null || profile.avatarChoice == null
+        ? `${import.meta.env.BASE_URL}you/avatar.jpg`
+        : null),
+    avatarChoice: profile?.avatarChoice ?? null,
+    displayName: profile?.displayName ?? null,
+    avatarRing: profile?.avatarRing ?? null,
+  };
+}
+
 export function YouButton({ onClick }: { onClick: () => void }) {
-  const [avatarOk, setAvatarOk] = useState(true);
+  const profile = useYouProfile();
   return (
     <button
       type="button"
@@ -64,47 +119,15 @@ export function YouButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="You — open your menu"
     >
-      <span className="glow-avatar-ring">
-        <span className="glow-avatar-face">
-          {avatarOk ? (
-            <img
-              src={`${import.meta.env.BASE_URL}you/avatar.jpg`}
-              alt=""
-              onError={() => setAvatarOk(false)}
-            />
-          ) : (
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21.5c.6-4.3 3.9-6.7 8-6.7s7.4 2.4 8 6.7" />
-            </svg>
-          )}
-        </span>
-      </span>
+      <UserAvatar {...profileFace(profile)} size={40} />
     </button>
   );
 }
 
 /* The avatar face on its own (no button) for the You menu's header row. */
 function YouFace() {
-  const [avatarOk, setAvatarOk] = useState(true);
-  return (
-    <span className="glow-avatar-ring" aria-hidden="true">
-      <span className="glow-avatar-face">
-        {avatarOk ? (
-          <img
-            src={`${import.meta.env.BASE_URL}you/avatar.jpg`}
-            alt=""
-            onError={() => setAvatarOk(false)}
-          />
-        ) : (
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21.5c.6-4.3 3.9-6.7 8-6.7s7.4 2.4 8 6.7" />
-          </svg>
-        )}
-      </span>
-    </span>
-  );
+  const profile = useYouProfile();
+  return <UserAvatar {...profileFace(profile)} size={40} />;
 }
 
 interface YouMenuRow {
@@ -285,124 +308,3 @@ export function NotificationList({
   );
 }
 
-export default function Drawer({
-  worldName,
-  accent,
-  detent,
-  onCycleDetent,
-  tab,
-  onTab,
-  badge,
-  onInbox,
-  notifications,
-  onYou,
-  youMenu,
-  homeMode = false,
-  onStripTap,
-  children,
-}: {
-  worldName: string;
-  accent: string;
-  detent: Detent;
-  onCycleDetent: () => void;
-  tab: DrawerTabName;
-  onTab: (t: DrawerTabName) => void;
-  badge: number;
-  onInbox: () => void;
-  notifications: NotifRow[];
-  /* The avatar tap: raises the sheet to rest on its YOU view (the menu
-     list). The avatar rides the lip's top-right in every sheet state,
-     mirroring the inbox disc at top-left. */
-  onYou: () => void;
-  youMenu: ReactNode;
-  /* Home renders the same sheet collapsed to its peek strip: inbox disc,
-     the HOME label, and TAP TO ENTER in the lip; the strip tap enters the
-     first world. Raised onto the Notifications tab it is the plain sheet. */
-  homeMode?: boolean;
-  onStripTap?: () => void;
-  children: ReactNode;
-}) {
-  // The sheet's own scroller starts at the top whenever the sheet changes
-  // mode — a card opening into the full sheet must never inherit an offset.
-  const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [detent, tab, worldName]);
-  const strip = homeMode && tab === "world";
-  return (
-    <section
-      className={`drawer detent-${detent}${strip ? " drawer-strip" : ""}`}
-      style={{ "--drawer-accent": accent } as CSSProperties}
-      aria-label={`${worldName} drawer`}
-    >
-      <div className="drawer-rim" aria-hidden="true" />
-      <div className="drawer-lip">
-        <InboxButton badge={badge} onClick={onInbox} />
-        {strip ? (
-          <button
-            type="button"
-            className="drawer-strip-btn"
-            onClick={onStripTap}
-            aria-label="Tap to enter"
-          >
-            <span className="drawer-strip-label display">{worldName}</span>
-            <span className="handle-bar" aria-hidden="true" />
-            <span className="drawer-strip-hint">Tap to enter</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="drawer-handle"
-            onClick={onCycleDetent}
-            aria-label="Resize drawer"
-          >
-            <span className="handle-bar" aria-hidden="true" />
-          </button>
-        )}
-        <YouButton onClick={onYou} />
-      </div>
-
-      <div className="drawer-scroll" ref={scrollRef}>
-        <div className="drawer-tabs" role="tablist" aria-label="Drawer sections">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "world"}
-            className={`drawer-tab display${tab === "world" ? " on" : ""}`}
-            onClick={() => onTab("world")}
-          >
-            {worldName}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "notifications"}
-            className={`drawer-tab display${tab === "notifications" ? " on" : ""}`}
-            onClick={() => onTab("notifications")}
-          >
-            Notifications
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === "you"}
-            className={`drawer-tab display${tab === "you" ? " on" : ""}`}
-            onClick={() => onTab("you")}
-          >
-            YOU
-          </button>
-        </div>
-
-        {tab === "world" ? (
-          <div className="drawer-content">{children}</div>
-        ) : tab === "notifications" ? (
-          <div className="drawer-content">
-            <NotificationList notifications={notifications} />
-          </div>
-        ) : (
-          <div className="drawer-content">{youMenu}</div>
-        )}
-      </div>
-    </section>
-  );
-}

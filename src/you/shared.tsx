@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { getMe, type YouCounts, type YouMe, type YouProfile } from "./youApi";
+import UserAvatar from "../components/UserAvatar";
 import type { YouPage } from "./YouOverlay";
 
 export const TZ = "America/Los_Angeles";
@@ -36,9 +37,15 @@ export function useMe(): { me: YouMe | null; refresh: () => void } {
   return { me, refresh: () => setTick((t) => t + 1) };
 }
 
-// The face: the member's own photo when they set one, else the house avatar
-// photo that ships with the build, else a plain glyph disc (the preview
-// payload is text-only, so the photo may not load there).
+// The face, on production's renderer (components/UserAvatar): the flag
+// ring is the profile's stored choice, rendered through the same
+// data-ring mechanism production uses. Face resolution follows
+// production's order — the member's uploaded photo first, then their
+// preset choice — with the sandbox's one stand-in layer: when the
+// profile has neither a photo nor a preset choice, the house avatar
+// photo that ships with the build stands in as the photo (it may not
+// load in the text-only preview payload; UserAvatar's own fallback disc
+// covers that). ring={false} renders the face with no glow.
 export function AvatarFace({
   profile, size = 44, ring = true,
 }: {
@@ -46,33 +53,19 @@ export function AvatarFace({
   size?: number;
   ring?: boolean;
 }) {
-  const [houseOk, setHouseOk] = useState(true);
-  const custom = profile?.avatar ?? null;
-  const style = { width: size, height: size } as CSSProperties;
+  const photoUrl =
+    profile?.avatar ??
+    (profile == null || profile.avatarChoice == null
+      ? `${import.meta.env.BASE_URL}you/avatar.jpg`
+      : null);
   return (
-    <span
-      className={`you-avatar${ring ? " you-avatar-ring" : ""}`}
-      style={style}
-      aria-hidden="true"
-    >
-      {custom ? (
-        <img src={custom} alt="" className="you-avatar-img" />
-      ) : houseOk ? (
-        <img
-          src={`${import.meta.env.BASE_URL}you/avatar.jpg`}
-          alt=""
-          className="you-avatar-img"
-          onError={() => setHouseOk(false)}
-        />
-      ) : (
-        <svg viewBox="0 0 24 24" className="you-avatar-glyph">
-          <path
-            fill="currentColor"
-            d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.9 0-8 2-8 4.5V21h16v-2.5C20 16 15.9 14 12 14z"
-          />
-        </svg>
-      )}
-    </span>
+    <UserAvatar
+      photoUrl={photoUrl}
+      avatarChoice={profile?.avatarChoice ?? null}
+      displayName={profile?.displayName ?? null}
+      avatarRing={ring ? profile?.avatarRing ?? null : "none"}
+      size={size}
+    />
   );
 }
 

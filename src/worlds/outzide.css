@@ -614,14 +614,14 @@
 /* Open state: .oz-scroll steps out of the way (no own scroll box) so the
    drawer's scroller owns the sheet and the SAVE footer's sticky bottom
    anchors to the sheet, not to the end of the article. It also breaks out
-   of the shell's .drawer-content padding (shell.css: 14px sides/top, 156px
-   bottom scroll clearance) with matching negative margins, so the opened
+   of the shell's .drawer-content padding (shell.css: 14px sides/top, 28px
+   bottom) with matching negative margins, so the opened
    card FILLS the sheet edge to edge — no floating panel. If the shell ever
    grows a full-bleed content mode, this breakout can retire. */
 .oz-scroll.oz-open-state {
   overflow: visible;
   height: auto;
   padding: 0;
-  margin: -14px -14px -156px;
+  margin: -14px -14px -28px;
 }
 .boardz-punk-scope .oz-tip-pin .ab-pin { top: 0; left: 0; }

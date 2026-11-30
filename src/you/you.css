@@ -18,19 +18,55 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-.you-avatar {
-  border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  flex: none; overflow: hidden; background: var(--z-black);
-  color: var(--ink-dim);
+/* Avatar faces render on production's ported renderer
+   (components/UserAvatar + user-avatar.css): the flag ring is the
+   [data-ring] bloom, replacing the sandbox's original spectrum-ring
+   disc. The --spectrum-ring token stays defined for the seam family. */
+
+/* ---------- pride glow + preset face pickers (Edit Profile) ---------- */
+.you-ring-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
 }
-.you-avatar-ring {
-  padding: 2px;
-  background: var(--spectrum-ring);
-  box-shadow: 0 0 14px rgba(123, 0, 255, 0.45), 0 0 10px rgba(0, 255, 255, 0.22);
+.you-ring-btn {
+  min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 12px 4px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(5, 5, 6, 0.72);
 }
-.you-avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--z-black); }
-.you-avatar-glyph { width: 62%; height: 62%; }
+.you-ring-btn.on { border-color: var(--violet); background: rgba(5, 5, 6, 0.92); }
+.you-ring-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--ink-dim); text-align: center; line-height: 1.25;
+}
+.you-ring-btn.on .you-ring-label { color: var(--ink); }
+
+.you-face-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.you-face-swatch {
+  min-height: 44px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 2px 8px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(5, 5, 6, 0.72);
+}
+.you-face-swatch.on { border-color: var(--violet); background: rgba(5, 5, 6, 0.92); }
+.you-face-img {
+  width: 44px; height: 44px; border-radius: 50%;
+  object-fit: cover; background: var(--z-black);
+}
+.you-face-icon {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #000;
+}
+.you-face-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--ink-dim); text-align: center; line-height: 1.25;
+}
+.you-face-swatch.on .you-face-label { color: var(--ink); }
 
 .you-nav {
   display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..");
 const outDir = path.join(root, "preview-dist");
-const PREVIEW_BASE = process.env.PREVIEW_BASE || "/zaylist-2-preview/";
+const PREVIEW_BASE = process.env.PREVIEW_BASE || "/zaylist-2/";
 
 const run = (cmd, args, env = {}) =>
   execFileSync(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });

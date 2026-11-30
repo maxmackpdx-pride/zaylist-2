@@ -1,0 +1,130 @@
+/* Owner Desk (admin) — tokens only, new glass language, production
+   counter-strip styling for the stat grids (big Barlow Condensed number
+   over a letterspaced uppercase label, both in the stat's token color,
+   hairline-divided columns on the black ground). */
+
+.admin-desk { margin-top: 2px; }
+
+.admin-subhead { margin: 22px 0 10px; }
+.admin-subhead:first-of-type { margin-top: 16px; }
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.admin-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 6px;
+  text-align: center;
+  border-left: 1px solid var(--line);
+}
+.admin-stat:nth-child(3n + 1) { border-left: none; }
+.admin-stat:nth-child(n + 4) { border-top: 1px solid var(--line); }
+.admin-stat-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--stat-color, var(--ink));
+}
+.admin-stat-small .admin-stat-num { font-size: 24px; }
+.admin-stat-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  text-transform: uppercase;
+  color: var(--stat-color, var(--ink));
+}
+
+.admin-footnote {
+  margin: 8px 2px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+.admin-you-line {
+  margin: 10px 2px 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+.admin-error {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--red);
+}
+
+/* Moderation queue */
+.admin-mod-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.admin-mod-row:last-of-type { border-bottom: 1px solid var(--line); }
+.admin-mod-main { flex: 1; min-width: 0; }
+.admin-mod-meta {
+  margin: 0 0 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admin-kind-chip {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chip-color, var(--ink));
+  border: 1px solid var(--chip-color, var(--line));
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.admin-sample-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--afterz-yellow);
+  border: 1px solid var(--afterz-yellow);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+.admin-mod-author { font-size: 12.5px; color: var(--ink-faint); }
+.admin-mod-text { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.admin-remove { flex: none; min-height: 44px; }
+
+/* Content by world */
+.admin-world-row {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.admin-world-row:last-of-type { border-bottom: 1px solid var(--line); }
+.admin-world-name {
+  flex: none;
+  width: 74px;
+  font-size: 19px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.admin-world-stats { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.admin-world-stat { font-size: 13px; color: var(--ink-dim); }
+.admin-world-stat b {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 3px;
+}

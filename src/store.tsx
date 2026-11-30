@@ -8,7 +8,10 @@ export type HubName = "scenez" | "mizzed" | "hub" | "needz" | "glitz";
    itself (youPage) lives in App; Nav carries only the verbs. */
 export type YouPage = "edit-profile" | "settings" | "schedule" | "hearts" | "posts";
 
-export type Detent = "rest" | "full" | "peek";
+/* The unified dock's positions, low to high: peek = apps tucked,
+   apps = apps visible (the start state), rest = drawer open at the
+   brief's depth, full = drawer open tall (card-open). */
+export type Detent = "peek" | "apps" | "rest" | "full";
 
 export interface Nav {
   goHome(): void;

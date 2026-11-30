@@ -10,6 +10,7 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./tokens.css";
 import "./components/art.css";
+import "./components/user-avatar.css";
 import App from "./App";
 import { StoreProvider } from "./store";
 

@@ -26,8 +26,8 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
 ## Shell architecture (owned by App.tsx)
 - .phone frame. State: screen = home | world(WorldKey); overlay = hub(HubName) |
   flyerwall | search | about | null; youPage = null | YouPage (the full-screen You
-  pages, see the nav contract below); detent = rest | full | peek;
-  drawerTab = world | notifications | you.
+  pages, see the nav contract below); detent = peek | apps | rest | full
+  (the unified dock ladder, below); drawerTab = world | notifications | you.
 - Behind the drawer: a MapView for the active world (ZayDark: labels=false).
 - Worldmark: one element; on home it sits big over the globe; on worlds it is pinned
   top-center (rises/sticks). Tap → goHome. Hidden while a full-screen overlay is open.
@@ -39,46 +39,91 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   bar took ~70px of globe stage, the sphere's center rides at ~38% of frame height
   and the mark's at ~31% — same offset, higher pair. The pinned top-center position
   is unchanged.
-- Dock unit (bottom, one unit): slider row on top (6 stops, no labels, drag +
-  tap; thumb + track edge in active world token), icon row: Scenez(red) Mizzed(magenta)
-  HUB(cyan, center) Needz(acid green) Glitz(acid yellow). Whole unit's --glass-edge and
-  accent follow the active world token (home = white; hub open = that hub's token).
-  Visual recipe = production's LIVE mobile dock, measured on zaylist.com at 402x874
-  (Nov 29, 2026): container 28px radius, fill rgba(5,5,6,.88) under production's teal
-  glass tint gradient, 1px accent edge, shadow set = 2px rgba(5,5,6,.82) outer ring +
-  inset 0 1px 0 rgba(255,255,255,.51) + accent glow 10px@5% / inset 8px@4.5%. The five
-  destination pills are production's soft dock tabs (165deg gradient
-  rgba(15,22,29,.29)→rgba(0,2,6,.43), transparent border, measured shadow stack,
-  glyphs in --prod-chrome #AEB7C4); the open hub's pill and the slider thumb take
-  production's selected-indicator recipe (sky radial + accent-tinted gradient,
-  color-mix(78%) accent edge, inset highlights, glyph in the accent). GLYPHS STAY
-  THE BUILD'S ICON PACK (Tucker's ruling) — production's container/button recipe
-  only; production's website nav icons are NOT used.
+- Unified dock (bottom, ONE shell — the Map Dock package, integrated Nov 29,
+  2026; src/shell/Dock.tsx + src/shell/keyLens.ts; Drawer.tsx now holds only the
+  shared sheet pieces: InboxButton, YouButton, YouMenu, NotificationList).
+  One glass shell carries, top to bottom: the lip (top shortcuts + handle),
+  the reveal (the old drawer's content: tab bar [WORLD NAME] | [NOTIFICATIONS]
+  | [YOU] + world content / NotificationList / YouMenu), the world rail, and
+  the app shelf. Four positions on one ladder (402×874 frame): peek = 90px
+  (apps tucked: lip + rail only), apps = 142px (+ the five app buttons; the
+  START STATE everywhere, Home included), rest = 460px (drawer open), full =
+  calc(100dvh - 102px) (the card-open detent, layered on the open position).
+  The centered double-line handle moves ONE position per pull: drag settles
+  ±1 rung (threshold = min(64px, half the rung distance); a ≥25px flick at
+  >0.35px/ms counts), a tap steps down one rung from open and up one rung
+  from tucked/apps, a tap on the tucked handle restores apps, and keyboard
+  ArrowUp/ArrowDown on the handle step ±1. Lip shortcuts are 44px targets,
+  icon-only with accessible labels: Home + Search left; Notifications bell,
+  Inbox tray, glow avatar right. BOTH the bell and the tray open the sheet's
+  Notifications view in place (standing build behavior); the cyan count badge
+  rides the BELL (the brief's placement) with the derivation unchanged —
+  count = the notifications list, cleared on open. The avatar opens the YOU
+  view (raises tucked/apps to rest). Rail: the six-stop slider, unchanged
+  mechanics (drag + tap + arrows, accent color-mix blending, no labels); on
+  selection the world name announces briefly above the rail (650ms, held
+  while swiping) in the world token. App shelf: Scenez / Mizzed / Hub /
+  Needz / Glitz wired to the existing hubs/overlays, GLYPHS STAY THE BUILD'S
+  ICON PACK (Tucker's ruling); the brief's press feedback is ported (aura +
+  press bloom per app, Hub press-light RGB sweep, Glitz staggered glints,
+  2% inward world-color glow at rest). Seam: the package's 1px rainbow seam
+  (src/shell/assets/dock-seam-mask.svg, verbatim) wraps both upper corners;
+  the live world color fills its inner half and blends horizontally.
+  Key-lens glass: src/shell/keyLens.ts is a faithful port of the package's
+  key-lens.js (shaders verbatim; WebGL first, the same ray model on a
+  Canvas 2D fallback, reduced-transparency disables the ready state).
+  Parameters: 11% straight-through transmission, IoR 1.5, 72-unit optical
+  thickness. The lens is fed the build's ACTUAL map: App snapshots the
+  MapLibre canvas inside the render callback (the documented capture
+  window), bakes the canvas's own CSS filter into the snapshot, and hands
+  the viewport-sized image to the lens on mount, on world change, and when
+  the camera settles (moveend) — so the texture is viewport-registered and
+  lags only during a camera drag. On Home (no map) the lens renders the
+  smoked material over its dark fallback. When the lens is not ready, the
+  shell falls back to the brief's CSS sheen over rgba(5,5,6,.89) + blur.
+  The glow avatar's ring is production's flag-ring system, ported Nov 29,
+  2026 (docs/you-system.md §3.3): the profile's stored avatarRing renders
+  via components/UserAvatar's [data-ring] mechanism — the same renderer
+  drives the You menu header, the You pages' identity blocks and Edit
+  Profile (ring picker, all 18 production rings; 22 preset faces). Stored
+  value or "none"; no fallback glow is invented. Tapping the avatar raises
+  the sheet to rest on the YOU view: the shared YouMenu list — a profile
+  header row (avatar + name + handle from GET /api/sandbox/me; the name
+  reads "Tucker" until it lands, no invented handle) over rows ≥52px with
+  icon-pack glyphs, word labels and chevrons: Edit Profile / My Schedule /
+  My Hearts / My Posts / My Passes / Settings / About. My Passes opens the
+  Hub overlay, About opens the About overlay; the other five open the
+  full-screen You pages via the nav contract below. Notifications stays its
+  own tab, never a row. World switch resets to the world tab; go-home
+  returns to the apps position on the world tab. The same InboxButton /
+  NotificationList serves the Scenez/Glitz hub headers — one shared list,
+  count always = the notifications list.
+  Brief-vs-ruling conflicts, flagged not silently overridden: (1) glyphs —
+  the brief's pride-flag Scenez, Oregon Needz and prime-Z Hub glyphs are NOT
+  used (icon-pack ruling); the brief's press colors/behavior are. Two of the
+  brief's lip glyphs ARE used because the pack has none: the house (Home)
+  and the bell (Notifications), drawn at the pack's 1.8 stroke. (2) Bell vs
+  inbox — the brief splits them (bell = notifications, inbox = direct
+  action out); both open Notifications here per the standing ruling.
+  (3) Non-token colors in the brief were mapped to tokens: seam violet
+  #BF6BFF → token violet #7B00FF; Scenez press royal blue #4169E1 → token
+  blue #0066FF; Needz press #FF3146 → token red #FF0000; Glitz warm bloom
+  #FFE1AF → afterz-yellow color-mix. (4) Height easing uses the build token
+  var(--ease), not the brief's cubic-bezier(.25,.78,.25,1) (hard rule).
+  (5) Heights: the brief's 390×844 positions scaled to 402×874 ≈ 93/145/460;
+  implemented 90/142/460 from the shell's own rows (lip 44 + rail 44 + 2px
+  borders; +52 shelf), plus the build's fourth rung (full) for card-open.
+  (6) Home's top bar (HOME/ABOUT pills + its own search, Tucker's Nov 29
+  ruling) is untouched, so on Home the lip's Home/Search coexist with the
+  top bar's. (7) The Home peek strip (HOME label / TAP TO ENTER, strip tap
+  → first world) is gone: the brief's apps-visible start state and handle
+  mechanics replace it; EXPLORE on Home still enters Placez. (8) The old
+  production-recipe dock fill (measured Nov 29) is superseded as the shell
+  background by the key-lens glass + the fallback above; the recipe still
+  governs other chrome.
   SANDBOX marker: small mono chip "SANDBOX" on the right side of the phone frame,
   always — seated just below the top chrome row (top: 64px) since Home's top bar
   owns the top-right corner.
-- Drawer: all-black sheet, lip on top edge (6px raised rim, top highlight, faint accent
-  edge light), handle tap cycles full → rest → peek. Heights: rest = min(56%, 540px),
-  full = calc(100% - 118px), peek = 148px. Inbox disc (34px visual in a 44px target,
-  dark disc, white tray glyph, cyan count badge with the REAL notifications count) seated
-  FULLY INSIDE the sheet top-left, below the top border. The glow avatar (YouButton:
-  40px spectrum-ringed disc in a 44px target, his photo with glyph fallback, badge-free)
-  is seated FULLY INSIDE the sheet top-RIGHT, mirroring the inbox disc — the avatar
-  sits ON TOP OF THE DRAWER (Tucker, Nov 29, 2026; it lived in Home's top bar earlier
-  that day and moved). It rides the sheet in every state (Home peek strip included).
-  Tab bar is first in scroll flow, sticky under the handle:
-  [WORLD NAME] | [NOTIFICATIONS] | [YOU]. Opening inbox = switch to Notifications tab
-  in place. Tapping the avatar raises the sheet to rest detent on the YOU view: the
-  shared YouMenu list — a profile header row (avatar + name + handle from
-  GET /api/sandbox/me; the name reads "Tucker" until it lands, no invented handle)
-  over rows ≥52px with icon-pack glyphs, word labels and chevrons: Edit Profile /
-  My Schedule / My Hearts / My Posts / My Passes / Settings / About. My Passes opens
-  the Hub overlay, About opens the About overlay; the other five open the full-screen
-  You pages via the nav contract below. Notifications stays its own tab, never a row.
-  World switch and go-home reset to world tab (and rest/peek detent) as they do for
-  Notifications. The same disc + badge is on by default on Home (peek strip) and in
-  the Scenez/Glitz hubs — one shared InboxButton/NotificationList, count always =
-  the notifications list.
 - You pages (nav contract): App owns `youPage: null | "edit-profile" | "settings" |
   "schedule" | "hearts" | "posts"`; Nav carries `openYou(page)` / `closeYou()`.
   When set, App renders `YouOverlay` from src/you/YouOverlay with props
@@ -86,9 +131,16 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   worldmark; it counts as an open overlay for chrome). onNavigate(page) switches
   between You pages. Closing a You page returns to whatever was underneath
   (world, Home, or hub).
-- Notifications tab content: rows ≥56px (Mizzed reply, ride offer, house chat, gig reply —
-  sandbox/sample rows labeled as such), deep-links: Mizzed→hub mizzed, ride→ridez world,
-  house→houz world, gig→placez world. Badge clears on open.
+- Notifications tab content: rows ≥56px, sandbox/sample rows labeled as such. Every row
+  carries a typed target {kind, refId} and deep-links to the real object it concerns
+  (pending-id pattern, same as event/business deep links); opening a row marks the
+  inbox read, badge clears on open. Where each inbox item lives now:
+  Mizzed reply → the Mizzed overlay opened at the seeded Rooster Rock post (id 1);
+  Ride offer → Ridez's Incoming Offers strip, the standing Alex offer (Accept/Decline
+  in local state, matching Ridez's simulated matching); House chat → the Sunnyside
+  Hoüz listing (id 1) opened full-drawer under the card-open law; Gig reply → Placez
+  SERVICES AND SHOPS with the "Site Admins Needed: Zaylist" gig (id 5) revealed and
+  ringed. No row is a dead end: an unresolved id still lands on its surface.
 - Home top bar (Tucker, Nov 29, 2026: "On top Glow avatar over on right. Home and
   about top left."): one row at the very top of the frame, Home only. Left: HOME /
   ABOUT glass pills (Barlow Condensed uppercase, 44px) — HOME active (tap = goHome);
@@ -132,13 +184,14 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   into the ported About fragment, and the sandbox has no user data — never invent
   it. The bar's ~70px is funded by the globe stage (margin 9dvh, height
   min(53dvh,512px), header inset 44px; sphere stays full-bleed, center ~38%).
-  Home HAS the drawer sheet, on by default at its peek strip: inbox disc seated fully
-  inside the strip's top-left, HOME label, TAP TO ENTER, and the glow avatar seated
-  fully inside the strip's top-right; strip tap enters the first world, disc tap
-  raises the sheet to its Notifications tab, avatar tap raises it to its YOU view
-  (HOME | NOTIFICATIONS | YOU), returning restores the strip. (Tucker, Nov 29, 2026:
-  inbox on by default on Home — this supersedes the earlier "Home has NO drawer"
-  line; the approved design wins.)
+  Home HAS the unified dock, on by default at its apps position: the lip carries
+  the bell (badge = the real notifications count) and the glow avatar; the bell
+  opens the sheet's Notifications tab in place, the avatar its YOU view
+  (HOME | NOTIFICATIONS | YOU), and returning to the world tab restores the apps
+  position. (Tucker, Nov 29, 2026: inbox on by default on Home — this supersedes
+  the earlier "Home has NO drawer" line; the approved design wins. The dock's
+  start state superseded the same day's peek strip — see the unified dock
+  bullet.)
 - Full-screen overlays share a header: own title + 44px close ✕ ONLY (no day list, no
   worldmark). Exception (Tucker, Nov 29, 2026, same ruling): the Scenez and Glitz hub
   headers also carry the inbox disc in the top-left, opening the Notifications view
@@ -149,7 +202,8 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
 
 ## File ownership
 - W1 shell: src/App.tsx, src/shell/Worldmark.tsx, src/shell/Dock.tsx, src/shell/Drawer.tsx,
-  src/shell/Home.tsx, src/shell/Search.tsx, src/shell/Hubs.tsx, src/shell/shell.css,
+  src/shell/keyLens.ts, src/shell/assets/, src/shell/Home.tsx, src/shell/Search.tsx,
+  src/shell/Hubs.tsx, src/shell/shell.css,
   src/shell/AboutOverlay.tsx, src/shell/about/ (ported production About page)
 - W2 outzide: src/worlds/Outzide.tsx, src/worlds/outzide.css
 - W3 mizzed+worlds: src/mizzed/Mizzed.tsx, src/mizzed/mizzed.css,

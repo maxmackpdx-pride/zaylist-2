@@ -7,6 +7,11 @@
 // while the back end is landing; a failed PUT throws so the pages can show
 // an honest error instead of pretending a save happened.
 import { api } from "../api";
+import {
+  normalizeAvatarChoice,
+  normalizeAvatarRing,
+  type AvatarRingId,
+} from "../shared/avatarRings";
 
 export interface YouProfile {
   displayName: string;
@@ -15,7 +20,9 @@ export interface YouProfile {
   pronouns: string;
   location: string;
   links: string[];
-  avatar: string | null; // data URL, or null → the house avatar photo
+  avatar: string | null; // data URL, or null → preset choice / house avatar photo
+  avatarRing: AvatarRingId; // production's flag-ring registry (shared/avatarRings)
+  avatarChoice: number | null; // production preset face id 1–22, or null → house photo
   memberSince: string | null; // ISO date, server-owned
 }
 
@@ -48,6 +55,8 @@ export const EMPTY_PROFILE: YouProfile = {
   location: "",
   links: [],
   avatar: null,
+  avatarRing: "none",
+  avatarChoice: null,
   memberSince: null,
 };
 
@@ -96,6 +105,8 @@ function normProfile(p: Partial<YouProfile> | null | undefined): YouProfile {
     location: String(p.location ?? ""),
     links: Array.isArray(p.links) ? p.links.map((l) => String(l)).slice(0, 5) : [],
     avatar: typeof p.avatar === "string" && p.avatar ? p.avatar : null,
+    avatarRing: normalizeAvatarRing(p.avatarRing),
+    avatarChoice: normalizeAvatarChoice(p.avatarChoice),
     memberSince: typeof p.memberSince === "string" && p.memberSince ? p.memberSince : null,
   };
 }
@@ -135,14 +146,24 @@ export async function getProfile(): Promise<YouProfile> {
 
 export async function putProfile(p: YouProfile): Promise<YouProfile> {
   const clean = normProfile(p);
+  let saved: YouProfile;
   if (PREVIEW) {
     lsWrite(LS_PROFILE, clean);
-    return clean;
+    saved = clean;
+  } else {
+    saved = normProfile(
+      await j<YouProfile>("/api/sandbox/profile", { method: "PUT", body: JSON.stringify(clean) })
+    );
+    lsWrite(LS_PROFILE, saved);
   }
-  const saved = normProfile(
-    await j<YouProfile>("/api/sandbox/profile", { method: "PUT", body: JSON.stringify(clean) })
-  );
-  lsWrite(LS_PROFILE, saved);
+  // Shell surfaces (the drawer's You button, the menu header face) hold
+  // their own copy of the profile; tell them it changed so a ring or
+  // face picked in Edit Profile shows there without a reload.
+  try {
+    window.dispatchEvent(new Event("you-profile-changed"));
+  } catch {
+    /* non-DOM context */
+  }
   return saved;
 }
 

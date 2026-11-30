@@ -23,7 +23,13 @@ type PostLinks = { bizId?: number | null; destId?: string | null };
 
 const WORLDS = ["PLACEZ", "OUTZIDE", "SCENEZ", "ZAYDARK"] as const;
 
-export default function Mizzed({ nav }: { nav: Nav }) {
+export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
+  nav: Nav;
+  /* Deep link (e.g. from an inbox row): open this post once the board has
+     loaded. An id that resolves to nothing just opens the board. */
+  pendingPostId?: number | string | null;
+  clearPendingPost?: () => void;
+}) {
   const { toast } = useStore();
   const [posts, setPosts] = useState<MizzedPost[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -38,6 +44,18 @@ export default function Mizzed({ nav }: { nav: Nav }) {
   useEffect(() => {
     api.mizzed().then((p) => { setPosts(p); setLoaded(true); }).catch(() => setLoaded(true));
   }, []);
+
+  // Pending deep link: once the board is loaded, open the target post's
+  // flip view. Clear pending either way so a stale id can't reopen it.
+  useEffect(() => {
+    if (pendingPostId == null || !loaded) return;
+    const found = posts.find((p) => String(p.id) === String(pendingPostId));
+    if (found) {
+      setOpenId(found.id);
+      setReplyBody("");
+    }
+    clearPendingPost?.();
+  }, [pendingPostId, loaded, posts, clearPendingPost]);
 
   const openPost = posts.find((p) => p.id === openId) || null;
   const hasSample = posts.some((p) => p.sample);

@@ -6,7 +6,7 @@ import { api, type DestinationCard } from "./api";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
 import Dock, { type WorldDef } from "./shell/Dock";
-import Drawer, { YouMenu, type NotifRow } from "./shell/Drawer";
+import { YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
 import Search from "./shell/Search";
@@ -55,11 +55,20 @@ export default function App() {
       .catch(() => {});
   }, []);
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [detent, setDetentState] = useState<Detent>("rest");
+  // The unified dock starts in its brief start state: drawer closed,
+  // all five apps visible (the "apps" position).
+  const [detent, setDetentState] = useState<Detent>("apps");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("world");
   const [pendingDest, setPendingDest] = useState<string | null>(null);
   const [pendingBizId, setPendingBizId] = useState<number | null>(null);
   const [pendingEventId, setPendingEventId] = useState<number | null>(null);
+  // Inbox deep links: each notification row carries a typed target; tapping
+  // it sets the matching pending id and navigates (the pending-id pattern
+  // the event/business deep links already use).
+  const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
+  const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
+  const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
+  const [pendingGigId, setPendingGigId] = useState<number | null>(null);
   const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
   const zdMarkers = useRef<maplibregl.Marker[]>([]);
   const bgDestMarkers = useRef<maplibregl.Marker[]>([]);
@@ -117,6 +126,64 @@ export default function App() {
       cancelled = true;
     };
   }, [bgMap, screen]);
+
+  // Key-lens feed: the dock's glass refracts the ACTUAL map. Capture the
+  // MapLibre canvas (inside its own render event, the documented
+  // snapshot window) with the canvas's display filter baked in, whenever
+  // the camera settles or the world (and its label state) changes. The
+  // snapshot is viewport-sized, so the lens texture stays registered to
+  // the viewport; it refreshes on moveend, not per frame.
+  const [lensImage, setLensImage] = useState<HTMLImageElement | null>(null);
+  const lensCapPending = useRef(false);
+  useEffect(() => {
+    if (!bgMap || screen === "home") return;
+    let alive = true;
+    let objectUrl: string | null = null;
+    const capture = () => {
+      if (lensCapPending.current) return;
+      lensCapPending.current = true;
+      bgMap.once("render", () => {
+        lensCapPending.current = false;
+        if (!alive) return;
+        try {
+          const src = bgMap.getCanvas();
+          const c = document.createElement("canvas");
+          c.width = src.width;
+          c.height = src.height;
+          const ctx = c.getContext("2d");
+          if (!ctx) return;
+          ctx.filter = src.style.filter || "none";
+          ctx.drawImage(src, 0, 0);
+          ctx.filter = "none";
+          c.toBlob((b) => {
+            if (!b || !alive) return;
+            const url = URL.createObjectURL(b);
+            const img = new Image();
+            img.onload = () => {
+              if (!alive) {
+                URL.revokeObjectURL(url);
+                return;
+              }
+              if (objectUrl) URL.revokeObjectURL(objectUrl);
+              objectUrl = url;
+              setLensImage(img);
+            };
+            img.src = url;
+          }, "image/png");
+        } catch {
+          /* best-effort: the lens falls back to its dark backdrop */
+        }
+      });
+      bgMap.triggerRepaint();
+    };
+    bgMap.on("moveend", capture);
+    capture();
+    return () => {
+      alive = false;
+      bgMap.off("moveend", capture);
+    };
+  }, [bgMap, screen]);
+
   const [notifRead, setNotifRead] = useState(false);
 
   const nav: Nav = useMemo(
@@ -126,8 +193,8 @@ export default function App() {
         setHub(null);
         setYouPage(null);
         setOverlay(null);
-        // Home's sheet rests at its peek strip, on its HOME tab.
-        setDetentState("peek");
+        // Home's dock rests at the apps position, on its HOME tab.
+        setDetentState("apps");
         setDrawerTab("world");
       },
       goWorld(w: WorldKey) {
@@ -207,31 +274,63 @@ export default function App() {
   const clearPendingDest = useMemo(() => () => setPendingDest(null), []);
   const clearPendingBiz = useMemo(() => () => setPendingBizId(null), []);
   const clearPendingEvent = useMemo(() => () => setPendingEventId(null), []);
+  const clearPendingMizzed = useMemo(() => () => setPendingMizzedId(null), []);
+  const clearPendingRideOffer = useMemo(() => () => setPendingRideOfferId(null), []);
+  const clearPendingHouz = useMemo(() => () => setPendingHouzId(null), []);
+  const clearPendingGig = useMemo(() => () => setPendingGigId(null), []);
 
+  // Resolve a notification's typed target into its landing. Every kind
+  // lands on the real object it concerns; opening a row marks the inbox
+  // read (the same badge behavior as opening the tab).
+  const openNotifTarget = (t: NotifTarget) => {
+    setNotifRead(true);
+    if (t.kind === "mizzed") {
+      setPendingMizzedId(t.refId);
+      nav.openHub("mizzed");
+    } else if (t.kind === "ride") {
+      setPendingRideOfferId(String(t.refId));
+      nav.goWorld("ridez");
+    } else if (t.kind === "house") {
+      setPendingHouzId(Number(t.refId));
+      nav.goWorld("houz");
+    } else {
+      setPendingGigId(Number(t.refId));
+      nav.goWorld("placez");
+    }
+  };
+
+  // Sample rows, but every target is a real object in the data the app
+  // loads: the seeded Mizzed post at Rooster Rock, Ridez's standing
+  // incoming offer, the Sunnyside housing listing, and the Zaylist gig
+  // posting in Services & Shops.
   const notifications: NotifRow[] = [
     {
       id: "mizzed-reply",
       title: "Mizzed reply",
-      sub: "Someone replied to your Mizzed post",
-      onTap: () => nav.openHub("mizzed"),
+      sub: "New reply on your post · Rooster Rock",
+      target: { kind: "mizzed", refId: 1 },
+      onTap: () => openNotifTarget({ kind: "mizzed", refId: 1 }),
     },
     {
       id: "ride-offer",
       title: "Ride offer",
-      sub: "A driver offered you a ride",
-      onTap: () => nav.goWorld("ridez"),
+      sub: "Alex offered you a ride · Going",
+      target: { kind: "ride", refId: "offer-alex" },
+      onTap: () => openNotifTarget({ kind: "ride", refId: "offer-alex" }),
     },
     {
       id: "house-chat",
       title: "House chat",
-      sub: "New message in a house thread",
-      onTap: () => nav.goWorld("houz"),
+      sub: "New message in the Sunnyside thread",
+      target: { kind: "house", refId: 1 },
+      onTap: () => openNotifTarget({ kind: "house", refId: 1 }),
     },
     {
       id: "gig-reply",
       title: "Gig reply",
-      sub: "A reply about a gig you posted",
-      onTap: () => nav.goWorld("placez"),
+      sub: "New reply · Site Admins Needed: Zaylist",
+      target: { kind: "gig", refId: 5 },
+      onTap: () => openNotifTarget({ kind: "gig", refId: 5 }),
     },
   ];
 
@@ -239,17 +338,23 @@ export default function App() {
   const activeWorld = screen === "home" ? null : WORLDS.find((w) => w.key === screen) ?? null;
   const dockAccent = hub ? HUB_ACCENTS[hub] : activeWorld ? activeWorld.accent : "var(--ink)";
 
-  const cycleDetent = () =>
-    setDetentState((d) => (d === "full" ? "rest" : d === "rest" ? "peek" : "full"));
-
   const pickTab = (t: DrawerTab) => {
     setDrawerTab(t);
     if (t === "notifications") setNotifRead(true);
   };
 
-  // Home's sheet: the disc (or the Notifications tab) raises it to rest;
-  // returning to the HOME tab restores the peek strip. The badge count is
-  // the notifications list itself, so it can never drift from the queue.
+  // The dock's bell / inbox buttons: open the Notifications view in
+  // place (the build's standing behavior for the inbox disc), raising
+  // the dock to the open position when it is tucked or at apps.
+  const worldInbox = () => {
+    pickTab("notifications");
+    setDetentState((d) => (d === "peek" || d === "apps" ? "rest" : d));
+  };
+
+  // Home's dock: the bell (or the Notifications tab) raises it to rest;
+  // returning to the HOME tab restores the apps position. The badge
+  // count is the notifications list itself, so it can never drift from
+  // the queue.
   const homeTab = (t: DrawerTab) => {
     setDrawerTab(t);
     if (t === "notifications") {
@@ -258,7 +363,7 @@ export default function App() {
     } else if (t === "you") {
       setDetentState("rest");
     } else {
-      setDetentState("peek");
+      setDetentState("apps");
     }
   };
 
@@ -290,102 +395,90 @@ export default function App() {
         {import.meta.env.VITE_PREVIEW ? "SANDBOX · PREVIEW" : "SANDBOX"}
       </div>
 
-      {/* On Home the search button lives in the top bar's right cluster
-          (Home.tsx); everywhere else it keeps its top-left spot. */}
-      {!overlayOpen && screen !== "home" && (
-        <button
-          type="button"
-          className="search-fab glass"
-          style={{ "--glass-edge": "var(--line)" } as CSSProperties}
-          onClick={nav.openSearch}
-          aria-label="Search"
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.3-4.3" />
-          </svg>
-        </button>
-      )}
+      {/* Search lives in the dock's lip now (the brief's top shortcuts);
+          Home also keeps its top-bar search button. The old floating
+          top-left search FAB on world screens is gone — the lip button
+          is the same action in the dock's left cluster. */}
 
       {screen === "home" && (
-        <Home nav={nav} aboutOpen={overlay === "about"} sheetEngaged={drawerTab !== "world" || detent !== "peek"} />
+        <Home nav={nav} aboutOpen={overlay === "about"} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
-      {screen === "home" && (
-        <Drawer
-          worldName="HOME"
-          accent="var(--ink)"
+      {/* The unified map dock: lip + drawer reveal + world rail + app
+          shelf in one glass shell (shell/Dock.tsx). On Home its reveal
+          carries the home note; on worlds it carries the active world. */}
+      {(screen === "home" || activeWorld) && (
+        <Dock
+          worlds={WORLDS}
+          activeWorld={screen === "home" ? null : (screen as WorldKey)}
+          accent={dockAccent}
+          activeHub={hub}
+          onWorld={nav.goWorld}
+          onHub={nav.openHub}
+          onHome={nav.goHome}
+          onSearch={nav.openSearch}
+          worldName={screen === "home" ? "HOME" : activeWorld!.name}
           detent={detent}
-          onCycleDetent={() => homeTab("world")}
+          onDetent={(d) => setDetentState(d)}
           tab={drawerTab}
-          onTab={homeTab}
+          onTab={screen === "home" ? homeTab : pickTab}
           badge={notifRead ? 0 : notifications.length}
-          onInbox={() => homeTab("notifications")}
+          onInbox={() => (screen === "home" ? homeTab("notifications") : worldInbox())}
           notifications={notifications}
           onYou={openYouView}
           youMenu={youMenu}
-          homeMode
-          onStripTap={() => nav.goWorld("placez")}
+          lensImage={lensImage}
         >
-          <p className="home-sheet-note">The worlds wait on the slider below.</p>
-        </Drawer>
+          {screen === "home" ? (
+            <p className="home-sheet-note">The worlds wait on the slider below.</p>
+          ) : (
+            <>
+              <div style={{ display: screen === "placez" ? "block" : "none" }}>
+                <Placez
+                  nav={nav}
+                  active={screen === "placez"}
+                  pendingBizId={pendingBizId}
+                  pendingEventId={pendingEventId}
+                  pendingGigId={pendingGigId}
+                  clearPendingBiz={clearPendingBiz}
+                  clearPendingEvent={clearPendingEvent}
+                  clearPendingGig={clearPendingGig}
+                />
+              </div>
+              <div style={{ display: screen === "afterz" ? "block" : "none" }}>
+                <Afterz nav={nav} active={screen === "afterz"} />
+              </div>
+              <div style={{ display: screen === "outzide" ? "block" : "none" }}>
+                <Outzide
+                  nav={nav}
+                  active={screen === "outzide"}
+                  pendingDest={pendingDest}
+                  clearPendingDest={clearPendingDest}
+                />
+              </div>
+              <div style={{ display: screen === "ridez" ? "block" : "none" }}>
+                <Ridez
+                  nav={nav}
+                  active={screen === "ridez"}
+                  pendingOfferId={pendingRideOfferId}
+                  clearPendingOffer={clearPendingRideOffer}
+                />
+              </div>
+              <div style={{ display: screen === "houz" ? "block" : "none" }}>
+                <Houz
+                  nav={nav}
+                  active={screen === "houz"}
+                  pendingHouzId={pendingHouzId}
+                  clearPendingHouz={clearPendingHouz}
+                />
+              </div>
+              <div style={{ display: screen === "zaydark" ? "block" : "none" }}>
+                <ZayDark nav={nav} active={screen === "zaydark"} />
+              </div>
+            </>
+          )}
+        </Dock>
       )}
-
-      {screen !== "home" && activeWorld && (
-        <Drawer
-          worldName={activeWorld.name}
-          accent={activeWorld.accent}
-          detent={detent}
-          onCycleDetent={cycleDetent}
-          tab={drawerTab}
-          onTab={pickTab}
-          badge={notifRead ? 0 : notifications.length}
-          onInbox={() => pickTab("notifications")}
-          notifications={notifications}
-          onYou={openYouView}
-          youMenu={youMenu}
-        >
-          <div style={{ display: screen === "placez" ? "block" : "none" }}>
-            <Placez
-              nav={nav}
-              active={screen === "placez"}
-              pendingBizId={pendingBizId}
-              pendingEventId={pendingEventId}
-              clearPendingBiz={clearPendingBiz}
-              clearPendingEvent={clearPendingEvent}
-            />
-          </div>
-          <div style={{ display: screen === "afterz" ? "block" : "none" }}>
-            <Afterz nav={nav} active={screen === "afterz"} />
-          </div>
-          <div style={{ display: screen === "outzide" ? "block" : "none" }}>
-            <Outzide
-              nav={nav}
-              active={screen === "outzide"}
-              pendingDest={pendingDest}
-              clearPendingDest={clearPendingDest}
-            />
-          </div>
-          <div style={{ display: screen === "ridez" ? "block" : "none" }}>
-            <Ridez nav={nav} active={screen === "ridez"} />
-          </div>
-          <div style={{ display: screen === "houz" ? "block" : "none" }}>
-            <Houz nav={nav} active={screen === "houz"} />
-          </div>
-          <div style={{ display: screen === "zaydark" ? "block" : "none" }}>
-            <ZayDark nav={nav} active={screen === "zaydark"} />
-          </div>
-        </Drawer>
-      )}
-
-      <Dock
-        worlds={WORLDS}
-        activeWorld={screen === "home" ? null : (screen as WorldKey)}
-        accent={dockAccent}
-        activeHub={hub}
-        onWorld={nav.goWorld}
-        onHub={nav.openHub}
-      />
 
       {hub && hub !== "mizzed" && (
         <HubOverlay
@@ -409,7 +502,7 @@ export default function App() {
             </button>
           </header>
           <div className="overlay-body">
-            <Mizzed nav={nav} />
+            <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
           </div>
         </div>
       )}

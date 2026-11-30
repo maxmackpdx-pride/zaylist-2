@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS rsvps (event_id INTEGER PRIMARY KEY, created_at TEXT)
 CREATE TABLE IF NOT EXISTS mizzed_posts (id INTEGER PRIMARY KEY, title TEXT, body TEXT, world TEXT, spotted TEXT, day_label TEXT, author TEXT, sample INTEGER DEFAULT 0, expired INTEGER DEFAULT 0, created_at TEXT);
 CREATE TABLE IF NOT EXISTS mizzed_replies (id INTEGER PRIMARY KEY, post_id INTEGER, body TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS board_posts (id INTEGER PRIMARY KEY, world TEXT, kind TEXT, body TEXT, author TEXT, created_at TEXT);
-CREATE TABLE IF NOT EXISTS you_profile (id INTEGER PRIMARY KEY CHECK (id=1), display_name TEXT, handle TEXT, bio TEXT, pronouns TEXT, location TEXT, links TEXT, avatar TEXT, member_since TEXT, sample INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS you_profile (id INTEGER PRIMARY KEY CHECK (id=1), display_name TEXT, handle TEXT, bio TEXT, pronouns TEXT, location TEXT, links TEXT, avatar TEXT, avatar_ring TEXT DEFAULT 'none', avatar_choice INTEGER, member_since TEXT, sample INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS you_settings (id INTEGER PRIMARY KEY CHECK (id=1), notify_replies INTEGER, notify_rides INTEGER, notify_events INTEGER, calm_mode INTEGER, show_presence INTEGER, share_location INTEGER);
 `);
 
@@ -39,6 +39,26 @@ CREATE TABLE IF NOT EXISTS you_settings (id INTEGER PRIMARY KEY CHECK (id=1), no
   if (!ratingCols.some((c) => c.name === "sample")) {
     box.exec("ALTER TABLE ratings ADD COLUMN sample INTEGER NOT NULL DEFAULT 0");
     box.exec("UPDATE ratings SET sample=1");
+  }
+}
+
+// ---- You profile ring/choice migration ----
+// The flag avatar-ring system was ported from production (shared/
+// avatarRings.ts: 18 ring ids; preset avatar choices 1–22) after the
+// you_profile table already existed. Add the two columns following the
+// ratings-migration pattern above. A row that predates the columns never
+// stored a ring; production's normalizeAvatarRing renders "progress"
+// for exactly that unset state, so the one-time migration stores
+// "progress" as the existing row's value — after this, the stored value
+// (or "none") is the only source, no fallback invents a glow.
+{
+  const profileCols = box.prepare("PRAGMA table_info(you_profile)").all();
+  if (profileCols.length && !profileCols.some((c) => c.name === "avatar_ring")) {
+    box.exec("ALTER TABLE you_profile ADD COLUMN avatar_ring TEXT DEFAULT 'none'");
+    box.exec("UPDATE you_profile SET avatar_ring='progress' WHERE avatar_ring IS NULL OR avatar_ring='none'");
+  }
+  if (profileCols.length && !profileCols.some((c) => c.name === "avatar_choice")) {
+    box.exec("ALTER TABLE you_profile ADD COLUMN avatar_choice INTEGER");
   }
 }
 
@@ -82,7 +102,7 @@ if (!box.prepare("SELECT value FROM meta WHERE key='seeded'").get()) {
 // user; the snapshot carries no profile for them. avatar stays null — the
 // client falls back to the /you/avatar.jpg asset. ----
 if (!box.prepare("SELECT value FROM meta WHERE key='you_seeded'").get()) {
-  box.prepare("INSERT OR IGNORE INTO you_profile (id, display_name, handle, bio, pronouns, location, links, avatar, member_since, sample) VALUES (1,?,?,?,?,?,?,NULL,?,1)")
+  box.prepare("INSERT OR IGNORE INTO you_profile (id, display_name, handle, bio, pronouns, location, links, avatar, avatar_ring, avatar_choice, member_since, sample) VALUES (1,?,?,?,?,?,?,NULL,'progress',NULL,?,1)")
     .run("Tucker", "@tucker", "", "", "Portland", "[]", "2026");
   box.prepare("INSERT OR IGNORE INTO you_settings (id, notify_replies, notify_rides, notify_events, calm_mode, show_presence, share_location) VALUES (1,1,1,1,0,1,0)").run();
   box.prepare("INSERT INTO meta (key, value) VALUES ('you_seeded', ?)").run(new Date().toISOString());
@@ -402,7 +422,7 @@ const AVATAR_MAX = 700 * 1024; // ~700KB data URL cap
 function profileRow() {
   let row = box.prepare("SELECT * FROM you_profile WHERE id=1").get();
   if (!row) {
-    box.prepare("INSERT OR IGNORE INTO you_profile (id, display_name, handle, bio, pronouns, location, links, avatar, member_since, sample) VALUES (1,'Tucker','@tucker','','','Portland','[]',NULL,'2026',1)").run();
+    box.prepare("INSERT OR IGNORE INTO you_profile (id, display_name, handle, bio, pronouns, location, links, avatar, avatar_ring, avatar_choice, member_since, sample) VALUES (1,'Tucker','@tucker','','','Portland','[]',NULL,'progress',NULL,'2026',1)").run();
     row = box.prepare("SELECT * FROM you_profile WHERE id=1").get();
   }
   return row;
@@ -415,6 +435,13 @@ function settingsRow() {
   }
   return row;
 }
+// Production's ring registry (site-live/shared/avatarRings.ts): the only
+// valid avatarRing values, and preset avatar choices are its ids 1–22.
+const AVATAR_RING_IDS = [
+  "none", "rainbow", "progress", "lesbian", "gay-men", "bisexual",
+  "transgender", "nonbinary", "pansexual", "genderfluid", "genderqueer",
+  "intersex", "asexual", "aromantic", "agender", "leather", "bear", "chain",
+];
 function profileShape(row) {
   let links = [];
   try { const parsed = JSON.parse(row.links || "[]"); if (Array.isArray(parsed)) links = parsed; } catch { links = []; }
@@ -426,6 +453,10 @@ function profileShape(row) {
     location: row.location || "",
     links,
     avatar: row.avatar ?? null,
+    // Stored value or "none" — never production's silent "progress"
+    // fallback (see the migration note above).
+    avatarRing: AVATAR_RING_IDS.includes(row.avatar_ring) ? row.avatar_ring : "none",
+    avatarChoice: Number.isInteger(row.avatar_choice) && row.avatar_choice >= 1 && row.avatar_choice <= 22 ? row.avatar_choice : null,
     memberSince: row.member_since || "",
   };
 }
@@ -458,8 +489,20 @@ app.put("/api/sandbox/profile", (req, res) => {
     location: str(body.location, 80, cur.location),
     links: cur.links,
     avatar: cur.avatar,
+    avatar_ring: cur.avatar_ring,
+    avatar_choice: cur.avatar_choice,
     member_since: str(body.memberSince, 20, cur.member_since),
   };
+  if (body.avatarRing !== undefined) {
+    if (typeof body.avatarRing !== "string" || !AVATAR_RING_IDS.includes(body.avatarRing))
+      return res.status(400).json({ error: "avatarRing must be one of the 18 production ring ids" });
+    next.avatar_ring = body.avatarRing;
+  }
+  if (body.avatarChoice !== undefined) {
+    if (body.avatarChoice !== null && (!Number.isInteger(body.avatarChoice) || body.avatarChoice < 1 || body.avatarChoice > 22))
+      return res.status(400).json({ error: "avatarChoice must be null or a preset id 1-22" });
+    next.avatar_choice = body.avatarChoice;
+  }
   if (Array.isArray(body.links)) {
     const links = [];
     for (const item of body.links) {
@@ -481,8 +524,8 @@ app.put("/api/sandbox/profile", (req, res) => {
       return res.status(400).json({ error: "avatar must be a data:image URL up to ~700KB, or null" });
     next.avatar = body.avatar;
   }
-  box.prepare("UPDATE you_profile SET display_name=?, handle=?, bio=?, pronouns=?, location=?, links=?, avatar=?, member_since=?, sample=0 WHERE id=1")
-    .run(next.display_name, next.handle, next.bio, next.pronouns, next.location, next.links, next.avatar, next.member_since);
+  box.prepare("UPDATE you_profile SET display_name=?, handle=?, bio=?, pronouns=?, location=?, links=?, avatar=?, avatar_ring=?, avatar_choice=?, member_since=?, sample=0 WHERE id=1")
+    .run(next.display_name, next.handle, next.bio, next.pronouns, next.location, next.links, next.avatar, next.avatar_ring, next.avatar_choice, next.member_since);
   res.json(profileShape(profileRow()));
 });
 app.get("/api/sandbox/settings", (_req, res) => {
@@ -513,6 +556,112 @@ app.get("/api/sandbox/me", (_req, res) => {
       passes: null,
     },
   });
+});
+
+// ---- Owner Desk (admin). The sandbox has a single user — the owner — so
+// these endpoints are owner-only by construction. Counts come from the
+// read-only snapshot + the sandbox store. Moderation deletes sandbox rows
+// ONLY; the snapshot is never written, ever. ----
+const countRows = (db, sql, ...args) => db.prepare(sql).get(...args).c;
+
+function moderationQueue() {
+  const mizzed = box.prepare("SELECT id, author, body, world, sample, created_at FROM mizzed_posts ORDER BY created_at DESC").all()
+    .map((r) => ({ kind: "mizzed", id: r.id, author: r.author || "anonymous", text: r.body || "", context: r.world || "", sample: !!r.sample, createdAt: r.created_at }));
+  const board = box.prepare("SELECT id, author, body, world, created_at FROM board_posts ORDER BY created_at DESC").all()
+    .map((r) => ({ kind: "board", id: r.id, author: r.author || "you", text: r.body || "", context: r.world || "", sample: false, createdAt: r.created_at }));
+  const waypoints = box.prepare("SELECT id, author, tip, dest_id, sample, created_at FROM waypoints ORDER BY created_at DESC").all()
+    .map((r) => ({ kind: "waypoint", id: r.id, author: r.author || "anonymous", text: r.tip || "", context: r.dest_id || "", sample: !!r.sample, createdAt: r.created_at }));
+  return [...mizzed, ...board, ...waypoints]
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+
+app.get("/api/sandbox/admin/overview", (_req, res) => {
+  const eventsLive = "status='LIVE' AND is_public=1 AND date_start >= datetime('now','-1 day')";
+  res.json({
+    events: {
+      total: countRows(snap, `SELECT COUNT(*) c FROM events WHERE ${eventsLive}`),
+      next7Days: countRows(snap, `SELECT COUNT(*) c FROM events WHERE ${eventsLive} AND date_start < datetime('now','+7 days')`),
+    },
+    places: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1"),
+    destinations: { total: ALL_PLACES.length, featured: FEATURED_IDS.length },
+    gigs: countRows(snap, "SELECT COUNT(*) c FROM gig_posts WHERE status='APPROVED' OR status='LIVE'"),
+    housing: countRows(snap, "SELECT COUNT(*) c FROM housing_posts"),
+    sellz: countRows(snap, "SELECT COUNT(*) c FROM sellz_posts"),
+    activity: {
+      hearts: countRows(box, "SELECT COUNT(*) c FROM hearts"),
+      rsvps: countRows(box, "SELECT COUNT(*) c FROM rsvps"),
+      checkins: countRows(box, "SELECT COUNT(*) c FROM checkins"),
+      buddyMarks: countRows(box, "SELECT COUNT(*) c FROM buddy_marks"),
+      ratings: countRows(box, "SELECT COUNT(*) c FROM ratings"),
+      waypoints: countRows(box, "SELECT COUNT(*) c FROM waypoints"),
+      mizzedPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts"),
+      mizzedReplies: countRows(box, "SELECT COUNT(*) c FROM mizzed_replies"),
+      boardPosts: countRows(box, "SELECT COUNT(*) c FROM board_posts"),
+      youPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts WHERE author='you'")
+        + countRows(box, "SELECT COUNT(*) c FROM board_posts WHERE author='you'"),
+    },
+    you: {
+      profilePresent: !!box.prepare("SELECT 1 FROM you_profile WHERE id=1").get(),
+      profileSample: !!profileRow().sample,
+      settingsPresent: !!box.prepare("SELECT 1 FROM you_settings WHERE id=1").get(),
+    },
+    // No user/sign-up table exists in either store, so there is nothing to
+    // count — honestly null (the desk renders a dash), never a faked zero.
+    // Sign-up measurement is Astra's build.
+    signups90Days: null,
+  });
+});
+
+app.get("/api/sandbox/admin/moderation", (_req, res) => {
+  res.json({ queue: moderationQueue() });
+});
+
+const MOD_TABLES = { mizzed: "mizzed_posts", board: "board_posts", waypoint: "waypoints" };
+app.post("/api/sandbox/admin/moderation/remove", (req, res) => {
+  const { kind, id } = req.body || {};
+  const table = MOD_TABLES[kind];
+  const numId = Number(id);
+  if (!table || !Number.isInteger(numId))
+    return res.status(400).json({ error: "kind (mizzed|board|waypoint) and an integer id are required" });
+  const info = box.prepare(`DELETE FROM ${table} WHERE id=?`).run(numId);
+  // A removed Mizzed post takes its replies with it — no orphans.
+  if (kind === "mizzed" && info.changes > 0)
+    box.prepare("DELETE FROM mizzed_replies WHERE post_id=?").run(numId);
+  res.json({ removed: info.changes, queue: moderationQueue() });
+});
+
+app.get("/api/sandbox/admin/content", (_req, res) => {
+  const boardOf = (w) => countRows(box, "SELECT COUNT(*) c FROM board_posts WHERE world=?", w);
+  const eventsLive = countRows(snap, "SELECT COUNT(*) c FROM events WHERE status='LIVE' AND is_public=1 AND date_start >= datetime('now','-1 day')");
+  const worlds = [
+    { world: "placez", label: "Placez", stats: {
+      places: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1"),
+      eventsLive,
+      gigs: countRows(snap, "SELECT COUNT(*) c FROM gig_posts WHERE status='APPROVED' OR status='LIVE'"),
+      boardPosts: boardOf("placez"),
+    } },
+    { world: "scenez", label: "Scenez", stats: {
+      scenes: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1 AND type IN ('group','bar','venue')"),
+      boardPosts: boardOf("scenez"),
+    } },
+    { world: "outzide", label: "Outzide", stats: {
+      destinations: ALL_PLACES.length,
+      waypoints: countRows(box, "SELECT COUNT(*) c FROM waypoints"),
+      checkins: countRows(box, "SELECT COUNT(*) c FROM checkins"),
+      boardPosts: boardOf("outzide"),
+    } },
+    { world: "afterz", label: "Afterz", stats: { boardPosts: boardOf("afterz") } },
+    { world: "ridez", label: "Ridez", stats: { boardPosts: boardOf("ridez") } },
+    { world: "houz", label: "Hoüz", stats: {
+      housingPosts: countRows(snap, "SELECT COUNT(*) c FROM housing_posts"),
+      boardPosts: boardOf("houz"),
+    } },
+    { world: "zaydark", label: "ZayDark", stats: {
+      mizzedPosts: countRows(box, "SELECT COUNT(*) c FROM mizzed_posts WHERE world='ZAYDARK'"),
+      boardPosts: boardOf("zaydark"),
+    } },
+  ];
+  res.json({ worlds });
 });
 
 // Production build output + destination photos (public/ is copied into dist by vite).

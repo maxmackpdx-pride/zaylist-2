@@ -296,10 +296,10 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
 
 /* ---------- Placez world ---------- */
 
-export default function Placez({ nav, active, pendingEventId, pendingBizId, clearPendingEvent, clearPendingBiz }: {
+export default function Placez({ nav, active, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
   nav: Nav; active: boolean;
-  pendingEventId: number | null; pendingBizId: number | null;
-  clearPendingEvent(): void; clearPendingBiz(): void;
+  pendingEventId: number | null; pendingBizId: number | null; pendingGigId: number | null;
+  clearPendingEvent(): void; clearPendingBiz(): void; clearPendingGig(): void;
 }) {
   const { hearts, rsvps, toggleRsvp, toast } = useStore();
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -312,6 +312,8 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, clea
   const [boardKind, setBoardKind] = useState("person");
   const [boardBody, setBoardBody] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [highlightGigId, setHighlightGigId] = useState<number | null>(null);
+  const gigHiTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const savedScrollRef = useRef(0);
@@ -404,6 +406,33 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, clea
     if (!loaded) return;
     clearPendingBiz();
   }, [active, pendingBizId, businesses, loaded]);
+
+  // A pending gig (deep link from the inbox) lands on SERVICES AND SHOPS
+  // with the gig row revealed and ringed. An id that resolves to nothing
+  // still lands on the category — never a dead end.
+  useEffect(() => {
+    if (!active || pendingGigId == null) return;
+    if (openRow) {
+      // An opened event card hides the list; close it and let the effect
+      // run again against the restored list.
+      setOpenRow(null);
+      nav.setDetent("rest");
+      return;
+    }
+    if (cat !== "SERVICES AND SHOPS") {
+      setCat("SERVICES AND SHOPS");
+      return;
+    }
+    if (!loaded) return; // wait for gigs before deciding it's missing
+    const el = rootRef.current?.querySelector(`[data-gig-id="${pendingGigId}"]`);
+    if (el) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      setHighlightGigId(pendingGigId);
+      if (gigHiTimer.current) clearTimeout(gigHiTimer.current);
+      gigHiTimer.current = setTimeout(() => setHighlightGigId(null), 2600);
+    }
+    clearPendingGig();
+  }, [active, pendingGigId, openRow, cat, loaded, gigs, nav, clearPendingGig]);
 
   const upcoming = useMemo(() => {
     const now = Date.now();
@@ -619,7 +648,10 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, clea
             {gigs.length === 0 ? (
               <p className="wz-empty">No gigs posted right now.</p>
             ) : gigs.map((g: any, i: number) => (
-              <div key={g.id ?? i} className="wz-row wz-gig-row">
+              <div key={g.id ?? i} className="wz-row wz-gig-row" data-gig-id={g.id ?? ""}
+                style={highlightGigId != null && g.id === highlightGigId
+                  ? { boxShadow: "0 0 0 2px var(--violet)", borderRadius: 12 } as CSSProperties
+                  : undefined}>
                 <div className="wz-row-main">
                   <span className="wz-row-title">{g.title || g.role || g.name || "Gig"}</span>
                   <span className="wz-row-sub">

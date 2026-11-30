@@ -17,9 +17,10 @@ full-screen overlays (four new surfaces, one existing), and three endpoints.
 
 One shared `AvatarButton` (mirroring the shared `InboxButton`), seated **fully
 inside the sheet's top-right**, the mirror of the inbox disc at top-left: 40px disc
-in a ≥44px target, his photo in the spectrum ring (`--spectrum-ring`) with the soft
-glow, glyph fallback if the photo can't load. It carries **no badge** — the cyan
-count badge belongs to the inbox alone.
+in a ≥44px target, his face in his **flag ring** — production's avatar-ring system,
+ported (see §3.3): the stored `avatarRing` renders as the `[data-ring]` conic bloom
+behind the face, with production's shimmer, chain padlock, and calm-mode stills.
+It carries **no badge** — the cyan count badge belongs to the inbox alone.
 
 | Seat | State |
 |---|---|
@@ -112,7 +113,9 @@ existing surfaces already resolve against. No production writes, ever.
 | `pronouns` | string | Free text, may be empty |
 | `location` | string | Free text (neighborhood/city), may be empty |
 | `links` | array of `{ label, url }` | Ordered; may be empty |
-| `avatar` | string \| null | Data-URL of the user's chosen image; **null = the bundled default** (his photo, `public/you/avatar.jpg`, glyph fallback). Client downscales to ≤256px before saving |
+| `avatar` | string \| null | Data-URL of the user's uploaded image; **null = no upload**. Wins over `avatarChoice` when set (production's precedence). Client downscales before saving |
+| `avatarRing` | string (ring id) | Production's flag-ring registry: one of the 18 ids in `src/shared/avatarRings.ts`. Stored value or `"none"` — never a silent fallback (§3.3). `PUT` validates against the 18 ids (400 otherwise) |
+| `avatarChoice` | number \| null | Production's preset face id 1–22, or null. Null + no upload = the bundled default (his photo, `public/you/avatar.jpg`). `PUT` validates null or 1–22 (400 otherwise) |
 | `memberSince` | string (ISO date) | Set once at seed; **read-only** — `PUT` ignores it |
 
 **settings** — single row, all booleans.
@@ -159,6 +162,42 @@ PUT /api/sandbox/settings  body: any subset → full settings object
 Client side: `api.me()`, `api.profile()`, `api.saveProfile(patch)`,
 `api.settings()`, `api.saveSettings(patch)` — added to both API implementations
 so the exported `api` type stays one shape.
+
+### 3.3 The flag-ring port (Nov 29, 2026)
+
+Production's avatar-ring system, ported whole — not reinvented. Sources:
+
+| Piece | Production source | Sandbox home |
+|---|---|---|
+| Ring registry (18 ids + labels) + 22 preset faces | `site-live/shared/avatarRings.ts` | `src/shared/avatarRings.ts` (verbatim ids/labels/bgs/paths) |
+| Ring CSS (bloom, shimmer, padlock, 17 `[data-ring]` palettes, reduced-motion + calm-mode stills) | `site-live/client/src/index.css` `.user-avatar` block; `pdxaShimmer` from its ds tokens | `src/components/user-avatar.css` |
+| Renderer | `site-live/client/src/components/UserAvatar.tsx` | `src/components/UserAvatar.tsx` |
+| Icon faces (Cat/Bug/Worm/Moon/Flame/Zap) + chain padlock | `AvatarChoiceIcon.tsx` + lucide-react 0.453 icon nodes | `src/components/AvatarChoiceIcon.tsx`; vector data inlined in the registry (no lucide dependency in the sandbox) |
+| Illustrated faces 7–22 | `site-live/client/public/avatars/*.webp` | `public/avatars/` (production's own files, copied) |
+| Picker patterns | `AvatarEditor.tsx` (ring grid: your face in every ring, name under) + `PrideGlowNudge.tsx` (face swatches) | Edit Profile's "Pride glow" + "Avatar face" sections, riding the form's existing Save flow |
+
+Every avatar surface renders through the one mechanism: the drawer's YouButton,
+the You menu header, the You pages' identity blocks, and Edit Profile's big
+avatar are all `UserAvatar` with the profile's stored `avatarRing` as
+`data-ring`. Face order (production's): uploaded photo → preset choice → (the
+sandbox's stand-in) house photo when neither is set → initial disc. Icon
+choices render their glyph as the face, as production's pickers show them
+(production's `UserAvatar` fallback span shows the initial instead — the one
+renderer deviation, taken deliberately so the picked face is the face shown).
+
+**The fallback choice:** production's `normalizeAvatarRing` silently falls
+back to `"progress"` for any unset/unknown stored value. The sandbox uses the
+**stored value or `"none"`** — a stored value is a choice the user made, and
+inventing a glow for a profile that never picked one would misreport the
+data. The seeded sample profile stores `"progress"` explicitly (seed + the
+one-time `avatar_ring` column migration, which writes `"progress"` for the
+pre-existing row — exactly what production's fallback renders for it), so the
+drawer avatar's glow comes from a real stored value. Server validation:
+`avatarRing` must be one of the 18 ids and `avatarChoice` null or 1–22, else
+400. The preview bake carries both fields via `profile.json` / `me.json`; the
+preview's localStorage mirror normalizes through the same functions. Note the
+preview payload purges binaries, so illustrated faces fall back to the
+initial disc there (production's own failed-source behavior).
 
 ### 3.3 Storage and seeding
 

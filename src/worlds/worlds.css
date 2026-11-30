@@ -122,9 +122,10 @@
   margin: -14px -14px 0;
   background: var(--z-oled);
   display: flex; flex-direction: column;
-  /* Fill the sheet's visible area: the full detent is calc(100% - 224px) of
-     the phone, and rim + lip + drawer tabs take ~106px above the content. */
-  min-height: calc(100dvh - 330px);
+  /* Fill the sheet's visible area: at the full detent the unified dock
+     is calc(100dvh - 102px) of the phone, and lip + rail + app shelf +
+     drawer tabs + content padding take ~301px around the content. */
+  min-height: calc(100dvh - 301px);
 }
 .wz-ev-posterzone { position: relative; background: var(--z-oled); }
 .wz-ev-poster-img {

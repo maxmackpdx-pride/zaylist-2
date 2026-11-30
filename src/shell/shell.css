@@ -462,46 +462,212 @@
   max-width: 92%;
 }
 
-/* ---------- dock ---------- */
-.dock-anchor {
+/* ---------- unified map dock ---------- */
+/* The Map Dock package's shell (Nov 29, 2026; START-HERE.md is the
+   brief): ONE glass unit whose height IS the position — lip (top
+   shortcuts + double-line handle), drawer reveal, six-stop rail,
+   five-app shelf. Heights at the 402x874 frame (the brief measures
+   90 / 140 / ~444 at 390x844, gutter excluded): peek 90 (apps tucked),
+   apps 142 (apps visible — the start state), rest 460 (drawer open),
+   full calc(100dvh - 102px) (the build's card-open detent, a taller
+   open). The glass is the key-lens (shell/keyLens.ts): when the lens
+   reports ready, the shell's own background goes transparent and the
+   canvas under it (z 29, this unit z 30) paints the smoked, refracting
+   material — 11% transmission, IoR 1.5, 72-unit thickness — fed by a
+   live snapshot of the MapLibre canvas. Before ready / without WebGL
+   or Canvas 2D, the fallback below is the build's new-glass recipe;
+   under reduced transparency the shell is opaque. */
+.mdock-optics {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 30;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 29;
+  pointer-events: none;
+  visibility: hidden;
 }
-/* The unit's visual recipe is production's LIVE mobile dock, measured on
-   zaylist.com at 402x874 (Nov 29, 2026): ONE long capsule container —
-   28px radius, near-black fill rgba(5,5,6,.88) under production's teal
-   glass tint (its .z-glass__tint gradient, at its .58 layer opacity),
-   a 1px accent edge, and production's measured shadow set: a 2px
-   near-black outer ring, a bright inset top highlight, and a soft
-   accent glow outside (10px at ~5%) and in (8px at ~4.5%). The app's
-   structure does NOT change: slider row on top of the icon row inside
-   the same unit, and the unit's edge/glow follow ONE live accent
-   (--glass-edge) — the rail selection's token, exact at rest, blended
-   mid-drag, white on Home, the open hub's token while a hub is open
-   (production's own measured edge was its cyan; the accent-following
-   is app law). Glyphs stay the build's icon pack — only the container
-   and button recipe ported. Fixed footprint: 113px tall (1px border +
-   4px pad + 44px slider + 1px divider + 6px gap + 52px pills + 4px
-   pad + 1px border), its top edge 123px above the screen bottom
-   (anchor offset included) — inside the 128px the drawer clears and
-   the 148px the toast / home pop-up sit at. */
-.dock-unit {
-  padding: 4px 10px;
-  border-radius: 28px;
+.mdock-optics[data-ready="true"] { visibility: visible; }
+.mdock {
+  --glass-transmission: 0.11;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 26px 26px 28px 28px;
   background:
-    linear-gradient(164deg, rgba(123, 182, 201, 0.075), rgba(7, 13, 20, 0.03) 38%, rgba(4, 8, 12, 0.1) 66%, rgba(57, 102, 144, 0.064)),
-    rgba(5, 5, 6, 0.88);
+    linear-gradient(153deg, rgba(227, 244, 250, 0.035), transparent 38%),
+    rgba(5, 5, 6, 0.89);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 1px rgba(242, 250, 255, 0.055),
+    0 8px 16px rgba(0, 0, 0, 0.62);
+  transition: height 0.35s var(--ease);
+}
+.mdock[data-detent="peek"] { height: 90px; }
+.mdock[data-detent="apps"] { height: 142px; }
+.mdock[data-detent="rest"] { height: 460px; }
+.mdock[data-detent="full"] { height: calc(100dvh - 102px); }
+.mdock[data-dragging="true"] { transition: none; }
+.mdock[data-optics="ready"] {
+  background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  box-shadow:
-    0 0 0 2px rgba(5, 5, 6, 0.82),
-    inset 0 1px 0 rgba(255, 255, 255, 0.51),
-    0 0 10px color-mix(in srgb, var(--glass-edge, transparent) 5%, transparent),
-    inset 0 0 8px color-mix(in srgb, var(--glass-edge, transparent) 4.5%, transparent);
 }
+/* The brief's inner accent border: the live accent at 17%, its sides
+   fading in over the top 38px (the package's --side-fade mask). */
+.mdock::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--mdock-live, var(--ink)) 17%, transparent);
+  border-radius: 25px 25px 27px 27px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, 0.13) 14px, rgba(0, 0, 0, 0.6) 27px, #000 38px);
+  mask-image: linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, 0.13) 14px, rgba(0, 0, 0, 0.6) 27px, #000 38px);
+}
+/* The 1px rainbow seam: wraps and tapers around both upper corners via
+   the package's seam mask; the current world color fills its inner
+   half and blends horizontally (the ::after inlay). Stop colors are
+   tokens: panel cyan / acid green / afterz yellow / panel orange /
+   magenta / violet — the brief's violet stop (#BF6BFF) is not a token,
+   so the token violet stands in (see CONTRACT). */
+.mdock-seam {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 38px;
+  z-index: 9;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--panel-cyan) 0%, var(--acid-green) 15%, var(--afterz-yellow) 32%, var(--panel-orange) 48%, var(--magenta) 69%, var(--violet) 87%, var(--panel-cyan) 100%);
+  -webkit-mask: url("./assets/dock-seam-mask.svg") center top / 100% 100% no-repeat;
+  mask: url("./assets/dock-seam-mask.svg") center top / 100% 100% no-repeat;
+}
+.mdock-seam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0.5px 0.2px 0 round 24.65px 24.65px 0 0);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mdock-live, var(--ink)) 28%, transparent), var(--mdock-live, var(--ink)) 40%, var(--mdock-live, var(--ink)) 60%, color-mix(in srgb, var(--mdock-live, var(--ink)) 28%, transparent));
+}
+
+/* lip: Home + Search left, handle center, bell / inbox / avatar right —
+   one 44px row of 44px targets, icon-only with accessible labels. */
+.mdock-lip {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 44px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(88px, 1fr) 44px minmax(132px, 1fr);
+  padding: 0 6px;
+  background: linear-gradient(151deg, rgba(227, 244, 250, 0.024), transparent 52%);
+}
+.mdock-lip-side { display: flex; align-items: center; }
+.mdock-lip-left { justify-self: start; }
+.mdock-lip-right { justify-self: end; }
+.mdock-lip-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 22px;
+}
+.mdock-lip-btn svg { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.58)); }
+.mdock-lip-btn:focus-visible,
+.mdock-handle:focus-visible,
+.mdock-app:focus-visible {
+  outline: 2px solid var(--mdock-live, var(--ink));
+  outline-offset: -3px;
+}
+/* The unread count rides the bell (the brief's placement); the count's
+   VALUE is the build's derivation — the notifications list itself,
+   cleared on open. */
+.mdock-count {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--z-oled);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgba(5, 5, 6, 0.9);
+}
+/* The centered double-line handle, in the live accent, with the
+   package's soft grip bloom behind it. */
+.mdock-handle {
+  position: relative;
+  justify-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  color: var(--mdock-live, var(--ink));
+  border-radius: 16px;
+}
+.mdock-grip {
+  width: clamp(16px, 8cqi, 25px);
+  height: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.mdock-grip::before,
+.mdock-grip::after {
+  content: "";
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.mdock-handle::before {
+  content: "";
+  position: absolute;
+  width: clamp(16px, 8cqi, 25px);
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  filter: blur(3px);
+  opacity: 0.065;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mdock-handle::before { animation: mdock-grip-bloom 6.4s ease-in-out infinite; }
+  @keyframes mdock-grip-bloom { 0%, 100% { opacity: 0.045; } 50% { opacity: 0.095; } }
+}
+
+/* reveal: the drawer body inside the shell — the tab bar rides the top
+   of its scroller, sticky, exactly as the old sheet had it. */
+.mdock-reveal { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
+.drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.72); }
+
+/* rail: the build's slider, kept — continuous drag, capsule thumb,
+   hollow stops, accent blending — seated directly above the app shelf.
+   The brief's world-name label rides above the thumb on selection. */
+.mdock-railwrap { position: relative; z-index: 3; flex: none; }
+.mdock[data-open="true"] .mdock-railwrap { box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.09); }
 .dock-slider {
   height: 44px;
   display: flex;
@@ -541,8 +707,10 @@
    live accent (measured live, Nov 29, 2026): sky radial highlight +
    accent-tinted 160deg gradient over rgba(5,12,18,.55), a 1px
    color-mix(78%) accent edge, and the inset highlight stack. The grip
-   glyph is ours and takes the accent, like production's selected tab
-   glyph. Geometry (62x36 capsule) is unchanged. */
+   glyph is ours and takes the accent. Geometry (62x36 capsule) is
+   unchanged. When the key-lens is ready the canvas paints the thumb's
+   material and track, so the DOM thumb fades to the package's clear
+   face (its accent grip stays). */
 .dock-thumb {
   position: absolute;
   top: 50%;
@@ -567,82 +735,186 @@
 }
 /* While dragging, the thumb tracks the finger's progress exactly — no lag. */
 .dock-slider.dragging .dock-thumb { transition: none; }
-.dock-icons {
-  display: flex;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
+.mdock[data-optics="ready"] .dock-thumb {
+  background: linear-gradient(142deg, rgba(245, 252, 255, 0.055), transparent 41%);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.52),
+    inset 0 1px 1px rgba(242, 250, 255, 0.13),
+    inset 0 -1px 1px rgba(189, 212, 234, 0.07);
 }
-/* Five soft pills, one per destination — production's dock-tab recipe
-   (measured live, Nov 29, 2026): the 165deg dark-teal gradient fill, a
-   transparent 1px border (the definition comes from the fill + shadow
-   stack, not an edge), and glyphs in production's znav gray
-   (--prod-chrome). No individual accent borders: the unit's edge
-   carries the accent. The open hub's pill takes production's selected
-   treatment — the indicator fill in the live accent (which IS the open
-   hub's token, via App's accent), a color-mix(78%) edge, the inset
-   highlight stack, and the glyph in the accent. Glyphs stay ours. */
-.dock-btn {
-  flex: 1;
+.mdock[data-optics="ready"] .dock-track {
+  background: transparent;
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.32);
+}
+.mdock-world-label {
+  position: absolute;
+  left: clamp(30px, calc(var(--thumb-frac, 0) * 100%), calc(100% - 30px));
+  bottom: calc(50% + 17px);
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 3px 7px;
+  opacity: 0;
+  color: var(--ink);
+  background: rgba(16, 19, 17, 0.96);
+  border: 1px solid color-mix(in srgb, var(--mdock-live, var(--ink)) 50%, var(--line));
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.33);
+  font-size: 11px;
+  font-weight: 650;
+  transition: opacity 0.14s ease-out;
+}
+.mdock-world-label[data-visible] { opacity: 1; }
+
+/* app shelf: the five destinations as bare glyphs on the smoked glass
+   (the brief's form — no pills; the unit's edge carries the accent).
+   The shelf collapses to zero at the tucked position. Press feedback
+   is the brief's per app, in token colors: Scenez royal blue / white /
+   red (token blue stands in for the brief's #4169E1 — not a token),
+   Mizzed magenta, Hub an RGB sweep, Needz red, Glitz two staggered
+   glints. At rest each glyph's aura carries a 2% world-color glow;
+   the open app's bloom rests at 0.36, a press peaks at 0.8. */
+.mdock-shelf {
+  flex: none;
   height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--prod-chrome);
-  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
-  border: 1px solid transparent;
-  border-radius: 26px;
-  box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.2),
-    inset 0 1px 1px rgba(222, 241, 252, 0.08),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
   position: relative;
+  z-index: 1;
+  transition: height 0.35s var(--ease);
 }
-.dock-btn.on {
-  color: var(--glass-edge, var(--ink));
-  background:
-    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
-    linear-gradient(160deg, color-mix(in srgb, var(--glass-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.55) 66%, color-mix(in srgb, var(--glass-edge, var(--cyan)) 10%, transparent));
-  border-color: color-mix(in srgb, var(--glass-edge, var(--cyan)) 78%, transparent);
-  box-shadow:
-    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
-    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
-    inset 0 0 6px 3px rgba(124, 214, 250, 0.05);
+.mdock[data-detent="peek"] .mdock-shelf { height: 0; }
+.mdock[data-dragging="true"] .mdock-shelf { transition: none; }
+.mdock-apps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0 12px;
+  padding: 2px 0 3px;
+  height: 52px;
+  grid-template-rows: 44px;
+  border-top: 1px solid var(--line);
+  --idle-bloom: color-mix(in srgb, var(--mdock-live, var(--ink)) 2%, transparent);
+}
+.mdock-app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 22px;
+  color: var(--ink);
+  background: transparent;
+  touch-action: manipulation;
+}
+.mdock-app svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.58));
+}
+.mdock-app:active svg { scale: 0.981; }
+.mdock-app-aura {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--idle-bloom), transparent 70%);
+}
+.mdock-press-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--app-bloom, none);
+  opacity: 0;
+  transition: opacity 0.25s var(--ease);
+}
+.mdock-app.on .mdock-press-bloom { opacity: 0.36; }
+.mdock-app:active .mdock-press-bloom { opacity: 0.8; }
+.mdock-app[data-app-name="scenez"] {
+  --app-bloom:
+    radial-gradient(ellipse at 40% 31%, rgba(245, 249, 255, 0.35), transparent 27%),
+    radial-gradient(ellipse at 74% 64%, color-mix(in srgb, var(--red) 46%, transparent), transparent 22%),
+    radial-gradient(ellipse at 47% 53%, color-mix(in srgb, var(--blue) 73%, transparent), color-mix(in srgb, var(--blue) 51%, transparent) 37%, transparent 77%);
+}
+.mdock-app[data-app-name="mizzed"] {
+  --app-bloom: radial-gradient(ellipse at 45% 56%, color-mix(in srgb, var(--magenta) 50%, transparent), color-mix(in srgb, var(--magenta) 21%, transparent) 41%, transparent 76%);
+}
+.mdock-app[data-app-name="hub"] {
+  --app-bloom:
+    radial-gradient(ellipse at 22% 53%, color-mix(in srgb, var(--magenta) 47%, transparent), transparent 44%),
+    radial-gradient(ellipse at 48% 56%, color-mix(in srgb, var(--acid-green) 40%, transparent), transparent 43%),
+    radial-gradient(ellipse at 76% 44%, color-mix(in srgb, var(--blue) 54%, transparent), transparent 48%),
+    radial-gradient(ellipse at 54% 26%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 42%);
+}
+.mdock-app[data-app-name="needz"] {
+  --app-bloom: radial-gradient(ellipse at center, color-mix(in srgb, var(--red) 42%, transparent), color-mix(in srgb, var(--red) 18%, transparent) 44%, transparent 74%);
+}
+.mdock-app[data-app-name="glitz"] {
+  --app-bloom: radial-gradient(ellipse at center, color-mix(in srgb, var(--afterz-yellow) 29%, transparent), color-mix(in srgb, var(--afterz-yellow) 13%, transparent) 40%, transparent 74%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mdock-app[data-app-name="hub"].press-light .mdock-app-aura::after {
+    content: "";
+    position: absolute;
+    inset: 2px 8%;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(225deg, transparent 36%, color-mix(in srgb, var(--magenta) 36%, transparent) 44%, color-mix(in srgb, var(--acid-green) 36%, transparent) 50%, color-mix(in srgb, var(--blue) 36%, transparent) 56%, transparent 64%) 0% 100% / 290% 290% no-repeat;
+    filter: blur(2px);
+    animation: mdock-z-reflection 390ms cubic-bezier(0.25, 0.62, 0.4, 1) both;
+  }
+  .mdock-app[data-app-name="glitz"].press-light::before,
+  .mdock-app[data-app-name="glitz"].press-light::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    width: 8px;
+    height: 8px;
+    color: var(--ink);
+    left: calc(50% + 5.8px);
+    top: calc(50% - 5.8px);
+    background:
+      linear-gradient(90deg, transparent, currentColor, transparent) center / 100% 1px no-repeat,
+      linear-gradient(transparent, currentColor, transparent) center / 1px 100% no-repeat;
+    filter: drop-shadow(0 0 1px currentColor);
+    animation: mdock-glitz-tip 260ms ease-out both;
+  }
+  .mdock-app[data-app-name="glitz"].press-light::after {
+    width: 6px;
+    height: 6px;
+    left: calc(50% - 8.3px);
+    top: 50%;
+    animation-delay: 160ms;
+  }
+}
+@keyframes mdock-z-reflection {
+  from { background-position: 0% 100%; opacity: 0; }
+  15%, 78% { opacity: 1; }
+  to { background-position: 100% 0%; opacity: 0; }
+}
+@keyframes mdock-glitz-tip {
+  0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.38); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .mdock-optics { display: none; }
+  .mdock { background: var(--z-black); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
-/* ---------- drawer ---------- */
-.drawer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  /* The sheet ends above the dock unit — content never slides under it. */
-  bottom: 128px;
-  z-index: 20;
-  background: var(--z-oled);
-  border-radius: 22px 22px 0 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  transition: height 0.45s var(--ease);
-}
-.detent-rest { height: min(56%, 540px); }
-.detent-full { height: calc(100% - 224px); }
-.detent-peek { height: 148px; }
-.drawer-rim {
-  flex: none;
-  height: 6px;
-  /* Raised rim: light top highlight, the current world's accent only as a
-     faint tint in the rim's edge light. */
-  background: color-mix(in srgb, var(--drawer-accent, var(--ink)) 22%, var(--surface-2));
-  border-bottom: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-.drawer-lip {
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  padding: 5px 10px 0;
-}
+/* ---------- drawer pieces shared with the hubs ---------- */
+/* The inbox disc and the tab bar live on inside the unified dock (the
+   reveal above) and in the Scenez/Glitz hub headers, unchanged. */
 .drawer-inbox {
   width: 44px;
   height: 44px;
@@ -680,21 +952,6 @@
   align-items: center;
   justify-content: center;
 }
-.drawer-handle {
-  flex: 1;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-.handle-bar {
-  width: 44px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--ink-faint);
-}
-.drawer-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
 .drawer-tabs {
   position: sticky;
   top: 0;
@@ -721,9 +978,10 @@
 .drawer-content {
   display: flex;
   flex-direction: column;
-  padding: 14px 14px 156px;
+  padding: 14px 14px 28px;
   min-height: 100%;
 }
+.home-sheet-note { color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
 
 /* notifications */
 .notif-note { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-faint); margin: 2px 0 8px; }
@@ -789,38 +1047,6 @@
 .you-row-label { flex: 1; font-size: 15px; font-weight: 600; color: var(--ink); min-width: 0; }
 .you-row-chev { flex: none; color: var(--ink-faint); display: flex; }
 .you-stub-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-
-/* Home peek strip: on Home the sheet collapses to its lip — rim (6px) +
-   lip row (5px pad + 44px target) = 55px — with the inbox disc seated
-   fully inside the top-left, the HOME label, the handle, and TAP TO
-   ENTER at the right. The scroll region hides outright; the disc raises
-   the sheet onto its Notifications tab, returning restores the strip. */
-.drawer-strip { height: 55px; }
-.drawer-strip .drawer-scroll { display: none; }
-.drawer-strip-btn {
-  flex: 1;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 4px 0 6px;
-  text-align: left;
-}
-.drawer-strip-label {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.32em;
-  color: var(--ink);
-}
-.drawer-strip-btn .handle-bar { margin-inline: auto; }
-.drawer-strip-hint {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  white-space: nowrap;
-}
-.home-sheet-note { color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
 
 /* ---------- full-screen overlays ---------- */
 .overlay {
@@ -1044,7 +1270,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 148px;
+  bottom: 158px;
   z-index: 70;
   max-width: 86%;
   background: var(--z-black);
