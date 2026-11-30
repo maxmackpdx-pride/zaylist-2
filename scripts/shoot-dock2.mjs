@@ -75,8 +75,8 @@ try {
     if (s.detent !== "apps" || s.height !== 142) throw new Error(`detent=${s.detent} height=${s.height}`);
   });
 
-  await step("explore -> placez", async () => {
-    await page.getByRole("button", { name: /explore/i }).first().click();
+  await step("world slider -> placez", async () => {
+    await page.getByRole("slider", { name: "Choose a world" }).press("Home");
     await page.waitForTimeout(3500);
     await dockState("placez");
   });

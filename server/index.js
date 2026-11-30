@@ -234,7 +234,17 @@ function logoFor(b) {
   for (const k of keys) if (logoByKey.has(k)) return `/directory-logos/${logoByKey.get(k)}`;
   return null;
 }
-const publicPoster = row => ({...row, poster_image_url: row.poster_image_url?.startsWith("/event-posters/") ? "https://www.zaylist.com"+row.poster_image_url : row.poster_image_url});
+// The preview catalogue carries artwork verified against the live event occurrence.
+const posterKey = event => JSON.stringify([event.title, event.venue_name, event.date_start?.slice(0,16)]);
+const publishedPosters = new Map(JSON.parse(fs.readFileSync(
+  new URL("../preview-data/events.json", import.meta.url), "utf8"
+)).filter(event => event.poster_image_url).map(event => [posterKey(event), event]));
+function publicPoster(row) {
+  const published = publishedPosters.get(posterKey(row));
+  const url = row.poster_image_url || published?.poster_image_url;
+  return {...row, poster_image_url: url?.startsWith("/") ? "https://www.zaylist.com" + url : url ?? null,
+    poster_carries_title: (!row.poster_image_url || row.poster_image_url === published?.poster_image_url) && published?.poster_carries_title === true};
+}
 const withLogo = (place) => {
   const published = publishedDirectoryIdentity(place);
   return {...place, production_id: published?.production_id ?? null,

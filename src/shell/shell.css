@@ -265,13 +265,7 @@
   color: var(--counter-color, var(--ink));
 }
 
-/* The welcome pop-up FLOATS (Tucker, Nov 29, 2026: "the pop up is a pop
-   up not a drawer"): a wrapper centered on the screen's middle holds the
-   card, clear of the strip and the dock — a pop-up over the home, not a
-   sheet rising from the bottom. The Explore pills ride the same wrapper
-   and peek from behind the card's bottom edge; when the card is
-   dismissed the wrapper collapses and the pills settle centered where
-   the card was. */
+/* The welcome panel floats over the globe, clear of the dock. */
 .home-welcome {
   position: absolute;
   left: 16px;
@@ -295,44 +289,6 @@
   background: var(--z-black);
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 255, 255, 0.16);
 }
-/* Pills are 44px tall; top: calc(100% - 28px) tucks them behind the card
-   with 16px peeking out below its bottom edge. */
-.home-actions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 28px);
-  z-index: 1;
-  display: flex;
-  gap: 10px;
-  transition:
-    top 0.45s var(--ease),
-    transform 0.45s var(--ease),
-    opacity 0.3s var(--ease);
-}
-.home-actions .btn-word { flex: 1; }
-/* The welcome pills take production's ACTIVE text-pill recipe (measured
-   live, Nov 29, 2026 — the HOME pill's treatment) in each pill's own
-   --btn-edge color, so Home's buttons read as one family: indicator
-   fill (sky radial + edge-tinted 160deg gradient), color-mix(78%)
-   edge, the inset highlight stack, and the label in the edge color.
-   Scoped to .home-actions: .btn-word elsewhere keeps the base recipe. */
-.home-actions .btn-word {
-  background:
-    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
-    linear-gradient(160deg, color-mix(in srgb, var(--btn-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.65) 66%, color-mix(in srgb, var(--btn-edge, var(--cyan)) 10%, transparent));
-  border: 1px solid color-mix(in srgb, var(--btn-edge, var(--cyan)) 78%, transparent);
-  box-shadow:
-    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
-    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
-    inset 0 0 6px 3px rgba(124, 214, 250, 0.05),
-    inset 0 -6px 9px -8px rgba(255, 255, 255, 0.38);
-  color: var(--btn-edge, var(--cyan));
-}
-.home-actions-up { top: 50%; transform: translateY(-50%); }
-/* Engaging the Home sheet dismisses the whole welcome layer: the settled
-   pills leave with the card instead of floating over the sheet's rows. */
-.home-actions-gone { opacity: 0; pointer-events: none; }
 .home-popup .eyebrow { color: var(--cyan); }
 .home-popup-x {
   position: absolute;
@@ -362,8 +318,8 @@
 }
 
 /* Short screens reserve the dock's resting footprint before sizing the
-   Home stage. Keep the detached welcome panel and its peeking pills
-   entirely above the controls, even with a landscape keyboard viewport. */
+   Home stage. Keep the detached welcome panel
+   above the controls, even with a landscape keyboard viewport. */
 @media (max-height: 740px) {
   .phone {
     --home-stage-height: clamp(32px, calc(100dvh - 340px - env(safe-area-inset-bottom)), 50dvh);
@@ -384,13 +340,8 @@
   }
 }
 
-/* Landscape has enough vertical room for a separate action row below
-   the counters once the welcome panel closes. */
 @media (max-height: 480px) {
   .home-seam { margin-top: 8px; }
-  .home-welcome:has(.home-actions-up) {
-    top: calc(100dvh - 180px - env(safe-area-inset-bottom));
-  }
 }
 
 /* ---------- unified map dock ---------- */

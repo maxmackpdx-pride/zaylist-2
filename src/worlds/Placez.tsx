@@ -1,3 +1,5 @@
+import FlyerWall from "./FlyerWall";
+import { DrawerMiniCard } from "../components/board/DrawerMiniCard";
 import EventPassLink from "../passes/EventPassLink";
 import { AddPlace, PlaceClaimActions } from "../components/PlaceClaimActions";
 import { ListingComposer, GigActions } from "./ListingActions";
@@ -330,6 +332,8 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
   const [businesses, setBusinesses] = useState<BusinessRow[]>([]);
   const [openGig, setOpenGig] = useState<number|null>(null);
   const [gigs, setGigs] = useState<any[]>([]);
+  const [bulletin, setBulletin] = useState(() => new URLSearchParams(location.search).get("open") === "bulletin");
+  const swipeStart = useRef<{x:number;y:number} | null>(null);
   const [cat, setCat] = useState<Cat>("FAVORITES");
   const [openRow, setOpenRow] = useState<EventRow | null>(null);
   const [pinnedBiz, setPinnedBiz] = useState<BusinessRow | null>(null);
@@ -355,7 +359,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
   // sheet rises to full and the whole world view swaps to the opened card.
   // Closing shrinks it back into its exact slot: the list returns and the
   // saved scroll offset is restored.
-  const openEventCard = useCallback((e: EventRow, opener?: HTMLButtonElement) => {
+  const openEventCard = useCallback((e: EventRow, opener?: HTMLElement) => {
     const swapping = openRowRef.current !== null;
     if (!swapping) {
       savedScrollRef.current = sheetScroller()?.scrollTop ?? 0;
@@ -486,6 +490,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
   // still lands on the category — never a dead end.
   useEffect(() => {
     if (!active || pendingGigId == null) return;
+    if (bulletin) { setBulletin(false); return; }
     if (openRow) {
       // An opened event card hides the list; close it and let the effect
       // run again against the restored list.
@@ -507,7 +512,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       gigHiTimer.current = setTimeout(() => setHighlightGigId(null), 2600);
     }
     clearPendingGig();
-  }, [active, pendingGigId, openRow, cat, loaded, gigs, nav, clearPendingGig]);
+  }, [active, bulletin, pendingGigId, openRow, cat, loaded, gigs, nav, clearPendingGig]);
 
   useEffect(()=>{
     let alive = true;
@@ -525,8 +530,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       .filter((e) => Number.isFinite(eventDate(e.date_start).getTime()) && eventDate(e.date_end || e.date_start).getTime() > now)
       .sort((a, b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime());
   }, [events, now]);
-  const next = upcoming[0] || null;
-  const nextStatus = next && eventStatus(next, now);
+  const nearTerm = upcoming.filter(event => eventDate(event.date_start).getTime() < now + 3 * 86400000);
   const rsvpEvents = upcoming.filter((e) => rsvps.has(e.id));
   const favBiz = businesses.filter((b) => hearts.has(`business:${b.id}`));
   const favEvents = upcoming.filter((e) => hearts.has(`event:${e.id}`));
@@ -585,23 +589,6 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
     );
   };
 
-  if (openRow) {
-    return (
-      <div className="wz wz-open-state" ref={rootRef}>
-        <OpenEvent
-          key={openRow.id}
-          e={openRow}
-          pool={events}
-          upcoming={upcoming}
-          onClose={closeEventCard}
-          onOpen={openEventCard}
-          onGigz={() => { closeEventCard(); setCat("SERVICES AND SHOPS"); }}
-          nav={nav}
-        />
-      </div>
-    );
-  }
-
   if(pinnedBiz){
     const place=pinnedBiz;
     const atVenue=events.filter(e=>e.venue_name && e.venue_name.trim().toLowerCase()===place.name.trim().toLowerCase());
@@ -619,32 +606,49 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
     </article></div>;
   }
   return (
-    <div className="wz" ref={rootRef}>
+    <div ref={rootRef}>
+      {openRow && <div className="wz wz-open-state"><OpenEvent
+          key={openRow.id}
+          e={openRow}
+          pool={events}
+          upcoming={upcoming}
+          onClose={closeEventCard}
+          onOpen={openEventCard}
+          onGigz={() => { closeEventCard(); setBulletin(false); setCat("SERVICES AND SHOPS"); }}
+          nav={nav}
+        /></div>}
+      <div className="wz" style={openRow ? { display: "none" } : undefined}
+      onTouchStart={e => {
+        const target = e.target as Element;
+        if (target.closest(".board-rail,.wz-cats,.wz-rsvp-strip,input,select,textarea")) return;
+        swipeStart.current = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+      }}
+      onTouchCancel={() => { swipeStart.current = null; }}
+      onTouchEnd={e => {
+        const start = swipeStart.current;
+        swipeStart.current = null;
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) > 64 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+          setBulletin(dx < 0);
+          sheetScroller()?.scrollTo({top:0});
+        }
+      }}>
       {loadError&&<p role="alert">Some listings couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
-      {/* What's Next headliner */}
-      <section className="wz-headliner glass" style={{ "--glass-edge": "var(--ink)" } as CSSProperties}>
-        <p className="eyebrow">What&apos;s Next</p>
-        {next && <button id={`placez-headliner-${next.id}`} className="card-hit-area" aria-label={"Open "+next.title} onClick={event=>openEventCard(next, event.currentTarget)} />}
-        {next ? (
-          <>
-            {next.poster_image_url
-              ? <EventArtwork event={next} className="wz-headliner-img"/>
-              : <div className="wz-posterless wz-headliner-fallback event-motif-ground"><EventArtwork event={next} className="event-motif-backdrop"/><span className="display">{next.title}</span></div>}
-            {/* Title prints once: in the poster art when there is one, in the
-                posterless fallback art when there isn't — never both. */}
-            {next.poster_image_url && (
-              <h3 className="display wz-headliner-title">{next.title}</h3>
-            )}
-            <p className="wz-headliner-meta">{next.venue_name} · {fmtDayTime(next.date_start)}</p>
-            {nextStatus && <span className="chip wz-when-chip mono" role="timer" style={{ "--chip-edge": dayColor(eventDayCode(next.date_start)) } as CSSProperties}>
-              {nextStatus}
-            </span>}
-          </>
-        ) : (
-          <p className="wz-empty">{loaded ? "No upcoming events in the snapshot." : "Loading events…"}</p>
-        )}
+      <div className="drawer-page-switch" role="group" aria-label="Placez drawer pages">
+        <button type="button" aria-pressed={!bulletin} onClick={() => setBulletin(false)}>Discover</button>
+        <button type="button" aria-pressed={bulletin} onClick={() => setBulletin(true)}>Bulletin board</button>
+      </div>
+      {bulletin ? <FlyerWall nav={nav} onPoster={openEventCard} /> : <>
+      <section aria-label="Upcoming event flyers">
+        <p className="eyebrow">{nearTerm.length ? "Next 3 days" : "Coming up"}</p>
+        <div className="board-rail discovery-rail">
+          {(nearTerm.length ? nearTerm : upcoming).slice(0,12).map(e =>
+            <DrawerMiniCard key={e.id} event={e} now={now} onOpen={openEventCard} />)}
+        </div>
+        {!upcoming.length && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
       </section>
-
       {/* Your RSVPs */}
       <section>
         <p className="eyebrow">Your RSVPs</p>
@@ -794,6 +798,8 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
         {upcoming.length === 0 && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
         {upcoming.map((e) => eventCard(e))}
       </section>
+      </>}
+      </div>
     </div>
   );
 }

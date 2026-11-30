@@ -2,7 +2,6 @@ import { accountRequest } from "../you/account";
 import { parsePacificDateTime } from "../shared/pacific";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
-import type { Nav } from "../store";
 import { api } from "../api";
 import { PortlandMetroGlobe } from "../components/PortlandMetroGlobe";
 
@@ -12,9 +11,7 @@ import { PortlandMetroGlobe } from "../components/PortlandMetroGlobe";
 // runs full-bleed like production's phone home (see .globe-wrap and
 // --home-header-height in shell.css): BETA above the mark, the long
 // spectrum seam, the "Not your daddies Craigslist" tagline, a dismissible
-// glass welcome pop-up floating centered over the home (a pop-up, not a
-// drawer), and the Explore pills peeking out from behind the pop-up's
-// bottom edge — they settle at the pop-up's center once it is dismissed.
+// glass welcome pop-up centered over the globe.
 // Below the tagline sits production's counter bar (Nov 29, 2026): real
 // snapshot counts in production's stat-strip style; the globe stage gave
 // up ~70px of height to fund it, so the sphere's center rides higher
@@ -53,10 +50,8 @@ function usePrefersStillMotion() {
 }
 
 export default function Home({
-  nav,
   sheetEngaged,
 }: {
-  nav: Nav;
   // True once the user engages the Home sheet (raises it, or opens the
   // Notifications / You views): engaging the sheet dismisses the welcome
   // pop-up so it never floats over the sheet's own content.
@@ -87,7 +82,6 @@ export default function Home({
     }
     return ()=>{active=false;window.removeEventListener("account-changed",loadSignups);};
   },[]);
-  const explore = () => nav.goWorld("placez");
   const still = usePrefersStillMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -152,8 +146,8 @@ export default function Home({
         </div>
       )}
 
-      <div className="home-welcome">
-        {welcome && (
+      {welcome && (
+        <div className="home-welcome">
           <div
             className="home-popup glass"
             style={{ "--glass-edge": "var(--cyan)" } as CSSProperties}
@@ -174,30 +168,8 @@ export default function Home({
               {"Same home, new name — year-round for Portland's LGBTQ+ community. Places, events, scenes, rides and resources, all behind one front door: this page. The worlds wait on the slider below."}
             </p>
           </div>
-        )}
-
-        <div
-          className={`home-actions${welcome ? "" : " home-actions-up"}${sheetEngaged ? " home-actions-gone" : ""}`}
-          inert={sheetEngaged}
-        >
-          <button
-            type="button"
-            className="btn-word"
-            style={{ "--btn-edge": "var(--acid-yellow)" } as CSSProperties}
-            onClick={explore}
-          >
-            Explore
-          </button>
-          <button
-            type="button"
-            className="btn-word"
-            style={{ "--btn-edge": "var(--cyan)" } as CSSProperties}
-            onClick={explore}
-          >
-            Let&rsquo;s go
-          </button>
         </div>
-      </div>
+      )}
     </div>
   );
 }

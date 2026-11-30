@@ -42,6 +42,9 @@
 
 ### Nov 29, 2026
 
+- **Drawer and flyer review.** Removed both Home welcome actions. The Home drawer opens onto flyers. Placez puts the live map mini-card discovery rail beside a roofed bulletin board on the right. Production’s EventFlyerFront supplies its poster proportions, alternating hardware and open behavior. The review catalogue uses public poster artwork matched by event, venue and occurrence.
+
+
 - **Comp names.** Tucker approved renaming by the issuer before the first scan. The server stores the name on the individual comp. A successful code check, admission or drink redemption locks it in the same transaction. Prior admissions and drink receipts lock existing passes on upgrade. The old scanner kept no record of inspection alone. Editing a comp preserves the claim recipient, QR and allowances. State: built.
 
 - **Silver Falls summer print.** The day print started from Bonnie Moreland’s [original South Falls photograph](https://commons.wikimedia.org/wiki/File:Silver_Falls_State_Park,_Oregon_(32389069216).jpg), CC0, with the Rooster Rock screenprint as the ink reference. The final day asset includes a measured 30% original-photo dissolve. The moonlight version applies a navy and violet luminance grade to those same day pixels. The app ships both locally and uses a smaller image on narrow screens.
@@ -139,7 +142,6 @@
 - **Field-guide tabs vs the six-tab law.** The destination field guide's CONDITIONS / YOUR TRIP / WALL tabs vs the ruled FEED / INFO / MAPS / PEOPLE / MORE / NEARBY. Flagged, unresolved.
 - **The second cyan.** Production runs #19E3FF beside token #00FFFF. Whether it becomes an acknowledged token is unanswered; raise only if it recurs.
 - **Ratings in the guide.** Star ratings are on the Outzide cards by Tucker's ruling; in the design guide they exist only as a proposed amendment.
-- **Welcome pop-up pill labels.** EXPLORE / LET'S GO are a helper's pick — the approved artifact's screenshot cuts the pills off. One-word change when Tucker supplies the real labels.
 - **Dock shrink direction.** The flat A–D prototypes were never picked; the Map Dock package Tucker supplied has since landed as the dock's form (four rungs: tucked / apps / open / full), which answers the shape question in practice unless Tucker reopens it.
 - **Drawer incorporation items.** The fuller drawer-pages concepts from Tucker's own prototype branch (Page Two boards, categories-as-pages) are partially in the build via the pulls; the branch concepts themselves were proposed, not approved.
 

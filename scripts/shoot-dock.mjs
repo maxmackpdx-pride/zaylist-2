@@ -118,8 +118,8 @@ try {
     if (s.detent !== "apps") throw new Error(`expected apps, got ${s.detent}`);
   });
 
-  await step("explore -> placez (drawer open, lens live)", async () => {
-    await page.getByRole("button", { name: /explore/i }).first().click();
+  await step("world slider -> placez (drawer open, lens live)", async () => {
+    await page.getByRole("slider", { name: "Choose a world" }).press("Home");
     await page.waitForTimeout(4000);
     const s = await dockState("placez");
     if (s.detent !== "rest") throw new Error(`expected rest, got ${s.detent}`);

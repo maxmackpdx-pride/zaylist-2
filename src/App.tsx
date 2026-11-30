@@ -247,6 +247,7 @@ export default function App() {
       const params=url.searchParams;
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
+      else if(params.get("open")==="bulletin") nav.goWorld("placez");
       else if(params.get("open")==="events") nav.openFlyerWall();
       else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
     };
@@ -412,7 +413,7 @@ export default function App() {
           avatar all live in the top of the drawer. */}
 
       {screen === "home" && (
-        <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
+        <Home sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
       {/* The unified map dock: lip + drawer reveal + world rail + app
@@ -441,7 +442,7 @@ export default function App() {
           lensImage={lensImage}
         >
           {screen === "home" ? (
-            <p className="home-sheet-note">The worlds wait on the slider below.</p>
+            (detent === "rest" || detent === "full") && <FlyerWall nav={nav} />
           ) : (
             <>
               <div style={{ display: screen === "placez" ? "block" : "none" }}>

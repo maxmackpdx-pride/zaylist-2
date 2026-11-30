@@ -117,7 +117,7 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   lip at first; Tucker removed it later the same day — see the top-bar
   bullet below: only the logo stays at the top now. (7) The Home peek strip (HOME label / TAP TO ENTER, strip tap
   → first world) is gone: the brief's apps-visible start state and handle
-  mechanics replace it; EXPLORE on Home still enters Placez. (8) The old
+  mechanics replace it; the first slider stop enters Placez. (8) The old
   production-recipe dock fill (measured Nov 29) is superseded as the shell
   background by the key-lens glass + the fallback above; the recipe still
   governs other chrome.
@@ -161,13 +161,11 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   tagline under the spectrum seam: "Not your daddies Craigslist" (production
   HomeStage's identity line, static — Tucker, Nov 29, 2026), welcome pop-up card
   (glass, cyan edge, visible 44px ✕, dismisses) FLOATING centered over the home —
-  a pop-up, not a drawer: clear of the strip and dock, with the Explore pills
-  peeking from behind its bottom edge and settling at its center when dismissed —
-  engaging the Home sheet (raising it, or opening Notifications / You) dismisses
-  the pop-up, so it never floats over the sheet's own content —
-  EXPLORE button → first world (placez). The welcome pills wear production's
-  active text-pill recipe (indicator fill + color-mix(78%) edge + label in the
-  pill's own edge color), scoped to .home-actions .btn-word.
+  the globe. Dismiss with the X or by opening the Home drawer. The welcome
+  has no action pills. The slider enters each world, including Placez at its first stop.
+  Opening the Home drawer reveals the flyer board. Placez pairs its discovery rail with
+  a right-hand bulletin board. Its roof caps one continuous surface of production
+  PosterCell flyers with their original proportions, pins and tape.
   Counter bar (Tucker, Nov 29, 2026) between the tagline and the Home strip,
   production's stat-strip style: hairline-divided columns on black, big Barlow
   Condensed number over a letterspaced uppercase label, both in the column token.

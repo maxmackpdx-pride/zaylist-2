@@ -133,7 +133,11 @@ def check_shell_sizes(browser, base):
         with browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce") as context:
             page = context.new_page()
             page.goto(base, wait_until="domcontentloaded")
-            expect(page.get_by_role("slider", name="Choose a world")).to_be_visible()
+            slider = page.get_by_role("slider", name="Choose a world")
+            expect(slider).to_be_visible()
+            welcome = page.get_by_role("dialog", name="Welcome")
+            expect(welcome.get_by_role("button", name="Dismiss welcome")).to_be_visible()
+            expect(page.locator(".home").get_by_role("button")).to_have_count(1)
             page.evaluate("document.fonts.ready")
             mark = page.locator(".worldmark-home").bounding_box()
             counters = page.locator(".home-counters").bounding_box()
@@ -148,6 +152,8 @@ def check_shell_sizes(browser, base):
             button = close.bounding_box()
             assert badge["y"] + badge["height"] <= button["y"] or badge["x"] >= button["x"] + button["width"], (width, badge, button)
             close.click()
+            slider.click(position={"x": 4, "y": 20})
+            expect(page.get_by_role("region", name="PLACEZ dock")).to_have_attribute("data-detent", "rest")
     print("Home, dock and overlay control clearance passed at five viewport sizes.", flush=True)
 
 
