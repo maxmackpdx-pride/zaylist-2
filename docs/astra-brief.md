@@ -95,3 +95,9 @@ For each item: what exists, what is missing, what done looks like. Verify the li
 ## Design authority
 
 Design is settled and is not part of your job. The approved design is the Second Take; the new build's `CONTRACT.md` is binding for its surfaces — the six-stop slider and five-slot dock as one unit, the card-open law (a card grows from its slot to fill the drawer; the sheet rises to full; close returns it to its exact slot), the inbox seated inside the sheet opening its Notifications tab, full-screen headers carrying title + close only. Where the finish plan and the new build's contract differ on a surface, the contract wins for the new build and you flag the difference to Tucker rather than resolving it yourself.
+
+## Screenshots: history, not fact
+
+There is a `screenshots/` folder in this repo. It holds captures of the new build taken on Nov 29, 2026, while it was being built — Home, the worlds, the Outzide card open on its art and its map, the Mizzed board, the You system. Reference them as history only: they show what the build looked like at the moment each one was taken. They are not the current spec and they are not evidence about the current state of anything — surfaces have already moved since some of them were taken. The truth is `CONTRACT.md` and the live preview on the `gh-pages` branch. If a screenshot and the contract disagree, the contract wins and the screenshot is just old.
+
+One mechanical note: the images are stored as base64 text in `screenshots/b64/` because the push route for this repo accepts text only. `screenshots/README.md` has the one-line decode command.
