@@ -3,7 +3,7 @@ import {AccessMessage} from "./Controls";
 import {request,reasonText,useResource} from "./client";
 
 type Plan={day:string;note:string};
-export default function DayPlan({id}:{id:string}) {
+export default function DayPlan({id,existingOnly=false}:{id:string;existingOnly?:boolean}) {
   const path="/api/community/destinations/"+encodeURIComponent(id)+"/plan";
   const {data,error,refresh}=useResource<Plan|null>(path);
   const [day,setDay]=useState(""),[note,setNote]=useState(""),[busy,setBusy]=useState(false),[status,setStatus]=useState("");
@@ -13,6 +13,7 @@ export default function DayPlan({id}:{id:string}) {
     try {await request(path,remove?"DELETE":"PUT",remove?undefined:{day,note});setStatus(remove?"Plan removed.":"Day plan saved.");refresh();}
     catch(e){setStatus(reasonText(e));} finally {setBusy(false);}
   }
+  if(existingOnly && !data) return null;
   if(error || data===undefined) return <AccessMessage error={error} retry={refresh}/>;
   return <form className="community-form" onSubmit={e=>{e.preventDefault();void save();}}>
     <label>Trip date<input type="date" required value={day} onChange={e=>setDay(e.target.value)}/></label>

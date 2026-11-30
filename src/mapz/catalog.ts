@@ -1,7 +1,7 @@
 import { api, type BusinessRow, type EventRow } from "../api";
 import { parsePacificDateTime } from "../shared/pacific";
 import type { WorldKey } from "../store";
-import type { Entity, MapEvent, BoardFamily, MapLayer } from "./types";
+import type { Entity, MapEvent, BoardFamily, MapLayer, RideMarker } from "./types";
 import {loadResources} from "../needz/Directory";
 import type { WaypointId } from "../components/livingMapWaypointMarkup";
 
@@ -83,6 +83,20 @@ async function resourceEntities():Promise<Entity[]> {
 }
 
 export async function mapCatalog(world:WorldKey):Promise<{entities:Entity[];unavailable:string[]}> {
+  if (world==="ridez") {
+    if(import.meta.env.VITE_PREVIEW) return {entities:[],unavailable:[]};
+    const response=await fetch("/api/worlds/ridez/map",{cache:"no-store"});
+    if(!response.ok) throw Error("Ride locations unavailable");
+    const rows=await response.json() as (RideMarker & {id:number;venue:string;lat:number;lng:number;direction:string})[];
+    const entities:Entity[]=rows.flatMap(row=>{
+      const coord=coordinates(row.lat,row.lng);
+      if(!coord || row.expires<=Date.now()) return [];
+      const direction=row.direction==="departing"?"from":"to";
+      return [{id:"ride-"+row.id,name:"Carpool "+direction+" "+row.venue,mode:"ridez",category:"ridez",coordinates:coord,
+        waypoint:"carpool",accent:"var(--orange)",events:[],ride:row,target:{kind:"ride",id:row.id}}];
+    });
+    return {entities,unavailable:[]};
+  }
   if (world==="placez") {
     const [biz, events, resources, board]=await Promise.allSettled([api.businesses(),api.events(200),resourceEntities(),boardEntities(world)] as const);
     const records=publicCityEntities(biz.status==="fulfilled"?biz.value:[],events.status==="fulfilled"?events.value:[],Date.now());

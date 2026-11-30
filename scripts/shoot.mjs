@@ -60,8 +60,8 @@ try {
   await measure("home");
   await shot("01-home.png");
 
-  await step("explore->placez", async () => {
-    await page.getByRole("button", { name: /explore/i }).first().click();
+  await step("world slider -> placez", async () => {
+    await page.getByRole("slider", { name: "Choose a world" }).press("Home");
     await page.waitForTimeout(1800);
   });
   await shot("02-placez.png");

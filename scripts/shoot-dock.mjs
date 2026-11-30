@@ -118,8 +118,8 @@ try {
     if (s.detent !== "apps") throw new Error(`expected apps, got ${s.detent}`);
   });
 
-  await step("explore -> placez (drawer open, lens live)", async () => {
-    await page.getByRole("button", { name: /explore/i }).first().click();
+  await step("world slider -> placez (drawer open, lens live)", async () => {
+    await page.getByRole("slider", { name: "Choose a world" }).press("Home");
     await page.waitForTimeout(4000);
     const s = await dockState("placez");
     if (s.detent !== "rest") throw new Error(`expected rest, got ${s.detent}`);
@@ -163,13 +163,13 @@ try {
     await page.waitForTimeout(800);
     const s = await dockState("notifications");
     if (s.badge !== null) throw new Error(`badge should be cleared, got ${s.badge}`);
-    const tab = await page.locator(".drawer-tab.on").textContent();
+    const tab = await page.locator(".drawer-hero h2").textContent();
     report.steps.push(`active tab: ${tab}`);
   });
   await shot("d08-notifications.png");
 
   await step("back to world tab, open first event -> full detent", async () => {
-    await page.locator(".drawer-tab").first().click();
+    await page.getByRole("button", {name:"Back to drawer"}).click();
     await page.waitForTimeout(600);
     // Events live in Placez: step the rail from Outzide (idx 2) to Placez.
     const slider = page.getByRole("slider", { name: /choose a world/i });
@@ -195,7 +195,7 @@ try {
   await step("avatar -> YOU view", async () => {
     await page.getByRole("button", { name: /you — open your menu/i }).click();
     await page.waitForTimeout(800);
-    const tab = await page.locator(".drawer-tab.on").textContent();
+    const tab = await page.locator(".drawer-hero h2").textContent();
     report.steps.push(`active tab: ${tab}`);
   });
   await shot("d10-you.png");

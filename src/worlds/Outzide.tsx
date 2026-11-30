@@ -5,6 +5,8 @@ import type { Nav } from "../store";
 import { useStore } from "../store";
 import { AccessMessage, ConversationView, ReportButton } from "../community/Controls";
 import DayPlan from "../community/DayPlan";
+import BeachVisit from "../community/BeachVisit";
+import { isBeach } from "../shared/beachDays.js";
 import { request, staticPreview, reasonText } from "../community/client";
 import MapView, {type MapRenderer} from "../components/MapView";
 import {installPublicTrails} from "../mapz/terrain";
@@ -123,10 +125,26 @@ function HeartBtn({ id }: { id: string }) {
   );
 }
 
+const silverPrintBase = import.meta.env.BASE_URL + "outzide-art/silver-falls-";
+
 function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean }) {
   const src = full ? card.photoFull || card.photo : card.photo;
   const [failed,setFailed]=useState<string|null>(null);
   const [failedMotif,setFailedMotif]=useState<string|null>(null);
+  const [printFailed,setPrintFailed]=useState(false);
+  if (card.id === "silver-falls" && !printFailed) {
+    const image = {
+      src: silverPrintBase + "summer-day.webp",
+      srcSet: silverPrintBase + "summer-day-640.webp 640w, " + silverPrintBase + "summer-day.webp 1280w",
+      sizes: full ? "(max-width: 600px) 100vw, 600px" : "(max-width: 600px) 90vw, 400px",
+    };
+    return (
+      <div className="art-screenprint oz-art oz-silver-print">
+        <div className="art-sky" aria-hidden="true"><img className="art-sky-img" {...image} alt="" loading="lazy" /></div>
+        <img className="art-img art-fg" {...image} alt="A summer screenprint of South Falls dropping past the basalt ledge into its forest pool." loading="lazy" onError={()=>setPrintFailed(true)} />
+      </div>
+    );
+  }
   if (src && src!==failed) {
     return (
       <div className="art-screenprint oz-art">
@@ -428,6 +446,7 @@ function OpenDestination({
 
   const hearted = hearts.has(`destination:${detail.id}`);
   const accent = accentVar(detail.accent);
+  const beach = isBeach(detail.id);
   const hasCoordinates=Number.isFinite(detail.lat) && Number.isFinite(detail.lng);
   // The rating payload flags seeded sandbox ratings so they never read as real.
   const ratingSample = detail.rating.sample === true;
@@ -740,10 +759,10 @@ function OpenDestination({
         type="button"
         className="btn-word oz-checkin"
         style={cssVar("--btn-edge", "var(--orange)")}
-        onClick={doCheckin}
+        onClick={beach ? () => setPanel("plan") : doCheckin}
         disabled={busy}
       >
-        {detail.checkedIn ? "Check In Again" : "Check In"}
+        {beach && detail.checkedIn ? "Arrival verified" : detail.checkedIn ? "Check In Again" : "Check In"}
       </button>
 
       {/* Action bar — five word actions, one panel at a time */}
@@ -792,7 +811,7 @@ function OpenDestination({
 
       {panel === "chat" && (
         <div className="oz-panel">
-          {staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
+          {beach ? <BeachVisit key={detail.id} id={detail.id} chat onChange={refreshDetail}/> : staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
         </div>
       )}
       {panel === "plan" && (
@@ -803,7 +822,8 @@ function OpenDestination({
           <p className="mono oz-plan-events">
             EVENTS NEAR HERE {counterText(detail.counters.events)}
           </p>
-          <DayPlan key={detail.id} id={detail.id}/>
+          {beach && <BeachVisit key={detail.id} id={detail.id} chat={false} onChange={refreshDetail}/>}
+          <DayPlan key={detail.id} id={detail.id} existingOnly={beach}/>
         </div>
       )}
       {panel === "host" && (
@@ -940,7 +960,15 @@ function OpenDestination({
 
           {activeTab === "more" && (
             <div className="oz-tab-panel">
-              {detail.photoCredit ? (
+              {detail.id === "silver-falls" ? (
+                <>
+                  <p className="mono oz-credit">South Falls summer artwork from Bonnie Moreland’s public-domain photograph.</p>
+                  <div className="oz-print-links">
+                    <a className="btn-word" href={silverPrintBase+"summer-day.webp"} target="_blank" rel="noreferrer">Summer day print</a>
+                    <a className="btn-word" href={silverPrintBase+"moonlight.webp"} target="_blank" rel="noreferrer">Moonlight print</a>
+                  </div>
+                </>
+              ) : detail.photoCredit ? (
                 <p className="mono oz-credit">
                   Photo: {detail.photoCredit.author} · {detail.photoCredit.license} — shown
                   with the Outzide screenprint treatment.
@@ -1259,10 +1287,14 @@ export default function Outzide({
       ) : (
         <>
           <header className="oz-header">
-            <h2 className="display oz-title">OUTZIDE</h2>
-            <p className="eyebrow oz-eyebrow">Featured Destinations</p>
+            
+            <p className="eyebrow oz-eyebrow">Destinations + buddies</p>
           </header>
 
+          <label className="oz-top-search"><span className="eyebrow">Search Outzide</span>
+            <input className="oz-input" type="search" placeholder="Search name or region…" value={query}
+              onChange={e => {setQuery(e.target.value);setPage("favorites");}} />
+          </label>
           <div className="oz-chips" role="tablist" aria-label="Outzide categories">
             {pages.map((p) => (
               <button
@@ -1309,7 +1341,8 @@ export default function Outzide({
                   </div>
                 </div>
               )}
-              <div className="oz-card-list">
+              <h3 className="eyebrow oz-eyebrow">Featured this season</h3>
+              <div className="oz-card-list oz-featured-rail">
                 {featured.map((c) => (
                   <DestFrontCard key={c.id} card={c} onOpen={openDestination} />
                 ))}

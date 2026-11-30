@@ -18,7 +18,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "preview-dist"
-BASE = "/zaylist-2/"
+BASE = os.environ.get("PREVIEW_BASE", "/zaylist-2/")
 
 
 @contextmanager
@@ -28,7 +28,9 @@ def serve():
             pass
 
     with TemporaryDirectory() as directory:
-        (Path(directory) / BASE.strip("/")).symlink_to(ARTIFACT, target_is_directory=True)
+        project = Path(directory) / BASE.strip("/")
+        project.parent.mkdir(parents=True, exist_ok=True)
+        project.symlink_to(ARTIFACT, target_is_directory=True)
         handler = functools.partial(Pages, directory=directory)
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             thread = Thread(target=server.serve_forever, daemon=True)
@@ -126,6 +128,35 @@ def check_keyboard(page):
     print("Mobile keyboard entry, bidirectional focus loops, nested Escape and opener restoration passed.", flush=True)
 
 
+def check_shell_sizes(browser, base):
+    for width, height in [(320, 568), (375, 667), (402, 874), (844, 390), (1440, 900)]:
+        with browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce") as context:
+            page = context.new_page()
+            page.goto(base, wait_until="domcontentloaded")
+            slider = page.get_by_role("slider", name="Choose a world")
+            expect(slider).to_be_visible()
+            welcome = page.get_by_role("dialog", name="Welcome")
+            expect(welcome.get_by_role("button", name="Dismiss welcome")).to_be_visible()
+            expect(page.locator(".home").get_by_role("button")).to_have_count(1)
+            page.evaluate("document.fonts.ready")
+            mark = page.locator(".worldmark-home").bounding_box()
+            counters = page.locator(".home-counters").bounding_box()
+            dock = page.locator(".mdock").bounding_box()
+            assert mark["x"] >= -1 and mark["x"] + mark["width"] <= width + 1, (width, mark)
+            assert counters["y"] + counters["height"] <= dock["y"] + 1, (height, counters, dock)
+            search = page.get_by_role("button", name="Search", exact=True)
+            search.click()
+            close = page.get_by_role("dialog", name="Search").get_by_role("button", name="Close Search")
+            expect(close).to_be_visible()
+            badge = page.locator(".sandbox-chip").bounding_box()
+            button = close.bounding_box()
+            assert badge["y"] + badge["height"] <= button["y"] or badge["x"] >= button["x"] + button["width"], (width, badge, button)
+            close.click()
+            slider.click(position={"x": 4, "y": 20})
+            expect(page.get_by_role("region", name="PLACEZ dock")).to_have_attribute("data-detent", "rest")
+    print("Home, dock and overlay control clearance passed at five viewport sizes.", flush=True)
+
+
 def check_device(browser, base):
     settings = dict(viewport={"width": 402, "height": 874}, is_mobile=True,
                     has_touch=True, reduced_motion="reduce", timezone_id="America/Los_Angeles")
@@ -168,9 +199,14 @@ def check_device(browser, base):
     for shortcut in manifest["shortcuts"]:
         page.goto(urljoin(manifest_url, shortcut["url"]), wait_until="domcontentloaded")
         if shortcut["name"] == "Inbox":
-            expect(page.get_by_role("tab", name="Notifications")).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("heading", name="Notifications", exact=True)).to_be_visible()
         elif shortcut["name"] == "Events":
-            expect(page.get_by_role("dialog", name="Flyer Wall")).to_be_visible()
+            board = page.locator(".drawer-scroll .bulletin-board:visible")
+            expect(board).to_be_visible()
+            poster = board.locator("article.poster").first
+            poster.click()
+            expect(page.locator(".drawer-scroll .wz-open-state:visible")).to_be_visible()
+            expect(page.get_by_role("dialog")).to_have_count(0)
     print("Cold launch, five install icons, worker scope and both shortcuts passed.", flush=True)
 
     page.goto(base, wait_until="domcontentloaded")
@@ -235,6 +271,7 @@ if __name__ == "__main__":
                   "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
         )
         try:
+            check_shell_sizes(browser, base)
             check_device(browser, base)
         finally:
             browser.close()

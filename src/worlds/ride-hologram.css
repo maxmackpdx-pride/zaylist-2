@@ -71,3 +71,14 @@
 .ride-route dl div {display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:baseline;gap:.25rem;border-left:2px solid var(--orange);padding-inline-start:.6rem}
 .ride-route dt {color:var(--orange);font-size:.85rem}
 .ride-route dd {overflow-wrap:anywhere;margin:0}
+
+.map-pin .ride-holo {
+  margin: 0;
+  width: max-content;
+  font: 700 12px/1.15 var(--font-body);
+}
+.map-pin .ride-holo small {
+  background: var(--z-oled);
+  padding: 1px 4px;
+  border-radius: 4px;
+}

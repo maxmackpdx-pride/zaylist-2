@@ -1,3 +1,5 @@
+import {rideSafetyLocations} from "./rideSafetyLocations.js";
+import {membersBlocked} from "./members.js";
 import { eventRides } from "./rideEvents.js";
 import { addNotice } from "./inbox.js";
 
@@ -48,6 +50,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     CREATE TABLE IF NOT EXISTS afterz_guests(id INTEGER PRIMARY KEY, room INTEGER NOT NULL, guest INTEGER NOT NULL, status TEXT NOT NULL, second INTEGER NOT NULL DEFAULT 0, UNIQUE(room,guest));
     CREATE TABLE IF NOT EXISTS ridez_trips(id INTEGER PRIMARY KEY, owner INTEGER NOT NULL, kind TEXT NOT NULL, direction TEXT NOT NULL, destination TEXT NOT NULL, area TEXT NOT NULL, seats INTEGER NOT NULL, expires INTEGER NOT NULL, closed INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS ridez_matches(id INTEGER PRIMARY KEY, trip INTEGER NOT NULL, guest INTEGER NOT NULL, status TEXT NOT NULL, UNIQUE(trip,guest));
+    CREATE TABLE IF NOT EXISTS ridez_departures(trip INTEGER PRIMARY KEY,departs_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS ridez_follows(owner INTEGER NOT NULL, target INTEGER NOT NULL, PRIMARY KEY(owner,target));
     CREATE TABLE IF NOT EXISTS ridez_watch_contacts(owner INTEGER NOT NULL, ride INTEGER NOT NULL, target INTEGER NOT NULL, PRIMARY KEY(owner,ride,target));
     CREATE TABLE IF NOT EXISTS world_safety(owner INTEGER NOT NULL, world TEXT NOT NULL, target INTEGER NOT NULL, due INTEGER NOT NULL, resolved INTEGER NOT NULL DEFAULT 0, notified INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner,world,target));
@@ -60,6 +63,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
   if (!db.prepare("PRAGMA table_info(world_safety)").all().some(c=>c.name==="next_prompt")) {
     db.exec("ALTER TABLE world_safety ADD COLUMN next_prompt INTEGER; UPDATE world_safety SET next_prompt=due WHERE next_prompt IS NULL");
   }
+  const safetyLocations=rideSafetyLocations(app,db,clock);
   const sql = (q, ...p) => db.prepare(q).all(...p);
   const one = (q, ...p) => db.prepare(q).get(...p);
   const run = (q, ...p) => db.prepare(q).run(...p);
@@ -177,7 +181,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
   route("post","/ridez/follow",(req)=>{
     const uid=member(req), handle=field(req.body?.handle,33,"the member handle").replace(/^@/,"");
     const recipient=one("SELECT id FROM account_profiles WHERE handle=? COLLATE NOCASE",handle)?.id;
-    if(!recipient || recipient===uid) fail(404,"Member unavailable.");
+    if(!recipient || recipient===uid || membersBlocked(db,uid,recipient)) fail(404,"Member unavailable.");
     if(req.body?.enabled===false) run("DELETE FROM ridez_follows WHERE owner=? AND target=?",uid,recipient);
     else if(run("INSERT OR IGNORE INTO ridez_follows VALUES(?,?)",uid,recipient).changes) addNotice(db,recipient,"ride","contacts","New follower","Open Ridez safety contacts.");
     return {ok:true};
@@ -198,13 +202,34 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
   }
   const hasSettings=!!one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_settings'");
   const shareMeeting=uid=>hasSettings && !!one("SELECT share_location FROM account_settings WHERE id=?",uid)?.share_location;
+  route("post","/ridez/safety-location",(req,time)=>{
+    const owner=member(req), body=req.body || {}, ride=integer(body.target,1,Number.MAX_SAFE_INTEGER,"the ride");
+    return safetyLocations.update(owner,ride,time,body);
+  });
   route("post","/ridez/check-in",(req,time)=>rideEvents.check(member(req),time,req.body||{}));
+  route("get","/ridez/map",(req,time)=>{
+    const viewer=req.account?.id;
+    if(!viewer) return [];
+    const offers=sql(`SELECT t.*,e.event_id,e.occurrence,d.departs_at,
+      EXISTS(SELECT 1 FROM ridez_matches m WHERE m.trip=t.id AND m.guest=? AND m.status='accepted') AS mySeat
+      FROM ridez_trips t JOIN ridez_event_trips e ON e.trip=t.id LEFT JOIN ridez_departures d ON d.trip=t.id
+      WHERE t.kind='offer' AND t.closed=0 AND t.expires>? ORDER BY t.id`,viewer,time);
+    return offers.flatMap(t=>{
+      if(membersBlocked(db,t.owner,viewer)) return [];
+      const seats=available(t),mine=t.owner===viewer;
+      if(!seats && !mine && !t.mySeat) return [];
+      const venue=rideEvents.venuePin(t,t.owner,viewer,t.direction==="departing",time);
+      if(!venue) return [];
+      return [{id:t.id,...venue,seatsLeft:seats,direction:t.direction,departsAt:t.departs_at,
+        mySeat:!!t.mySeat,acceptedCount:mine?t.seats-seats:null,expires:Math.min(venue.expires,t.expires)}];
+    });
+  });
   route("get","/ridez",(req,time)=>{
     const uid=req.account?.id;
     if (!uid) return {signedIn:false,trips:[],checks:[],contacts:[]};
     const trips=sql(`SELECT * FROM ridez_trips t WHERE (expires>? AND closed=0) OR
       (expires>? AND (owner=? OR EXISTS(SELECT 1 FROM ridez_matches m WHERE m.trip=t.id AND guest=?))) ORDER BY id DESC`,time,time-7*PER_DAY,uid,uid)
-      .filter(t=>{const scope=rideEvents.scopeFor(t.id);return rideEvents.canAccess(scope,uid,time,t.direction==="departing") && rideEvents.canAccess(scope,t.owner,time,t.direction==="departing");})
+      .filter(t=>{const scope=rideEvents.scopeFor(t.id);return !membersBlocked(db,t.owner,uid) && rideEvents.canAccess(scope,uid,time,t.direction==="departing") && rideEvents.canAccess(scope,t.owner,time,t.direction==="departing");})
       .map(t=>{
         const mine=t.owner===uid;
         const event=rideEvents.scopeFor(t.id);
@@ -214,7 +239,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
           ...(!t.closed && t.expires>time && (mine || (myMatch?.status==="accepted" && shareMeeting(t.owner))) ? {meeting:rideEvents.getPickup(t.id)||null} : {}),
           match:myMatch || null,...(mine?{requests:sql("SELECT m.id,m.status,p.display_name AS name FROM ridez_matches m JOIN account_profiles p ON p.id=m.guest WHERE m.trip=? ORDER BY m.id",t.id)}:{})};
       });
-    return {signedIn:true,trips,shareMeeting:shareMeeting(uid),events:rideEvents.mine(uid,time),checks:safetyList(uid,"ridez"),contacts:contacts(uid)};
+    return {signedIn:true,trips,shareMeeting:shareMeeting(uid),events:rideEvents.mine(uid,time),checks:safetyList(uid,"ridez").map(check=>({...check,location:safetyLocations.saved(uid,check.target,time)})),contacts:contacts(uid),safetyAlerts:safetyLocations.alerts(uid,time)};
   });
   route("post","/ridez",(req,time)=>{
     const uid=member(req), b=req.body||{};
@@ -224,11 +249,18 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     const meeting=b.meeting?field(b.meeting,140,"the private meeting point"):null;
     if(meeting && !shareMeeting(uid)) fail(403,"Turn on Share my location in Settings to share a meeting point.");
     const seats=kind==="offer"?integer(b.seats,1,8,"available seats"):1;
+    const expires=event?rideEvents.expiresAt(event):time+PER_DAY;
+    let departsAt=null;
+    if(b.departsAt!=null) {
+      departsAt=integer(b.departsAt,time+1,expires,"a departure before the ride expires");
+      if(kind!=="offer" || !event) fail(400,"Choose an event carpool for this departure.");
+    }
     const old=one(`SELECT t.id FROM ridez_trips t LEFT JOIN ridez_event_trips e ON e.trip=t.id
       WHERE owner=? AND kind=? AND direction=? AND destination=? AND area=? AND closed=0 AND expires>?
       AND e.event_id IS ? AND e.occurrence IS ?`,uid,kind,direction,destination,area,time,event?.id??null,event?.date_start??null);
     if (old) fail(409,"This route is already posted.");
-    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,event?rideEvents.expiresAt(event):time+PER_DAY).lastInsertRowid);
+    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,expires).lastInsertRowid);
+    if(departsAt!==null)run("INSERT INTO ridez_departures VALUES(?,?)",id,departsAt);
     if(event)run("INSERT INTO ridez_event_trips VALUES(?,?,?)",id,event.id,event.date_start);
     if(meeting)run("INSERT INTO ridez_pickups VALUES(?,?)",id,meeting);
     return {id};
@@ -236,7 +268,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
   route("post","/ridez/:id/respond",(req,time)=>{
     const uid=member(req), t=trip(req.params.id,time);
     const scope=rideEvents.scopeFor(t.id);
-    if (!rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,t.owner,time,t.direction==="departing")) fail(404,"Ride unavailable.");
+    if (membersBlocked(db,t.owner,uid) || !rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,t.owner,time,t.direction==="departing")) fail(404,"Ride unavailable.");
     if (t.closed || t.owner===uid || !available(t)) fail(409,"This ride is unavailable.");
     const old=one("SELECT * FROM ridez_matches WHERE trip=? AND guest=?",t.id,uid);
     if (old) fail(409,"You already responded to this ride.");
@@ -251,7 +283,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     const status=choose(req.body?.status,["accepted","declined","withdrawn"],"the ride decision");
     if (t.closed || (status==="withdrawn"?uid!==m.guest || !["pending","accepted"].includes(m.status):uid!==t.owner || m.status!=="pending")) fail(409,"This ride response has changed.");
     const scope=rideEvents.scopeFor(t.id);
-    if(status==="accepted" && (!rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,m.guest,time,t.direction==="departing"))) fail(409,"Both members must still be eligible for this event ride.");
+    if(status==="accepted" && (membersBlocked(db,t.owner,m.guest) || !rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,m.guest,time,t.direction==="departing"))) fail(409,"Both members must still be eligible for this event ride.");
     if (status==="accepted" && available(t)<1) fail(409,"There are no seats left.");
     run("UPDATE ridez_matches SET status=? WHERE id=?",status,m.id);
     addNotice(db,uid===t.owner?m.guest:t.owner,"ride",String(t.id),"Ride "+status,t.destination);
@@ -304,7 +336,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
         if(!b.consent || !handles.length || handles.length>3) fail(400,"Choose one to three mutual followers and confirm the alert.");
         const ids=handles.map(handle=>typeof handle==="string" && one(`SELECT p.id FROM account_profiles p JOIN ridez_follows f ON f.owner=? AND f.target=p.id
           JOIN ridez_follows other ON other.owner=p.id AND other.target=? WHERE p.handle=? COLLATE NOCASE`,uid,uid,handle)?.id);
-        if(ids.some(id=>!id)) fail(400,"Choose one to three members you mutually follow.");
+        if(ids.some(id=>!id || membersBlocked(db,uid,id))) fail(400,"Choose one to three members you mutually follow.");
         run("DELETE FROM ridez_watch_contacts WHERE owner=? AND ride=?",uid,target);
         for(const id of ids) run("INSERT INTO ridez_watch_contacts VALUES(?,?,?)",uid,target,id);
       }
@@ -315,6 +347,8 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     return {ok:true};
   });
   const sweep=db.transaction(time=>{
+    safetyLocations.purge.run(time);
+    run("UPDATE world_safety SET resolved=1 WHERE world='ridez' AND resolved=0 AND target IN (SELECT id FROM ridez_trips WHERE expires<=?)",time);
     run("DELETE FROM dark_presence WHERE expires<=?",time);
     run("DELETE FROM ridez_at_venue WHERE expires<=?",time);
     for(const s of sql("SELECT * FROM world_safety WHERE resolved=0 AND notified<4 AND next_prompt<=?",time)) {
@@ -325,7 +359,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
           JOIN ridez_follows mine ON mine.owner=c.owner AND mine.target=c.target
           JOIN ridez_follows theirs ON theirs.owner=c.target AND theirs.target=c.owner WHERE c.owner=? AND c.ride=?`,s.owner,s.target);
         const person=one("SELECT handle FROM account_profiles WHERE id=?",s.owner);
-        for(const c of trusted) addNotice(db,c.target,"ride","contacts","Ride check-in overdue","@"+person.handle+" missed three check-in prompts.");
+        for(const c of trusted.filter(c=>!membersBlocked(db,s.owner,c.target))) addNotice(db,c.target,"ride","contacts","Ride check-in overdue","@"+person.handle+" missed three check-in prompts.");
       }
       run("UPDATE world_safety SET notified=?,next_prompt=? WHERE owner=? AND world=? AND target=?",s.world==="zaydark"?4:s.notified+1,time+60000,s.owner,s.world,s.target);
     }

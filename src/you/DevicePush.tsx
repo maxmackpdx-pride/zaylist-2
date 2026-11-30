@@ -34,10 +34,12 @@ export default function DevicePush(){
     async function sync() {
       const data=await request<Config>("config");
       let current=false;
-      if(data.publicKey && canPush()) {
+      if(data.publicKey && canPush() && Notification.permission==="granted") {
         const reg=await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);
         const sub=await reg?.pushManager.getSubscription();
-        if(sub) current=(await request<{subscribed:boolean}>("status","POST",{endpoint:sub.endpoint})).subscribed;
+        if(sub && sameKey(sub.options.applicationServerKey,keyBytes(data.publicKey))) {
+          current=(await request<{subscribed:boolean}>("status","POST",{endpoint:sub.endpoint})).subscribed;
+        }
       }
       if(alive){setActive(current);setConfig(data);setError("");}
     }
@@ -61,7 +63,11 @@ export default function DevicePush(){
         setActive(false);
       } else {
         const key=keyBytes(config.publicKey);
-        if(sub && !sameKey(sub.options.applicationServerKey,key)){await sub.unsubscribe();sub=null;}
+        if(sub && !sameKey(sub.options.applicationServerKey,key)){
+          await request("subscribe","DELETE",{endpoint:sub.endpoint});
+          if(!await sub.unsubscribe()) throw new Error("Could not renew this device’s subscription. Try again.");
+          sub=null;
+        }
         sub ||= await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
         await request("subscribe","POST",sub.toJSON());
         setActive(true);

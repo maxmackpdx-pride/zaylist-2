@@ -13,6 +13,7 @@ import BoardPushPin from "../mizzed/BoardPushPin";
 import {focusResource} from "../needz/Directory";
 import {enableElevation,installPublicTrails} from "../mapz/terrain";
 import MapView from "./MapView";
+import {RideHologram} from "../worlds/RideHologram";
 import "../mapz/port/hologram.css";
 
 type Point = {lat:number; lng:number; standOut:boolean};
@@ -44,8 +45,8 @@ function useDots(active:boolean) {
   return active ? points : [];
 }
 
-export default function WorldMap({world,nav,onReady,onBoard}:{
-  world:WorldKey; nav:Nav; onReady:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
+export default function WorldMap({world,nav,onReady,onBoard,onRide}:{
+  onRide:(id:number)=>void; world:WorldKey; nav:Nav; onReady:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
 }) {
   const [map,setMap]=useState<LibreMap|null>(null);
   const [catalog,setCatalog]=useState<{world:WorldKey; entities:Entity[]}|null>(null);
@@ -68,17 +69,32 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
 
   useEffect(()=>{
     const changed=()=>reload(n=>n+1);
+    const identity=()=>{setCatalog(null);setPicker(null);changed();};
     window.addEventListener("zaylist:market-changed",changed);
-    window.addEventListener("account-changed",changed);
+    window.addEventListener("account-changed",identity);
     window.addEventListener("listing-changed",changed);
-    return ()=>{window.removeEventListener("listing-changed",changed);window.removeEventListener("zaylist:market-changed",changed);window.removeEventListener("account-changed",changed);};
+    return ()=>{window.removeEventListener("listing-changed",changed);window.removeEventListener("zaylist:market-changed",changed);window.removeEventListener("account-changed",identity);};
   },[]);
   useEffect(()=>{
     let active=true;
     setPicker(null);setFilterOpen(false);setFailure("");
-    mapCatalog(world).then(({entities,unavailable})=>{if(active){setCatalog({world,entities});setFailure(unavailable.length?unavailable.join(", ")+" unavailable.":"");}})
-      .catch(()=>{if(active) setFailure("Map locations couldn’t load.");});
-    return ()=>{active=false;};
+    let sequence=0;
+    async function read(){
+      const version=++sequence;
+      try {
+        const {entities,unavailable}=await mapCatalog(world);
+        if(!active || version!==sequence) return;
+        setCatalog({world,entities});setFailure(unavailable.length?unavailable.join(", ")+" unavailable.":"");
+      } catch {
+        if(active && version===sequence){setCatalog(null);setPicker(null);setFailure("Map locations couldn’t load.");}
+      }
+    }
+    void read();
+    if(world!=="ridez" || import.meta.env.VITE_PREVIEW)return ()=>{active=false;};
+    const refreshRides=()=>{if(!document.hidden)void read();};
+    const timer=window.setInterval(refreshRides,6000);
+    window.addEventListener("inbox-changed",refreshRides);document.addEventListener("visibilitychange",refreshRides);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener("inbox-changed",refreshRides);document.removeEventListener("visibilitychange",refreshRides);};
   },[world,attempt]);
 
   useEffect(()=>{
@@ -130,13 +146,14 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
     const drawer=container.closest(".phone")?.querySelector(".mdock");
     const height=Math.max(0,Math.min(container.clientHeight,(drawer?.getBoundingClientRect().top??Infinity)-container.getBoundingClientRect().top));
     const candidates=catalog.entities.filter(entity=>{
+      if(entity.ride && entity.ride.expires<=Date.now())return false;
       if(world!=="placez") return true;
       if(entity.layer) return layers.includes(entity.layer);
       if(entity.events.length && layers.includes("Events")) return true;
       if(entity.category==="eventz") return false;
       return layers.includes("Places");
     });
-    const groups=clusterOutdoorPlaces(candidates,c=>map.project(c),map.getZoom(),null,width<700,{width,height})
+    const groups=clusterOutdoorPlaces(candidates,c=>map.project(c),map.getZoom(),null,width<700,{width,height},world==="ridez"?36:0)
       .filter(group=>group.x>=0 && group.y>=44 && group.x<=width && group.y<=height);
     const holos=world==="placez" && layers.includes("Events") ? candidates.filter(entity=>entity.events.length)
       .map(entity=>({entity,...map.project(entity.coordinates)})) : [];
@@ -149,6 +166,7 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
   const select=(entity:Entity, event?:string)=>{
     setPicker(null);
     if(event) return nav.openEvent(Number(event));
+    if(entity.target.kind==="ride")return onRide(Number(entity.target.id));
     if(entity.target.kind==="event") nav.openEvent(Number(entity.target.id));
     if(entity.target.kind==="place") nav.openPlace(Number(entity.target.id));
     if(entity.target.kind==="destination") nav.openDestination(String(entity.target.id));
@@ -161,10 +179,10 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
       {view?.groups.map(group=>{
         const first=group.members[0], multi=group.members.length>1;
         return <button key={first.id} type="button" className="map-pin" data-group={multi || undefined}
-          aria-label={multi?"Choose a location near "+first.name:first.name}
+          aria-label={multi?"Choose a location near "+first.name:first.ride?first.name+", "+first.ride.seatsLeft+" seats open":first.name}
           data-anchor="" data-lng={group.lng} data-lat={group.lat} style={{left:group.x,top:group.y}}
           onClick={()=>multi?setPicker(group.members):select(first)}>
-          {["houz","mizzed","gigz","sellz","giftz"].includes(first.category)
+          {first.ride ? <RideHologram seats={first.ride.seatsLeft} ride={first.ride} grouped={multi}/> : ["houz","mizzed","gigz","sellz","giftz"].includes(first.category)
             ? <span className="map-paper-pin" aria-hidden="true"><BoardPushPin postKey={first.id}/></span>
             : <span aria-hidden="true" dangerouslySetInnerHTML={{__html:waypointHtml({id:first.waypoint,size:30,color:first.accent,logoUrl:first.logo})}}/>}
         </button>;
@@ -193,7 +211,7 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
     </div>}
     {picker && <div className="map-picker" role="group" aria-label="Locations at this point">
       <button type="button" className="btn-word map-close" onClick={()=>setPicker(null)}>Close</button>
-      {picker.map(entity=><button type="button" key={entity.id} className="map-pick" onClick={()=>select(entity)}>{entity.name}</button>)}
+      {picker.map(previous=>view?.byId.get(previous.id)).filter((entity):entity is Entity=>!!entity).map(entity=><button type="button" key={entity.id} className="map-pick" onClick={()=>select(entity)}>{entity.name}{entity.ride && " · "+entity.ride.seatsLeft+" seats · Ride #"+entity.target.id}</button>)}
     </div>}
     {failure && <div className="map-status map-layer-failure" role="status"><span>{failure}</span><button className="btn-word" onClick={()=>reload(n=>n+1)}>Retry locations</button></div>}
   </>;

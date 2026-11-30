@@ -625,3 +625,15 @@
   margin: -14px -14px -28px;
 }
 .boardz-punk-scope .oz-tip-pin .ab-pin { top: 0; left: 0; }
+
+/* The Silver Falls print already includes its ink and photographic layers. */
+.oz-silver-print.art-screenprint::before, .oz-silver-print.art-screenprint::after { content: none; }
+.oz-silver-print.art-screenprint .art-sky-img, .oz-silver-print.art-screenprint > .art-img { filter: none; }
+.oz-print-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.oz-print-links .btn-word { --btn-edge: var(--orange); min-height: 44px; }
+.oz-top-search {display:block;margin:12px 0;}
+.oz-top-search input {width:100%;margin-top:6px;border-color:var(--orange);}
+.oz-chips {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;position:static;}
+.oz-chip-btn {padding:8px 3px;min-width:0;min-height:66px;border-radius:14px;border-color:var(--orange);font-size:12px;}
+.oz-featured-rail {flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 14px;}
+.oz-featured-rail > * {flex:0 0 84%;scroll-snap-align:start;}

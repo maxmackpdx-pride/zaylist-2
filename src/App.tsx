@@ -21,7 +21,6 @@ import Afterz from "./worlds/Afterz";
 import Ridez from "./worlds/Ridez";
 import Houz from "./worlds/Houz";
 import ZayDark from "./worlds/ZayDark";
-import FlyerWall from "./worlds/FlyerWall";
 import Mizzed from "./mizzed/Mizzed";
 import YouOverlay from "./you/YouOverlay";
 import { applyCalmMode, getSettings } from "./you/youApi";
@@ -44,7 +43,7 @@ const HUB_ACCENTS: Record<HubName, string> = {
   glitz: "var(--acid-yellow)",
 };
 
-type Overlay = "flyerwall" | "search" | "about" | null;
+type Overlay = "search" | "about" | null;
 type DrawerTab = "world" | "notifications" | "you";
 
 export default function App() {
@@ -74,6 +73,7 @@ export default function App() {
   const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
   const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
   const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
+  const [pendingClubId, setPendingClubId] = useState<string | null>(null);
   const [pendingAfterzId, setPendingAfterzId] = useState<string | null>(null);
   const [pendingPassId,setPendingPassId] = useState<string | null>(null);
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
@@ -170,10 +170,8 @@ export default function App() {
         setHub(null);
       },
       openFlyerWall() {
-        setOverlay("flyerwall");
-      },
-      closeFlyerWall() {
-        setOverlay((o) => (o === "flyerwall" ? null : o));
+        setScreen("home"); setHub(null); setYouPage(null); setOverlay(null);
+        setDrawerTab("world"); setDetentState("rest");
       },
       openSearch() {
         setOverlay("search");
@@ -202,6 +200,12 @@ export default function App() {
         setDetentState("rest");
         setDrawerTab("world");
         setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      openClub(id:string) {
+        setPendingClubId(id);
+        setHub("scenez");
         setYouPage(null);
         setOverlay(null);
       },
@@ -240,6 +244,7 @@ export default function App() {
       const params=url.searchParams;
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
+      else if(params.get("open")==="bulletin" || params.get("open")==="placez") nav.goWorld("placez");
       else if(params.get("open")==="events") nav.openFlyerWall();
       else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
     };
@@ -273,6 +278,8 @@ export default function App() {
     } else if (t.kind === "pass") {
       nav.openHub("hub");
       setPendingPassId(String(t.refId));
+    } else if (t.kind === "club") {
+      nav.openClub(String(t.refId));
     } else if (t.kind === "afterz") {
       nav.goWorld("afterz");
       setPendingAfterzId(String(t.refId));
@@ -287,40 +294,7 @@ export default function App() {
     }
   };
 
-  // Sample rows, but every target is a real object in the data the app
-  // loads: the seeded Mizzed post at Rooster Rock, Ridez's standing
-  // incoming offer, the Sunnyside housing listing, and the Zaylist gig
-  // posting in Services & Shops.
-  const notifications: NotifRow[] = import.meta.env.VITE_PREVIEW ? [
-    {
-      id: "mizzed-reply",
-      title: "Mizzed reply",
-      sub: "New reply on your post · Rooster Rock",
-      target: { kind: "mizzed", refId: 1 },
-      onTap: () => openNotifTarget({ kind: "mizzed", refId: 1 }),
-    },
-    {
-      id: "ride-offer",
-      title: "Ride offer",
-      sub: "Alex offered you a ride · Going",
-      target: { kind: "ride", refId: "offer-alex" },
-      onTap: () => openNotifTarget({ kind: "ride", refId: "offer-alex" }),
-    },
-    {
-      id: "house-chat",
-      title: "House chat",
-      sub: "New message in the Sunnyside thread",
-      target: { kind: "house", refId: 1 },
-      onTap: () => openNotifTarget({ kind: "house", refId: 1 }),
-    },
-    {
-      id: "gig-reply",
-      title: "Gig reply",
-      sub: "New reply · Site Admins Needed: Zaylist",
-      target: { kind: "gig", refId: 5 },
-      onTap: () => openNotifTarget({ kind: "gig", refId: 5 }),
-    },
-  ] : inbox.rows.map(n => ({id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
+  const notifications: NotifRow[] = inbox.rows.map(n => ({id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
     target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId})}));
   const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
 
@@ -353,7 +327,7 @@ export default function App() {
     } else if (t === "you") {
       setDetentState("rest");
     } else {
-      setDetentState("apps");
+      setDetentState("rest");
     }
   };
 
@@ -381,6 +355,7 @@ export default function App() {
       {screen !== "home" && (
         <div className="map-wrap">
           <WorldMap key={screen === "zaydark" ? "private" : "public"} world={screen} nav={nav} onReady={setBgMap}
+            onRide={id=>{setPendingRideOfferId(String(id));nav.goWorld("ridez");}}
             onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
         </div>
       )}
@@ -402,7 +377,7 @@ export default function App() {
           avatar all live in the top of the drawer. */}
 
       {screen === "home" && (
-        <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
+        <Home sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
       {/* The unified map dock: lip + drawer reveal + world rail + app
@@ -431,7 +406,7 @@ export default function App() {
           lensImage={lensImage}
         >
           {screen === "home" ? (
-            <p className="home-sheet-note">The worlds wait on the slider below.</p>
+            (detent === "rest" || detent === "full") && <Placez boardOnly active nav={nav} pendingBizId={null} pendingEventId={null} pendingGigId={null} clearPendingBiz={clearPendingBiz} clearPendingEvent={clearPendingEvent} clearPendingGig={clearPendingGig} />
           ) : (
             <>
               <div style={{ display: screen === "placez" ? "block" : "none" }}>
@@ -484,6 +459,7 @@ export default function App() {
       {hub && hub !== "mizzed" && (
         <HubOverlay
           hub={hub}
+          pendingClubId={pendingClubId} clearPendingClub={() => setPendingClubId(null)}
           pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
           pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}
           nav={nav}
@@ -506,23 +482,6 @@ export default function App() {
           </header>
           <div className="overlay-body">
             <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
-          </div>
-        </div>
-      )}
-
-      {overlay === "flyerwall" && (
-        <div className="overlay" role="dialog" aria-label="Flyer Wall">
-          <header
-            className="overlay-header"
-            style={{ "--overlay-accent": "var(--ink)" } as CSSProperties}
-          >
-            <span className="overlay-title display"><SectionMark name="flyerwall" label="Flyer Wall" /></span>
-            <button type="button" className="overlay-close" onClick={nav.closeFlyerWall} aria-label="Close Flyer Wall">
-              ✕
-            </button>
-          </header>
-          <div className="overlay-body">
-            <FlyerWall nav={nav} />
           </div>
         </div>
       )}

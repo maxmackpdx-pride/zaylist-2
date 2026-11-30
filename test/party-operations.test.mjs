@@ -69,6 +69,15 @@ test("event tasks, SOP audiences and saved party editions respect the current ro
   await write("promoter");
   assert.deepEqual((await api(2, 11)).procedures.map((p) => p.audience).sort(), ["staff", "team"]);
   assert.deepEqual((await api(3, 11)).procedures.map((p) => p.audience).sort(), ["promoter", "team"]);
+  const preview = await api(1,11,"/preview/staff");
+  assert.deepEqual(preview.procedures.map(p=>p.title).sort(), ["staff brief","team brief"]);
+  assert.ok(preview.sections.includes("Door and bar"));
+  assert.ok(!preview.sections.includes("Guest list settings"));
+  assert.deepEqual(await api(1,11,"/preview/guest"), {title:"Party one",team:false,sections:[],procedures:[]});
+  await api(6,11,"/preview/guest",null,403);
+  await api(5,11,"/preview/staff",null,404);
+  await api(1,13,"/preview/staff",null,404);
+  await api(1,11,"/preview/missing",null,400);
   await api(2, 11, "/procedure", { title: "A", body: "Body", audience: "staff" }, 403);
   await api(1, 11, "/save-party", { title: "Monthly" });
   const tpl = (await api(1, 12)).templates[0];

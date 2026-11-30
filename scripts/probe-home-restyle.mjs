@@ -60,14 +60,12 @@ try {
     out.counterNums = [...document.querySelectorAll(".home-counter-num")].map((n) => n.textContent);
     out.counterLabels = [...document.querySelectorAll(".home-counter-label")].map((n) => n.textContent);
     out.popup = box(q(".home-popup"));
-    out.pills = box(q(".home-actions"));
     out.strip = box(q(".drawer"));
     out.dock = box(q(".dock-unit"));
     out.dockBtns = [...document.querySelectorAll(".dock-btn")].map(box);
     out.thumb = box(q(".dock-thumb"));
     out.overlaps = {
       countersVsPopup: ov(out.counters, out.popup),
-      countersVsPills: ov(out.counters, out.pills),
       countersVsStrip: ov(out.counters, out.strip),
       countersVsDock: ov(out.counters, out.dock),
       betaVsMarkArt: ov(out.beta, out.markArt),
@@ -92,7 +90,6 @@ try {
       thumb: cs(q(".dock-thumb"), P),
       counterNum: cs(q(".home-counter-num"), ["color", "font-size", "font-weight", "font-family"]),
       counterLabel: cs(q(".home-counter-label"), ["color", "font-size", "letter-spacing"]),
-      welcomePill: cs(q(".home-actions .btn-word"), P),
     };
     out.innerW = window.innerWidth;
     out.docSW = document.documentElement.scrollWidth;
@@ -100,9 +97,9 @@ try {
   };
 
   const open = await page.evaluate(measureAll);
-  // Dismiss the welcome pop-up and let the pills settle (0.45s curve).
+  // Measure home again after the welcome panel closes.
   await page.click(".home-popup-x");
-  await page.waitForTimeout(900);
+  await page.locator(".home-popup").waitFor({ state: "detached" });
   const dismissed = await page.evaluate(measureAll);
   console.log(JSON.stringify({ open, dismissed, errors }, null, 1));
 } finally {

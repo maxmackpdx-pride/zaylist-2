@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from "react";
 import type {Nav} from "../store";
-import Demo from "./preview/ZayDark";
 import AdultContentGate from "./AdultContentGate";
 import {edge,preview,useWorldData,WorldFeedback} from "./worldService";
 import "./worlds.css";
@@ -44,8 +43,7 @@ function LiveDark({active,nav}:Props){
   }
   const chat=(stream.at(-1)?.id||0)>(data?.chat?.at(-1)?.id||0)?stream:data?.chat||[];
   return <div className="wz zd" style={edge("var(--red)")}>
-    <h3 className="display zd-word">ZayDark</h3>
-    <p className="stub-note"><b>Sandbox</b> Presence, city chat and in-app check-ins use this sandbox.</p>
+    <p className="eyebrow">Your status</p>
     <WorldFeedback error={error}/>
     {!data && !error && <p role="status">Loading ZayDark…</p>}
     {data && <><section className="zd-panel glass">
@@ -75,5 +73,5 @@ function LiveDark({active,nav}:Props){
 }
 export default function ZayDark(props:Props){
   if(!props.active)return null;
-  return <AdultContentGate onDecline={()=>props.nav.goWorld("placez")}>{preview?<Demo {...props}/>:<LiveDark {...props}/>}</AdultContentGate>;
+  return <AdultContentGate onDecline={()=>props.nav.goWorld("placez")}>{preview?<div className="wz zd" style={edge("var(--red)")}><p className="eyebrow">Your status</p><p className="wz-empty">Sign in to manage your presence.</p><p className="eyebrow">City chat</p><p className="wz-empty">Sign in to join the conversation.</p></div>:<LiveDark {...props}/>}</AdultContentGate>;
 }

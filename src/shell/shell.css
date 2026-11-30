@@ -11,7 +11,7 @@
      stays at the top), so the corner is free again. Still clear of
      the pinned worldmark on world screens and of the globe's BETA on
      Home. Always visible; that is the sandbox law. */
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
   right: 12px;
   z-index: 60;
   font-size: 9px;
@@ -119,17 +119,16 @@
    the sphere's center (production's offset). The sphere's center rode
    up to ~38% of the frame when the counter bar took ~70px of stage
    (Nov 29, 2026), so the mark's center sits at ~31%: same offset,
-   higher pair. The home button is 147px tall (135px art + 12px
-   padding), hence -74px.
-   The width MUST be explicit: as an absolutely positioned box at
-   left:50%, shrink-to-fit caps the button at the width remaining
-   right of center (201px at a 402px frame), and the global
-   img{max-width:100%} then squeezes the 392px art into 193px —
-   the mark painted at half width, distorted. The explicit 400px
-   box (4px side padding) stays inside the 402px frame while the
-   transparent artwork margins carry the letterforms to their 340px. */
-.worldmark-home { z-index: 28; top: calc(31dvh - 74px); padding: 6px 4px; width: 400px; }
-.worldmark-home .wm-art { height: 135px; }
+   higher pair. Give the button its own width so absolute positioning
+   can't squeeze the art. Keep the SVG's intrinsic ratio as phones narrow. */
+.worldmark-home {
+  z-index: 28;
+  top: 31dvh;
+  width: min(400px, 100%);
+  padding: 6px 4px;
+  translate: 0 -50%;
+}
+.worldmark-home .wm-art { width: 100%; height: auto; }
 .worldmark-world { top: 8px; }
 .worldmark-world .wm-art { height: 36px; }
 .worldmark-hidden { opacity: 0; pointer-events: none; }
@@ -266,13 +265,7 @@
   color: var(--counter-color, var(--ink));
 }
 
-/* The welcome pop-up FLOATS (Tucker, Nov 29, 2026: "the pop up is a pop
-   up not a drawer"): a wrapper centered on the screen's middle holds the
-   card, clear of the strip and the dock — a pop-up over the home, not a
-   sheet rising from the bottom. The Explore pills ride the same wrapper
-   and peek from behind the card's bottom edge; when the card is
-   dismissed the wrapper collapses and the pills settle centered where
-   the card was. */
+/* The welcome panel floats over the globe, clear of the dock. */
 .home-welcome {
   position: absolute;
   left: 16px;
@@ -296,44 +289,6 @@
   background: var(--z-black);
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 255, 255, 0.16);
 }
-/* Pills are 44px tall; top: calc(100% - 28px) tucks them behind the card
-   with 16px peeking out below its bottom edge. */
-.home-actions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 28px);
-  z-index: 1;
-  display: flex;
-  gap: 10px;
-  transition:
-    top 0.45s var(--ease),
-    transform 0.45s var(--ease),
-    opacity 0.3s var(--ease);
-}
-.home-actions .btn-word { flex: 1; }
-/* The welcome pills take production's ACTIVE text-pill recipe (measured
-   live, Nov 29, 2026 — the HOME pill's treatment) in each pill's own
-   --btn-edge color, so Home's buttons read as one family: indicator
-   fill (sky radial + edge-tinted 160deg gradient), color-mix(78%)
-   edge, the inset highlight stack, and the label in the edge color.
-   Scoped to .home-actions: .btn-word elsewhere keeps the base recipe. */
-.home-actions .btn-word {
-  background:
-    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
-    linear-gradient(160deg, color-mix(in srgb, var(--btn-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.65) 66%, color-mix(in srgb, var(--btn-edge, var(--cyan)) 10%, transparent));
-  border: 1px solid color-mix(in srgb, var(--btn-edge, var(--cyan)) 78%, transparent);
-  box-shadow:
-    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
-    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
-    inset 0 0 6px 3px rgba(124, 214, 250, 0.05),
-    inset 0 -6px 9px -8px rgba(255, 255, 255, 0.38);
-  color: var(--btn-edge, var(--cyan));
-}
-.home-actions-up { top: 50%; transform: translateY(-50%); }
-/* Engaging the Home sheet dismisses the whole welcome layer: the settled
-   pills leave with the card instead of floating over the sheet's rows. */
-.home-actions-gone { opacity: 0; pointer-events: none; }
 .home-popup .eyebrow { color: var(--cyan); }
 .home-popup-x {
   position: absolute;
@@ -360,6 +315,33 @@
   line-height: 1.5;
   color: var(--ink-dim);
   max-width: 92%;
+}
+
+/* Short screens reserve the dock's resting footprint before sizing the
+   Home stage. Keep the detached welcome panel
+   above the controls, even with a landscape keyboard viewport. */
+@media (max-height: 740px) {
+  .phone {
+    --home-stage-height: clamp(32px, calc(100dvh - 340px - env(safe-area-inset-bottom)), 50dvh);
+    --home-stage-start: max(2dvh, env(safe-area-inset-top));
+  }
+  .globe-wrap { margin-top: var(--home-stage-start); height: var(--home-stage-height); }
+  .worldmark-home {
+    top: calc(var(--home-stage-start) + var(--home-stage-height) * 0.42);
+    max-width: calc(var(--home-stage-height) * 1.65);
+  }
+  .home-welcome {
+    top: calc((100dvh - 170px - env(safe-area-inset-bottom) + env(safe-area-inset-top)) / 2);
+  }
+  .home-popup {
+    max-height: calc(100dvh - 196px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-height: 480px) {
+  .home-seam { margin-top: 8px; }
 }
 
 /* ---------- unified map dock ---------- */
@@ -389,10 +371,10 @@
 }
 .mdock-optics[data-ready="true"] { visibility: visible; }
 .mdock {
-  --glass-transmission: 0.11;
+  --glass-transmission: 0.10;
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 0;
+  right: 0;
   bottom: calc(8px + env(safe-area-inset-bottom));
   z-index: 30;
   display: flex;
@@ -404,7 +386,7 @@
   border-radius: 26px 26px 28px 28px;
   background:
     linear-gradient(153deg, rgba(227, 244, 250, 0.035), transparent 38%),
-    rgba(5, 5, 6, 0.89);
+    rgba(5, 5, 6, 0.90);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   box-shadow:
@@ -562,7 +544,7 @@
    of its scroller, sticky, exactly as the old sheet had it. */
 .mdock-reveal { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
 .drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-.mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.72); }
+
 
 /* rail: the build's slider, kept — continuous drag, capsule thumb,
    hollow stops, accent blending — seated directly above the app shelf.
@@ -853,29 +835,6 @@
   align-items: center;
   justify-content: center;
 }
-.drawer-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  background: var(--z-oled);
-  border-bottom: 1px solid var(--line);
-  padding: 0 8px;
-}
-.drawer-tab {
-  min-height: 44px;
-  padding: 0 14px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-.drawer-tab.on {
-  color: var(--drawer-accent, var(--ink));
-  border-bottom-color: var(--drawer-accent, var(--ink));
-}
 .drawer-content {
   display: flex;
   flex-direction: column;
@@ -964,20 +923,21 @@
   align-items: center;
   justify-content: space-between;
   min-height: 60px;
-  /* The SANDBOX chip sits below this header now (top: 64px); the wide
-     right padding stays as the close button's breathing room. */
-  padding: 8px 104px 8px 16px;
+  padding: 8px 12px 8px 16px;
   border-bottom: 1px solid var(--overlay-accent, var(--line));
 }
+/* The persistent sandbox indicator occupies the upper right. Reserve
+   its row within full-screen headers instead of covering the Close icon.
+   Nested native dialogs use their own header and do not carry the chip. */
+.overlay > .overlay-header { padding-top: calc(42px + env(safe-area-inset-top)); }
 .overlay-title { font-size: 24px; font-weight: 700; letter-spacing: 0.04em; }
 /* Scenez/Glitz headers carry the inbox disc in the top-left zone, seated
    inside the header beside the title — never floating over content —
    and the glow avatar in the top-right zone beside the close, mirroring
    the disc. */
 .overlay-header-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.overlay-header-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.overlay-header-right { display: flex; align-items: center; gap: 8px; flex: none; }
 .overlay-header .drawer-inbox { margin-left: -8px; }
-.overlay-header .glow-avatar { margin-right: -8px; }
 .hub-notif-list { padding-top: 4px; }
 .overlay-close {
   width: 44px;
@@ -1212,3 +1172,53 @@
 /* Business SVG logo slots (production white-vector marks). */
 .dir-row-logo { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .scenez-featured-logo { height: 54px; max-width: 180px; object-fit: contain; object-position: left center; display: block; margin-bottom: 8px; }
+
+/* The media stays underneath the list as the sheet scrolls over it. */
+.drawer-hero {
+  --hero-height: clamp(78px, 12dvh, 125px);
+  position: sticky; top: calc(26px - var(--hero-height)); height: var(--hero-height);
+  overflow: hidden; isolation: isolate; background: var(--z-black);
+}
+.drawer-hero-image { position:absolute; inset:-4%; width:108%; height:108%; max-width:none;
+  object-fit:cover; object-position:center; filter:blur(var(--hero-blur,0px)); opacity:var(--hero-opacity,1); }
+.drawer-hero::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(0deg,var(--z-black),transparent 75%); }
+.drawer-hero h2 {position:absolute; bottom:8px; left:16px; z-index:1; margin:0; color:var(--ink);
+  font-size:clamp(22px, 6cqi, 30px); line-height:1; text-shadow:0 1px 8px var(--z-black);}
+.drawer-hero-back {position:absolute;top:4px;left:8px;z-index:2;min-width:44px;height:44px;
+  border-radius:50%;font-size:30px;line-height:1;background:color-mix(in srgb,var(--z-black) 82%,transparent);}
+.drawer-hero + .drawer-content {position:relative;z-index:1;}
+.drawer-scroll:has(.wz-open-state, .oz-open-state, .hz-open) > .drawer-hero {display:none;}
+@media (prefers-reduced-transparency: reduce) { .drawer-hero-image {opacity:1;filter:none;} }
+.kit-headliner {--hero-height:clamp(145px,46vw,196px);background:#000;}
+.kit-headliner .drawer-hero-image,.headliner-motion {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(var(--hero-blur,0px));opacity:var(--hero-opacity,1);}
+.headliner-motion {visibility:hidden;pointer-events:none;}
+.kit-headliner::after {background:linear-gradient(to bottom,transparent 63%,#000 100%);}
+.kit-headliner .headliner-accessible {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.kit-search,.kit-flyer-entry {width:100%;display:flex;align-items:center;min-height:44px;border:1px solid var(--line);color:var(--ink);padding:8px 16px;text-align:left;}
+.kit-search {border-radius:24px;color:var(--ink-dim);}
+.kit-flyer-entry {margin:8px 0;border-radius:12px;gap:12px;background:#101014;}
+.kit-flyer-entry img {width:68px;height:36px;object-fit:cover;}
+.kit-flyer-entry span {margin-left:auto;}
+.wz .wz-cats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+.wz .wz-cats button {white-space:normal;min-height:44px;}
+.bulletin-kit-mark {display:block;width:100%;height:78px;object-fit:contain;}
+.mdock[data-detent="rest"] {height:min(calc(56dvh + 142px),682px,calc(100dvh - 125px));}
+.wz .wz-cats {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.wz .wz-cats button {min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:16px;background:#0b0b0f;border:1px solid #ffffff49;}
+.wz .wz-cats button[aria-selected="true"] {border-color:#ffffffa0;}
+.wz-cats button img {width:23px;height:23px;}
+.wz .wz-cats {grid-template-columns:repeat(6,minmax(0,1fr));}
+.wz .wz-cats button {grid-column:span 2;font-size:12px;letter-spacing:.08em;}
+.wz .wz-cats button:nth-child(4),.wz .wz-cats button:nth-child(5) {grid-column:span 3;}
+.wz .wz-cats button:nth-child(6) {grid-column:span 6;}
+.wz .wz-cats button:nth-child(1) {border-color:var(--magenta);color:var(--magenta);}
+.wz .wz-cats button:nth-child(2) {border-color:var(--orange);color:var(--orange);}
+.wz .wz-cats button:nth-child(3) {border-color:var(--acid-green);color:var(--acid-green);}
+.wz .wz-cats button:nth-child(4) {border-color:var(--red);color:var(--red);}
+.wz .wz-cats button:nth-child(5) {border-color:var(--violet);color:var(--violet);}
+.drawer-count {position:relative;min-height:136px;overflow:hidden;border-radius:15px;background:#111;}
+.drawer-count__art {position:absolute;inset:0;opacity:.55;}
+.drawer-count__art img {width:100%;height:100%;object-fit:cover;}
+.drawer-count__open {position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:end;gap:4px;width:100%;min-height:136px;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.9));text-align:left;color:white;}
+.drawer-count__open strong {font:700 24px var(--font-display);}

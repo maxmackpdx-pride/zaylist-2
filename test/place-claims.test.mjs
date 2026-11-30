@@ -62,6 +62,7 @@ test("venue reviews separate contributions, ownership, private evidence and the 
   };
   await call("/add", 0, add, 401);
   await call("/review", 3, undefined, 403);
+  await call("/add", 1, { ...add, description: "  " }, 400);
   const p = await call("/add", 1, add);
   assert.equal((await call("/add", 1, add)).id, p.id);
   assert.equal(
@@ -74,6 +75,11 @@ test("venue reviews separate contributions, ownership, private evidence and the 
   const approved = await call("/review/" + p.id, 2, { decision: "approved" }),
     id = approved.placeId;
   assert.ok(id < 0);
+  assert.equal((await call("/add", 1, add)).placeId, id);
+  const similar = await call("/matches", 3, { ...base, name: "The Field test cafe Portland", address: base.address + ", Portland OR 97201" });
+  assert.equal(similar[0].id, id);
+  assert.deepEqual(similar[0].reasons, ["Same name", "Same address", "Same category"]);
+  assert.equal((await call("/add", 3, { ...base, name: "Southside", address: base.address, requestKey: randomUUID() })).matches[0].id, id);
   assert.equal(directory.catalogue().find((r) => r.id === id).name, base.name);
   assert.equal(
     directory.snapshotCatalogue().some((r) => r.id === id),
@@ -93,7 +99,8 @@ test("venue reviews separate contributions, ownership, private evidence and the 
     "declined",
   );
   await call("/" + id + "/edit", 3, base, 403);
-  await call("/" + id + "/edit", 1, { ...base, name: "Updated cafe" });
+  await call("/" + id + "/edit", 1, { ...base, name: "Updated cafe", instagram: "@field.test" });
+  assert.equal(directory.catalogue().find((r) => r.id === id).instagram, "https://www.instagram.com/field.test/");
   assert.equal(
     directory.catalogue().find((r) => r.id === id).name,
     "Updated cafe",

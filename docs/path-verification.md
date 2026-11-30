@@ -17,6 +17,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 - Under the static `/zaylist-2/` base path, the Flyer Wall opened the selected occurrence in the full drawer. A controlled failure of both the remote poster and its CDN motif loaded the correct 480 px local Monday cover. A real-time transition test advanced a Pacific event from “Starts in 3m” through “On now” to expiry; a later weekend stayed outside the current-weekend band. No page exceptions occurred.
 - The mobile keyboard regression follows the actual openers through Search, Mizzed, a nested post, Scenez and Settings. Tab and Shift+Tab stay inside the foremost dialog. Escape closes one layer and restores its opener. A separate server-backed test exercised the native Sign in dialog and restored focus through all three levels. [scripts/verify-static-preview.py](../scripts/verify-static-preview.py)
 - About resolves all 42 source-relative image paths inside the Pages project. Thirty-six newly bundled public-facing assets match the production source revision. The missing Leaflet mark uses the Simple Icons 14.0.0 vector in white. Opening About lazy-loads its roadmap and artwork.
+- At 402 × 874, four separate sandbox accounts issued, renamed, accepted and checked guest passes. The holder name in the wallet and downloaded PDF matched the name at the door. A successful check locked an open editor before admission. A virtual camera reading repeated QR frames sent one check and preserved the drink allowance. An 80-character name fit the roster, wallet and scanner at 320 px and 402 px. Printed passes wrap long names above the QR code. The PDF uses Barlow Regular 1.408, which includes extended Latin and Vietnamese. Characters outside that font’s coverage can appear as missing glyphs on the PDF. [Comp regression tests](../test/comp-rename.test.mjs) · [PDF layout tests](../test/guest-pass-pdf.test.mjs)
 - For server-side account, permission, messaging and redemption claims, use the dated checks in [the design record](design-record.md). A tap in the static preview cannot verify a server mutation.
 
 ## Tree inventory
@@ -79,7 +80,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 4.1 | Scenez — clubs and groups / Featured | In sandbox | Featured content must carry an honest source. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.2 | Scenez — clubs and groups / Directory | In sandbox | Only clubs and groups belong in this directory. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.3 | Scenez — clubs and groups / Board | In sandbox | Check an authorized post and its board membership. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
-| 4.4 | Glitz / Dormant map → directions view | Design ready | Only wake directions when a real shared location exists. The full flow still needs a paired test. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
+| 4.4 | Glitz / Dormant map → directions view | Design ready | Public meetup directions appear when supplied. The selected pair alone can read a private pickup point. The multi-account regression covers access before and after a new recipient is chosen. Phone navigation in the external maps service remains unverified. [Listing detail](../src/market/ListingDetail.tsx), [market tests](../test/market.test.mjs) |
 | 4.5 | Mizzed Connections / One continuous board, all worlds | Design ready | Check cross-world order, source links, and expiry. [src/mizzed/Mizzed.tsx](../src/mizzed/Mizzed.tsx) |
 | 4.6 | Mizzed Connections / Boardz needs no map | In sandbox | Open Mizzed as its own overlay. [src/mizzed/Mizzed.tsx](../src/mizzed/Mizzed.tsx), [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.7 | Needz — full screen / Guided sort to the right solution | Design ready | Exercise guided sorting and contact actions. [src/needz](../src/needz), [public/data/needz.json](../public/data/needz.json) |
@@ -124,7 +125,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 7.3 | One state list | Design ready | Issuance, guest acceptance, wallet, door and bar read the same stored pass. Retries and event withdrawal are covered by the API regression. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
 | 7.4 | Door scan | Design ready | The door admitted the guest once. Concurrent repeated admissions returned the original recorded result. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
 | 7.5 | Bar redemption | Design ready | Bar redemption consumed the last eligible drink. The server enforces party scope, allowance and idempotency keys. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
-| 7.6 | Two choices parked | Open question | Tucker has reserved pre-scan comp renaming and the roles allowed to append night notes. [docs/astra-brief.md](../docs/astra-brief.md), [docs/design-record.md](../docs/design-record.md) |
+| 7.6 | Two choices parked | Open question | Tucker approved issuer-only comp renaming until the first scan. Tests cover issuer scope, inspection, admission, drink redemption, simultaneous requests and migration of older passes. Night-note permissions remain open. [docs/astra-brief.md](../docs/astra-brief.md), [docs/design-record.md](../docs/design-record.md) |
 
 ### 8. Venue Ops, Owners, Staff, Promoters
 
@@ -147,8 +148,8 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 9.5 | Talent | Design ready | Check own bookings and absent unauthorized actions. [server/auth.js](../server/auth.js), [server/passes.js](../server/passes.js) |
 | 9.6 | Guest | Design ready | Guest gets only the public surface and permitted personal records. [server/auth.js](../server/auth.js), [server/passes.js](../server/passes.js) |
 | 9.7 | Nine powers | Design ready | Check role, power and object scope at API, view, and counter. [server/passes.js](../server/passes.js), [docs/design-record.md](../docs/design-record.md) |
-| 9.8 | “See it as” preview | Port from live | Production role preview needs a matching read-only authorized perspective. [docs/port-list.md](../docs/port-list.md) |
-| 9.9 | Write §03 into the 2.0 docs | Open question | The contract names the design; check the full matrix against the authoritative Foundation source. [docs/design-record.md](../docs/design-record.md) |
+| 9.8 | “See it as” preview | Port from live | The event owner can preview a role’s event sections and permitted procedures. The guest view contains no list, pass codes or assigned staff data. [docs/port-list.md](../docs/port-list.md) |
+| 9.9 | Write §03 into the 2.0 docs | Open question | The six roles, nine powers and four conditional rules are recorded from the pinned Foundation source. [Matrix](permissions.md). [docs/design-record.md](../docs/design-record.md) |
 
 ### 10. Accounts & The Real Back-End
 
@@ -201,7 +202,7 @@ The A numbers are the original portable-now items in [the port list](port-list.m
 | --- | --- | --- |
 | A1 | Mapz, the layer system, hologram cards, venue marks | Ported map layers, holograms, venue marks, board pins and clustering. A GPU browser rendered 21 Placez pins and 34 Outzide groups with relayed basemap assets. Direct-source recovery was exercised separately. |
 | A2 | Needz, the curated resources directory + crisis layer (data) | One public production dataset supplies Needz, Placez and search with 95 top-level organizations, 74 nested programs, 42 location records, 11 categories and eight food pantry locations. |
-| A3 | Outzide, full photo/overlay/blend/motif art for all 385 destinations | All 385 records have source art references including 143 published photos/overlays and 20 ranked glows. Fifteen supplied blend recipes run on their matching records. The separate new screenprint batch needs owner approval. |
+| A3 | Outzide, full photo/overlay/blend/motif art for all 385 destinations | All 385 records have source art references including 143 published photos/overlays and 20 ranked glows. Fifteen supplied blend recipes run on their matching records. Silver Falls now has a local summer day print and a moonlight grade. The rest of the new screenprint batch needs owner approval. |
 | A4 | Section logo family (SVG marks) | Thirteen supplied vector section marks are available under public/brand/sections. The dock retains the approved icon pack. |
 | A5 | Tonight rail + Worlds rail (Home furniture) | Home keeps the ruled globe, welcome, counter and unified dock. Adding Tonight and Worlds rails requires Tucker’s placement decision. |
 | A6 | Place detail presentation (the read side of PlaceModal) | Placez opens a public place detail with its available contact fields and matching venue events. Write actions belong to B7. |
@@ -228,7 +229,7 @@ The [original audit](gap-audit.md) numbers are preserved below. These groupings 
 | 1.1, 1.4, 2.12 | Accounts, QR sessions, messages, private notifications and read counts are tracked in branches 5 and 10. Test across two independent sessions. |
 | 1.2, 1.22, 2.13 | Map layers, field-map features, destination conditions and social actions are tracked in branches 2 and 11. A list fallback does not establish successful GPU rendering. |
 | 1.3, 2.3, 3.8 | The Scenez UI stays clubs/groups-only. Membership, gated chats, scoped moderation and sourced Featured records have distinct checks. |
-| 1.5, 2.9 | At phone size, opt-in, persisted device state, mute, disable and account separation were exercised. Receipt through a physical phone’s push provider remains unverified. Paid notification tiers are parked. [test/push.test.mjs](../test/push.test.mjs) |
+| 1.5, 2.9 | At phone size, opt-in, persisted device state, mute, disable and account separation were exercised. A simulated device subscription also exercised rotated keys and revoked permission. Receipt through a physical phone’s push provider remains unverified. Paid notification tiers are parked. [test/push.test.mjs](../test/push.test.mjs) |
 | 1.6, 2.6, 3.9 | Both Needz entries use the curated directory. Verify the director, Placez pop-up and resource search against the same organizations. |
 | 1.7, 2.7 | Two accounts exercised owner review of a housing manager, applicant publication and pausing of a unit, a co-lead roster and a household pet. The 402 px workflow used the listing’s own workspace. [tests/housing-management.test.js](../tests/housing-management.test.js), [src/worlds/HousingManagement.tsx](../src/worlds/HousingManagement.tsx) |
 | 1.8, 1.9, 1.10, 1.11, 2.14, 3.4 | Glitz galleries, gift claims, sales offers, private handoffs and listings use the marketplace tests. Gig contact, board ownership and moderation have separate account-scoped handlers. [test/market.test.mjs](../test/market.test.mjs), [tests/listings.test.js](../tests/listings.test.js), [test/community.test.mjs](../test/community.test.mjs) |

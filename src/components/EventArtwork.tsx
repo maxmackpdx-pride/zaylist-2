@@ -1,3 +1,4 @@
+import { previewPoster } from "./board/previewPoster";
 import { useState, type ImgHTMLAttributes } from "react";
 import type { EventRow } from "../api";
 import { parsePacificDateTime } from "../shared/pacific";
@@ -38,7 +39,7 @@ export function EventArtwork({ event, small, ...props }: Props) {
   const cover = day && `${import.meta.env.BASE_URL}motifs/days/covers/${day}.webp`;
   const motif = day && !small && `${motifBase}/eventz-day-${day}-v3-day-color/file?v=${motifVersions[day]}`;
   const poster = posterUrl(event.poster_image_url);
-  const sources = [poster, motif, cover].filter((src): src is string => !!src);
+  const sources = [previewPoster(poster), poster, motif, cover].filter((src): src is string => !!src);
   return <ArtworkImage key={sources.join("|")} sources={sources} {...props}/>;
 }
 

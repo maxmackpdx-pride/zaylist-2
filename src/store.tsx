@@ -19,13 +19,13 @@ export interface Nav {
   openHub(h: HubName): void;
   closeHub(): void;
   openFlyerWall(): void;
-  closeFlyerWall(): void;
   openSearch(): void;
   closeSearch(): void;
   openAbout(): void;
   closeAbout(): void;
   openDestination(id: string): void;
   openPlace(id: number): void;
+  openClub(id: string): void;
   openEvent(id: number): void;
   openPass(id: number): void;
   openYou(page: YouPage): void;

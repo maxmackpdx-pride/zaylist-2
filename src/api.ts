@@ -12,6 +12,7 @@ async function j<T>(url: string, init?: RequestInit): Promise<T> {
 const post = <T,>(url: string, body: unknown) => j<T>(url, { method: "POST", body: JSON.stringify(body) });
 
 export interface EventRow {
+  poster_carries_title?: boolean;
   is_public?: number; is_house_party?: number; is_sex_positive?: number; nudity_ok?: number;
   id: number; title: string; description: string; venue_name: string; address: string | null;
   neighborhood: string | null; lat: number | null; lng: number | null;

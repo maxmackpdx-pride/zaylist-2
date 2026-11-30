@@ -56,7 +56,7 @@ try {
   await page.waitForTimeout(800);
   const inboxOpen = await page.evaluate(() => ({
     badgeAfterOpen: document.querySelector(".inbox-badge")?.textContent ?? null,
-    activeTab: document.querySelector(".drawer-tab.on")?.textContent.trim() ?? null,
+    activeTab: document.querySelector(".drawer-hero h2")?.textContent.trim() ?? null,
     rows: [...document.querySelectorAll(".notif-row")].map((r) => ({
       title: r.querySelector(".notif-title")?.textContent.trim(),
       sub: r.querySelector(".notif-sub")?.textContent.trim(),

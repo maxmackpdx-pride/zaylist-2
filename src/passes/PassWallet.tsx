@@ -1,18 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import qr from "qrcode-generator";
 import AdminDesk from "../admin/AdminDesk";
 import { AccessMessage } from "../community/Controls";
 import { reasonText, request, staticPreview, useResource } from "../community/client";
 import { fmtDayTime } from "../you/shared";
 import {ActionForm,Fold} from "./PassForms";
+import PassNameEditor from "./PassNameEditor";
+import { EventRolePreview, RolePicker, type PreviewRole } from "./EventRolePreview";
 import PartyOperations from "./PartyOperations";
 import { ContactInvites, ClaimInvite, type Invite } from "./ContactInvites";
+import { createPassQrReader } from "./readPassQr";
 import "./passes.css";
 
 type Listing = { id: number; title: string; venue: string | null; dateStart: string };
 type Spot = Listing & {
   event: number;
   holder: string;
+  canGift: boolean;
   ended: boolean;
   state: string;
   token: string | null;
@@ -25,7 +29,7 @@ type Team = {
   event: Listing;
   ended: boolean;
   rights: Rights;
-  entries: { id: number; state: string; name: string; handle: string; drinks: number }[];
+  entries: { id: number; state: string; name: string; handle: string; drinks: number; canRename: boolean }[];
   contactDelivery: { email: boolean; phone: boolean };
   invites: Invite[];
   roster: { handle: string; role: string; allowance: number; drinks: number }[];
@@ -211,16 +215,18 @@ function GuestSpot({
         <ActionForm path={path} button="Accept spot" build={() => ({ action: "accept" })} done={refresh} />
       )}
       {canChange && (
-        <Fold name="Gift or decline">
-          <ActionForm
-            path={path}
-            button="Gift spot"
-            confirm="Give this spot to the named member? Your pass will close."
-            build={(f) => ({ action: "gift", handle: f.get("handle") })}
-            done={refresh}
-          >
-            <Handle />
-          </ActionForm>
+        <Fold name={spot.canGift ? "Gift or decline" : "Decline spot"}>
+          {spot.canGift && (
+            <ActionForm
+              path={path}
+              button="Gift spot"
+              confirm="Give this spot to the named member? Your pass will close."
+              build={(f) => ({ action: "gift", handle: f.get("handle") })}
+              done={refresh}
+            >
+              <Handle />
+            </ActionForm>
+          )}
           <ActionForm
             path={path}
             button="Decline spot"
@@ -238,9 +244,6 @@ function GuestSpot({
     </details>
   );
 }
-type BarcodeReader = new (options: { formats: string[] }) => {
-  detect: (video: HTMLVideoElement) => Promise<{ rawValue: string }[]>;
-};
 function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
   const [code, setCode] = useState(""),
     [inspected, setInspected] = useState(""),
@@ -248,11 +251,51 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
     [camera, setCamera] = useState(false);
   const [report, setReport] = useState(""),
     [remaining, setRemaining] = useState(0);
-  const video = useRef<HTMLVideoElement>(null),
-    key = useRef<string | null>(null);
-  const detector = (window as Window & { BarcodeDetector?: BarcodeReader }).BarcodeDetector;
+  const video = useRef<HTMLVideoElement>(null);
+  const inFlight = useRef(false);
+  const generation = useRef(0);
+  const drinkAttempt = useRef<{token:string; id:string} | null>(null);
+
+  useEffect(() => () => { generation.current++; }, [id]);
+  const scan = useCallback(async (action:"inspect" | "admit" | "drink", rawCode:string) => {
+    const token = rawCode.trim();
+    if (inFlight.current || !token) return;
+    inFlight.current = true;
+    const version = ++generation.current;
+    setBusy(true);
+    setReport(action === "inspect" ? "Checking pass…" : "");
+    if (action === "inspect") setInspected("");
+    if (action === "drink" && drinkAttempt.current?.token !== token) {
+      drinkAttempt.current = {token, id:crypto.randomUUID()};
+    }
+    try {
+      const result = await request<{message:string; name:string; remaining:number}>(
+        base + "/team/" + id + "/scan", "POST",
+        {token, action, requestId:action === "drink" ? drinkAttempt.current?.id : undefined},
+      );
+      if (version !== generation.current) return;
+      setInspected(token);
+      setReport(result.name + " · " + result.message);
+      setRemaining(result.remaining);
+      if (action === "drink") drinkAttempt.current = null;
+      refresh();
+    } catch (error) {
+      if (version !== generation.current) return;
+      setReport(reasonText(error));
+      if (action === "inspect" || [403,404,409].includes((error as {status?:number}).status || 0)) {
+        setInspected("");
+        refresh();
+      }
+    } finally {
+      if (version === generation.current) {
+        inFlight.current = false;
+        setBusy(false);
+      }
+    }
+  }, [id, refresh]);
+
   useEffect(() => {
-    if (!camera || !detector) return;
+    if (!camera) return;
     let alive = true,
       stream: MediaStream | undefined,
       timer = 0;
@@ -266,22 +309,21 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
-        const reader = new detector({ formats: ["qr_code"] });
         video.current.srcObject = stream;
         await video.current.play();
-        const scan = async () => {
+        const readQr = await createPassQrReader();
+        const readFrame = async () => {
           if (!alive || !video.current) return;
           try {
-            const [match] = await reader.detect(video.current);
+            const match = await readQr(video.current);
             if (!alive) return;
-            if (match) {
-              setCode(match.rawValue);
-              setInspected("");
-              key.current = null;
+            if (match?.trim()) {
+              setCode(match);
               setCamera(false);
+              void scan("inspect", match);
               return;
             }
-            timer = window.setTimeout(scan, 200);
+            timer = window.setTimeout(readFrame, 200);
           } catch {
             if (alive) {
               setReport("Camera could not read this code. Enter it below.");
@@ -289,7 +331,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
             }
           }
         };
-        void scan();
+        void readFrame();
       } catch {
         if (alive) {
           setReport("Camera unavailable. Enter the door code below.");
@@ -303,34 +345,16 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [camera, detector]);
-  async function scan(action: string) {
-    if (busy || !code.trim()) return;
-    setBusy(true);
-    setReport("");
-    key.current ??= crypto.randomUUID();
-    try {
-      const result = await request<{ message: string; name: string; remaining: number }>(
-        base + "/team/" + id + "/scan",
-        "POST",
-        { token: code.trim(), action, requestId: key.current },
-      );
-      setInspected(code.trim());
-      setReport(result.name + " · " + result.message);
-      setRemaining(result.remaining);
-      key.current = null;
-      refresh();
-    } catch (e) {
-      setReport(reasonText(e));
-      if ((e as { status?: number }).status === 404) setInspected("");
-    } finally {
-      setBusy(false);
-    }
-  }
+  }, [camera, scan]);
+
   return (
     <section className="pass-form" aria-label="Door scanner">
-      {detector && navigator.mediaDevices && (
-        <button className="btn-word" onClick={() => setCamera(!camera)}>
+      {window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === "function" && (
+        <button className="btn-word" disabled={busy} onClick={() => {
+          setReport("");
+          setInspected("");
+          setCamera(!camera);
+        }}>
           {camera ? "Stop camera" : "Scan with camera"}
         </button>
       )}
@@ -339,29 +363,29 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
         Door code
         <input
           value={code}
+          disabled={busy || camera}
           autoCapitalize="none"
           autoComplete="off"
           onChange={(e) => {
             setCode(e.target.value);
             setInspected("");
             setReport("");
-            key.current = null;
           }}
         />
       </label>
-      <button className="btn-word" disabled={busy || !code.trim()} onClick={() => scan("inspect")}>
+      <button className="btn-word" disabled={busy || camera || !code.trim()} onClick={() => scan("inspect", code)}>
         Check pass
       </button>
       {report && <p role="status">{report}</p>}
-      {inspected && inspected === code.trim() && (
+      {!camera && inspected && inspected === code.trim() && (
         <>
           <p>{remaining} drinks remaining</p>
           <div className="pass-actions">
-            <button className="btn-word" disabled={busy} onClick={() => scan("admit")}>
+            <button className="btn-word" disabled={busy} onClick={() => scan("admit", code)}>
               Admit guest
             </button>
             {remaining > 0 && (
-              <button className="btn-word" disabled={busy} onClick={() => scan("drink")}>
+              <button className="btn-word" disabled={busy} onClick={() => scan("drink", code)}>
                 Serve one drink
               </button>
             )}
@@ -374,18 +398,27 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
 function Hosting({ id }: { id: number }) {
   const path = base + "/team/" + id,
     team = useResource<Team>(path, true);
+  const [preview,setPreview] = useState<PreviewRole|null>(null);
+  const [renameNotice, setRenameNotice] = useState("");
   if (!team.data) return <AccessMessage error={team.error} retry={team.refresh} />;
   const t = team.data,
     r = t.rights;
+  const canInvite = r.allocate || r.allowance > 0;
+  if (r.role === "owner" && preview) return <section className="pass-team">
+    <RolePicker value={preview} onChange={setPreview}/>
+    <EventRolePreview id={id} role={preview} exit={()=>setPreview(null)}/>
+  </section>;
   return (
     <section className="pass-team">
+      {r.role === "owner" && <RolePicker value={null} onChange={setPreview}/>}
+      <div className="pass-rename-notice" role="status">{renameNotice}</div>
       <p>{t.ended ? "Event ended" : t.remaining + " of " + t.capacity + " guest spots available"}</p>
       {!t.ended && (
         <>
           <Fold name="Door and bar">
-            <Scanner id={id} refresh={team.refresh} />
+            <Scanner key={id} id={id} refresh={team.refresh} />
           </Fold>
-          {(r.allocate || r.allowance > 0) && (
+          {canInvite && (
             <Fold name="Invite a guest">
               <ActionForm
                 path={path + "/invite"}
@@ -398,13 +431,14 @@ function Hosting({ id }: { id: number }) {
               </ActionForm>
             </Fold>
           )}
-          {(r.allocate || r.allowance > 0 || t.invites.length > 0) && (
+          {(canInvite || t.invites.length > 0) && (
             <Fold name="Invite someone without an account">
               <ContactInvites
                 path={path}
                 enabled={t.contactDelivery}
                 invites={t.invites}
-                canInvite={r.allocate || r.allowance > 0}
+                canInvite={canInvite}
+                reportRename={setRenameNotice}
                 refresh={team.refresh}
               />
             </Fold>
@@ -529,6 +563,8 @@ function Hosting({ id }: { id: number }) {
             <p>
               {stateLabels[s.state]} · {s.drinks} drink comps granted
             </p>
+            <PassNameEditor path={path + "/entry"} spot={s.id} name={s.name}
+              allowed={s.canRename} refresh={team.refresh} report={setRenameNotice}/>
             {!t.ended && r.grantDrinks && (
               <ActionForm
                 path={path + "/entry"}
