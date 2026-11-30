@@ -125,10 +125,26 @@ function HeartBtn({ id }: { id: string }) {
   );
 }
 
+const silverPrintBase = import.meta.env.BASE_URL + "outzide-art/silver-falls-";
+
 function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean }) {
   const src = full ? card.photoFull || card.photo : card.photo;
   const [failed,setFailed]=useState<string|null>(null);
   const [failedMotif,setFailedMotif]=useState<string|null>(null);
+  const [printFailed,setPrintFailed]=useState(false);
+  if (card.id === "silver-falls" && !printFailed) {
+    const image = {
+      src: silverPrintBase + "summer-day.webp",
+      srcSet: silverPrintBase + "summer-day-640.webp 640w, " + silverPrintBase + "summer-day.webp 1280w",
+      sizes: full ? "(max-width: 600px) 100vw, 600px" : "(max-width: 600px) 90vw, 400px",
+    };
+    return (
+      <div className="art-screenprint oz-art oz-silver-print">
+        <div className="art-sky" aria-hidden="true"><img className="art-sky-img" {...image} alt="" loading="lazy" /></div>
+        <img className="art-img art-fg" {...image} alt="A summer screenprint of South Falls dropping past the basalt ledge into its forest pool." loading="lazy" onError={()=>setPrintFailed(true)} />
+      </div>
+    );
+  }
   if (src && src!==failed) {
     return (
       <div className="art-screenprint oz-art">
@@ -944,7 +960,15 @@ function OpenDestination({
 
           {activeTab === "more" && (
             <div className="oz-tab-panel">
-              {detail.photoCredit ? (
+              {detail.id === "silver-falls" ? (
+                <>
+                  <p className="mono oz-credit">South Falls summer artwork from Bonnie Moreland’s public-domain photograph.</p>
+                  <div className="oz-print-links">
+                    <a className="btn-word" href={silverPrintBase+"summer-day.webp"} target="_blank" rel="noreferrer">Summer day print</a>
+                    <a className="btn-word" href={silverPrintBase+"moonlight.webp"} target="_blank" rel="noreferrer">Moonlight print</a>
+                  </div>
+                </>
+              ) : detail.photoCredit ? (
                 <p className="mono oz-credit">
                   Photo: {detail.photoCredit.author} · {detail.photoCredit.license} — shown
                   with the Outzide screenprint treatment.

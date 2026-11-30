@@ -57,6 +57,8 @@ test("event ride check-ins, matching and private pickup follow occurrence, time 
   assert.deepEqual(Object.keys(riderPin).sort(),["id","venue","lat","lng","expires","seatsLeft","direction","departsAt","mySeat","acceptedCount"].sort());
   db.prepare("INSERT INTO member_blocks VALUES(?,?)").run(2,1);
   assert.deepEqual(await call(2,"/map"),[]);
+  assert.deepEqual((await call(2)).trips.filter(t=>t.id===id),[]);
+  await call(2,"/"+id+"/respond",{},404);
   db.exec("DELETE FROM member_blocks");
   assert.ok(!JSON.stringify((await call(3)).trips).includes("Lobby door"));
   db.prepare("UPDATE account_settings SET share_location=0 WHERE id=1").run();

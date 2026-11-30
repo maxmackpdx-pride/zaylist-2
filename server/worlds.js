@@ -229,7 +229,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     if (!uid) return {signedIn:false,trips:[],checks:[],contacts:[]};
     const trips=sql(`SELECT * FROM ridez_trips t WHERE (expires>? AND closed=0) OR
       (expires>? AND (owner=? OR EXISTS(SELECT 1 FROM ridez_matches m WHERE m.trip=t.id AND guest=?))) ORDER BY id DESC`,time,time-7*PER_DAY,uid,uid)
-      .filter(t=>{const scope=rideEvents.scopeFor(t.id);return rideEvents.canAccess(scope,uid,time,t.direction==="departing") && rideEvents.canAccess(scope,t.owner,time,t.direction==="departing");})
+      .filter(t=>{const scope=rideEvents.scopeFor(t.id);return !membersBlocked(db,t.owner,uid) && rideEvents.canAccess(scope,uid,time,t.direction==="departing") && rideEvents.canAccess(scope,t.owner,time,t.direction==="departing");})
       .map(t=>{
         const mine=t.owner===uid;
         const event=rideEvents.scopeFor(t.id);
@@ -268,7 +268,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
   route("post","/ridez/:id/respond",(req,time)=>{
     const uid=member(req), t=trip(req.params.id,time);
     const scope=rideEvents.scopeFor(t.id);
-    if (!rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,t.owner,time,t.direction==="departing")) fail(404,"Ride unavailable.");
+    if (membersBlocked(db,t.owner,uid) || !rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,t.owner,time,t.direction==="departing")) fail(404,"Ride unavailable.");
     if (t.closed || t.owner===uid || !available(t)) fail(409,"This ride is unavailable.");
     const old=one("SELECT * FROM ridez_matches WHERE trip=? AND guest=?",t.id,uid);
     if (old) fail(409,"You already responded to this ride.");
@@ -283,7 +283,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     const status=choose(req.body?.status,["accepted","declined","withdrawn"],"the ride decision");
     if (t.closed || (status==="withdrawn"?uid!==m.guest || !["pending","accepted"].includes(m.status):uid!==t.owner || m.status!=="pending")) fail(409,"This ride response has changed.");
     const scope=rideEvents.scopeFor(t.id);
-    if(status==="accepted" && (!rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,m.guest,time,t.direction==="departing"))) fail(409,"Both members must still be eligible for this event ride.");
+    if(status==="accepted" && (membersBlocked(db,t.owner,m.guest) || !rideEvents.canAccess(scope,uid,time,t.direction==="departing") || !rideEvents.canAccess(scope,m.guest,time,t.direction==="departing"))) fail(409,"Both members must still be eligible for this event ride.");
     if (status==="accepted" && available(t)<1) fail(409,"There are no seats left.");
     run("UPDATE ridez_matches SET status=? WHERE id=?",status,m.id);
     addNotice(db,uid===t.owner?m.guest:t.owner,"ride",String(t.id),"Ride "+status,t.destination);
