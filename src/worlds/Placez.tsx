@@ -1,0 +1,676 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import maplibregl from "maplibre-gl";
+import { api, type BusinessRow, type EventRow } from "../api";
+import { useStore, type Nav } from "../store";
+import MapView from "../components/MapView";
+import BoardPushPin from "../mizzed/BoardPushPin";
+import { dayColor } from "../mizzed/Mizzed";
+import "../mizzed/push-pins.css";
+import "../mizzed/distortion.css";
+import "./worlds.css";
+
+const HEART_PATH = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+export function HeartBtn({ kind, id }: { kind: string; id: string | number }) {
+  const { hearts, toggleHeart } = useStore();
+  const on = hearts.has(`${kind}:${id}`);
+  return (
+    <button className={`heart-btn${on ? " on" : ""}`} aria-label={on ? "Remove heart" : "Heart"}
+      onClick={(e) => { e.stopPropagation(); toggleHeart(kind, id); }}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path className="heart-fill" d={HEART_PATH} /></svg>
+    </button>
+  );
+}
+
+const TZ = "America/Los_Angeles";
+export function fmtDayTime(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
+}
+export function whenLabel(iso: string): string {
+  const now = new Date();
+  const d = new Date(iso);
+  const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" });
+  const today = dayFmt.format(now);
+  const tomorrow = dayFmt.format(new Date(now.getTime() + 86400000));
+  const target = dayFmt.format(d);
+  if (target === today) return "TONIGHT";
+  if (target === tomorrow) return "TOMORROW";
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }).format(d).toUpperCase();
+}
+export function eventDayCode(iso: string): string {
+  const wd = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date(iso));
+  return wd.slice(0, 3).toUpperCase();
+}
+function fmtTimeRange(e: EventRow): string {
+  const start = fmtDayTime(e.date_start);
+  const end = e.date_end ? new Date(e.date_end) : null;
+  if (!end || isNaN(end.getTime()) || end.getTime() <= new Date(e.date_start).getTime()) return start;
+  const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" });
+  const timeOnly = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(end);
+  return dayFmt.format(end) === dayFmt.format(new Date(e.date_start))
+    ? `${start} – ${timeOnly}`
+    : `${start} – ${fmtDayTime(e.date_end)}`;
+}
+
+const CATEGORIES = ["FAVORITES", "RIDEZ", "RESTAURANTS", "NEEDZ", "SERVICES AND SHOPS", "BOARD"] as const;
+type Cat = (typeof CATEGORIES)[number];
+
+const NEED_ROWS: { label: string; action: "services" | "needz" }[] = [
+  { label: "Food", action: "needz" },
+  { label: "Housing Help", action: "needz" },
+  { label: "Health & Dental", action: "needz" },
+  { label: "Pet Help", action: "needz" },
+  { label: "Legal Help", action: "needz" },
+  { label: "Community", action: "needz" },
+  { label: "Services", action: "services" },
+];
+
+/* ---------- opened event card (fills the drawer) ---------- */
+
+type EvTab = "INFO" | "MAPS" | "PEOPLE" | "MORE" | "NEARBY";
+
+/* The poster is never stretched and never cropped: it renders at its
+   natural aspect (measured on load), width-full, height-capped, letterboxed
+   on black. A wide poster therefore sits over the black info section below
+   it instead of being pulled tall. The snapshot carries ONE poster per
+   event — there is no tall/wide pair to choose between here. */
+function EventPoster({ e }: { e: EventRow }) {
+  const [aspect, setAspect] = useState<number | null>(null);
+  if (!e.poster_image_url) return null;
+  const wide = aspect !== null && aspect >= 1.05;
+  return (
+    <img
+      className={`wz-ev-poster-img${wide ? " is-wide" : ""}`}
+      src={e.poster_image_url}
+      alt=""
+      onLoad={(ev) => {
+        const im = ev.currentTarget;
+        if (im.naturalHeight > 0) setAspect(im.naturalWidth / im.naturalHeight);
+      }}
+    />
+  );
+}
+
+function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
+  e: EventRow;
+  pool: EventRow[];
+  upcoming: EventRow[];
+  onClose(): void;
+  onOpen(e: EventRow): void;
+  onGigz(): void;
+  nav: Nav;
+}) {
+  const { rsvps, toggleRsvp, toast } = useStore();
+  const [tab, setTab] = useState<EvTab>("INFO");
+  const rsvped = rsvps.has(e.id);
+  const dc = dayColor(eventDayCode(e.date_start));
+
+  const nearby = useMemo(() => pool
+    .filter((x) => x.id !== e.id && (x.venue_name === e.venue_name
+      || (!!e.neighborhood && x.neighborhood === e.neighborhood)))
+    .sort((a, b) => new Date(a.date_start).getTime() - new Date(b.date_start).getTime())
+    .slice(0, 6), [pool, e]);
+
+  // Only tabs with real records render. FEED has no per-event records in the
+  // snapshot API, so it never appears here.
+  const tabs: { key: EvTab; label: string }[] = [
+    { key: "INFO", label: "INFO" },
+    ...(e.lat != null && e.lng != null ? [{ key: "MAPS", label: "MAPS" } as const] : []),
+    ...(e.going > 0 ? [{ key: "PEOPLE", label: "PEOPLE" } as const] : []),
+    ...((e.event_types?.trim() || e.age_requirement?.trim()) ? [{ key: "MORE", label: "MORE" } as const] : []),
+    ...(nearby.length > 0 ? [{ key: "NEARBY", label: "NEARBY" } as const] : []),
+  ];
+
+  const idx = upcoming.findIndex((x) => x.id === e.id);
+  const prev = idx > 0 ? upcoming[idx - 1] : null;
+  const next = idx >= 0 && idx < upcoming.length - 1 ? upcoming[idx + 1] : null;
+
+  const handleMap = useCallback((map: maplibregl.Map) => {
+    if (e.lat == null || e.lng == null) return;
+    const el = document.createElement("div");
+    el.className = "wz-ev-map-dot";
+    el.style.background = dc;
+    new maplibregl.Marker({ element: el }).setLngLat([e.lng, e.lat]).addTo(map);
+  }, [e.id, e.lat, e.lng, dc]);
+
+  const share = async () => {
+    const text = `${e.title} — ${e.venue_name} · ${fmtDayTime(e.date_start)}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: e.title, text }); return; }
+      catch (err) { if ((err as Error)?.name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(text); toast("Event details copied to share"); }
+    catch { toast("Couldn't share this event"); }
+  };
+
+  return (
+    <article className="wz-ev-open">
+      <div className="wz-ev-posterzone">
+        {e.poster_image_url ? (
+          <EventPoster e={e} />
+        ) : (
+          <div className="wz-ev-posterless">
+            <span className="wz-ev-tape" style={{ background: dc }} aria-hidden="true" />
+            <p className="display wz-ev-posterless-title">{e.title}</p>
+          </div>
+        )}
+        <button type="button" className="wz-ev-close" aria-label="Close event" onClick={onClose}>✕</button>
+      </div>
+
+      <div className="wz-ev-body">
+        {/* Title prints once, in the black info section — never overlaid on
+            the poster art. (Production suppresses this when flyer OCR says
+            the art already carries the title; the snapshot has no such
+            signal, so the info section is where the title lives.) */}
+        {e.poster_image_url && <h2 className="display wz-ev-title">{e.title}</h2>}
+        <p className="wz-ev-when">
+          <span className="chip" style={{ "--chip-edge": dc } as CSSProperties}>{whenLabel(e.date_start)}</span>
+          <span>{fmtTimeRange(e)}</span>
+        </p>
+        <p className="wz-ev-venue">
+          {e.venue_name}{e.neighborhood ? ` · ${e.neighborhood}` : ""}
+        </p>
+
+        <div className="wz-ev-tabs" role="tablist" aria-label="Event sections">
+          {tabs.map((t) => (
+            <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
+              className={`wz-ev-tab display${tab === t.key ? " on" : ""}`}
+              onClick={() => setTab(t.key)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "INFO" && (
+          <div role="tabpanel" className="wz-ev-panel">
+            {e.description && <p className="wz-ev-desc">{e.description}</p>}
+            {!e.ticket_url && e.admission && (
+              <p className="wz-ev-line">Admission: {e.admission}</p>
+            )}
+            {e.ticket_url && (
+              <section className="wz-ev-tickets" aria-label="Tickets">
+                <p className="eyebrow">Tickets</p>
+                {e.admission && <p className="wz-ev-line">{e.admission}</p>}
+                <a className="btn-word wz-ev-ticket-btn" href={e.ticket_url} target="_blank" rel="noreferrer">
+                  Get Tickets
+                </a>
+              </section>
+            )}
+            {/* Counters: gig_posts carry no event link and there is no
+                carpool count source, so both read as a dash — never a
+                fabricated number. The chips are doors into their lanes. */}
+            <div className="wz-ev-counters">
+              <button type="button" className="chip wz-ev-counter"
+                style={{ "--chip-edge": "var(--violet)" } as CSSProperties}
+                onClick={onGigz}>
+                GIGZ · —
+              </button>
+              <button type="button" className="chip wz-ev-counter"
+                style={{ "--chip-edge": "var(--orange)" } as CSSProperties}
+                onClick={() => nav.goWorld("ridez")}>
+                CARPOOL · —
+              </button>
+            </div>
+          </div>
+        )}
+
+        {tab === "MAPS" && e.lat != null && e.lng != null && (
+          <div role="tabpanel" className="wz-ev-panel">
+            <div className="wz-ev-map">
+              <MapView center={[e.lng, e.lat]} zoom={14} onReady={handleMap} className="wz-ev-map-view" />
+            </div>
+            <p className="wz-ev-line">{e.venue_name}</p>
+            <p className="wz-ev-line mono">{e.address ?? "Address not listed"}</p>
+          </div>
+        )}
+
+        {tab === "PEOPLE" && (
+          <div role="tabpanel" className="wz-ev-panel">
+            <p className="display wz-ev-going">{e.going} going</p>
+            {rsvped && <p className="wz-ev-line">You&apos;re in — this is on your schedule.</p>}
+          </div>
+        )}
+
+        {tab === "MORE" && (
+          <div role="tabpanel" className="wz-ev-panel">
+            <dl className="wz-ev-facts">
+              {e.event_types?.trim() && (
+                <div className="wz-ev-fact">
+                  <dt className="wz-ev-fact-label">Event types</dt>
+                  <dd className="wz-ev-fact-value">{e.event_types}</dd>
+                </div>
+              )}
+              {e.age_requirement?.trim() && (
+                <div className="wz-ev-fact">
+                  <dt className="wz-ev-fact-label">Age</dt>
+                  <dd className="wz-ev-fact-value">{e.age_requirement}</dd>
+                </div>
+              )}
+              {e.day_of_week?.trim() && (
+                <div className="wz-ev-fact">
+                  <dt className="wz-ev-fact-label">Day</dt>
+                  <dd className="wz-ev-fact-value">{e.day_of_week}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
+
+        {tab === "NEARBY" && (
+          <div role="tabpanel" className="wz-ev-panel">
+            {nearby.map((n) => (
+              <button key={n.id} type="button" className="wz-ev-nearby-row" onClick={() => onOpen(n)}>
+                {n.poster_image_url
+                  ? <img className="wz-event-thumb" src={n.poster_image_url} alt="" />
+                  : <span className="wz-event-thumb wz-event-thumb-fallback" style={{ borderColor: dayColor(eventDayCode(n.date_start)) }}>
+                      <span className="display">{n.title.slice(0, 2)}</span>
+                    </span>}
+                <span className="wz-event-head-main">
+                  <span className="wz-row-title">{n.title}</span>
+                  <span className="wz-row-sub">{n.venue_name} · {fmtDayTime(n.date_start)}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <footer className="wz-ev-footer">
+        <button type="button" className="wz-ev-arrow" aria-label="Previous event"
+          disabled={!prev} onClick={() => prev && onOpen(prev)}>‹</button>
+        <button type="button" className="wz-ev-arrow" aria-label="Next event"
+          disabled={!next} onClick={() => next && onOpen(next)}>›</button>
+        <button type="button" className="btn-word wz-ev-share" onClick={share}>Share</button>
+        <button type="button"
+          className={`btn-word wz-ev-sched${rsvped ? " is-on" : ""}`}
+          onClick={() => toggleRsvp(e.id)}>
+          {rsvped ? "On Your Schedule ✓" : "Add to Schedule"}
+        </button>
+        <HeartBtn kind="event" id={e.id} />
+      </footer>
+    </article>
+  );
+}
+
+/* ---------- Placez world ---------- */
+
+export default function Placez({ nav, active, pendingEventId, pendingBizId, clearPendingEvent, clearPendingBiz }: {
+  nav: Nav; active: boolean;
+  pendingEventId: number | null; pendingBizId: number | null;
+  clearPendingEvent(): void; clearPendingBiz(): void;
+}) {
+  const { hearts, rsvps, toggleRsvp, toast } = useStore();
+  const [events, setEvents] = useState<EventRow[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessRow[]>([]);
+  const [gigs, setGigs] = useState<any[]>([]);
+  const [cat, setCat] = useState<Cat>("FAVORITES");
+  const [openRow, setOpenRow] = useState<EventRow | null>(null);
+  const [pinnedBiz, setPinnedBiz] = useState<BusinessRow | null>(null);
+  const [boardPosts, setBoardPosts] = useState<any[]>([]);
+  const [boardKind, setBoardKind] = useState("person");
+  const [boardBody, setBoardBody] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const savedScrollRef = useRef(0);
+  const openRowRef = useRef<EventRow | null>(null);
+  openRowRef.current = openRow;
+
+  const sheetScroller = useCallback((): HTMLElement | null =>
+    rootRef.current?.closest(".drawer-scroll") as HTMLElement | null, []);
+
+  // Card-open law: the card grows from its slot and fills the drawer — the
+  // sheet rises to full and the whole world view swaps to the opened card.
+  // Closing shrinks it back into its exact slot: the list returns and the
+  // saved scroll offset is restored.
+  const openEventCard = useCallback((e: EventRow) => {
+    const swapping = openRowRef.current !== null;
+    if (!swapping) savedScrollRef.current = sheetScroller()?.scrollTop ?? 0;
+    setOpenRow(e);
+    nav.setDetent("full");
+    if (swapping) {
+      requestAnimationFrame(() => {
+        const s = sheetScroller();
+        if (s) s.scrollTop = 0;
+      });
+    }
+  }, [nav, sheetScroller]);
+
+  const closeEventCard = useCallback(() => {
+    setOpenRow(null);
+    nav.setDetent("rest");
+    const y = savedScrollRef.current;
+    // The Drawer zeroes its scroller on detent change; restore after it.
+    requestAnimationFrame(() => {
+      const s = sheetScroller();
+      if (s) s.scrollTop = y;
+    });
+    setTimeout(() => {
+      const s = sheetScroller();
+      if (s) s.scrollTop = y;
+    }, 90);
+  }, [nav, sheetScroller]);
+
+  useEffect(() => {
+    if (!active) return;
+    Promise.allSettled([api.events(80), api.businesses(), api.gigs()]).then(([e, b, g]) => {
+      if (e.status === "fulfilled") setEvents(e.value);
+      if (b.status === "fulfilled") setBusinesses(b.value);
+      if (g.status === "fulfilled") setGigs(g.value);
+      setLoaded(true);
+    });
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || cat !== "BOARD") return;
+    api.board("placez").then(setBoardPosts).catch(() => {});
+  }, [active, cat]);
+
+  // World switch resets the open card (App returns the sheet to rest).
+  useEffect(() => {
+    if (!active) setOpenRow(null);
+  }, [active]);
+
+  // Deep-links: a pending event opens straight into the filled card.
+  // Prefer the already-loaded record; fall back to a direct fetch. An id
+  // that resolves to nothing clears pending and shows no card.
+  useEffect(() => {
+    if (!active || pendingEventId == null) return;
+    const found = events.find((e) => e.id === pendingEventId);
+    if (found) {
+      openEventCard(found);
+      clearPendingEvent();
+      return;
+    }
+    if (!loaded) return; // wait for the list before deciding it's missing
+    clearPendingEvent();
+    api.event(pendingEventId)
+      .then((e) => { if (e) openEventCard(e); })
+      .catch(() => {});
+  }, [active, pendingEventId, events, loaded, openEventCard, clearPendingEvent]);
+
+  // A pending business pins its row (heart works through the store).
+  // There is no single-business endpoint, so the loaded list is the only source.
+  useEffect(() => {
+    if (!active || pendingBizId == null) return;
+    const found = businesses.find((b) => b.id === pendingBizId);
+    if (found) {
+      setPinnedBiz(found);
+      clearPendingBiz();
+      return;
+    }
+    if (!loaded) return;
+    clearPendingBiz();
+  }, [active, pendingBizId, businesses, loaded]);
+
+  const upcoming = useMemo(() => {
+    const now = Date.now();
+    return [...events]
+      .filter((e) => new Date(e.date_end || e.date_start).getTime() >= now - 3600000)
+      .sort((a, b) => new Date(a.date_start).getTime() - new Date(b.date_start).getTime());
+  }, [events]);
+  const next = upcoming[0] || null;
+  const rsvpEvents = upcoming.filter((e) => rsvps.has(e.id));
+  const favBiz = businesses.filter((b) => hearts.has(`business:${b.id}`));
+  const favEvents = upcoming.filter((e) => hearts.has(`event:${e.id}`));
+  const restaurants = businesses.filter((b) => b.type === "restaurant" || b.type === "cafe");
+  const services = businesses.filter((b) => b.type === "service" || b.type === "shop");
+
+  const bizRow = (b: BusinessRow) => (
+    <div key={b.id} className="wz-row">
+      {b.logoSvg && (
+        <img className="wz-row-logo" src={b.logoSvg} alt="" loading="lazy" />
+      )}
+      <div className="wz-row-main">
+        <span className="wz-row-title">{b.name}</span>
+        {b.neighborhood && <span className="wz-row-sub">{b.neighborhood}</span>}
+      </div>
+      <HeartBtn kind="business" id={b.id} />
+    </div>
+  );
+
+  const postBoard = async () => {
+    if (!boardBody.trim()) return;
+    try {
+      const created: any = await api.postBoard("placez", boardKind, boardBody.trim());
+      if (!created?.id) throw new Error("post not saved");
+      setBoardPosts((prev) => [created, ...prev]);
+      setBoardBody("");
+    } catch {
+      // No fabricated local posts: show the failure, keep the text for a retry.
+      toast("Couldn't post to the board — check your connection and try again.");
+    }
+  };
+
+  // Front = decision only: name, when, venue, cost/status. The heart means
+  // "I'm interested"; the word button is the RSVP (schedule) toggle. Every
+  // action appears once — the full anatomy lives in the opened card.
+  const eventCard = (e: EventRow) => {
+    const rsvped = rsvps.has(e.id);
+    return (
+      <article key={e.id} className="wz-event">
+        <button className="wz-event-head" onClick={() => openEventCard(e)}>
+          {e.poster_image_url
+            ? <img className="wz-event-thumb" src={e.poster_image_url} alt="" />
+            : <span className="wz-event-thumb wz-event-thumb-fallback" style={{ borderColor: dayColor(eventDayCode(e.date_start)) }}>
+                <span className="display">{e.title.slice(0, 2)}</span>
+              </span>}
+          <span className="wz-event-head-main">
+            <span className="wz-row-title">{e.title}</span>
+            <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
+          </span>
+        </button>
+        <div className="wz-event-actions">
+          <HeartBtn kind="event" id={e.id} />
+          <button className={`btn-word wz-rsvp-btn${rsvped ? " is-on" : ""}`}
+            onClick={() => toggleRsvp(e.id)}>
+            {rsvped ? "You're in ✓" : "RSVP"}
+          </button>
+          {e.admission && <span className="chip wz-event-cost">{e.admission}</span>}
+        </div>
+      </article>
+    );
+  };
+
+  if (openRow) {
+    return (
+      <div className="wz wz-open-state" ref={rootRef}>
+        <OpenEvent
+          key={openRow.id}
+          e={openRow}
+          pool={events}
+          upcoming={upcoming}
+          onClose={closeEventCard}
+          onOpen={openEventCard}
+          onGigz={() => { closeEventCard(); setCat("SERVICES AND SHOPS"); }}
+          nav={nav}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="wz" ref={rootRef}>
+      {/* Pinned deep-link place (dismiss clears only the local pin) */}
+      {pinnedBiz && (
+        <section className="wz-pinned">
+          <div className="wz-pin-block">
+            <div className="wz-pin-head">
+              <p className="eyebrow">Pinned place</p>
+              <button className="wz-x" aria-label="Dismiss pinned place" onClick={() => setPinnedBiz(null)}>✕</button>
+            </div>
+            {bizRow(pinnedBiz)}
+          </div>
+        </section>
+      )}
+
+      {/* What's Next headliner */}
+      <section className="wz-headliner glass" style={{ "--glass-edge": "var(--ink)" } as CSSProperties}>
+        <p className="eyebrow">What&apos;s Next</p>
+        {next ? (
+          <>
+            {next.poster_image_url
+              ? <img className="wz-headliner-img" src={next.poster_image_url} alt="" />
+              : <div className="wz-posterless wz-headliner-fallback"><span className="display">{next.title}</span></div>}
+            {/* Title prints once: in the poster art when there is one, in the
+                posterless fallback art when there isn't — never both. */}
+            {next.poster_image_url && (
+              <h3 className="display wz-headliner-title">{next.title}</h3>
+            )}
+            <p className="wz-headliner-meta">{next.venue_name} · {fmtDayTime(next.date_start)}</p>
+            <span className="chip wz-when-chip" style={{ "--chip-edge": dayColor(eventDayCode(next.date_start)) } as CSSProperties}>
+              {whenLabel(next.date_start)}
+            </span>
+          </>
+        ) : (
+          <p className="wz-empty">{loaded ? "No upcoming events in the snapshot." : "Loading events…"}</p>
+        )}
+      </section>
+
+      {/* Your RSVPs */}
+      <section>
+        <p className="eyebrow">Your RSVPs</p>
+        {rsvpEvents.length === 0 ? (
+          <p className="wz-empty">Nothing saved yet — tap ♡ on an event.</p>
+        ) : (
+          <div className="wz-rsvp-strip">
+            {rsvpEvents.map((e) => (
+              <button key={e.id} className="chip wz-rsvp-chip" onClick={() => openEventCard(e)}>
+                {e.title} · {whenLabel(e.date_start)}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Categories */}
+      <div className="wz-cats" role="tablist" aria-label="Placez categories">
+        {CATEGORIES.map((c) => (
+          <button key={c} role="tab" aria-selected={cat === c}
+            className={`chip wz-cat-chip${cat === c ? " is-on" : ""}`}
+            onClick={() => setCat(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <section className="wz-cat-body">
+        {cat === "FAVORITES" && (
+          favBiz.length === 0 && favEvents.length === 0 ? (
+            <p className="wz-empty">No favorites yet — heart a place or an event and it lands here.</p>
+          ) : (
+            <>
+              {favBiz.map(bizRow)}
+              {favEvents.map((e) => (
+                <div key={e.id} className="wz-row">
+                  <button type="button" className="wz-row-main wz-row-open" onClick={() => openEventCard(e)}>
+                    <span className="wz-row-title">{e.title}</span>
+                    <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
+                  </button>
+                  <HeartBtn kind="event" id={e.id} />
+                </div>
+              ))}
+            </>
+          )
+        )}
+
+        {cat === "RIDEZ" && (
+          <div className="wz-ridez-call">
+            <p className="wz-empty">Rides live in the Ridez world — request, match, route.</p>
+            <button className="btn-word" style={{ "--btn-edge": "var(--orange)" } as CSSProperties}
+              onClick={() => nav.goWorld("ridez")}>
+              Open Ridez
+            </button>
+          </div>
+        )}
+
+        {cat === "RESTAURANTS" && (
+          restaurants.length === 0
+            ? <p className="wz-empty">{loaded ? "No restaurants in the snapshot." : "Loading…"}</p>
+            : restaurants.map(bizRow)
+        )}
+
+        {cat === "NEEDZ" && (
+          <div className="wz-needz glass" style={{ "--glass-edge": "var(--acid-green)" } as CSSProperties}>
+            <div className="wz-needz-head">
+              <h3 className="display">What do you need?</h3>
+              <button className="wz-x" aria-label="Close Needz" onClick={() => setCat("FAVORITES")}>✕</button>
+            </div>
+            {NEED_ROWS.map((r) => (
+              <button key={r.label} className="wz-need-row"
+                onClick={() => r.action === "services" ? setCat("SERVICES AND SHOPS") : nav.openHub("needz")}>
+                {r.label}
+              </button>
+            ))}
+            <button className="wz-need-row wz-need-all" onClick={() => nav.openHub("needz")}>
+              See all resources →
+            </button>
+          </div>
+        )}
+
+        {cat === "SERVICES AND SHOPS" && (
+          <>
+            {services.length === 0
+              ? <p className="wz-empty">{loaded ? "No services or shops in the snapshot." : "Loading…"}</p>
+              : services.map(bizRow)}
+            <p className="eyebrow wz-gigz-head" style={{ color: "var(--violet)" } as CSSProperties}>Gigz</p>
+            {gigs.length === 0 ? (
+              <p className="wz-empty">No gigs posted right now.</p>
+            ) : gigs.map((g: any, i: number) => (
+              <div key={g.id ?? i} className="wz-row wz-gig-row">
+                <div className="wz-row-main">
+                  <span className="wz-row-title">{g.title || g.role || g.name || "Gig"}</span>
+                  <span className="wz-row-sub">
+                    {[g.location, g.pay || g.compensation, g.gig_date].filter(Boolean).join(" · ") || "Details in the post"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+
+        {cat === "BOARD" && (
+          <div className="wz-board boardz-punk-scope fx">
+            <div className="wz-board-composer">
+              <select value={boardKind} onChange={(e) => setBoardKind(e.target.value)} aria-label="Post kind">
+                <option value="person">Person post</option>
+                <option value="ride">Ride post</option>
+              </select>
+              <input value={boardBody} onChange={(e) => setBoardBody(e.target.value)} maxLength={240}
+                placeholder="Post to the Placez board…" aria-label="Board post" />
+              <button className="btn-word" onClick={postBoard} disabled={!boardBody.trim()}>Post</button>
+            </div>
+            {boardPosts.length === 0 && <p className="wz-empty">No board posts yet — rides and people posts only here.</p>}
+            {boardPosts.map((p: any, i: number) => {
+              const label = p.day_label || p.dayLabel || eventDayCode(p.created_at || new Date().toISOString());
+              return (
+                <div key={p.id ?? i} className="wz-post-wrap"
+                  style={{ "--c": dayColor(label), transform: `rotate(${((i % 5) - 2) * 0.8}deg)` } as CSSProperties}>
+                  <BoardPushPin postKey={`pz-${p.id ?? i}`} />
+                  <div className="wz-paper-post">
+                    <span className="wz-paper-body">{p.body}</span>
+                    <span className="chip wz-paper-kind">{p.kind === "ride" ? "RIDE" : "PERSON"}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Events */}
+      <section className="wz-events">
+        <button className="wz-events-entry" onClick={() => nav.openFlyerWall()}>
+          <span className="display">Flyer Wall</span>
+          <span className="wz-events-entry-sub">Every flyer, pinned up →</span>
+          <span className="seam wz-events-seam" aria-hidden="true" />
+        </button>
+
+        {upcoming.length === 0 && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
+        {upcoming.map((e) => eventCard(e))}
+      </section>
+    </div>
+  );
+}
