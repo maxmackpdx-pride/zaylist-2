@@ -9,7 +9,7 @@ function safeVenue(row) {
     && !/^register for (?:the )?address[.!]?$/i.test(String(row.address || "").trim())
     && [row.lat,row.lng].every(Number.isFinite) && Math.abs(row.lat)<=90 && Math.abs(row.lng)<=180;
 }
-function distanceMeters(a,b) {
+export function distanceMeters(a,b) {
   const rad=Math.PI/180, dl=(b.lng-a.lng)*rad, dp=(b.lat-a.lat)*rad;
   const h=Math.sin(dp/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dl/2)**2;
   return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));

@@ -5,8 +5,10 @@ import { AccessMessage } from "../community/Controls";
 import { reasonText, request, staticPreview, useResource } from "../community/client";
 import { fmtDayTime } from "../you/shared";
 import {ActionForm,Fold} from "./PassForms";
+import { EventRolePreview, RolePicker, type PreviewRole } from "./EventRolePreview";
 import PartyOperations from "./PartyOperations";
 import { ContactInvites, ClaimInvite, type Invite } from "./ContactInvites";
+import { createPassQrReader } from "./readPassQr";
 import "./passes.css";
 
 type Listing = { id: number; title: string; venue: string | null; dateStart: string };
@@ -238,9 +240,6 @@ function GuestSpot({
     </details>
   );
 }
-type BarcodeReader = new (options: { formats: string[] }) => {
-  detect: (video: HTMLVideoElement) => Promise<{ rawValue: string }[]>;
-};
 function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
   const [code, setCode] = useState(""),
     [inspected, setInspected] = useState(""),
@@ -250,9 +249,8 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
     [remaining, setRemaining] = useState(0);
   const video = useRef<HTMLVideoElement>(null),
     key = useRef<string | null>(null);
-  const detector = (window as Window & { BarcodeDetector?: BarcodeReader }).BarcodeDetector;
   useEffect(() => {
-    if (!camera || !detector) return;
+    if (!camera) return;
     let alive = true,
       stream: MediaStream | undefined,
       timer = 0;
@@ -266,16 +264,17 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
-        const reader = new detector({ formats: ["qr_code"] });
         video.current.srcObject = stream;
         await video.current.play();
+        const readQr = await createPassQrReader();
         const scan = async () => {
           if (!alive || !video.current) return;
           try {
-            const [match] = await reader.detect(video.current);
+            const match = await readQr(video.current);
             if (!alive) return;
             if (match) {
-              setCode(match.rawValue);
+              setCode(match);
+              setReport("Code captured. Check the pass to see its status.");
               setInspected("");
               key.current = null;
               setCamera(false);
@@ -303,7 +302,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [camera, detector]);
+  }, [camera]);
   async function scan(action: string) {
     if (busy || !code.trim()) return;
     setBusy(true);
@@ -329,8 +328,11 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
   }
   return (
     <section className="pass-form" aria-label="Door scanner">
-      {detector && navigator.mediaDevices && (
-        <button className="btn-word" onClick={() => setCamera(!camera)}>
+      {window.isSecureContext && typeof navigator.mediaDevices?.getUserMedia === "function" && (
+        <button className="btn-word" disabled={busy} onClick={() => {
+          setReport("");
+          setCamera(!camera);
+        }}>
           {camera ? "Stop camera" : "Scan with camera"}
         </button>
       )}
@@ -339,6 +341,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
         Door code
         <input
           value={code}
+          disabled={busy}
           autoCapitalize="none"
           autoComplete="off"
           onChange={(e) => {
@@ -349,11 +352,11 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
           }}
         />
       </label>
-      <button className="btn-word" disabled={busy || !code.trim()} onClick={() => scan("inspect")}>
+      <button className="btn-word" disabled={busy || camera || !code.trim()} onClick={() => scan("inspect")}>
         Check pass
       </button>
       {report && <p role="status">{report}</p>}
-      {inspected && inspected === code.trim() && (
+      {!camera && inspected && inspected === code.trim() && (
         <>
           <p>{remaining} drinks remaining</p>
           <div className="pass-actions">
@@ -374,11 +377,17 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
 function Hosting({ id }: { id: number }) {
   const path = base + "/team/" + id,
     team = useResource<Team>(path, true);
+  const [preview,setPreview] = useState<PreviewRole|null>(null);
   if (!team.data) return <AccessMessage error={team.error} retry={team.refresh} />;
   const t = team.data,
     r = t.rights;
+  if (r.role === "owner" && preview) return <section className="pass-team">
+    <RolePicker value={preview} onChange={setPreview}/>
+    <EventRolePreview id={id} role={preview} exit={()=>setPreview(null)}/>
+  </section>;
   return (
     <section className="pass-team">
+      {r.role === "owner" && <RolePicker value={null} onChange={setPreview}/>}
       <p>{t.ended ? "Event ended" : t.remaining + " of " + t.capacity + " guest spots available"}</p>
       {!t.ended && (
         <>

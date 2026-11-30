@@ -126,6 +126,29 @@ def check_keyboard(page):
     print("Mobile keyboard entry, bidirectional focus loops, nested Escape and opener restoration passed.", flush=True)
 
 
+def check_shell_sizes(browser, base):
+    for width, height in [(320, 568), (375, 667), (402, 874), (844, 390), (1440, 900)]:
+        with browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce") as context:
+            page = context.new_page()
+            page.goto(base, wait_until="domcontentloaded")
+            expect(page.get_by_role("slider", name="Choose a world")).to_be_visible()
+            page.evaluate("document.fonts.ready")
+            mark = page.locator(".worldmark-home").bounding_box()
+            counters = page.locator(".home-counters").bounding_box()
+            dock = page.locator(".mdock").bounding_box()
+            assert mark["x"] >= -1 and mark["x"] + mark["width"] <= width + 1, (width, mark)
+            assert counters["y"] + counters["height"] <= dock["y"] + 1, (height, counters, dock)
+            search = page.get_by_role("button", name="Search", exact=True)
+            search.click()
+            close = page.get_by_role("dialog", name="Search").get_by_role("button", name="Close Search")
+            expect(close).to_be_visible()
+            badge = page.locator(".sandbox-chip").bounding_box()
+            button = close.bounding_box()
+            assert badge["y"] + badge["height"] <= button["y"] or badge["x"] >= button["x"] + button["width"], (width, badge, button)
+            close.click()
+    print("Home, dock and overlay control clearance passed at five viewport sizes.", flush=True)
+
+
 def check_device(browser, base):
     settings = dict(viewport={"width": 402, "height": 874}, is_mobile=True,
                     has_touch=True, reduced_motion="reduce", timezone_id="America/Los_Angeles")
@@ -235,6 +258,7 @@ if __name__ == "__main__":
                   "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost"],
         )
         try:
+            check_shell_sizes(browser, base)
             check_device(browser, base)
         finally:
             browser.close()

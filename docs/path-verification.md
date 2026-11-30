@@ -79,7 +79,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 4.1 | Scenez — clubs and groups / Featured | In sandbox | Featured content must carry an honest source. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.2 | Scenez — clubs and groups / Directory | In sandbox | Only clubs and groups belong in this directory. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.3 | Scenez — clubs and groups / Board | In sandbox | Check an authorized post and its board membership. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
-| 4.4 | Glitz / Dormant map → directions view | Design ready | Only wake directions when a real shared location exists. The full flow still needs a paired test. [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
+| 4.4 | Glitz / Dormant map → directions view | Design ready | Public meetup directions appear when supplied. The selected pair alone can read a private pickup point. The multi-account regression covers access before and after a new recipient is chosen. Phone navigation in the external maps service remains unverified. [Listing detail](../src/market/ListingDetail.tsx), [market tests](../test/market.test.mjs) |
 | 4.5 | Mizzed Connections / One continuous board, all worlds | Design ready | Check cross-world order, source links, and expiry. [src/mizzed/Mizzed.tsx](../src/mizzed/Mizzed.tsx) |
 | 4.6 | Mizzed Connections / Boardz needs no map | In sandbox | Open Mizzed as its own overlay. [src/mizzed/Mizzed.tsx](../src/mizzed/Mizzed.tsx), [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
 | 4.7 | Needz — full screen / Guided sort to the right solution | Design ready | Exercise guided sorting and contact actions. [src/needz](../src/needz), [public/data/needz.json](../public/data/needz.json) |
@@ -147,8 +147,8 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 9.5 | Talent | Design ready | Check own bookings and absent unauthorized actions. [server/auth.js](../server/auth.js), [server/passes.js](../server/passes.js) |
 | 9.6 | Guest | Design ready | Guest gets only the public surface and permitted personal records. [server/auth.js](../server/auth.js), [server/passes.js](../server/passes.js) |
 | 9.7 | Nine powers | Design ready | Check role, power and object scope at API, view, and counter. [server/passes.js](../server/passes.js), [docs/design-record.md](../docs/design-record.md) |
-| 9.8 | “See it as” preview | Port from live | Production role preview needs a matching read-only authorized perspective. [docs/port-list.md](../docs/port-list.md) |
-| 9.9 | Write §03 into the 2.0 docs | Open question | The contract names the design; check the full matrix against the authoritative Foundation source. [docs/design-record.md](../docs/design-record.md) |
+| 9.8 | “See it as” preview | Port from live | The event owner can preview a role’s event sections and permitted procedures. The guest view contains no list, pass codes or assigned staff data. [docs/port-list.md](../docs/port-list.md) |
+| 9.9 | Write §03 into the 2.0 docs | Open question | The six roles, nine powers and four conditional rules are recorded from the pinned Foundation source. [Matrix](permissions.md). [docs/design-record.md](../docs/design-record.md) |
 
 ### 10. Accounts & The Real Back-End
 

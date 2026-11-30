@@ -55,7 +55,7 @@ The [path inventory](docs/path-verification.md) accounts for the 107 paths in th
 
 - The server supports sandbox accounts, invitations, passes, messaging and member activity. Its public catalogue can use either the private SQLite snapshot or the public records shipped here.
 - The GitHub Pages build reads committed demo data. Build it with `node scripts/build-preview.mjs`. The generated site is in `preview-dist/` and expects the `/zaylist-2/` base path.
-- Run `npm ci`, `npm run typecheck`, `npm run build` and `npm test` to check the source. Provider credentials and a compatible camera or phone are necessary for provider-signed or device-specific verification.
+- Run `npm ci`, `npm run typecheck`, `npm run build` and `npm test` to check the source. With Python Playwright and Chromium installed, `npm run verify:design` operates the static build through the published base path and checks five screen sizes. Set `CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium binary. Provider credentials and a compatible camera or phone are necessary for provider-signed or device-specific verification.
 - Production source repositories are [pdx-pride-guide](https://github.com/maxmackpdx-pride/pdx-pride-guide) and [zaylist-maps](https://github.com/maxmackpdx-pride/zaylist-maps).
 
 ## Layout

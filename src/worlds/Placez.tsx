@@ -7,7 +7,7 @@ import DirectoryFilter from "./DirectoryFilter";
 import EventCalendar from "../components/EventCalendar";
 import { admissionDisplayLabel, admissionEventLinkLabel } from "../shared/admission";
 import { eventDate } from "../shared/pacific";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type {Map as LibreMap} from "maplibre-gl";
 import { focusResource } from "../needz/Directory";
 import { api, type BusinessRow, type EventRow } from "../api";
@@ -116,6 +116,10 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
 }) {
   const { rsvps, toggleRsvp, toast } = useStore();
   const [tab, setTab] = useState<EvTab>("INFO");
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    closeButton.current?.focus({ preventScroll: true });
+  }, []);
   const rsvped = rsvps.has(e.id);
   const dc = dayColor(eventDayCode(e.date_start));
 
@@ -162,7 +166,12 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
   };
 
   return (
-    <article className="wz-ev-open">
+    <article className="wz-ev-open" onKeyDown={event => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        onClose();
+      }
+    }}>
       <div className="wz-ev-posterzone">
         {e.poster_image_url ? (
           <EventPoster e={e} />
@@ -173,7 +182,7 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
             <p className="display wz-ev-posterless-title">{e.title}</p>
           </div>
         )}
-        <button type="button" className="wz-ev-close" aria-label="Close event" onClick={onClose}>✕</button>
+        <button ref={closeButton} type="button" className="wz-ev-close" aria-label="Close event" onClick={onClose}>✕</button>
       </div>
 
       <div className="wz-ev-body">
@@ -335,6 +344,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
 
   const rootRef = useRef<HTMLDivElement>(null);
   const savedScrollRef = useRef(0);
+  const eventOpenerId = useRef<string | null>(null);
   const openRowRef = useRef<EventRow | null>(null);
   openRowRef.current = openRow;
 
@@ -345,9 +355,12 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
   // sheet rises to full and the whole world view swaps to the opened card.
   // Closing shrinks it back into its exact slot: the list returns and the
   // saved scroll offset is restored.
-  const openEventCard = useCallback((e: EventRow) => {
+  const openEventCard = useCallback((e: EventRow, opener?: HTMLButtonElement) => {
     const swapping = openRowRef.current !== null;
-    if (!swapping) savedScrollRef.current = sheetScroller()?.scrollTop ?? 0;
+    if (!swapping) {
+      savedScrollRef.current = sheetScroller()?.scrollTop ?? 0;
+      eventOpenerId.current = opener?.id || null;
+    }
     setOpenRow(e);
     nav.setDetent("full");
     if (swapping) {
@@ -362,10 +375,15 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
     setOpenRow(null);
     nav.setDetent("rest");
     const y = savedScrollRef.current;
+    const openerId = eventOpenerId.current;
+    eventOpenerId.current = null;
     // The Drawer zeroes its scroller on detent change; restore after it.
     requestAnimationFrame(() => {
       const s = sheetScroller();
       if (s) s.scrollTop = y;
+      if (openerId && document.activeElement === document.body) {
+        document.getElementById(openerId)?.focus({ preventScroll: true });
+      }
     });
     setTimeout(() => {
       const s = sheetScroller();
@@ -427,19 +445,40 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
     return () => {active=false;window.removeEventListener("catalogue-changed",refresh);};
   },[toast]);
 
-  // A pending business pins its row (heart works through the store).
-  // There is no single-business endpoint, so the loaded list is the only source.
+  // An owner in another session may have just approved a new directory entry.
   useEffect(() => {
     if (!active || pendingBizId == null) return;
-    const found = businesses.find((b) => b.id === pendingBizId);
-    if (found) {
-      savedScrollRef.current=sheetScroller()?.scrollTop||0;
-      setOpenRow(null);setPinnedBiz(found);nav.setDetent("full");
+    const show = (place: BusinessRow) => {
+      savedScrollRef.current = sheetScroller()?.scrollTop || 0;
+      setOpenRow(null);
+      setPinnedBiz(place);
+      nav.setDetent("full");
       clearPendingBiz();
+    };
+    const cached = businesses.find(place => place.id === pendingBizId);
+    if (cached) {
+      show(cached);
       return;
     }
     if (!loaded) return;
-    toast("This place is unavailable.");clearPendingBiz();
+    let current = true;
+    api.businesses().then(rows => {
+      if (!current) return;
+      const place = rows.find(row => row.id === pendingBizId);
+      if (place) {
+        show(place);
+        setBusinesses(rows);
+      } else {
+        toast("This place is unavailable.");
+        clearPendingBiz();
+      }
+    }).catch(() => {
+      if (current) {
+        toast("Couldn’t load this place.");
+        clearPendingBiz();
+      }
+    });
+    return () => { current = false; };
   }, [active, pendingBizId, businesses, loaded]);
 
   // A pending gig (deep link from the inbox) lands on SERVICES AND SHOPS
@@ -527,7 +566,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
     const rsvped = rsvps.has(e.id);
     return (
       <article key={e.id} className="wz-event">
-        <button className="wz-event-head" onClick={() => openEventCard(e)}>
+        <button id={`placez-event-${e.id}`} className="wz-event-head" onClick={event => openEventCard(e, event.currentTarget)}>
           <EventArtwork event={e} small className="wz-event-thumb" loading="lazy"/>
           <span className="wz-event-head-main">
             <span className="wz-row-title">{e.title}</span>
@@ -574,7 +613,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       {place.description&&<p>{place.description}</p>}
       {place.address&&<p>{place.address}</p>}{place.hours&&<p>{place.hours}</p>}
       {place.website&&/^https?:\/\//i.test(place.website)&&<a className="btn-word" href={place.website} target="_blank" rel="noreferrer">Visit website</a>}
-      {atVenue.length>0&&<section><h3>Events here</h3>{atVenue.map(e=><button className="notif-row" key={e.id} onClick={()=>openEventCard(e)}>{e.title} · {fmtDayTime(e.date_start)}</button>)}</section>}
+      {atVenue.length>0&&<section><h3>Events here</h3>{atVenue.map(e=><button id={`placez-venue-event-${e.id}`} className="notif-row" key={e.id} onClick={event=>openEventCard(e, event.currentTarget)}>{e.title} · {fmtDayTime(e.date_start)}</button>)}</section>}
       <PlaceClaimActions key={place.id} place={place}/>
       <footer className="wz-ev-footer"><HeartBtn kind="business" id={place.id}/></footer>
     </article></div>;
@@ -585,7 +624,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       {/* What's Next headliner */}
       <section className="wz-headliner glass" style={{ "--glass-edge": "var(--ink)" } as CSSProperties}>
         <p className="eyebrow">What&apos;s Next</p>
-        {next && <button className="card-hit-area" aria-label={"Open "+next.title} onClick={()=>openEventCard(next)} />}
+        {next && <button id={`placez-headliner-${next.id}`} className="card-hit-area" aria-label={"Open "+next.title} onClick={event=>openEventCard(next, event.currentTarget)} />}
         {next ? (
           <>
             {next.poster_image_url
@@ -614,7 +653,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
         ) : (
           <div className="wz-rsvp-strip">
             {rsvpEvents.map((e) => (
-              <button key={e.id} className="chip wz-rsvp-chip" onClick={() => openEventCard(e)}>
+              <button key={e.id} id={`placez-rsvp-${e.id}`} className="chip wz-rsvp-chip" onClick={event => openEventCard(e, event.currentTarget)}>
                 {e.title} · {whenLabel(e.date_start)}
               </button>
             ))}
@@ -642,7 +681,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
               {favBiz.map(bizRow)}
               {favEvents.map((e) => (
                 <div key={e.id} className="wz-row">
-                  <button type="button" className="wz-row-main wz-row-open" onClick={() => openEventCard(e)}>
+                  <button type="button" id={`placez-favorite-${e.id}`} className="wz-row-main wz-row-open" onClick={event => openEventCard(e, event.currentTarget)}>
                     <span className="wz-row-title">{e.title}</span>
                     <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
                   </button>

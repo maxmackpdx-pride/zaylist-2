@@ -1,3 +1,4 @@
+import { findDirectoryMatches } from "./directoryMatch.js";
 import { placeFields } from "./snapshot.js";
 
 const types = [
@@ -45,6 +46,8 @@ function fields(input) {
   }
   if (data.name.length < 2 || !types.includes(input.type))
     reject(400, "Enter a place name and choose a category.");
+  if (/^@[A-Za-z0-9._]{1,30}$/.test(data.instagram))
+    data.instagram = "https://www.instagram.com/" + data.instagram.slice(1) + "/";
   for (const key of ["website", "instagram"]) {
     if (!data[key]) continue;
     try {
@@ -61,27 +64,6 @@ function fields(input) {
   }
   return { ...data, type: input.type };
 }
-const fold = (value) =>
-  String(value || "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[^a-z0-9]/g, "");
-function matches(rows, data, except) {
-  return rows
-    .filter(
-      (r) =>
-        r.id !== except &&
-        (fold(r.name) === fold(data.name) ||
-          (data.address &&
-            fold(r.address) === fold(data.address) &&
-            (fold(r.name).includes(fold(data.name)) ||
-              fold(data.name).includes(fold(r.name))))),
-    )
-    .slice(0, 6)
-    .map(({ id, name, address }) => ({ id, name, address }));
-}
-
 export function mountPlaceClaims(app, db, snapshot) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS venue_changes(id INTEGER PRIMARY KEY,actor INTEGER NOT NULL,kind TEXT NOT NULL,place_id INTEGER,record TEXT NOT NULL DEFAULT '{}',note TEXT NOT NULL DEFAULT '',distinct_note TEXT NOT NULL DEFAULT '',request_key TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',reviewer INTEGER,decision_note TEXT NOT NULL DEFAULT '',created_at INTEGER NOT NULL, UNIQUE(actor,request_key));
@@ -229,7 +211,7 @@ export function mountPlaceClaims(app, db, snapshot) {
           name:
             data.name || places.get(row.place_id)?.name || "Unavailable place",
           matches:
-            row.kind === "add" ? matches([...places.values()], data) : [],
+            row.kind === "add" ? findDirectoryMatches(data, [...places.values()]) : [],
         };
       });
   });
@@ -256,15 +238,19 @@ export function mountPlaceClaims(app, db, snapshot) {
   });
   route("post", "/matches", (req) => {
     member(req);
-    return matches(catalogue(), fields(req.body));
+    return findDirectoryMatches(fields(req.body), catalogue());
   });
   route("post", "/add", (req) => {
     member(req);
     const data = fields(req.body);
+    if (!data.description) reject(400, "Describe this place before submitting it.");
     const reason = req.body.relationship === "runs" ? note(req.body.note) : "";
     const distinct = String(req.body.distinctNote || "").trim();
     if (distinct.length > 500) reject(400, "Shorten the explanation.");
-    const possible = matches(catalogue(), data);
+    const previous = db.prepare("SELECT 1 FROM venue_changes WHERE actor=? AND request_key=?")
+      .get(req.account.id, String(req.body.requestKey || ""));
+    if (previous) return saveRequest(req, "add", null, data, reason, distinct);
+    const possible = findDirectoryMatches(data, catalogue());
     if (possible.length && distinct.length < 10) return { matches: possible };
     return saveRequest(req, "add", null, data, reason, distinct);
   });
@@ -317,7 +303,7 @@ export function mountPlaceClaims(app, db, snapshot) {
     let id = row.place_id;
     if (status === "approved" && row.kind === "add") {
       if (
-        matches(catalogue(), JSON.parse(row.record)).length &&
+        findDirectoryMatches(JSON.parse(row.record), catalogue()).length &&
         !row.distinct_note &&
         decisionNote.length < 10
       )
@@ -345,5 +331,5 @@ export function mountPlaceClaims(app, db, snapshot) {
     ).run(status, id, user, decisionNote, row.id);
     return project(rowFor(row.id));
   });
-  return { catalogue, snapshotCatalogue };
+  return { catalogue, snapshotCatalogue, owner };
 }

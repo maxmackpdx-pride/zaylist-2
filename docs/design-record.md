@@ -4,7 +4,7 @@
 
 *The screenshots in this repo (`screenshots/`) are history — captures of how things looked at a moment. This document is the current state. Where the two disagree, this document wins.*
 
-*States are reported in four terms only: demo / built / deployed / live-verified. The 2.0 app itself is a read-only sandbox build; "built" for it means built and probe-verified locally at 402×874. Nothing in the sandbox is deployed or live-verified, and this record will not say otherwise.*
+*States are reported in four terms only: demo / built / deployed / live-verified. The 2.0 app itself is a read-only sandbox build; "built" for it means built and probe-verified locally at 402×874. The server-backed build and the public static preview are verified separately. A Pages check covers only the features served there.*
 
 ---
 
@@ -32,7 +32,7 @@
 
 **Accounts, Mapz and messaging.** The sandbox now has distinct member identities, QR sign-in, rolling registration counts, private message threads, scoped notifications and sourced map placements. Production `pdx-pride-guide` and the separate `zaylist-maps` repository were read as references. The [path inventory](path-verification.md) records individual outcomes and remaining dependencies, including provider and device checks.
 
-**The repo.** `maxmackpdx-pride/zaylist-2` holds the build source, the static preview (gh-pages branch), Astra's brief, the vision doc, the gap audit, the asset inventory logs, the design gate, the baked dataset as text, and the screenshot history. One step is Tucker's alone: GitHub Pages is still pointed at the main branch — Settings → Pages → branch gh-pages is the click that makes the preview link live. State: repo built out; preview not yet live-verified.
+**The repo and preview.** The 2.0 source lives on `main`. GitHub Pages publishes the compiled `gh-pages` branch. On Nov 29 the public preview opened Home and reached populated Placez events through Explore. Accounts, messaging, passes and check-ins run in the server-backed sandbox. [Open the public preview](https://maxmackpdx-pride.github.io/zaylist-2/)
 
 ---
 
@@ -41,6 +41,14 @@
 *Newest first. Each entry: date · what changed · who ruled it · state where it applies.*
 
 ### Nov 29, 2026
+
+- **Mobile shell and cards.** Home fits 320 × 568 through desktop, including landscape. The sandbox badge clears overlay Close controls. Opening an event focuses Close; Escape returns to the original event. Mizzed location stamps have a 44 px target. Use `npm run verify:design` to rebuild and operate the preview.
+- **Ridez and device flows.** A rider with a matched trip can opt to share a location for one safety timer. After three missed prompts, selected contacts can open the latest saved point while their access is valid. The rider can withdraw it. Manual emergency dialing opens the phone's call UI. The sandbox door scanner accepts a virtual-camera QR through the cross-browser decoder. Disposable issuers verified signed Wallet responses. Push registration handles permission and signing-key changes. Physical phones and issuer accounts still require a separate check.
+- **Members, venues and clubs.** Scenez has club creation, three join policies, roster chat, transfer of ownership and a club-scoped board with reporting and moderation. Featured is selected explicitly by a site owner. A member suggested a place, a second account approved it and the member opened the new listing immediately. The Hub's owner-only role preview uses the event's actual permission rules.
+- **Schedule and River Brats.** The personal Pacific week calendar includes RSVPs, saved events and the current member's planned beach visits. It exports a 1080 × 1920 Story. Rooster Rock and Sauvie Island have dated plans, geographically verified arrivals, and chat for the specific beach and day. Calendar export and access checks were operated at phone size.
+
+
+- **Event role preview.** Event owners can review five other role perspectives within their own event. The preview reads scoped records and cannot change the acting account or event. The [permissions matrix](permissions.md) records all 54 cells and four conditions from the Foundation source. State: built.
 
 - **Public business directory.** The official public API supplied 161 active, open venues. Of those, 155 retained their sandbox identity. Six additions and one removal reconcile the older 156-record public export. Ninety retained venues had different upstream numeric IDs, so production IDs are tracked separately to keep existing saves, follows and claims attached to the right venue. Verified original marks cover 153 venues, including all 22 social groups. State: built.
 
@@ -124,7 +132,6 @@
 - **Ticketing's two flagged choices.** (1) Comp name-change before first scan — the design allows the allocator to rename a comp until its first scan locks it; kill or keep is Tucker's word. (2) Night notes writable by every rostered role (append-only) — narrow to Edit powers if the floor shouldn't write.
 - **Icon-only vs labeled.** The dock is icon-only by Tucker's ruling; the pulled-in research says label the primary action in words. Flagged as his call in three places (dock, tabs, Hub light mode) — still his call.
 - **NEW USERS counter column.** The server-backed Home shows registrations recorded in the sandbox during the trailing 90 days. The static preview omits the column. A production metric requires a production data source.
-- **Pages branch click.** The preview is pushed to gh-pages; GitHub Pages still points at main. Tucker's one click (Settings → Pages → branch: gh-pages) makes the link live; until then the URL serves the wrong file.
 - **Field-guide tabs vs the six-tab law.** The destination field guide's CONDITIONS / YOUR TRIP / WALL tabs vs the ruled FEED / INFO / MAPS / PEOPLE / MORE / NEARBY. Flagged, unresolved.
 - **The second cyan.** Production runs #19E3FF beside token #00FFFF. Whether it becomes an acknowledged token is unanswered; raise only if it recurs.
 - **Ratings in the guide.** Star ratings are on the Outzide cards by Tucker's ruling; in the design guide they exist only as a proposed amendment.

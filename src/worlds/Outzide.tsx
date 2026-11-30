@@ -5,6 +5,8 @@ import type { Nav } from "../store";
 import { useStore } from "../store";
 import { AccessMessage, ConversationView, ReportButton } from "../community/Controls";
 import DayPlan from "../community/DayPlan";
+import BeachVisit from "../community/BeachVisit";
+import { isBeach } from "../shared/beachDays.js";
 import { request, staticPreview, reasonText } from "../community/client";
 import MapView, {type MapRenderer} from "../components/MapView";
 import {installPublicTrails} from "../mapz/terrain";
@@ -428,6 +430,7 @@ function OpenDestination({
 
   const hearted = hearts.has(`destination:${detail.id}`);
   const accent = accentVar(detail.accent);
+  const beach = isBeach(detail.id);
   const hasCoordinates=Number.isFinite(detail.lat) && Number.isFinite(detail.lng);
   // The rating payload flags seeded sandbox ratings so they never read as real.
   const ratingSample = detail.rating.sample === true;
@@ -740,10 +743,10 @@ function OpenDestination({
         type="button"
         className="btn-word oz-checkin"
         style={cssVar("--btn-edge", "var(--orange)")}
-        onClick={doCheckin}
+        onClick={beach ? () => setPanel("plan") : doCheckin}
         disabled={busy}
       >
-        {detail.checkedIn ? "Check In Again" : "Check In"}
+        {beach && detail.checkedIn ? "Arrival verified" : detail.checkedIn ? "Check In Again" : "Check In"}
       </button>
 
       {/* Action bar — five word actions, one panel at a time */}
@@ -792,7 +795,7 @@ function OpenDestination({
 
       {panel === "chat" && (
         <div className="oz-panel">
-          {staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
+          {beach ? <BeachVisit key={detail.id} id={detail.id} chat onChange={refreshDetail}/> : staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
         </div>
       )}
       {panel === "plan" && (
@@ -803,7 +806,8 @@ function OpenDestination({
           <p className="mono oz-plan-events">
             EVENTS NEAR HERE {counterText(detail.counters.events)}
           </p>
-          <DayPlan key={detail.id} id={detail.id}/>
+          {beach && <BeachVisit key={detail.id} id={detail.id} chat={false} onChange={refreshDetail}/>}
+          <DayPlan key={detail.id} id={detail.id} existingOnly={beach}/>
         </div>
       )}
       {panel === "host" && (

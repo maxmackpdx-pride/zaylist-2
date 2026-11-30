@@ -2,15 +2,15 @@ import {useState} from "react";
 import type {Nav} from "../store";
 import Demo from "./preview/Ridez";
 import {edge,preview,SignIn,useRevealRecord,useWorldData,WorldFeedback} from "./worldService";
+import {RideSafetyCheck,RideSafetyAlerts,type RideCheck,type SafetyAlert} from "./RideSafetyCheck";
 import "./worlds.css";
 import "./ride-hologram.css";
 
 type Dir="going"|"departing";
 type Match={id:number;status:string;name?:string};
 type Trip={id:number;mine:boolean;kind:"offer"|"request";area:string;direction:Dir;destination:string;seatsLeft:number;closed:boolean;match:Match|null;requests?:Match[];ownerName:string;eventId:number|null;meeting?:string|null};
-type Check={target:number;due:number;resolved:number};
 type ScheduledEvent={id:number;title:string;venue:string;occurrence:string;canCheck:boolean;checkedUntil:number|null};
-type Data={signedIn:boolean;shareMeeting:boolean;events?:ScheduledEvent[];trips:Trip[];checks:Check[];contacts:{handle:string;following:number;follower:number}[]};
+type Data={signedIn:boolean;shareMeeting:boolean;events?:ScheduledEvent[];trips:Trip[];checks:RideCheck[];safetyAlerts:SafetyAlert[];contacts:{handle:string;following:number;follower:number}[]};
 interface Props {nav:Nav;active:boolean;pendingOfferId?:string|null;clearPendingOffer?:()=>void}
 function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
   const {data,change,busy,error,setActionError}=useWorldData<Data>("ridez",active);
@@ -65,10 +65,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
         {t.meeting && <p className="wz-row-sub">Meeting point shared with accepted riders.</p>}
         <a className="btn-word" href={driving.toString()} target="_blank" rel="noreferrer">Driving directions</a>
       </div>}
-      {check && !check.resolved ? <div>
-        <p className="wz-row-sub">{Date.now()>=check.due?"Safety check-in due":"Check-in at "+new Date(check.due).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</p>
-        <button className="btn-word" disabled={busy} onClick={()=>change("/safety",{target:t.id,action:"resolve"})}>I’m safe</button>
-      </div>:matched && !t.closed && <div className="wz-btn-row">
+      {check && !check.resolved ? <RideSafetyCheck check={check} busy={busy} change={change}/>:matched && !t.closed && <div className="wz-btn-row">
         <label>Check in after <select className="wz-input" aria-label="Ride safety timer" value={checkDur} onChange={e=>setCheckDur(e.target.value)}>{["30 MIN","1 HR","2 HRS"].map(d=><option key={d}>{d}</option>)}</select></label>
         {mutual.length ? <label>Trusted contacts<select className="wz-input" multiple aria-label="Trusted contacts" value={selected} onChange={e=>setSelected(Array.from(e.target.selectedOptions,x=>x.value).slice(0,3))}>{mutual.map(c=><option key={c.handle}>{c.handle}</option>)}</select></label>:<p className="wz-row-sub">Mutually follow a member in Safety contacts to set an alert.</p>}
         {!!mutual.length && <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> If I miss three prompts, alert my selected contacts in their sandbox inbox.</label>}
@@ -98,6 +95,8 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
           <button className="btn-word" disabled={busy||locating} onClick={checkVenue}>{selectedEvent.checkedUntil?"End venue check-in":locating?"Checking location…":"Check in with GPS"}</button>
         </> : <p className="wz-row-sub">GPS check-in opens 30 minutes before the event and closes 30 minutes after.</p>)}
       </section>}
+      {data.checks.filter(check=>!check.resolved && !data.trips.some(trip=>trip.id===check.target)).map(check=>
+        <RideSafetyCheck key={check.target} check={check} busy={busy} change={change}/>)}
       <section><p className="eyebrow">Incoming offers and requests</p>{taken.filter(t=>!t.closed).map(card)}
         {!taken.some(t=>!t.closed) && <p className="wz-empty">No active rides.</p>}</section>
       <form className="rz-card glass" onSubmit={async e=>{e.preventDefault();if(await change("",{kind,direction,destination:dest,area,seats:Number(seats),eventId:selectedEvent?.id,occurrence:selectedEvent?.occurrence,meeting:data.shareMeeting?meeting:""})){setDest("");setArea("");setMeeting("");}}}>
@@ -112,13 +111,15 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
         <label className="mz-field-like">Filter by neighborhood<input className="wz-input" type="search" value={filter} onChange={e=>setFilter(e.target.value)}/></label>
         {available.length?available.map(card):<p className="wz-empty">No matching routes yet.</p>}
       </section>
-      <details id="ride-contacts" tabIndex={-1} open={pendingOfferId==="contacts"?true:undefined}><summary className="btn-word">Safety contacts</summary>
+      <section id="ride-contacts" tabIndex={-1}>
+      <RideSafetyAlerts alerts={data.safetyAlerts || []}/>
+      <details open={pendingOfferId==="contacts"?true:undefined}><summary className="btn-word">Safety contacts</summary>
         <form className="rz-card glass" onSubmit={async e=>{e.preventDefault();if(await change("/follow",{handle}))setHandle("");}}>
           <label className="mz-field-like">Member handle<input required maxLength={33} className="wz-input" placeholder="@member" value={handle} onChange={e=>setHandle(e.target.value)}/></label>
           <button className="btn-word" disabled={busy}>Follow member</button>
         </form>{data.contacts.map(c=><div className="wz-btn-row" key={c.handle}><span>@{c.handle} · {c.follower && c.following?"Mutual":c.follower?"Follows you":"Following"}</span>
           <button className="btn-word" disabled={busy} onClick={()=>change("/follow",{handle:c.handle,enabled:!c.following})}>{c.following?"Unfollow":"Follow back"}</button></div>)}
-      </details>
+      </details></section>
       <section><p className="eyebrow">Request history</p>{taken.some(t=>t.closed)?taken.filter(t=>t.closed).map(card):<p className="wz-empty">No past rides.</p>}</section>
     </>}
   </div>;

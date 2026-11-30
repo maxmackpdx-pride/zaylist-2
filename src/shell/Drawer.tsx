@@ -17,7 +17,7 @@ import { getMe, getProfile, type YouProfile } from "../you/youApi";
    App resolves the target into a navigation (pending-id deep link, the
    same pattern as event/business deep links) — no row is a dead end. */
 export const InboxStatus = createContext<InboxState["state"]>("loading");
-export type NotifKind = "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message";
+export type NotifKind = "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message" | "club";
 export interface NotifTarget {
   kind: NotifKind;
   refId: string | number;

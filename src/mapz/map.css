@@ -36,3 +36,19 @@
 .oz-shipped-blend { z-index:5; }
 .place-venue-hero { width:100%; height:auto; max-height:260px; object-fit:cover; }
 .place-venue-hero[hidden],.oz-art-overlay[hidden] {display:none;}
+
+.map-local-coverage {
+  position: absolute;
+  top: 60px;
+  left: 8px;
+  z-index: 4;
+  display: grid;
+  justify-items: start;
+  max-width: min(46%, 195px);
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--z-black);
+  color: var(--ink);
+  font: 12px/1.35 var(--font-body);
+}
+.map-local-coverage .btn-word { --btn-edge: var(--cyan); min-height: 44px; }

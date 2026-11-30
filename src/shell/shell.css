@@ -11,7 +11,7 @@
      stays at the top), so the corner is free again. Still clear of
      the pinned worldmark on world screens and of the globe's BETA on
      Home. Always visible; that is the sandbox law. */
-  top: 12px;
+  top: calc(12px + env(safe-area-inset-top));
   right: 12px;
   z-index: 60;
   font-size: 9px;
@@ -119,17 +119,16 @@
    the sphere's center (production's offset). The sphere's center rode
    up to ~38% of the frame when the counter bar took ~70px of stage
    (Nov 29, 2026), so the mark's center sits at ~31%: same offset,
-   higher pair. The home button is 147px tall (135px art + 12px
-   padding), hence -74px.
-   The width MUST be explicit: as an absolutely positioned box at
-   left:50%, shrink-to-fit caps the button at the width remaining
-   right of center (201px at a 402px frame), and the global
-   img{max-width:100%} then squeezes the 392px art into 193px —
-   the mark painted at half width, distorted. The explicit 400px
-   box (4px side padding) stays inside the 402px frame while the
-   transparent artwork margins carry the letterforms to their 340px. */
-.worldmark-home { z-index: 28; top: calc(31dvh - 74px); padding: 6px 4px; width: 400px; }
-.worldmark-home .wm-art { height: 135px; }
+   higher pair. Give the button its own width so absolute positioning
+   can't squeeze the art. Keep the SVG's intrinsic ratio as phones narrow. */
+.worldmark-home {
+  z-index: 28;
+  top: 31dvh;
+  width: min(400px, 100%);
+  padding: 6px 4px;
+  translate: 0 -50%;
+}
+.worldmark-home .wm-art { width: 100%; height: auto; }
 .worldmark-world { top: 8px; }
 .worldmark-world .wm-art { height: 36px; }
 .worldmark-hidden { opacity: 0; pointer-events: none; }
@@ -360,6 +359,38 @@
   line-height: 1.5;
   color: var(--ink-dim);
   max-width: 92%;
+}
+
+/* Short screens reserve the dock's resting footprint before sizing the
+   Home stage. Keep the detached welcome panel and its peeking pills
+   entirely above the controls, even with a landscape keyboard viewport. */
+@media (max-height: 740px) {
+  .phone {
+    --home-stage-height: clamp(32px, calc(100dvh - 340px - env(safe-area-inset-bottom)), 50dvh);
+    --home-stage-start: max(2dvh, env(safe-area-inset-top));
+  }
+  .globe-wrap { margin-top: var(--home-stage-start); height: var(--home-stage-height); }
+  .worldmark-home {
+    top: calc(var(--home-stage-start) + var(--home-stage-height) * 0.42);
+    max-width: calc(var(--home-stage-height) * 1.65);
+  }
+  .home-welcome {
+    top: calc((100dvh - 170px - env(safe-area-inset-bottom) + env(safe-area-inset-top)) / 2);
+  }
+  .home-popup {
+    max-height: calc(100dvh - 196px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Landscape has enough vertical room for a separate action row below
+   the counters once the welcome panel closes. */
+@media (max-height: 480px) {
+  .home-seam { margin-top: 8px; }
+  .home-welcome:has(.home-actions-up) {
+    top: calc(100dvh - 180px - env(safe-area-inset-bottom));
+  }
 }
 
 /* ---------- unified map dock ---------- */
@@ -964,20 +995,21 @@
   align-items: center;
   justify-content: space-between;
   min-height: 60px;
-  /* The SANDBOX chip sits below this header now (top: 64px); the wide
-     right padding stays as the close button's breathing room. */
-  padding: 8px 104px 8px 16px;
+  padding: 8px 12px 8px 16px;
   border-bottom: 1px solid var(--overlay-accent, var(--line));
 }
+/* The persistent sandbox indicator occupies the upper right. Reserve
+   its row within full-screen headers instead of covering the Close icon.
+   Nested native dialogs use their own header and do not carry the chip. */
+.overlay > .overlay-header { padding-top: calc(42px + env(safe-area-inset-top)); }
 .overlay-title { font-size: 24px; font-weight: 700; letter-spacing: 0.04em; }
 /* Scenez/Glitz headers carry the inbox disc in the top-left zone, seated
    inside the header beside the title — never floating over content —
    and the glow avatar in the top-right zone beside the close, mirroring
    the disc. */
 .overlay-header-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.overlay-header-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.overlay-header-right { display: flex; align-items: center; gap: 8px; flex: none; }
 .overlay-header .drawer-inbox { margin-left: -8px; }
-.overlay-header .glow-avatar { margin-right: -8px; }
 .hub-notif-list { padding-top: 4px; }
 .overlay-close {
   width: 44px;

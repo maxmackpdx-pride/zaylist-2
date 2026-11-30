@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, type BusinessRow, type DestinationCard, type EventRow } from "../api";
 import { useStore, type Nav } from "../store";
+import {request} from "../community/client";
 import { fmtDayTime } from "./shared";
 
 const HEART_PATH =
@@ -10,6 +11,7 @@ interface Resolved {
   events: EventRow[];
   places: BusinessRow[];
   destinations: DestinationCard[];
+  clubs: {id:string;name:string}[];
   missing: number;
 }
 
@@ -22,11 +24,12 @@ export default function HeartsPage({ nav }: { nav?: Nav }) {
   useEffect(() => {
     let live = true;
     (async () => {
-      const want = { event: [] as string[], business: [] as string[], destination: [] as string[] };
+      const want = { event: [] as string[], business: [] as string[], club: [] as string[], destination: [] as string[] };
       hearts.forEach((key) => {
         const [kind, ref] = key.split(":");
         if (kind === "event") want.event.push(ref);
         else if (kind === "business") want.business.push(ref);
+        else if (kind === "club") want.club.push(ref);
         else if (kind === "destination") want.destination.push(ref);
       });
       let missing = 0;
@@ -74,20 +77,28 @@ export default function HeartsPage({ nav }: { nav?: Nav }) {
         } catch { missing += want.destination.length; }
       }
 
-      if (live) setData({ events, places, destinations, missing });
+      let clubs:Resolved["clubs"]=[];
+      if (want.club.length) {
+        try {
+          const directory=await request<{clubs:Resolved["clubs"]}>("/api/club-directory");
+          clubs=directory.clubs.filter(club=>want.club.includes(club.id));
+          missing+=want.club.length-clubs.length;
+        } catch { missing+=want.club.length; }
+      }
+      if (live) setData({ events, places, destinations, clubs, missing });
     })();
     return () => { live = false; };
   }, [hearts]);
 
   if (data === null) return <p className="you-hint you-page">Loading your hearts…</p>;
 
-  const total = data.events.length + data.places.length + data.destinations.length;
+  const total = data.events.length + data.places.length + data.destinations.length + data.clubs.length;
   if (hearts.size === 0) {
     return (
       <div className="you-page">
         <div className="stub-note">
           <b>NO HEARTS YET</b>
-          Tap the heart on any event, place, or destination and it is kept here.
+          Tap the heart on an event, place, destination, or club and it is kept here.
           Nothing has been added for you.
         </div>
       </div>
@@ -151,6 +162,15 @@ export default function HeartsPage({ nav }: { nav?: Nav }) {
         </section>
       )}
 
+      {data.clubs.length > 0 && <section>
+        <h2 className="you-group-title eyebrow you-section-title">Clubs · {data.clubs.length}</h2>
+        {data.clubs.map(club=><div className="you-row" key={club.id}>
+          <button type="button" className="you-row-main" onClick={()=>nav?.openClub(club.id)} disabled={!nav}>
+            <span className="you-row-title">{club.name}</span>
+          </button>
+          <Unheart kind="club" id={club.id} name={club.name}/>
+        </div>)}
+      </section>}
       {data.destinations.length > 0 && (
         <section>
           <h2 className="you-group-title eyebrow you-section-title">Destinations · {data.destinations.length}</h2>

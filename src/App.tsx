@@ -74,6 +74,7 @@ export default function App() {
   const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
   const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
   const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
+  const [pendingClubId, setPendingClubId] = useState<string | null>(null);
   const [pendingAfterzId, setPendingAfterzId] = useState<string | null>(null);
   const [pendingPassId,setPendingPassId] = useState<string | null>(null);
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
@@ -205,6 +206,12 @@ export default function App() {
         setYouPage(null);
         setOverlay(null);
       },
+      openClub(id:string) {
+        setPendingClubId(id);
+        setHub("scenez");
+        setYouPage(null);
+        setOverlay(null);
+      },
       openPass(id: number) {
         setPendingPassId(String(id));
         setOverlay(null);
@@ -273,6 +280,8 @@ export default function App() {
     } else if (t.kind === "pass") {
       nav.openHub("hub");
       setPendingPassId(String(t.refId));
+    } else if (t.kind === "club") {
+      nav.openClub(String(t.refId));
     } else if (t.kind === "afterz") {
       nav.goWorld("afterz");
       setPendingAfterzId(String(t.refId));
@@ -484,6 +493,7 @@ export default function App() {
       {hub && hub !== "mizzed" && (
         <HubOverlay
           hub={hub}
+          pendingClubId={pendingClubId} clearPendingClub={() => setPendingClubId(null)}
           pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
           pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}
           nav={nav}

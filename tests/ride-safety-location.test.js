@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import {once} from "node:events";
+import test from "node:test";
+import express from "express";
+import Database from "better-sqlite3";
+import {mountInbox} from "../server/inbox.js";
+import {mountWorlds} from "../server/worlds.js";
+
+test("a ride location requires specific consent and late, selected-contact authorization", async t=>{
+  const db=new Database(":memory:"),app=express();
+  db.exec(`CREATE TABLE account_profiles(id INTEGER PRIMARY KEY,display_name TEXT,handle TEXT);
+    INSERT INTO account_profiles VALUES(1,'A','rider'),(2,'B','driver'),(3,'C','contact'),(4,'D','outsider');`);
+  app.use(express.json(),(req,res,next)=>{if(req.get("x-account"))req.account={id:Number(req.get("x-account"))};next();});
+  mountInbox(app,db);
+  let now=Date.parse("2026-11-30T04:50:00Z");
+  const worlds=mountWorlds(app,db,()=>now),server=app.listen(0,"127.0.0.1");
+  await once(server,"listening");
+  t.after(()=>{worlds.close();server.closeAllConnections();server.close();db.close();});
+  const base="http://127.0.0.1:"+server.address().port+"/api/worlds/ridez";
+  const request=(id,path,body)=>fetch(base+path,{method:body?"POST":"GET",redirect:"manual",
+    headers:{"Content-Type":"application/json",...(id?{"x-account":String(id)}:{})},body:body?JSON.stringify(body):undefined});
+  async function api(id,path,body,status=200) {
+    const res=await request(id,path,body),data=await res.json();assert.equal(res.status,status,JSON.stringify(data));return data;
+  }
+  const ride=(await api(2,"",{kind:"offer",direction:"going",destination:"Main Hall",area:"Cully",seats:1})).id;
+  await api(1,"/"+ride+"/respond",{});
+  const match=(await api(2,"")).trips[0].requests[0].id;
+  await api(2,"/"+ride+"/requests/"+match,{status:"accepted"});
+  async function follow(){await api(1,"/follow",{handle:"contact"});await api(3,"/follow",{handle:"rider"});}
+  await follow();
+  const arm=async()=>{
+    await api(1,"/safety",{target:ride,duration:"30 MIN",contacts:["contact"],consent:true});
+    return (await api(1,"")).checks[0].due;
+  };
+  const point={target:ride,lat:45.512345,lng:-122.673456,shareForThisRide:true};
+  const advance=()=>{now+=30*60000;worlds.sweep();for(let i=0;i<3;i++){now+=60000;worlds.sweep();}};
+  const share=async()=>{const due=await arm();await api(1,"/safety-location",{...point,due});};
+  const link=async()=>"/safety-map/"+(await api(3,"")).safetyAlerts[0].token;
+  const count=()=>db.prepare("SELECT COUNT(*) AS n FROM ridez_safety_locations").get().n;
+  const due=await arm();
+  await api(1,"/safety-location",{...point,due,shareForThisRide:false},400);
+  await api(1,"/safety-location",{...point,due,lat:95},400);
+  await api(4,"/safety-location",{...point,due},409);
+  await api(1,"/safety-location",{...point,due:due-1},409);
+  assert.equal(count(),0);
+  await api(1,"/safety-location",{...point,due});
+  assert.deepEqual((await api(3,"")).safetyAlerts,[]);
+  advance();
+  const path=await link();
+  for(const id of [0,1,2,4])assert.equal((await request(id,path)).status,404);
+  const allowed=await request(3,path);
+  assert.equal(allowed.status,302);
+  assert.equal(new URL(allowed.headers.get("location")).searchParams.get("query"),"45.5123,-122.6735");
+  assert.match(allowed.headers.get("cache-control"),/no-store/);
+  assert.equal(allowed.headers.get("referrer-policy"),"no-referrer");
+  for(const id of [1,2,3,4])assert.doesNotMatch(JSON.stringify(await api(id,"")),/45\.512|-122\.673/);
+  assert.doesNotMatch(JSON.stringify(db.prepare("SELECT * FROM inbox_notices").all()),/45\.512|-122\.673/);
+  await api(1,"/safety-location",{target:ride,remove:true});
+  assert.equal((await request(3,path)).status,404);
+  await share();advance();
+  const unfollowed=await link();
+  await api(3,"/follow",{handle:"rider",enabled:false});await follow();
+  assert.equal((await request(3,unfollowed)).status,404);
+  assert.equal(count(),0);
+  await share();advance();
+  const blocked=await link();
+  db.prepare("INSERT INTO member_blocks VALUES(?,?)").run(1,3);
+  db.exec("DELETE FROM member_blocks");
+  assert.equal((await request(3,blocked)).status,404);
+  await follow();await share();advance();
+  const expired=await link();
+  now+=31*60000;
+  assert.equal((await request(3,expired)).status,404);
+  worlds.sweep();assert.equal(count(),0);
+  await share();advance();
+  const resolved=await link();
+  await api(1,"/safety",{target:ride,action:"resolve"});
+  assert.equal((await request(3,resolved)).status,404);
+  await share();advance();
+  const withdrawn=await link();
+  await api(1,"/"+ride+"/requests/"+match,{status:"withdrawn"});
+  assert.equal((await request(3,withdrawn)).status,404);
+  assert.equal(count(),0);
+});

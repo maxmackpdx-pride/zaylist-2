@@ -1,3 +1,4 @@
+import { beachDay, isBeach } from "../src/shared/beachDays.js";
 import {publishedDirectoryIdentity} from "./directoryIdentity.js";
 import {destinationArt,venueHero} from "./destinationArt.js";
 // New Zaylist — read-only sandbox server.
@@ -194,7 +195,9 @@ function matchSpotted(spotted, rows, nameOf) {
 const matchDestination = (spotted) => matchSpotted(spotted, ALL_PLACES, (p) => p.name);
 const matchBusiness = (spotted) => matchSpotted(spotted, ALL_BIZ, (b) => b.name);
 function countersOf(destId) {
-  const checkins = box.prepare("SELECT COUNT(*) c FROM checkins WHERE dest_id=?").get(destId).c;
+  const checkins = isBeach(destId)
+    ? box.prepare("SELECT COUNT(*) c FROM beach_visits WHERE dest_id=? AND day=? AND verified_at IS NOT NULL").get(destId,beachDay()).c
+    : box.prepare("SELECT COUNT(*) c FROM checkins WHERE dest_id=?").get(destId).c;
   const buddies = box.prepare("SELECT COUNT(*) c FROM buddy_marks WHERE dest_id=?").get(destId).c;
   const p = placeById.get(destId);
   let events = 0;
@@ -250,7 +253,7 @@ mountPush(app, box, {snapshot:snap});
 mountMembers(app, box, profileShape);
 const venueDirectory = mountPlaceClaims(app, box, snap);
 mountWorlds(app, box, Date.now, snap);
-mountCommunity(app, box, {places:placeById,snapshot:snap});
+mountCommunity(app, box, {places:placeById,snapshot:snap,venueDirectory});
 mountDestinationConditions(app, placeById);
 mountMapPlacements(app, snap, box);
 const market = mountMarket(app, box, snap);
@@ -320,7 +323,9 @@ app.get("/api/destination/:id", (req, res) => {
     counters: countersOf(p.id),
     waypoints,
     hearted: !!box.prepare("SELECT 1 FROM hearts WHERE kind='destination' AND ref_id=? AND account_id=?").get(p.id,req.account?.id ?? null),
-    checkedIn: destinationCheckedIn(box,p.id,req.account?.id),
+    checkedIn: isBeach(p.id)
+      ? !!box.prepare("SELECT 1 FROM beach_visits WHERE account_id=? AND dest_id=? AND day=? AND verified_at IS NOT NULL").get(req.account?.id ?? null,p.id,beachDay())
+      : destinationCheckedIn(box,p.id,req.account?.id),
     buddyMarked: !!box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=? AND account_id=?").get(p.id,req.account?.id ?? null),
   });
 });
@@ -403,6 +408,7 @@ app.post("/api/sandbox/rsvp", (req, res) => {
 });
 app.post("/api/sandbox/checkin", (req, res) => {
   const destId = String(req.body?.destId || "");
+  if (isBeach(destId)) return res.status(409).json({error:"Use the beach visit to confirm your location."});
   if (!placeById.has(destId)) return res.status(400).json({ error: "unknown destination" });
   box.prepare("INSERT INTO checkins (dest_id, created_at,account_id) VALUES (?,?,?) ON CONFLICT(account_id,dest_id) DO UPDATE SET created_at=excluded.created_at").run(destId, now(),req.account.id);
   res.json({ counters: countersOf(destId) });

@@ -42,6 +42,22 @@ export function mountPartyOperations(app, db, { team, mutation, active, ended, r
     if (ownerOnly && scope.rights.role !== "owner") fail("This operation is unavailable.", 403);
     return scope;
   }
+  app.get("/api/passes" + path + "/preview/:role", (req,res,next) => {
+    try {
+      const {id, e, rights} = team(req);
+      if (rights.role !== "owner") fail("Event owner access required.", 403);
+      const role = req.params.role;
+      if (!["full","promoter","staff","talent","guest"].includes(role)) fail("Choose a preview role.",400);
+      const teamRole = role !== "guest";
+      const sections = teamRole ? ["Guest list","Door and bar","Event chat","My assigned tasks"] : [];
+      if (role === "full" || role === "promoter") sections.push("Edit guest list","Guest messages");
+      if (role === "full") sections.push("Guest list settings","Team and allowances","Grant drink comps");
+      const visible = teamRole ? procedures.all(id).filter(p=>role === "full" || p.audience === "team" || p.audience === role) : [];
+      res.json({title:e.title,team:teamRole,sections,procedures:visible.map(({id,title,body})=>({id,title,body}))});
+    } catch (err) {
+      if (err.status) res.status(err.status).json({error:err.message}); else next(err);
+    }
+  });
   app.get("/api/passes" + path, (req, res, next) => {
     try {
       const { id, e, rights } = team(req);

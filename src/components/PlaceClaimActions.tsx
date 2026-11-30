@@ -25,10 +25,10 @@ const inputs = {
   hours: "Hours",
   phone: "Phone",
   website: "Website",
-  instagram: "Instagram URL",
+  instagram: "Instagram",
 };
 type Draft = Record<keyof typeof inputs | "type", string>;
-type Match = { id: number; name: string; address: string | null };
+type Match = { id: number; name: string; address: string | null; reasons: string[] };
 type Item = {
   id: number;
   kind: "claim" | "add";
@@ -62,7 +62,7 @@ function draft(row?: BusinessRow): Draft {
     ]),
   ) as Draft;
 }
-function Fields({ data, set }: { data: Draft; set: (v: Draft) => void }) {
+function Fields({ data, set, adding = false }: { data: Draft; set: (v: Draft) => void; adding?: boolean }) {
   return (
     <>
       <label>
@@ -82,6 +82,7 @@ function Fields({ data, set }: { data: Draft; set: (v: Draft) => void }) {
           {label}
           {key === "description" ? (
             <textarea
+              required={adding}
               maxLength={2400}
               value={data.description}
               onChange={(e) => set({ ...data, description: e.target.value })}
@@ -90,12 +91,13 @@ function Fields({ data, set }: { data: Draft; set: (v: Draft) => void }) {
             <input
               required={key === "name"}
               type={
-                ["website", "instagram"].includes(key)
+                key === "website"
                   ? "url"
                   : key === "phone"
                     ? "tel"
                     : "text"
               }
+              placeholder={key === "instagram" ? "@handle or profile URL" : undefined}
               value={data[key as keyof Draft]}
               onChange={(e) => set({ ...data, [key]: e.target.value })}
             />
@@ -118,6 +120,7 @@ function matchesView(matches: Match[], onChoose: (id: number) => void) {
         >
           {m.name}
           {m.address ? " · " + m.address : ""}
+          <small>{m.reasons.join(" · ")}</small>
         </button>
       ))}
     </div>
@@ -142,7 +145,12 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
   useEffect(() => {
     if (open && user) void refresh();
   }, [open, user?.id]);
-  if (import.meta.env.VITE_PREVIEW) return null;
+  if (import.meta.env.VITE_PREVIEW) {
+    return <section className="place-actions">
+      <button className="btn-word" aria-expanded={open} onClick={() => setOpen(!open)}>Add a place</button>
+      {open && <p role="status">Place submissions and owner review are available in the server-backed sandbox.</p>}
+    </section>;
+  }
   const change = (next: Draft) => {
     setData(next);
     setMatches([]);
@@ -192,7 +200,7 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
       {open && user && (
         <>
           <form onSubmit={submit}>
-            <Fields data={data} set={change} />
+            <Fields data={data} set={change} adding />
             <label>
               Your relationship
               <select
@@ -468,7 +476,7 @@ export function PlaceReviewDesk() {
                     ))}
                   {row.matches.map((m) => (
                     <p key={m.id}>
-                      Possible match · {m.name} {m.address}
+                      Possible match · {m.name} {m.address} · {m.reasons.join(" · ")}
                     </p>
                   ))}
                   {row.distinctNote && <p>{row.distinctNote}</p>}

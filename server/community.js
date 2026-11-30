@@ -1,3 +1,6 @@
+import { mountClubs } from "./clubs.js";
+import { beachRoomAllowed, mountBeachVisits } from "./beachVisits.js";
+import { isBeach } from "../src/shared/beachDays.js";
 import { addNotice } from "./inbox.js";
 import { parsePacificDateTime } from "../src/shared/pacificTime.js";
 
@@ -36,9 +39,8 @@ export function communityEvents(db, places, { query = "", id, destId } = {}) {
   });
 }
 
-export function mountCommunity(app, db, { places, snapshot }) {
+export function mountCommunity(app, db, { places, snapshot, venueDirectory }) {
   db.exec(`
-    CREATE TABLE IF NOT EXISTS club_roster(club_id INTEGER NOT NULL, account_id INTEGER NOT NULL, title TEXT NOT NULL DEFAULT '', PRIMARY KEY(club_id,account_id));
     CREATE TABLE IF NOT EXISTS room_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref TEXT NOT NULL, account_id INTEGER NOT NULL, body TEXT NOT NULL, sent_at TEXT NOT NULL, request_id TEXT NOT NULL, UNIQUE(account_id, request_id));
     CREATE INDEX IF NOT EXISTS room_records ON room_messages(kind,ref,id DESC);
     CREATE TABLE IF NOT EXISTS destination_plans(account_id INTEGER NOT NULL, dest_id TEXT NOT NULL, day TEXT NOT NULL, note TEXT NOT NULL, PRIMARY KEY(account_id,dest_id));
@@ -78,13 +80,23 @@ export function mountCommunity(app, db, { places, snapshot }) {
     next();
   });
   app.use("/api/community", signedIn);
+  mountBeachVisits(app, db, places);
   const unavailable = res => res.status(404).json({ error: "This conversation is unavailable." });
   const requestId = body => typeof body?.requestId === "string" && /^[a-z0-9-]{16,64}$/i.test(body.requestId) ? body.requestId : null;
-  const clubExists = id => snapshot.prepare("SELECT 1 FROM businesses WHERE id=? AND type='group' AND active=1").get(id);
+  const clubMember = mountClubs(app, db, {
+    find: id => venueDirectory
+      ? venueDirectory.catalogue().find(place => place.id === Number(id) && place.type === "group")
+      : snapshot.prepare("SELECT id, name FROM businesses WHERE id=? AND type='group' AND active=1").get(id),
+    nameExists: name => venueDirectory
+      ? venueDirectory.catalogue().some(place => place.type==="group" && place.name.toLowerCase()===name.toLowerCase())
+      : !!snapshot.prepare("SELECT 1 FROM businesses WHERE active=1 AND type='group' AND name=? COLLATE NOCASE").get(name),
+    steward: id => venueDirectory?.owner(id)
+  });
   const hasRoom = (kind, ref, user) => {
-    if (kind === "club") return clubExists(ref) && db.prepare("SELECT 1 FROM club_roster WHERE club_id=? AND account_id=?").get(ref,user);
+    if (kind === "club") return clubMember(ref,user);
+    if (kind === "beach") return beachRoomAllowed(db,ref,user);
     if (!places.has(ref)) return false;
-    if (kind === "destination") return destinationCheckedIn(db,ref,user);
+    if (kind === "destination") return !isBeach(ref) && destinationCheckedIn(db,ref,user);
     if (kind === "buddy") return db.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=? AND account_id=?").get(ref,user);
     return false;
   };
@@ -106,31 +118,6 @@ export function mountCommunity(app, db, { places, snapshot }) {
     if (old && (old.kind!==kind || old.ref!==ref || old.body!==body)) return res.status(409).json({error:"Start a new message and try again."});
     if (!old) db.prepare("INSERT INTO room_messages(kind,ref,account_id,body,sent_at,request_id) VALUES (?,?,?,?,?,?)").run(kind,ref,req.account.id,body,now(),key);
     res.json({ok:true});
-  });
-
-  const clubView = (req,res) => {
-    const clubId=Number(req.params.id);
-    if (!clubExists(clubId)) return res.status(404).json({error:"Club unavailable."});
-    const member=!!db.prepare("SELECT 1 FROM club_roster WHERE club_id=? AND account_id=?").get(clubId,req.account.id);
-    const manage=req.account.role==="owner";
-    const roster = member || manage ? db.prepare(`SELECT p.display_name AS name,r.title ${manage ? ",r.account_id AS memberId" : ""} FROM club_roster r JOIN account_profiles p ON p.id=r.account_id WHERE r.club_id=? ORDER BY p.display_name`).all(clubId) : [];
-    res.json({member,manage,roster});
-  };
-  app.get("/api/community/clubs/:id", clubView);
-  app.put("/api/community/clubs/:id/membership", (req,res) => {
-    const clubId=Number(req.params.id);
-    if (!clubExists(clubId)) return res.status(404).json({error:"Club unavailable."});
-    if (typeof req.body.joined!=="boolean") return res.status(400).json({error:"Choose join or leave."});
-    if (req.body.joined) db.prepare("INSERT OR IGNORE INTO club_roster(club_id,account_id) VALUES (?,?)").run(clubId,req.account.id);
-    else db.prepare("DELETE FROM club_roster WHERE club_id=? AND account_id=?").run(clubId,req.account.id);
-    clubView(req,res);
-  });
-  app.put("/api/community/clubs/:id/title", (req,res) => {
-    if (req.account.role!=="owner") return res.sendStatus(403);
-    if (!clubExists(req.params.id) || !Number.isSafeInteger(req.body.memberId) || typeof req.body.title!=="string" || req.body.title.length>60) return res.status(400).json({error:"Choose a current member and a title of up to 60 characters."});
-    const result=db.prepare("UPDATE club_roster SET title=? WHERE club_id=? AND account_id=?").run(req.body.title.trim(),req.params.id,req.body.memberId);
-    if (!result.changes) return res.status(404).json({error:"This person has left the club."});
-    clubView(req,res);
   });
 
   app.get("/api/community/destinations/:id/plan", (req,res) => {

@@ -7,6 +7,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
 import { useStore, type HubName, type Nav } from "../store";
 import PassWallet from "../passes/PassWallet";
+import CreateClub from "../community/CreateClub";
+import {useResource,staticPreview} from "../community/client";
 import ClubRoom from "../community/ClubRoom";
 import { HeartBtn } from "../worlds/Placez";
 import { InboxButton, NotificationList, YouButton, YouMenu, type NotifRow } from "./Drawer";
@@ -42,6 +44,8 @@ export default function HubOverlay({
   onInboxSeen,
   pendingMarket,
   clearPendingMarket,
+  pendingClubId,
+  clearPendingClub,
   pendingPassId,
   clearPendingPass,
 }: {
@@ -52,11 +56,14 @@ export default function HubOverlay({
   onInboxSeen: () => void;
   pendingMarket?: MarketTarget|null;
   clearPendingMarket?: () => void;
+  pendingClubId?: string|null;
+  clearPendingClub?: () => void;
   pendingPassId?: string|null;
   clearPendingPass?: () => void;
 }) {
   const [view, setView] = useState<"main" | "notifications" | "you">("main");
   useEffect(() => setView("main"), [hub,pendingMarket]);
+  useEffect(() => { if (hub==="scenez" && pendingClubId!=null) setView("main"); }, [hub,pendingClubId]);
   if (hub === "mizzed") return null; // App renders ./mizzed/Mizzed instead.
   const withInbox = hub === "scenez" || hub === "glitz";
   const openNotifs = () => {
@@ -131,7 +138,7 @@ export default function HubOverlay({
           </div>
         ) : (
           <>
-            {hub === "scenez" && <ScenezHub />}
+            {hub === "scenez" && <ScenezHub pendingClubId={pendingClubId} clearPendingClub={clearPendingClub} />}
             {hub === "hub" && <PassWallet pendingPassId={pendingPassId} clearPendingPass={clearPendingPass} />}
             {hub === "needz" && <NeedzHub />}
             {hub === "glitz" && <GlitzMarket pendingMarket={pendingMarket} clearPendingMarket={clearPendingMarket}/>}
@@ -161,7 +168,7 @@ function useAsync<T>(fn: () => Promise<T>): T | null {
 
 /* ---------------- Scenez: clubs & groups only, never events ---------------- */
 
-function ScenezHub() {
+function ScenezHub({pendingClubId,clearPendingClub}:{pendingClubId?:string|null;clearPendingClub?:()=>void}) {
   const { toast } = useStore();
   const businesses = useAsync(() => api.businesses());
   const [posts, setPosts] = useState<any[] | null>(null);
@@ -182,9 +189,27 @@ function ScenezHub() {
     };
   }, []);
 
-  const directory = (businesses ?? []).filter(b => b.type === "group");
-  const [selectedClub,setSelectedClub] = useState<number|null>(null);
-  const featured = directory.slice(0, 3);
+  const clubData=useResource<{clubs:{id:string;name:string;description:string}[];featured:string[]}>("/api/club-directory",true);
+  const directory=[
+    ...(businesses ?? []).filter(b=>b.type==="group"),
+    ...(clubData.data?.clubs ?? []).map(club=>({...club,type:"group",logoSvg:null,neighborhood:null}))
+  ].sort((a,b)=>a.name.localeCompare(b.name));
+  const [createdClub,setCreatedClub]=useState<string|null>(null);
+  const openId=pendingClubId ?? createdClub;
+  const [selectedClub,setSelectedClub] = useState<string|null>(null);
+  useEffect(() => {
+    if (openId==null || !businesses || (!staticPreview && !clubData.data)) return;
+    if (createdClub && !clubData.data?.clubs.some(g=>g.id===createdClub)) return;
+    const button=document.getElementById("scenez-club-"+openId);
+    if (button) {
+      setSelectedClub(openId);
+      button.focus({preventScroll:true});
+      button.scrollIntoView({block:"center"});
+    } else toast("This club is unavailable.");
+    setCreatedClub(null);
+    if(pendingClubId!=null) clearPendingClub?.();
+  },[openId,createdClub,pendingClubId,businesses,clubData.data,clearPendingClub,toast]);
+  const featured=directory.filter(group=>clubData.data?.featured.includes(String(group.id)));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -203,14 +228,12 @@ function ScenezHub() {
   return (
     <div>
       <h2 className="hub-section-title eyebrow">Featured</h2>
-      <div className="stub-note">
-        <b>Sample picks</b>
-        The snapshot has no featured flag for scenes, so these are sample picks.
-      </div>
-      {businesses === null ? (
+      {businesses === null || (!staticPreview && !clubData.data && !clubData.error) ? (
         <p className="search-hint">Loading scenes…</p>
+      ) : clubData.error ? (
+        <p className="search-hint">Featured selections are unavailable.</p>
       ) : featured.length === 0 ? (
-        <p className="search-hint">No scenes in the snapshot yet.</p>
+        <p className="search-hint">No featured clubs yet.</p>
       ) : (
         featured.map((b) => (
           <article key={b.id} className="scenez-featured-card">
@@ -221,11 +244,18 @@ function ScenezHub() {
               {b.neighborhood ? ` · ${b.neighborhood}` : ""}
             </p>
             {b.description && <p className="scenez-featured-desc">{b.description}</p>}
+            <button className="btn-word" onClick={()=>{
+              setSelectedClub(String(b.id));
+              const button=document.getElementById("scenez-club-"+b.id);
+              button?.focus({preventScroll:true});button?.scrollIntoView({block:"center"});
+            }}>Open club</button>
           </article>
         ))
       )}
 
       <h2 className="hub-section-title eyebrow">Directory</h2>
+      <CreateClub onCreated={id=>{setCreatedClub(id);clubData.refresh();}}/>
+      {clubData.error && <p role="alert">Club selections could not load. <button className="btn-word" onClick={clubData.refresh}>Try again</button></p>}
       {directory.length === 0 && businesses !== null && (
         <p className="search-hint">No clubs or groups in the snapshot yet.</p>
       )}
@@ -239,10 +269,10 @@ function ScenezHub() {
               {b.neighborhood ? ` · ${b.neighborhood}` : ""}
             </span>
           </span>
-          {b.type === "group" && <button type="button" className="btn-word" aria-label={`Open ${b.name} membership`} aria-expanded={selectedClub===b.id} onClick={()=>setSelectedClub(selectedClub===b.id ? null : b.id)}>Club</button>}
-          <HeartBtn kind="business" id={b.id} />
+          {b.type === "group" && <button id={`scenez-club-${b.id}`} type="button" className="btn-word" aria-label={`Open ${b.name} membership`} aria-expanded={selectedClub===String(b.id)} onClick={()=>setSelectedClub(selectedClub===String(b.id) ? null : String(b.id))}>Club</button>}
+          <HeartBtn kind={typeof b.id==="number"?"business":"club"} id={b.id} />
         </div>
-        {b.type === "group" && selectedClub===b.id && <ClubRoom key={b.id} clubId={b.id}/>}</div>
+        {b.type === "group" && selectedClub===String(b.id) && <ClubRoom key={b.id} clubId={b.id} onFeature={clubData.refresh}/>}</div>
       ))}
 
       <h2 className="hub-section-title eyebrow">Board</h2>

@@ -176,7 +176,10 @@ export default function Home({
           </div>
         )}
 
-        <div className={`home-actions${welcome ? "" : " home-actions-up"}${sheetEngaged ? " home-actions-gone" : ""}`}>
+        <div
+          className={`home-actions${welcome ? "" : " home-actions-up"}${sheetEngaged ? " home-actions-gone" : ""}`}
+          inert={sheetEngaged}
+        >
           <button
             type="button"
             className="btn-word"
