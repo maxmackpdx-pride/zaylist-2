@@ -25,6 +25,10 @@ repo. Copy them from the sandbox build / production checkout before starting
 the server, or the data-backed endpoints will be empty. The destination data
 that does travel as text lives in `server/data/` (`places.json`, `details.json`).
 
+## Design gate
+
+Everything built from this repo goes through the design principles first. The gate is binding on every builder, Astra included, and it survives the coming new design guide. Read it before designing anything: [`docs/design-gate.md`](docs/design-gate.md).
+
 ## Live preview
 
 The static preview of this build is published from the

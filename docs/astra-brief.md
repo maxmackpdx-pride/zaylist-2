@@ -80,6 +80,8 @@ For each item: what exists, what is missing, what done looks like. Verify the li
 
 ## House rules — binding on every item
 
+1. **The design gate comes first.** Everything built from this repo goes through the design principles first, before any designing or building: the gate is written at [`docs/design-gate.md`](design-gate.md), and its filters run in order. It binds now, under the current principles, and it survives the new design guide: when the new guide lands, it becomes the filter and the gate stays.
+
 - His words as written are the spec. Never strengthen, widen, or soften them.
 - Start from current master of the repo you are working in; older local copies and branches are stale. **PR #115 is frozen forever: never merge, rebase, or copy its files.**
 - Verify before building. Check the live state of each piece first; finish what is missing, never rebuild what already shipped.
