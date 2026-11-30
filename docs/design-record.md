@@ -26,7 +26,7 @@
 
 **Owner Desk.** The Hub carries a real Owner Desk (admin): live counts from the data, a moderation queue whose Remove actually removes, and the count of sandbox registrations during the trailing 90 days. State: built.
 
-**Ticketing.** The server-backed sandbox connects invitations, guest claims, event rosters, scheduled draws, named passes, door admission, drink redemption and PDF download. Current production source contains guest-list and pass services in `server/zaylist.ts` and `server/guestPass.js`. This corrects the earlier source census. The static preview shows sample passes. Native wallet signing, provider delivery and physical camera capture require separate verification. The two product choices in Open threads stay with Tucker. State: built.
+**Ticketing.** The server-backed sandbox connects invitations, guest claims, event rosters, scheduled draws, named passes, door admission, drink redemption and PDF download. Current production source contains guest-list and pass services in `server/zaylist.ts` and `server/guestPass.js`. This corrects the earlier source census. The static preview shows sample passes. Native wallet signing, provider delivery and physical camera capture require separate verification. The issuer can rename a comp until its first scan. Night-note permissions remain open. State: built.
 
 **§03 permissions.** The six-role, nine-power matrix governs the server-backed Hub. Owner, Full Access, Promoter, Staff, Talent and Guest receive event-scoped operations, counts and chat membership. A guest has access to their own wallet. Revocation takes effect on the next authorized request. State: built.
 
@@ -42,6 +42,8 @@
 
 ### Nov 29, 2026
 
+- **Comp names.** Tucker approved renaming by the issuer before the first scan. The server stores the name on the individual comp. A successful code check, admission or drink redemption locks it in the same transaction. Prior admissions and drink receipts lock existing passes on upgrade. The old scanner kept no record of inspection alone. Editing a comp preserves the claim recipient, QR and allowances. State: built.
+
 - **Silver Falls summer print.** The day print started from Bonnie Moreland’s [original South Falls photograph](https://commons.wikimedia.org/wiki/File:Silver_Falls_State_Park,_Oregon_(32389069216).jpg), CC0, with the Rooster Rock screenprint as the ink reference. The final day asset includes a measured 30% original-photo dissolve. The moonlight version applies a navy and violet luminance grade to those same day pixels. The app ships both locally and uses a smaller image on narrow screens.
 - **Map availability.** A failed style or a provider that returns zero usable tiles triggers the next provider. If both fail, MapLibre draws a bundled Census map of Portland waterways and roads with a limited-coverage notice and a manual online retry. In a 402 × 874 GPU browser with external traffic blocked, Placez still had its street grid, waterways and 26 geographically anchored pins. The fallback includes no street or venue labels in ZayDark.
 - **Mobile shell and cards.** Home fits 320 × 568 through desktop, including landscape. The sandbox badge clears overlay Close controls. Opening an event focuses Close; Escape returns to the original event. Mizzed location stamps have a 44 px target. Use `npm run verify:design` to rebuild and operate the preview.
@@ -54,7 +56,7 @@
 
 - **Public business directory.** The official public API supplied 161 active, open venues. Of those, 155 retained their sandbox identity. Six additions and one removal reconcile the older 156-record public export. Ninety retained venues had different upstream numeric IDs, so production IDs are tracked separately to keep existing saves, follows and claims attached to the right venue. Verified original marks cover 153 venues, including all 22 social groups. State: built.
 
-- **Party operations.** At phone size an owner assigned an employee, saved a staff-only procedure and reused a party template. Staff read the procedure and completed their own assignment. The three-edition regression checks private roster boundaries and revoked roles. Night-note authorship and pre-scan comp renaming remain Tucker decisions. State: built.
+- **Party operations.** At phone size an owner assigned an employee, saved a staff-only procedure and reused a party template. Staff read the procedure and completed their own assignment. The three-edition regression checks private roster boundaries and revoked roles. Night-note permissions remain open. State: built.
 - **Needz lookup.** The directory indexes names, phone numbers, addresses, 74 nested programs and 42 locations across its 95 parent organizations. Program contacts remain attached to the correct service when opened from search. State: built.
 
 - **Mobile interaction and load time.** Home's initial static JavaScript request fell from 1,573,404 to 567,395 bytes in the measured build. MapLibre and the roadmap load when opened. The dock stayed usable with delayed map loading. The active overlay contains keyboard focus, including shadow DOM and nested account screens. Escape restores the opener. State: built.
@@ -131,7 +133,7 @@
 *Undecided or unfinished, in the open — none of these are settled and none should be built past.*
 
 - **Outzide art direction.** Open, mid-work, by Tucker's word ("We were still working on the art"). The front direction pick (A Poster First / B Field Plate / C Trail Pass / D Data Card) was never formally made; the full conversion batch runs only on his explicit go — never given. The Silver Falls summer redo is built into the front and opened card. Its More tab opens both full prints. Approval of this sample and the broader card direction remains open.
-- **Ticketing's two flagged choices.** (1) Comp name-change before first scan — the design allows the allocator to rename a comp until its first scan locks it; kill or keep is Tucker's word. (2) Night notes writable by every rostered role (append-only) — narrow to Edit powers if the floor shouldn't write.
+- **Night notes.** Tucker will decide whether everyone on the event roster or only members with Edit List access can append notes.
 - **Icon-only vs labeled.** The dock is icon-only by Tucker's ruling; the pulled-in research says label the primary action in words. Flagged as his call in three places (dock, tabs, Hub light mode) — still his call.
 - **NEW USERS counter column.** The server-backed Home shows registrations recorded in the sandbox during the trailing 90 days. The static preview omits the column. A production metric requires a production data source.
 - **Field-guide tabs vs the six-tab law.** The destination field guide's CONDITIONS / YOUR TRIP / WALL tabs vs the ruled FEED / INFO / MAPS / PEOPLE / MORE / NEARBY. Flagged, unresolved.

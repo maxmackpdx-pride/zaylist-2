@@ -57,6 +57,47 @@ function when(pass) {
         timeZone: "America/Los_Angeles",
       }).format(time);
 }
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function drawHolder(page, font, name, color) {
+  const words = name.normalize("NFC").trim().split(/\s+/u);
+  const width = 310; // one point of ink clearance inside each 24pt margin
+  const top = 378;
+  const bottom = 332; // the QR quiet zone can reach 329pt
+  for (let size = 16; size >= 1; size--) {
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const joined = line ? line + " " + word : word;
+      if (font.widthOfTextAtSize(joined, size) <= width) {
+        line = joined;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      // PDF word wrapping cannot split an unbroken surname. Preserve its full text.
+      for (const { segment } of graphemes.segment(word)) {
+        if (line && font.widthOfTextAtSize(line + segment, size) > width) {
+          lines.push(line);
+          line = "";
+        }
+        line += segment;
+      }
+    }
+    if (line) lines.push(line);
+    if (!lines.length) return;
+    const leading = size + 2;
+    const ascent = font.heightAtSize(size, { descender: false });
+    const descent = font.heightAtSize(size) - ascent;
+    const baselineSpan = (lines.length - 1) * leading;
+    if (ascent + baselineSpan + descent > top - bottom || lines.some(text => font.widthOfTextAtSize(text, size) > width)) continue;
+    const firstBaseline = lines.length === 1 ? 352 : (top + bottom - ascent + descent + baselineSpan) / 2;
+    for (const [index, text] of lines.entries()) {
+      page.drawText(text, { x: 25, y: firstBaseline - index * leading, size, font, color });
+    }
+    return;
+  }
+}
 export async function guestPassPdf(pass) {
   const [{ PDFDocument, rgb }, { default: fontkit }] = await Promise.all([
     import("pdf-lib"),
@@ -86,7 +127,7 @@ export async function guestPassPdf(pass) {
   write(pass.title, 453, 24);
   write(pass.venue, 409, 15);
   write(when(pass), 384, 13);
-  write(pass.holder || "", 352, 16);
+  drawHolder(page, font, pass.holder || "", rgb(...colors.white.pdf));
   const matrix = qrMatrix(pass.token);
   const scale = Math.min(7, 245 / (matrix.length + 8));
   const edge = (matrix.length + 8) * scale;

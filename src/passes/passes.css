@@ -63,6 +63,9 @@
 .pass-form p {
   margin: 0;
 }
+.pass-form[aria-label="Door scanner"] [role="status"] {
+  overflow-wrap: anywhere;
+}
 .pass-actions {
   display: flex;
   flex-wrap: wrap;
@@ -86,8 +89,17 @@
   overflow-wrap: anywhere;
 }
 .pass-entry {
+  overflow-wrap: anywhere;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
+}
+.pass-rename-notice:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px;
+  background: var(--z-oled);
+  color: var(--ink);
 }
 .pass-team-toggle {
   max-width: 100%;
