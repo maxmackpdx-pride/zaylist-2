@@ -79,7 +79,7 @@ try {
 
   // 3. Back to the strip (HOME tab), then enter Placez via the strip tap.
   await page.evaluate(() => {
-    const t = [...document.querySelectorAll(".drawer .drawer-tab")].find((b) => b.textContent.trim() === "HOME");
+    const t = document.querySelector('.drawer [aria-label="Back to drawer"]');
     t?.click();
   });
   await page.waitForTimeout(900);

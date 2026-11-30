@@ -70,42 +70,6 @@ export default function HubOverlay({
     setView("notifications");
     onInboxSeen();
   };
-  const hubTabs = (
-    <div
-      className="drawer-tabs"
-      role="tablist"
-      aria-label="Hub sections"
-      style={{ "--drawer-accent": ACCENTS[hub] } as CSSProperties}
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "main"}
-        className={`drawer-tab display${view === "main" ? " on" : ""}`}
-        onClick={() => setView("main")}
-      >
-        {TITLES[hub].toUpperCase()}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "notifications"}
-        className={`drawer-tab display${view === "notifications" ? " on" : ""}`}
-        onClick={openNotifs}
-      >
-        Notifications
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "you"}
-        className={`drawer-tab display${view === "you" ? " on" : ""}`}
-        onClick={() => setView("you")}
-      >
-        YOU
-      </button>
-    </div>
-  );
   return (
     <div className="overlay" role="dialog" aria-label={TITLES[hub]}>
       <header
@@ -126,14 +90,14 @@ export default function HubOverlay({
       <div className="overlay-body">
         {withInbox && view === "notifications" ? (
           <div>
-            {hubTabs}
+            <button type="button" className="btn-word" onClick={() => setView("main")}>Back to {TITLES[hub]}</button>
             <div className="hub-notif-list">
               <NotificationList notifications={notifications} />
             </div>
           </div>
         ) : withInbox && view === "you" ? (
           <div>
-            {hubTabs}
+            <button type="button" className="btn-word" onClick={() => setView("main")}>Back to {TITLES[hub]}</button>
             <YouMenu nav={nav} />
           </div>
         ) : (

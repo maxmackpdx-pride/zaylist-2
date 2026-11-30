@@ -19,7 +19,6 @@ export interface Nav {
   openHub(h: HubName): void;
   closeHub(): void;
   openFlyerWall(): void;
-  closeFlyerWall(): void;
   openSearch(): void;
   closeSearch(): void;
   openAbout(): void;

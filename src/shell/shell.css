@@ -371,10 +371,10 @@
 }
 .mdock-optics[data-ready="true"] { visibility: visible; }
 .mdock {
-  --glass-transmission: 0.11;
+  --glass-transmission: 0.10;
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 0;
+  right: 0;
   bottom: calc(8px + env(safe-area-inset-bottom));
   z-index: 30;
   display: flex;
@@ -386,7 +386,7 @@
   border-radius: 26px 26px 28px 28px;
   background:
     linear-gradient(153deg, rgba(227, 244, 250, 0.035), transparent 38%),
-    rgba(5, 5, 6, 0.89);
+    rgba(5, 5, 6, 0.90);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   box-shadow:
@@ -544,7 +544,7 @@
    of its scroller, sticky, exactly as the old sheet had it. */
 .mdock-reveal { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
 .drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-.mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.72); }
+
 
 /* rail: the build's slider, kept — continuous drag, capsule thumb,
    hollow stops, accent blending — seated directly above the app shelf.
@@ -834,29 +834,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.drawer-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  background: var(--z-oled);
-  border-bottom: 1px solid var(--line);
-  padding: 0 8px;
-}
-.drawer-tab {
-  min-height: 44px;
-  padding: 0 14px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink-faint);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-}
-.drawer-tab.on {
-  color: var(--drawer-accent, var(--ink));
-  border-bottom-color: var(--drawer-accent, var(--ink));
 }
 .drawer-content {
   display: flex;
@@ -1195,3 +1172,21 @@
 /* Business SVG logo slots (production white-vector marks). */
 .dir-row-logo { width: 42px; height: 42px; object-fit: contain; flex: none; }
 .scenez-featured-logo { height: 54px; max-width: 180px; object-fit: contain; object-position: left center; display: block; margin-bottom: 8px; }
+
+/* The media stays underneath the list as the sheet scrolls over it. */
+.drawer-hero {
+  --hero-height: clamp(78px, 12dvh, 125px);
+  position: sticky; top: calc(26px - var(--hero-height)); height: var(--hero-height);
+  overflow: hidden; isolation: isolate; background: var(--z-black);
+}
+.drawer-hero-image { position:absolute; inset:-4%; width:108%; height:108%; max-width:none;
+  object-fit:cover; object-position:center; filter:blur(var(--hero-blur,0px)); opacity:var(--hero-opacity,1); }
+.drawer-hero::after { content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(0deg,var(--z-black),transparent 75%); }
+.drawer-hero h2 {position:absolute; bottom:8px; left:16px; z-index:1; margin:0; color:var(--ink);
+  font-size:clamp(22px, 6cqi, 30px); line-height:1; text-shadow:0 1px 8px var(--z-black);}
+.drawer-hero-back {position:absolute;top:4px;left:8px;z-index:2;min-width:44px;height:44px;
+  border-radius:50%;font-size:30px;line-height:1;background:color-mix(in srgb,var(--z-black) 82%,transparent);}
+.drawer-hero + .drawer-content {position:relative;z-index:1;}
+.drawer-scroll:has(.wz-open-state, .oz-open-state, .hz-open) > .drawer-hero {display:none;}
+@media (prefers-reduced-transparency: reduce) { .drawer-hero-image {opacity:1;filter:none;} }

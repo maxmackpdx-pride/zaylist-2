@@ -54,7 +54,7 @@ try {
         optics: dock?.getAttribute("data-optics") || null,
         height: r ? Math.round(r.height) : null,
         lensRenderer: document.querySelector(".mdock-optics")?.getAttribute("data-renderer") || null,
-        tab: document.querySelector(".drawer-tab.on")?.textContent ?? null,
+        tab: document.querySelector(".drawer-hero h2")?.textContent ?? null,
       };
     });
     report.steps.push(`${label}: ${JSON.stringify(s)}`);

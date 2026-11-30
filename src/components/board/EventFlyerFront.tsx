@@ -309,7 +309,7 @@ export function PosterCell({
       >
         {tear ? <i className="trim" aria-hidden="true" /> : null}
         <div className="pc" style={{ aspectRatio: aspect }}>
-          {poster && loadPoster ? (
+          {poster && (loadPoster || index < 3) ? (
             <img
               src={poster}
               alt=""

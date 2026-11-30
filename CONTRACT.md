@@ -23,6 +23,10 @@ src/components/art.css (.art-screenprint treatment, .art-contour fallback).
   the app's own store; features with no production endpoint get .stub-note labels.
 - prefers-reduced-motion is handled globally; keep transitions on var(--ease), 250–450ms.
 
+## Current drawer presentation (Nov 30, 2026)
+
+The shared dock reaches both phone edges. Its lip icons open Notifications, Inbox and You. A back control returns to the current world. These views have no tab strip. Each open drawer starts with world-specific media that blurs and dims as the content scrolls over it. Expanded cards retain their own headers. The lens uses 10% transmission and an 80-unit optical thickness. This replaces the earlier tab, inset and material descriptions below.
+
 ## Shell architecture (owned by App.tsx)
 - .phone frame. State: screen = home | world(WorldKey); overlay = hub(HubName) |
   flyerwall | search | about | null; youPage = null | YouPage (the full-screen You

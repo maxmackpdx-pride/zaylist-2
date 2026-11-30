@@ -40,6 +40,10 @@
 
 *Newest first. Each entry: date · what changed · who ruled it · state where it applies.*
 
+### Nov 30, 2026
+
+- The map dock spans the phone width. The bell, inbox and avatar open the account views directly. Their tab row is retired. The open drawer begins with its world artwork; scrolling softens the image behind the content. A full-size event or destination keeps its own card art. The smoked lens transmits 10% of straight-through light and adds a slight distortion along its rim.
+
 ### Nov 29, 2026
 
 - **Drawer and flyer review.** Removed both Home welcome actions. The Home drawer opens onto flyers. Placez puts the live map mini-card discovery rail beside a roofed bulletin board on the right. Production’s EventFlyerFront supplies its poster proportions, alternating hardware and open behavior. The review catalogue uses public poster artwork matched by event, venue and occurrence.
@@ -148,3 +152,5 @@
 ---
 
 *Sources for this record: the build spec package (`~/workspace/living-docs/new-zaylist-build-spec-2026-11-29.md`), the historian's vision doc (`~/workspace/living-docs/zaylist-2-vision-historian-2026-11-29.md`), the build's CONTRACT.md and README.md (`~/workspace/new-zaylist-build/`), the gap audit (`~/workspace/living-docs/zaylist-2-gap-audit-2026-11-29.md`), the ticketing design (`~/workspace/living-docs/zaylist-2-ticketing-design-2026-11-29.md`), and the asset inventory logs (`~/workspace/asset-inventory/`), and the port list (`~/workspace/living-docs/zaylist-2-port-list-2026-11-29.md`, in the repo as `docs/port-list.md`).*
+
+The review uses the live map drawer’s directional page control. Opening a poster from Home or the Placez bulletin expands the current drawer. The Events shortcut opens that same board. Member rooms, rides, chat and inbox rows come from their connected services. The public static review omits sample member activity.

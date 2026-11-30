@@ -3,8 +3,8 @@
    rail thumb and the map share one registered backdrop image: WebGL first,
    Canvas 2D with the same light/shape/ray model as fallback, CSS glass
    when neither is available or the user prefers reduced transparency.
-   The material is the brief's: 11% straight-through transmission, index
-   of refraction 1.5, 72-unit optical thickness. Map contours stay
+   The material is the brief's: 10% straight-through transmission, index
+   of refraction 1.5, 80-unit optical thickness. Map contours stay
    aligned through the flat face and bend only at the bevel.
 
    Build adaptation: the demo feeds the lens a static terrain.webp. Here
@@ -99,13 +99,15 @@ const fragment = `
     float shade = 1.0;
     float transmission = glassTransmission;
     if (u > 0.0) {
-      // z=(1-u^4)^(1/4). Snell's law at n=1.5, optical thickness 72.
+      // z=(1-u^4)^(1/4). Snell's law at n=1.5, optical thickness 80.
       float slope = u*u*u / pow(max(0.0001, 1.0-u*u*u*u), 0.75);
       float theta = atan(slope), sinTheta = sin(theta), cosTheta = cos(theta);
       float rayAngle = theta - asin(sinTheta / 1.5);
-      float shift = tan(rayAngle) * 72.0;
-      float limit = min(20.0, bevel * 0.65);
+      float shift = tan(rayAngle) * 80.0;
+      float limit = min(22.0, bevel * 0.70);
       bend = -field.xy * (limit * (1.0 - exp(-shift / limit)));
+      // A fine variation along the glass rim bends the map tangentially.
+      if (onShell) bend += vec2(-field.y, field.x) * (0.95 * u * sin((p.x-box.x)*0.036 + (p.y-box.y)*0.025));
 
       // Separate surface lighting from transmitted terrain. A low gain
       // keeps the phone controls shallow while preserving the curved rim.
@@ -261,7 +263,7 @@ function createCanvasRenderer(
     const fresnel = 0.04 + 0.96 * (1 - cos) ** 5;
     const exitCos = Math.sqrt(Math.max(0, 1 - (1.5 * Math.sin(rayAngle)) ** 2));
     const passRatio = (1 - fresnel) / 0.96 * (1 - (1 - exitCos) ** 5) * bulk ** (1 / Math.cos(rayAngle) - 1);
-    return { sin, cos, drift: 72 * Math.tan(rayAngle), fresnel, passRatio };
+    return { sin, cos, drift: 80 * Math.tan(rayAngle), fresnel, passRatio };
   });
   const halfLength = Math.hypot(-0.375, -0.649519, 1.661438);
   const hx = -0.375 / halfLength, hy = -0.649519 / halfLength, hz = 1.661438 / halfLength;
@@ -323,7 +325,7 @@ function createCanvasRenderer(
       const [left, top, w, h] = box;
       if (w <= 0 || h <= 0) return;
       const hw = w / 2, hh = h / 2, cx = left + hw, cy = top + hh;
-      const bevel = clamp(0.16 * Math.min(w, h), 2, 44), limit = Math.min(20, bevel * 0.65);
+      const bevel = clamp(0.16 * Math.min(w, h), 2, 44), limit = Math.min(22, bevel * 0.70);
       const isThumb = kind === "thumb";
       const isShell = kind === "shell";
       const gain = isThumb ? 0.58 : 0.47;
@@ -357,7 +359,8 @@ function createCanvasRenderer(
             const ny = (corner ? oy / corner : Number(qy >= qx)) * Math.sign(dy);
             const m = model[clamp(Math.round((1 - depth / bevel) * 256), 0, 256)];
             const shift = limit * (1 - Math.exp(-m.drift / limit));
-            bx = -nx * shift; by = -ny * shift;
+            const ripple = isShell ? 0.95 * (1 - depth / bevel) * Math.sin((x-left)*0.036 + (y-top)*0.025) : 0;
+            bx = -nx * shift - ny * ripple; by = -ny * shift + nx * ripple;
             const facing = Math.max(0, (nx * hx + ny * hy) * m.sin + hz * m.cos);
             const side = clamp(0.5 + 0.5 * (nx * -0.375 + ny * -0.649519) / 0.75, 0, 1);
             shine = gain * (0.28 * facing ** 24 * Math.min(1, m.sin * 4) + 0.23 * m.fresnel * (0.15 + 0.85 * side) * m.sin);
@@ -424,7 +427,7 @@ export interface KeyLensElements {
 const EMPTY = [0, 0, 0, 0];
 
 export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }: KeyLensElements): KeyLensHandle {
-  const transmission = Number(getComputedStyle(shell).getPropertyValue("--glass-transmission").trim()) || 0.11;
+  const transmission = Number(getComputedStyle(shell).getPropertyValue("--glass-transmission").trim()) || 0.10;
   const reduced = window.matchMedia("(prefers-reduced-transparency: reduce)");
   let image: HTMLImageElement | null = null;
   let imageDirty = false;

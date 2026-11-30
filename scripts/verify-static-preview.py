@@ -199,9 +199,14 @@ def check_device(browser, base):
     for shortcut in manifest["shortcuts"]:
         page.goto(urljoin(manifest_url, shortcut["url"]), wait_until="domcontentloaded")
         if shortcut["name"] == "Inbox":
-            expect(page.get_by_role("tab", name="Notifications")).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("heading", name="Notifications", exact=True)).to_be_visible()
         elif shortcut["name"] == "Events":
-            expect(page.get_by_role("dialog", name="Flyer Wall")).to_be_visible()
+            board = page.locator(".drawer-scroll .bulletin-board:visible")
+            expect(board).to_be_visible()
+            poster = board.locator("article.poster").first
+            poster.click()
+            expect(page.locator(".drawer-scroll .wz-open-state:visible")).to_be_visible()
+            expect(page.get_by_role("dialog")).to_have_count(0)
     print("Cold launch, five install icons, worker scope and both shortcuts passed.", flush=True)
 
     page.goto(base, wait_until="domcontentloaded")

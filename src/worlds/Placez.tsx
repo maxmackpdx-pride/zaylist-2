@@ -322,8 +322,8 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
 
 /* ---------- Placez world ---------- */
 
-export default function Placez({ nav, active, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
-  nav: Nav; active: boolean;
+export default function Placez({ nav, active, boardOnly = false, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
+  nav: Nav; active: boolean; boardOnly?: boolean;
   pendingEventId: number | null; pendingBizId: number | null; pendingGigId: number | null;
   clearPendingEvent(): void; clearPendingBiz(): void; clearPendingGig(): void;
 }) {
@@ -614,13 +614,13 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
           upcoming={upcoming}
           onClose={closeEventCard}
           onOpen={openEventCard}
-          onGigz={() => { closeEventCard(); setBulletin(false); setCat("SERVICES AND SHOPS"); }}
+          onGigz={() => { if(boardOnly) nav.goWorld("placez"); closeEventCard(); setBulletin(false); setCat("SERVICES AND SHOPS"); }}
           nav={nav}
         /></div>}
       <div className="wz" style={openRow ? { display: "none" } : undefined}
       onTouchStart={e => {
         const target = e.target as Element;
-        if (target.closest(".board-rail,.wz-cats,.wz-rsvp-strip,input,select,textarea")) return;
+        if (boardOnly || target.closest(".board-rail,.wz-cats,.wz-rsvp-strip,input,select,textarea")) return;
         swipeStart.current = {x:e.touches[0].clientX, y:e.touches[0].clientY};
       }}
       onTouchCancel={() => { swipeStart.current = null; }}
@@ -636,11 +636,13 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
         }
       }}>
       {loadError&&<p role="alert">Some listings couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
-      <div className="drawer-page-switch" role="group" aria-label="Placez drawer pages">
-        <button type="button" aria-pressed={!bulletin} onClick={() => setBulletin(false)}>Discover</button>
-        <button type="button" aria-pressed={bulletin} onClick={() => setBulletin(true)}>Bulletin board</button>
-      </div>
-      {bulletin ? <FlyerWall nav={nav} onPoster={openEventCard} /> : <>
+      {!boardOnly && <nav className="md-lips" aria-label="Placez drawer pages">
+        <button type="button" className="md-lip" onClick={() => {setBulletin(!bulletin); sheetScroller()?.scrollTo({top:0});}}
+          aria-label={bulletin ? "Previous drawer page: Discover" : "Next drawer page: Bulletin board"}>
+          {bulletin ? "‹ Back" : "Bulletin board ›"}
+        </button>
+      </nav>}
+      {boardOnly || bulletin ? <FlyerWall nav={nav} onPoster={openEventCard} /> : <>
       <section aria-label="Upcoming event flyers">
         <p className="eyebrow">{nearTerm.length ? "Next 3 days" : "Coming up"}</p>
         <div className="board-rail discovery-rail">
@@ -789,7 +791,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
 
       {/* Events */}
       <section className="wz-events">
-        <button className="wz-events-entry" onClick={() => nav.openFlyerWall()}>
+        <button className="wz-events-entry" onClick={() => {setBulletin(true); sheetScroller()?.scrollTo({top:0});}}>
           <span className="display">Flyer Wall</span>
           <span className="wz-events-entry-sub">Every flyer, pinned up →</span>
           <span className="seam wz-events-seam" aria-hidden="true" />

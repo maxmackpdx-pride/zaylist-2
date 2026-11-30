@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { Detent, HubName, WorldKey } from "../store";
 import { NotificationList, YouButton, type NotifRow } from "./Drawer";
+import { DrawerHero } from "./DrawerHero";
 import { mountKeyLens, type KeyLensHandle } from "./keyLens";
 
 export interface WorldDef {
@@ -523,35 +524,9 @@ export default function Dock({
 
         <div className="mdock-reveal" ref={revealRef}>
           <div className="drawer-scroll" ref={scrollRef}>
-            <div className="drawer-tabs" role="tablist" aria-label="Drawer sections">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "world"}
-                className={`drawer-tab display${tab === "world" ? " on" : ""}`}
-                onClick={() => onTab("world")}
-              >
-                {worldName}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "notifications"}
-                className={`drawer-tab display${tab === "notifications" ? " on" : ""}`}
-                onClick={() => onTab("notifications")}
-              >
-                Notifications
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "you"}
-                className={`drawer-tab display${tab === "you" ? " on" : ""}`}
-                onClick={() => onTab("you")}
-              >
-                YOU
-              </button>
-            </div>
+            {open && <DrawerHero view={tab === "world" ? activeWorld ?? "home" : tab}
+              title={tab === "world" ? worldName : tab === "you" ? "You" : "Notifications"}
+              onBack={tab === "world" ? undefined : () => onTab("world")} />}
 
             {tab === "world" ? (
               <div className="drawer-content">{children}</div>

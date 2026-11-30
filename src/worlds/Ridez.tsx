@@ -1,6 +1,5 @@
 import {useEffect,useState} from "react";
 import type {Nav} from "../store";
-import Demo from "./preview/Ridez";
 import {edge,preview,SignIn,useRevealRecord,useWorldData,WorldFeedback} from "./worldService";
 import {RideSafetyCheck,RideSafetyAlerts,type RideCheck,type SafetyAlert} from "./RideSafetyCheck";
 import "./worlds.css";
@@ -132,4 +131,4 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
     </>}
   </div>;
 }
-export default function Ridez(props:Props) {return preview?<Demo {...props}/>:<LiveRidez {...props}/>;}
+export default function Ridez(props:Props) {return preview?<p className="wz-empty">Ride offers and requests are available in the connected app.</p>:<LiveRidez {...props}/>;}

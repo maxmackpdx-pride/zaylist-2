@@ -1,6 +1,5 @@
 import {useEffect,useRef,useState} from "react";
 import type {Nav} from "../store";
-import Demo from "./preview/ZayDark";
 import AdultContentGate from "./AdultContentGate";
 import {edge,preview,useWorldData,WorldFeedback} from "./worldService";
 import "./worlds.css";
@@ -75,5 +74,5 @@ function LiveDark({active,nav}:Props){
 }
 export default function ZayDark(props:Props){
   if(!props.active)return null;
-  return <AdultContentGate onDecline={()=>props.nav.goWorld("placez")}>{preview?<Demo {...props}/>:<LiveDark {...props}/>}</AdultContentGate>;
+  return <AdultContentGate onDecline={()=>props.nav.goWorld("placez")}>{preview?<p className="wz-empty">ZayDark presence and chat are available in the connected app.</p>:<LiveDark {...props}/>}</AdultContentGate>;
 }

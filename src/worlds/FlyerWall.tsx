@@ -40,17 +40,16 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
   const [catalogState,setCatalogState]=useState("loading");
   const [attempt,retry]=useState(0);
   const [limit, setLimit] = useState(12);
-  const [submitMsg, setSubmitMsg] = useState(false);
+
 
   useEffect(() => {
     setCatalogState("loading");
     api.events(200).then(rows=>{setEvents(rows);setCatalogState("ready");}).catch(()=>setCatalogState("error"));
     api.gigs().then((g) => setGigCount(g.length)).catch(() => {});
-    api.mizzed().then((m) => { setMizzedCount(m.length); setMizzedPosts(m.slice(0, 3)); }).catch(() => {});
+    api.mizzed().then((m) => { const posts = m.filter(p => !p.sample); setMizzedCount(posts.length); setMizzedPosts(posts.slice(0, 3)); }).catch(() => {});
   }, [attempt]);
 
   const now = useEventClock();
-  const in3h = now + 3 * 3600000;
   const todayKey = dayKey(new Date(now));
   const today = dayNumber(new Date(now));
   const weekday = new Date(today * 86400000).getUTCDay();
@@ -76,16 +75,9 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
     [events,now]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const visible = upcoming.filter(passes);
-  const happeningNow = visible.filter((e) => {
-    const s = eventDate(e.date_start).getTime();
-    const en = eventDate(e.date_end || e.date_start).getTime();
-    return (s <= now && now <= en) || (s > now && s <= in3h);
-  });
-  const laterToday = visible.filter((e) => !happeningNow.includes(e)
-    && dayKey(eventDate(e.date_start)) === todayKey && eventDate(e.date_start).getTime() > now);
-  const weekend = visible.filter((e) => !happeningNow.includes(e) && !laterToday.includes(e)
-    && thisWeekend(eventDate(e.date_start)));
-  const planAhead = visible.filter((e) => !happeningNow.includes(e) && !laterToday.includes(e) && !weekend.includes(e));
+  const nextThreeDays = visible.filter(e => dayNumber(eventDate(e.date_start)) < today + 3);
+  const weekend = visible.filter(e => !nextThreeDays.includes(e) && thisWeekend(eventDate(e.date_start)));
+  const planAhead = visible.filter(e => !nextThreeDays.includes(e) && !weekend.includes(e));
   const planShown = planAhead.slice(0, limit);
 
   const poster = (e: EventRow, i: number, rail: boolean) => (
@@ -97,6 +89,8 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
   return (
     <div className="fw fbx bulletin-board">
       <div className="bulletin-roof" aria-hidden="true"><i/></div>
+      <details className="bulletin-filters">
+        <summary>Filters{filter !== "ALL" ? " · " + filter : ""}{tag && " · " + tag}</summary>
       <div className="fw-filters" role="tablist" aria-label="Flyer filter">
         {(["ALL", "TODAY", "WEEKEND"] as Filter[]).map((f) => (
           <button key={f} role="tab" aria-selected={filter === f}
@@ -109,18 +103,13 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
         {catalogState==="ready" && <span className="fw-count mono">{visible.length} EVENTS</span>}
       </div>
 
+      </details>
       {catalogState==="error" && <p role="alert">Couldn’t load events. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
       {catalogState==="loading" && <p role="status">Loading events…</p>}
-      {happeningNow.length > 0 && (
+      {nextThreeDays.length > 0 && (
         <section>
-          <p className="eyebrow fw-section-head">Now and starting soon</p>
-          {rail(happeningNow)}
-        </section>
-      )}
-      {laterToday.length > 0 && (
-        <section>
-          <p className="eyebrow fw-section-head">Happening Later</p>
-          {rail(laterToday)}
+          <p className="eyebrow fw-section-head">Next 3 days</p>
+          {rail(nextThreeDays)}
         </section>
       )}
       {weekend.length > 0 && (
@@ -137,20 +126,7 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
         {planShown.length === 0 && <p className="wz-empty">Nothing further out under this filter.</p>}
         <div className="fw-grid">
           {planShown.map((e,i)=>poster(e,i,false))}
-          {[0].map((i) => (
-            <button key={`submit-${i}`} className="fw-submit-card"
-              onClick={() => setSubmitMsg(true)}>
-              <span className="display">Submit Your Event</span>
-              <span className="wz-row-sub">Pin your flyer here</span>
-            </button>
-          ))}
         </div>
-        {submitMsg && (
-          <p className="stub-note fw-submit-note">
-            <b>Sandbox</b>
-            Event submission is not wired in the sandbox — this card shows where it lives.
-          </p>
-        )}
         {planAhead.length > limit && (
           <button className="btn-word fw-more" onClick={() => setLimit((l) => l + 12)}>
             Load More
@@ -161,9 +137,6 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
       <div className="fw-counters">
         <span className="chip" style={{ "--chip-edge": "var(--violet)" } as CSSProperties}>
           GIGZ · {gigCount && gigCount > 0 ? gigCount : "—"}
-        </span>
-        <span className="chip" style={{ "--chip-edge": "var(--orange)" } as CSSProperties}>
-          CARPOOL · —
         </span>
         <span className="chip" style={{ "--chip-edge": "var(--magenta)" } as CSSProperties}>
           MIZZED · {mizzedCount && mizzedCount > 0 ? mizzedCount : "—"}

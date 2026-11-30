@@ -2,7 +2,6 @@ import {useEffect,useState} from "react";
 import type { Nav } from "../store";
 import {api} from "../api";
 import BoardPushPin from "../mizzed/BoardPushPin";
-import Demo from "./preview/Afterz";
 import {edge,preview,SignIn,useRevealRecord,useWorldData,WorldFeedback} from "./worldService";
 import "./worlds.css";
 
@@ -88,4 +87,4 @@ function LiveAfterz({active,pendingRoomId,clearPendingRoom}:Props) {
     </section>}
   </div>;
 }
-export default function Afterz(props:Props) {return preview?<Demo {...props}/>:<LiveAfterz {...props}/>;}
+export default function Afterz(props:Props) {return preview?<p className="wz-empty">Afterz rooms and guest lists are available in the connected app.</p>:<LiveAfterz {...props}/>;}
