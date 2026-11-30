@@ -50,6 +50,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     CREATE TABLE IF NOT EXISTS afterz_guests(id INTEGER PRIMARY KEY, room INTEGER NOT NULL, guest INTEGER NOT NULL, status TEXT NOT NULL, second INTEGER NOT NULL DEFAULT 0, UNIQUE(room,guest));
     CREATE TABLE IF NOT EXISTS ridez_trips(id INTEGER PRIMARY KEY, owner INTEGER NOT NULL, kind TEXT NOT NULL, direction TEXT NOT NULL, destination TEXT NOT NULL, area TEXT NOT NULL, seats INTEGER NOT NULL, expires INTEGER NOT NULL, closed INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS ridez_matches(id INTEGER PRIMARY KEY, trip INTEGER NOT NULL, guest INTEGER NOT NULL, status TEXT NOT NULL, UNIQUE(trip,guest));
+    CREATE TABLE IF NOT EXISTS ridez_departures(trip INTEGER PRIMARY KEY,departs_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS ridez_follows(owner INTEGER NOT NULL, target INTEGER NOT NULL, PRIMARY KEY(owner,target));
     CREATE TABLE IF NOT EXISTS ridez_watch_contacts(owner INTEGER NOT NULL, ride INTEGER NOT NULL, target INTEGER NOT NULL, PRIMARY KEY(owner,ride,target));
     CREATE TABLE IF NOT EXISTS world_safety(owner INTEGER NOT NULL, world TEXT NOT NULL, target INTEGER NOT NULL, due INTEGER NOT NULL, resolved INTEGER NOT NULL DEFAULT 0, notified INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(owner,world,target));
@@ -206,6 +207,23 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     return safetyLocations.update(owner,ride,time,body);
   });
   route("post","/ridez/check-in",(req,time)=>rideEvents.check(member(req),time,req.body||{}));
+  route("get","/ridez/map",(req,time)=>{
+    const viewer=req.account?.id;
+    if(!viewer) return [];
+    const offers=sql(`SELECT t.*,e.event_id,e.occurrence,d.departs_at,
+      EXISTS(SELECT 1 FROM ridez_matches m WHERE m.trip=t.id AND m.guest=? AND m.status='accepted') AS mySeat
+      FROM ridez_trips t JOIN ridez_event_trips e ON e.trip=t.id LEFT JOIN ridez_departures d ON d.trip=t.id
+      WHERE t.kind='offer' AND t.closed=0 AND t.expires>? ORDER BY t.id`,viewer,time);
+    return offers.flatMap(t=>{
+      if(membersBlocked(db,t.owner,viewer)) return [];
+      const seats=available(t),mine=t.owner===viewer;
+      if(!seats && !mine && !t.mySeat) return [];
+      const venue=rideEvents.venuePin(t,t.owner,viewer,t.direction==="departing",time);
+      if(!venue) return [];
+      return [{id:t.id,...venue,seatsLeft:seats,direction:t.direction,departsAt:t.departs_at,
+        mySeat:!!t.mySeat,acceptedCount:mine?t.seats-seats:null,expires:Math.min(venue.expires,t.expires)}];
+    });
+  });
   route("get","/ridez",(req,time)=>{
     const uid=req.account?.id;
     if (!uid) return {signedIn:false,trips:[],checks:[],contacts:[]};
@@ -231,11 +249,18 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
     const meeting=b.meeting?field(b.meeting,140,"the private meeting point"):null;
     if(meeting && !shareMeeting(uid)) fail(403,"Turn on Share my location in Settings to share a meeting point.");
     const seats=kind==="offer"?integer(b.seats,1,8,"available seats"):1;
+    const expires=event?rideEvents.expiresAt(event):time+PER_DAY;
+    let departsAt=null;
+    if(b.departsAt!=null) {
+      departsAt=integer(b.departsAt,time+1,expires,"a departure before the ride expires");
+      if(kind!=="offer" || !event) fail(400,"Choose an event carpool for this departure.");
+    }
     const old=one(`SELECT t.id FROM ridez_trips t LEFT JOIN ridez_event_trips e ON e.trip=t.id
       WHERE owner=? AND kind=? AND direction=? AND destination=? AND area=? AND closed=0 AND expires>?
       AND e.event_id IS ? AND e.occurrence IS ?`,uid,kind,direction,destination,area,time,event?.id??null,event?.date_start??null);
     if (old) fail(409,"This route is already posted.");
-    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,event?rideEvents.expiresAt(event):time+PER_DAY).lastInsertRowid);
+    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,expires).lastInsertRowid);
+    if(departsAt!==null)run("INSERT INTO ridez_departures VALUES(?,?)",id,departsAt);
     if(event)run("INSERT INTO ridez_event_trips VALUES(?,?,?)",id,event.id,event.date_start);
     if(meeting)run("INSERT INTO ridez_pickups VALUES(?,?)",id,meeting);
     return {id};

@@ -66,6 +66,13 @@ export function eventRides(db,snapshot) {
     return {expires};
   }
   const getPickup=id=>db.prepare("SELECT meeting FROM ridez_pickups WHERE trip=?").get(id)?.meeting;
+  function venuePin(scope,driver,viewer,departing,now) {
+    if(!scope || !canAccess(scope,driver,now,departing) || !canAccess(scope,viewer,now,departing)) return null;
+    const row=readEvent(scope.event_id);
+    if(!row.venue_name?.trim() || (row.lat===0 && row.lng===0) || Math.abs(row.lat)>85) return null;
+    const expires=departing?Math.min(status(row,driver,now).checkedUntil,status(row,viewer,now).checkedUntil):expiresAt(row);
+    return {venue:row.venue_name,lat:row.lat,lng:row.lng,expires};
+  }
   const expiresAt=row=>parsePacificDateTime(row.date_end)+HALF_HOUR;
-  return {scopeFor,validate,canAccess,mine,check,getPickup,expiresAt};
+  return {scopeFor,validate,canAccess,mine,check,getPickup,expiresAt,venuePin};
 }

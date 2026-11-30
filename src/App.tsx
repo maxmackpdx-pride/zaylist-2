@@ -390,6 +390,7 @@ export default function App() {
       {screen !== "home" && (
         <div className="map-wrap">
           <WorldMap key={screen === "zaydark" ? "private" : "public"} world={screen} nav={nav} onReady={setBgMap}
+            onRide={id=>{setPendingRideOfferId(String(id));nav.goWorld("ridez");}}
             onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
         </div>
       )}

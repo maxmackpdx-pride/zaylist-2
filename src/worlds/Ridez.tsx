@@ -1,10 +1,10 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import type {Nav} from "../store";
 import Demo from "./preview/Ridez";
 import {edge,preview,SignIn,useRevealRecord,useWorldData,WorldFeedback} from "./worldService";
 import {RideSafetyCheck,RideSafetyAlerts,type RideCheck,type SafetyAlert} from "./RideSafetyCheck";
 import "./worlds.css";
-import "./ride-hologram.css";
+import {RideHologram} from "./RideHologram";
 
 type Dir="going"|"departing";
 type Match={id:number;status:string;name?:string};
@@ -17,6 +17,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
   const [direction,setDirection]=useState<Dir>("going"),[kind,setKind]=useState<"offer"|"request">("request");
   const [dest,setDest]=useState(""),[area,setArea]=useState(""),[seats,setSeats]=useState("1"),[filter,setFilter]=useState(""),[atEvent,setAtEvent]=useState(false);
   const [checkDur,setCheckDur]=useState("30 MIN"),[handle,setHandle]=useState(""),[selected,setSelected]=useState<string[]>([]),[consent,setConsent]=useState(false);
+  const [departure,setDeparture]=useState(""),[pinnedRide,setPinnedRide]=useState<string|null>(null);
   const [eventId,setEventId]=useState(""),[meeting,setMeeting]=useState(""),[locating,setLocating]=useState(false);
   const selectedEvent=(data?.events||[]).find(event=>event.id===Number(eventId));
   const mustCheck=direction==="departing" && !!selectedEvent && !selectedEvent.checkedUntil;
@@ -33,6 +34,10 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
     finally {setLocating(false);}
   }
   const mutual=data?.contacts.filter(c=>c.following && c.follower)||[];
+  useEffect(()=>{
+    if(pendingOfferId && /^\d+$/.test(pendingOfferId))setPinnedRide(pendingOfferId);
+    if(!active)setPinnedRide(null);
+  },[pendingOfferId,active]);
   const missing=useRevealRecord("ride",pendingOfferId,!!data,clearPendingOffer);
   function decide(t:Trip,id:number,status:string) {
     if(status!=="accepted" && !confirm(status==="declined"?"Decline this ride response?":"Withdraw from this ride?")) return;
@@ -48,7 +53,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
     return <article className="rz-card glass" tabIndex={-1} key={t.id} id={"ride-"+t.id} data-offer-id={t.id}>
       <p className="eyebrow">{t.kind==="offer"?"Carpool offer":"Ride request"} · {t.mine?"You":t.ownerName}</p>
       <p className="rz-status">{t.destination}</p><p className="wz-row-sub">{t.direction==="going"?"Going":"Departing"} · {t.area}</p>
-      {t.kind==="offer" && <div className="ride-holo" aria-label={t.seatsLeft+" passenger seats available"}><span className="ride-seat">{t.seatsLeft || "FULL"}</span><div className="ride-car" aria-hidden="true"><i/><b/><em/><em/></div><small>{t.seatsLeft===1?"Seat open":t.seatsLeft>0?"Seats open":"Ride filled"}</small></div>}
+      {t.kind==="offer" && <RideHologram seats={t.seatsLeft}/>}
       {t.closed && <p className="wz-row-sub">Closed</p>}
       {!t.mine && !match && !t.closed && t.seatsLeft>0 && <button className="btn-word" disabled={busy} onClick={()=>change("/"+t.id+"/respond",{})}>{t.kind==="offer"?"Request seat":"Offer a ride"}</button>}
       {match && <div><p className="rz-status">{match.status==="pending"?"Waiting for a response":match.status==="accepted"?"Accepted":match.status==="declined"?"Declined. Other routes are available below.":"Withdrawn"}</p>
@@ -76,6 +81,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
   }
   const taken=(data?.trips||[]).filter(t=>t.mine||!!t.match);
   const available=(data?.trips||[]).filter(t=>!t.mine&&!t.match&&!t.closed&&t.seatsLeft>0 && t.direction===direction && (!selectedEvent || t.eventId===selectedEvent.id) && t.area.toLowerCase().includes(filter.toLowerCase().trim()));
+  const focusedRide=(data?.trips || []).find(t=>String(t.id)===(pendingOfferId || pinnedRide) && !taken.includes(t) && !available.includes(t));
   return <div className="wz rz" style={edge("var(--orange)")}>
     <div className="rz-mode" role="group" aria-label="Ride direction">{(["going","departing"] as Dir[]).map(d=><button aria-pressed={direction===d} className={"chip wz-cat-chip"+(d===direction?" is-on":"")} key={d} onClick={()=>setDirection(d)}>{d}</button>)}</div>
     <p className="stub-note"><b>Sandbox</b> Members match their own requests and offers here.</p>
@@ -97,13 +103,15 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
       </section>}
       {data.checks.filter(check=>!check.resolved && !data.trips.some(trip=>trip.id===check.target)).map(check=>
         <RideSafetyCheck key={check.target} check={check} busy={busy} change={change}/>)}
+      {focusedRide && <section aria-label="Selected ride">{card(focusedRide)}</section>}
       <section><p className="eyebrow">Incoming offers and requests</p>{taken.filter(t=>!t.closed).map(card)}
         {!taken.some(t=>!t.closed) && <p className="wz-empty">No active rides.</p>}</section>
-      <form className="rz-card glass" onSubmit={async e=>{e.preventDefault();if(await change("",{kind,direction,destination:dest,area,seats:Number(seats),eventId:selectedEvent?.id,occurrence:selectedEvent?.occurrence,meeting:data.shareMeeting?meeting:""})){setDest("");setArea("");setMeeting("");}}}>
+      <form className="rz-card glass" onSubmit={async e=>{e.preventDefault();if(await change("",{kind,direction,destination:dest,area,seats:Number(seats),eventId:selectedEvent?.id,occurrence:selectedEvent?.occurrence,meeting:data.shareMeeting?meeting:"",departsAt:kind==="offer" && selectedEvent && departure ? new Date(departure).getTime():null})){setDest("");setArea("");setMeeting("");setDeparture("");}}}>
         <div className="wz-btn-row" role="group" aria-label="Ride type">{(["request","offer"] as const).map(k=><button type="button" className={"chip wz-cat-chip"+(kind===k?" is-on":"")} aria-pressed={kind===k} key={k} onClick={()=>setKind(k)}>{k==="offer"?"Offering":"Needing"}</button>)}</div>
         {selectedEvent?<p className="wz-row-sub">Event venue · {selectedEvent.venue}</p>:<label className="mz-field-like">Destination or event<input className="wz-input" required maxLength={70} value={dest} onChange={e=>setDest(e.target.value)}/></label>}
         <label className="mz-field-like">{direction==="departing"?"Ride-home neighborhood":"Departure neighborhood"}<input className="wz-input" required maxLength={70} value={area} onChange={e=>setArea(e.target.value)}/></label>
         {data.shareMeeting && <label className="mz-field-like">Meeting point for accepted riders (optional)<input className="wz-input" maxLength={140} value={meeting} onChange={e=>setMeeting(e.target.value)}/></label>}
+        {kind==="offer" && selectedEvent && <label className="mz-field-like">Planned departure (optional)<input className="wz-input" type="datetime-local" value={departure} onChange={e=>setDeparture(e.target.value)}/></label>}
         {kind==="offer" && <label className="mz-field-like">Available seats<input type="number" required className="wz-input" min={1} max={8} value={seats} onChange={e=>setSeats(e.target.value)}/></label>}
         <button className="btn-word" disabled={busy||mustCheck||(atEvent && !selectedEvent)}>{kind==="offer"?"Offer ride":"Request ride"}</button>
       </form>

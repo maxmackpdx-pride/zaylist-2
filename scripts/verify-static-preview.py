@@ -18,7 +18,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "preview-dist"
-BASE = "/zaylist-2/"
+BASE = os.environ.get("PREVIEW_BASE", "/zaylist-2/")
 
 
 @contextmanager
@@ -28,7 +28,9 @@ def serve():
             pass
 
     with TemporaryDirectory() as directory:
-        (Path(directory) / BASE.strip("/")).symlink_to(ARTIFACT, target_is_directory=True)
+        project = Path(directory) / BASE.strip("/")
+        project.parent.mkdir(parents=True, exist_ok=True)
+        project.symlink_to(ARTIFACT, target_is_directory=True)
         handler = functools.partial(Pages, directory=directory)
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             thread = Thread(target=server.serve_forever, daemon=True)
