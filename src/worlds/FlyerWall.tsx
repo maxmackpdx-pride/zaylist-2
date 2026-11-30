@@ -89,6 +89,7 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
   return (
     <div className="fw fbx bulletin-board">
       <div className="bulletin-roof" aria-hidden="true"><i/></div>
+      <img className="bulletin-kit-mark" src={import.meta.env.BASE_URL+"brand/headliners/boardz.webp"} alt="Boardz"/>
       <details className="bulletin-filters">
         <summary>Filters{filter !== "ALL" ? " · " + filter : ""}{tag && " · " + tag}</summary>
       <div className="fw-filters" role="tablist" aria-label="Flyer filter">

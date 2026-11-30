@@ -70,6 +70,7 @@ function fmtTimeRange(e: EventRow): string {
 }
 
 const CATEGORIES = ["FAVORITES", "RIDEZ", "RESTAURANTS", "NEEDZ", "SERVICES AND SHOPS", "BOARD"] as const;
+const shortcutIcons: Record<string,string> = {FAVORITES:"heart", RIDEZ:"car", RESTAURANTS:"food", NEEDZ:"hand", "SERVICES AND SHOPS":"shop"};
 type Cat = (typeof CATEGORIES)[number];
 
 const NEED_ROWS: { label: string; action: "services" | "needz" }[] = [
@@ -643,6 +644,23 @@ export default function Placez({ nav, active, boardOnly = false, pendingEventId,
         </button>
       </nav>}
       {boardOnly || bulletin ? <FlyerWall nav={nav} onPoster={openEventCard} /> : <>
+      <p className="eyebrow">Placez + Events · Part of Zaylist</p>
+      <button className="kit-search" onClick={nav.openSearch}>Search places, events, resources</button>
+      <button className="kit-flyer-entry" onClick={()=>{setBulletin(true);sheetScroller()?.scrollTo({top:0});}}>
+        <img src={import.meta.env.BASE_URL+"brand/headliners/eventz.webp"} alt=""/><strong>Flyer Wall</strong><span aria-hidden="true">›</span>
+      </button>
+      {/* Categories */}
+      <div className="wz-cats" role="tablist" aria-label="Placez categories">
+        {CATEGORIES.map((c) => (
+          <button key={c} role="tab" aria-selected={cat === c}
+            className={`chip wz-cat-chip${cat === c ? " is-on" : ""}`}
+            onClick={() => {setCat(c); requestAnimationFrame(()=>rootRef.current?.querySelector(".wz-cat-body")?.scrollIntoView({block:"start"}));}}>
+            {shortcutIcons[c] && <img alt="" src={import.meta.env.BASE_URL+"brand/drawer-shortcuts/"+shortcutIcons[c]+".svg"}/>}
+            {c}
+          </button>
+        ))}
+      </div>
+
       <section aria-label="Upcoming event flyers">
         <p className="eyebrow">{nearTerm.length ? "Next 3 days" : "Coming up"}</p>
         <div className="board-rail discovery-rail">
@@ -666,17 +684,6 @@ export default function Placez({ nav, active, boardOnly = false, pendingEventId,
           </div>
         )}
       </section>
-
-      {/* Categories */}
-      <div className="wz-cats" role="tablist" aria-label="Placez categories">
-        {CATEGORIES.map((c) => (
-          <button key={c} role="tab" aria-selected={cat === c}
-            className={`chip wz-cat-chip${cat === c ? " is-on" : ""}`}
-            onClick={() => setCat(c)}>
-            {c}
-          </button>
-        ))}
-      </div>
 
       <section className="wz-cat-body">
         {cat === "FAVORITES" && (
@@ -791,12 +798,6 @@ export default function Placez({ nav, active, boardOnly = false, pendingEventId,
 
       {/* Events */}
       <section className="wz-events">
-        <button className="wz-events-entry" onClick={() => {setBulletin(true); sheetScroller()?.scrollTo({top:0});}}>
-          <span className="display">Flyer Wall</span>
-          <span className="wz-events-entry-sub">Every flyer, pinned up →</span>
-          <span className="seam wz-events-seam" aria-hidden="true" />
-        </button>
-
         {upcoming.length === 0 && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
         {upcoming.map((e) => eventCard(e))}
       </section>

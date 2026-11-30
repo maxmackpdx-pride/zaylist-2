@@ -1,3 +1,4 @@
+import {DrawerHero} from "./DrawerHero";
 import GlitzMarket from "../market/GlitzMarket";
 import type { MarketTarget } from "../market/data";
 import NeedzHub from "../needz/Directory";
@@ -78,7 +79,7 @@ export default function HubOverlay({
       >
         <div className="overlay-header-left">
           {withInbox && <InboxButton badge={badge} onClick={openNotifs} />}
-          <span className="overlay-title display"><SectionMark name={hub} label={TITLES[hub]} /></span>
+          <span className="overlay-title display">{hub==="needz" || withInbox ? TITLES[hub] : <SectionMark name={hub} label={TITLES[hub]} />}</span>
         </div>
         <div className="overlay-header-right">
           {withInbox && <YouButton onClick={() => setView("you")} />}
@@ -102,6 +103,7 @@ export default function HubOverlay({
           </div>
         ) : (
           <>
+            {(hub==="scenez" || hub==="glitz" || hub==="needz") && <DrawerHero view={hub} title={TITLES[hub]}/>}
             {hub === "scenez" && <ScenezHub pendingClubId={pendingClubId} clearPendingClub={clearPendingClub} />}
             {hub === "hub" && <PassWallet pendingPassId={pendingPassId} clearPendingPass={clearPendingPass} />}
             {hub === "needz" && <NeedzHub />}

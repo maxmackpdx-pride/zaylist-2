@@ -1,8 +1,9 @@
-import SectionMark from "../components/SectionMark";
+import {HeadlinerMotion} from "./HeadlinerMotion";
+import shaders from "./headlinerShaders.json";
 import { useEffect, useRef } from "react";
 import type { WorldKey } from "../store";
 
-type HeroKey = WorldKey | "home" | "notifications" | "you";
+type HeroKey = WorldKey | "home" | "notifications" | "you" | "scenez" | "needz" | "glitz";
 
 export function DrawerHero({ view, title, onBack }: {
   view: HeroKey;
@@ -26,10 +27,13 @@ export function DrawerHero({ view, title, onBack }: {
     scroller.addEventListener("scroll", update, {passive:true});
     return () => { observer.disconnect(); scroller.removeEventListener("scroll", update); };
   }, [view]);
-  const file = view === "outzide" ? "outzide-art/silver-falls-summer-day-640.webp" : "drawer-heroes/" + view + ".webp";
-  return <header ref={root} className="drawer-hero" data-view={view}>
-    <img src={import.meta.env.BASE_URL + file} alt="" className="drawer-hero-image"/>
+  const kit = view !== "notifications" && view !== "you";
+  const name = view === "home" ? "eventz" : view;
+  const src = import.meta.env.BASE_URL + (kit ? "brand/headliners/" + name : "drawer-heroes/" + view) + ".webp";
+  return <header ref={root} className={"drawer-hero" + (kit ? " kit-headliner" : "")} data-view={view}>
+    <img src={src} alt="" className="drawer-hero-image"/>
+    {name in shaders && <HeadlinerMotion name={name as keyof typeof shaders} src={src}/>}
     {onBack && <button className="drawer-hero-back" aria-label="Back to drawer" onClick={onBack}>‹</button>}
-    {view !== "home" && <h2 className="display"><SectionMark name={view} label={title}/></h2>}
+    <h2 className={kit ? "headliner-accessible" : "display"}>{view === "home" ? "Eventz" : title}</h2>
   </header>;
 }
