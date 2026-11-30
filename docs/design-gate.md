@@ -20,6 +20,12 @@ Before designing anything, state and run these, in this order:
 
 Design values come from the token system. New CSS uses var(--*) tokens only, and the build's token guard fails deploys on raw hex. If a value is not in the tokens, that is a guide question, not a license to hardcode one.
 
+## The current phase
+
+Tucker's words: "Things are a little loose right now as far as the design guide goes — but our buttons, our glass, our token colors, and our fonts stay correct. Everything else can be a little loose until the new guide lands."
+
+So the filter still runs first, same as always. Inside it, four things are strict right now: our buttons, our glass, our token colors, and our fonts. Those stay correct, no looseness. Everything else can be a little loose until the new guide lands. Loose is a phase, not a repeal.
+
 ## The gate survives the new guide
 
 A new design guide is coming. When it lands, it becomes the filter: its principles are what everything runs through. The gate itself does not change. The principles can be replaced. The rule that everything passes through them cannot.
