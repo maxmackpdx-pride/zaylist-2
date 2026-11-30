@@ -66,5 +66,6 @@ export function eventRides(db,snapshot) {
     return {expires};
   }
   const getPickup=id=>db.prepare("SELECT meeting FROM ridez_pickups WHERE trip=?").get(id)?.meeting;
-  return {scopeFor,validate,canAccess,mine,check,getPickup};
+  const expiresAt=row=>parsePacificDateTime(row.date_end)+HALF_HOUR;
+  return {scopeFor,validate,canAccess,mine,check,getPickup,expiresAt};
 }

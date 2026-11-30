@@ -1111,6 +1111,8 @@
 .needz-row-caret { flex: none; font-size: 20px; color: var(--acid-green); width: 24px; text-align: center; }
 .needz-detail { padding: 2px 4px 14px; font-size: 14px; line-height: 1.5; color: var(--ink-dim); }
 .needz-detail p { margin: 0 0 6px; }
+.needz-entry {padding: 10px 0;border-top: 1px solid var(--line);}
+.needz-entry strong {display:block;margin-bottom: 3px;color:var(--ink);}
 .needz-detail-addr { color: var(--ink); }
 
 .glitz-tabs { display: flex; gap: 8px; margin-bottom: 16px; }

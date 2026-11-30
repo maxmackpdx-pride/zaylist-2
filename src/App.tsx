@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import WorldMap from "./components/WorldMap";
+import MemberProfileOverlay from "./you/MemberProfileOverlay";
 import AccountDialog from "./you/AccountDialog";
 import { useInbox } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
@@ -203,6 +204,12 @@ export default function App() {
         setHub(null);
         setYouPage(null);
         setOverlay(null);
+      },
+      openPass(id: number) {
+        setPendingPassId(String(id));
+        setOverlay(null);
+        setYouPage(null);
+        setHub("hub");
       },
       openEvent(id: number) {
         setPendingEventId(id);
@@ -528,6 +535,7 @@ export default function App() {
         <YouOverlay page={youPage} onClose={nav.closeYou} onNavigate={nav.openYou} nav={nav} />
       )}
 
+      <MemberProfileOverlay />
       <AccountDialog />
       {toastMsg && (
         <div className="shell-toast" role="status">

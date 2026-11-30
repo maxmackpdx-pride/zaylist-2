@@ -27,7 +27,7 @@ const snapshotRows = async (url) => (await get(url)).filter(row => Number.isSafe
 // The sandbox endpoints select published catalogue records. Carry their visibility
 // fields into the seed so a fresh read-only database can apply the same filters.
 const [events, businesses, gigs, housing, sellz] = await Promise.all([
-  snapshotRows("/api/events?limit=200"), snapshotRows("/api/businesses"),
+  snapshotRows("/api/events?limit=200"), snapshotRows("/api/businesses?source=snapshot"),
   snapshotRows("/api/gigs"), snapshotRows("/api/housing"), snapshotRows("/api/sellz"),
 ]);
 write("events.json", events.map(row => ({...row, status:"LIVE", is_private:0})));

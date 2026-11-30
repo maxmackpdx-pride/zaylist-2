@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from "react";
-import maplibregl, {type StyleSpecification} from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import type {Map as LibreMap, StyleSpecification} from "maplibre-gl";
+import type maplibregl from "maplibre-gl";
+export type MapRenderer = typeof maplibregl;
 import "../mapz/map.css";
 
 // Providers and fallback order from zaylist-maps/src/data/providers.ts (80a3886).
@@ -13,7 +14,7 @@ export default function MapView({
   className, onReady, onDispose, attribution = "bottom-right",
 }: {
   center?: [number,number]; zoom?:number; labels?:boolean; interactive?:boolean;
-  className?:string; onReady?:(map:maplibregl.Map)=>void; onDispose?:()=>void;
+  className?:string; onReady?:(map:LibreMap, renderer:MapRenderer)=>void; onDispose?:()=>void;
   attribution?:"top-left"|"bottom-right";
 }) {
   const ref=useRef<HTMLDivElement>(null);
@@ -26,7 +27,7 @@ export default function MapView({
     const container=ref.current;
     if(!container) return;
     const abort=new AbortController();
-    let map:maplibregl.Map;
+    let map:LibreMap;
     let styleIndex=0;
     let styleGeneration=0;
     let observer:ResizeObserver;
@@ -63,30 +64,46 @@ export default function MapView({
         } catch { if(!styleStarted && !abort.signal.aborted && revision===styleGeneration) nextStyle(); }
       })();
     };
-    try {
-      map=new maplibregl.Map({container,style:null,center:initial.current.center,zoom:initial.current.zoom,interactive:initial.current.interactive,attributionControl:false,fadeDuration:0});
-      map.addControl(new maplibregl.AttributionControl({compact:true}),initial.current.attribution);
-      map.on("style.load",()=>{
-        if(!announced){announced=true;ready.current?.(map);}
-        // Ported markers and the camera can be operated as soon as the style
-        // exists. Slow glyphs or imagery must never hold a drawer destination.
-      });
-      map.once("load",()=>{
-        loaded=true;
-        clearTimeout(stallTimer);
-        setFailure("");
-        if(!announced){announced=true;ready.current?.(map);}
-      });
-      map.on("error",()=>{
-        // A failed optional glyph or individual tile can coexist with a usable
-        // map. Provider recovery is driven by a bounded initial-load deadline.
-      });
-      map.on("webglcontextlost",()=>setFailure("Map graphics paused. You can still use the drawer."));
-      map.on("webglcontextrestored",()=>setFailure(""));
-      observer=new ResizeObserver(()=>map.resize());
-      observer.observe(container);
-      nextStyle();
-    } catch { setFailure("Map graphics unavailable. You can still use the drawer."); }
+    async function start() {
+      let renderer:MapRenderer;
+      try {
+        const [module] = await Promise.all([
+          import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css"),
+        ]);
+        renderer = module.default;
+      } catch {
+        if (!abort.signal.aborted) setFailure("Map download unavailable. You can still use the drawer.");
+        return;
+      }
+      if (abort.signal.aborted) return;
+      try {
+        map=new renderer.Map({container,style:null,center:initial.current.center,zoom:initial.current.zoom,interactive:initial.current.interactive,attributionControl:false,fadeDuration:0});
+        map.addControl(new renderer.AttributionControl({compact:true}),initial.current.attribution);
+        map.on("style.load",()=>{
+          if(!announced){announced=true;ready.current?.(map, renderer);}
+          // Ported markers and the camera can be operated as soon as the style
+          // exists. Slow glyphs or imagery must never hold a drawer destination.
+        });
+        map.once("load",()=>{
+          loaded=true;
+          clearTimeout(stallTimer);
+          setFailure("");
+          if(!announced){announced=true;ready.current?.(map, renderer);}
+        });
+        map.on("error",()=>{
+          // A failed optional glyph or individual tile can coexist with a usable
+          // map. Provider recovery is driven by a bounded initial-load deadline.
+        });
+        map.on("webglcontextlost",()=>setFailure("Map graphics paused. You can still use the drawer."));
+        map.on("webglcontextrestored",()=>setFailure(""));
+        observer=new ResizeObserver(()=>map.resize());
+        observer.observe(container);
+        nextStyle();
+      } catch {
+        setFailure("Map graphics unavailable. You can still use the drawer.");
+      }
+    }
+    void start();
     return ()=>{
       abort.abort(); clearTimeout(stallTimer); observer?.disconnect();
       disposed.current?.(); map?.remove();

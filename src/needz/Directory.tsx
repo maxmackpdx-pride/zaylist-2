@@ -3,7 +3,7 @@ import { CRISIS_LINES, isCrisisQuery, rankForCrisis } from "./crisisSearch";
 
 type Resource = {id:string;name:string;desc:string;scope:string;categories:string[];serviceTags?:string[];aliases?:string[];
   addr?:string;phone?:string;phoneLabel?:string;logo?:string;hours?:string;url?:string;howToStart?:string;
-  locations?:{name:string;address:string;hours?:string}[];programs?:{name:string;desc?:string;url?:string}[];sourceChecked?:string;sourceUrl?:string};
+  locations?:{name:string;address:string;hours?:string;phone?:string}[];programs?:{name:string;desc?:string;scope?:string;addr?:string;phone?:string;phoneLabel?:string;url?:string}[];sourceChecked?:string;sourceUrl?:string};
 type Directory = {categories:{id:string;name:string}[];resources:Resource[]};
 let loading:Promise<Directory>|undefined;
 export function loadResources() {
@@ -12,10 +12,19 @@ export function loadResources() {
     return r.json() as Promise<Directory>;
   }).catch(e=>{loading=undefined;throw e;});
 }
-export function matchResources(resources:Resource[], query:string){
-  const text=(r:Resource)=>[r.name,r.scope,r.desc,r.phone,r.addr,...(r.aliases||[]),...(r.serviceTags||[])].filter(Boolean).join(" ").toLowerCase();
-  const match=(r:Resource)=>text(r).includes(query.trim().toLowerCase()) || (/^[\d()+ .-]+$/.test(query) && query.replace(/\D/g,"").length>=3 && r.phone?.replace(/\D/g,"").includes(query.replace(/\D/g,"")));
-  return isCrisisQuery(query)?rankForCrisis(resources,query,text,r=>!!match(r)):resources.filter(match);
+const digits = (value:string) => value.replace(/\D/g,"");
+const callLink = (value:string) => value.startsWith("tel:") ? value : "tel:"+value;
+export function matchResources(resources:Resource[],query:string) {
+  const term = query.trim().toLowerCase();
+  const phone = /^[\d()+ .-]+$/.test(term) ? digits(term) : "";
+  const text = (r:Resource) => [
+    r.name, r.scope, r.desc, r.addr, r.phone, ...(r.aliases||[]), ...(r.serviceTags||[]),
+    ...(r.programs||[]).flatMap(p=>[p.name,p.desc,p.scope,p.addr]),
+    ...(r.locations||[]).flatMap(l=>[l.name,l.address]),
+  ].filter(Boolean).join(" ").toLowerCase();
+  const matches = (r:Resource) => text(r).includes(term) || (phone.length >= 3 &&
+    [r.phone,...(r.programs||[]).map(p=>p.phone),...(r.locations||[]).map(l=>l.phone)].some(value=>value && digits(value).includes(phone)));
+  return isCrisisQuery(term) ? rankForCrisis(resources,term,text,matches) : resources.filter(matches);
 }
 let landing={query:"",id:""};
 export function focusResource(query="",id=""){landing={query,id};}
@@ -46,10 +55,17 @@ export default function NeedzDirectory(){
       </button>
       {id===r.id&&<div className="needz-detail"><p>{r.desc}</p>
         {r.howToStart&&<p>{r.howToStart}</p>}{r.addr&&<p>{r.addr}</p>}{r.hours&&<p>{r.hours}</p>}
-        {r.phone&&<p><a href={r.phone}>{r.phoneLabel||"Call"} · {r.phone.replace(/^tel:/,"")}</a></p>}
+        {r.phone&&<p><a href={callLink(r.phone)}>{r.phoneLabel||"Call"} · {r.phone.replace(/^tel:/,"")}</a></p>}
         {r.url&&<p><a href={r.url} target="_blank" rel="noreferrer">Visit website</a></p>}
-        {r.locations?.map((p,i)=><p key={i}>{p.name} · {p.address} {p.hours}</p>)}
-        {r.programs?.map((p,i)=><p key={i}>{p.url?<a href={p.url} target="_blank" rel="noreferrer">{p.name}</a>:p.name} {p.desc}</p>)}
+        {r.locations?.map((loc,i)=><div className="needz-entry" key={loc.name+i}>
+          <strong>{loc.name}</strong><p>{loc.address}</p>{loc.hours&&<p>{loc.hours}</p>}
+          {loc.phone&&<a href={callLink(loc.phone)}>{loc.phone.replace(/^tel:/,"")}</a>}
+        </div>)}
+        {r.programs?.map((program,i)=><div className="needz-entry" key={program.name+i}>
+          <strong>{program.url?<a href={program.url} target="_blank" rel="noreferrer">{program.name}</a>:program.name}</strong>
+          {program.desc&&<p>{program.desc}</p>}{program.addr&&<p>{program.addr}</p>}
+          {program.phone&&<a href={callLink(program.phone)}>{program.phoneLabel||program.phone.replace(/^tel:/,"")}</a>}
+        </div>)}
         {r.sourceChecked&&<small>Source checked {r.sourceChecked}</small>}
       </div>}</div>)}
   </section>;

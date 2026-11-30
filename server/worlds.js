@@ -228,7 +228,7 @@ export function mountWorlds(app, db, clock = Date.now, snapshot = null) {
       WHERE owner=? AND kind=? AND direction=? AND destination=? AND area=? AND closed=0 AND expires>?
       AND e.event_id IS ? AND e.occurrence IS ?`,uid,kind,direction,destination,area,time,event?.id??null,event?.date_start??null);
     if (old) fail(409,"This route is already posted.");
-    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,time+PER_DAY).lastInsertRowid);
+    const id=Number(run("INSERT INTO ridez_trips(owner,kind,direction,destination,area,seats,expires) VALUES(?,?,?,?,?,?,?)",uid,kind,direction,destination,area,seats,event?rideEvents.expiresAt(event):time+PER_DAY).lastInsertRowid);
     if(event)run("INSERT INTO ridez_event_trips VALUES(?,?,?)",id,event.id,event.date_start);
     if(meeting)run("INSERT INTO ridez_pickups VALUES(?,?)",id,meeting);
     return {id};

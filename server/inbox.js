@@ -1,3 +1,4 @@
+import { installMemberRelations, membersBlocked } from "./members.js";
 import { publicEvent } from "./snapshot.js";
 
 // Only the receiving account can read a notice. Object routes recheck access.
@@ -7,6 +8,7 @@ export function addNotice(db, accountId, kind, refId, title, sub = "") {
 }
 
 export function mountInbox(app, db, snapshot) {
+  installMemberRelations(db);
   db.exec(`
     CREATE TABLE IF NOT EXISTS inbox_notices (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL,
       kind TEXT NOT NULL, ref_id TEXT NOT NULL, title TEXT NOT NULL, sub TEXT NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
@@ -16,6 +18,12 @@ export function mountInbox(app, db, snapshot) {
     CREATE TABLE IF NOT EXISTS direct_messages (id INTEGER PRIMARY KEY, thread_id INTEGER NOT NULL,
       sender INTEGER NOT NULL, body TEXT NOT NULL, sent_at TEXT NOT NULL, request_id TEXT NOT NULL, UNIQUE(sender,request_id));
     CREATE INDEX IF NOT EXISTS direct_thread_messages ON direct_messages(thread_id,id DESC);
+    CREATE TRIGGER IF NOT EXISTS direct_messages_respect_blocks BEFORE INSERT ON direct_messages
+      WHEN EXISTS(SELECT 1 FROM direct_threads t JOIN member_blocks b
+        ON (b.blocker=t.first_member AND b.blocked=t.second_member) OR (b.blocker=t.second_member AND b.blocked=t.first_member)
+        WHERE t.id=NEW.thread_id)
+      BEGIN SELECT RAISE(ABORT,'Conversation unavailable'); END;
+
   `);
   app.use("/api/inbox", (req,res,next) => {
     res.set("Cache-Control","no-store");
@@ -42,9 +50,13 @@ export function mountInbox(app, db, snapshot) {
     res.json({ok:true});
   });
   function threadFor(id, user) {
-    return db.prepare(`SELECT t.id, p.display_name AS name, p.handle FROM direct_threads t
+    return db.prepare(`SELECT t.id, p.display_name AS name, p.handle,
+      EXISTS(SELECT 1 FROM member_publications m WHERE m.member=p.id AND m.published=1) AND
+        NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.blocker=t.first_member AND b.blocked=t.second_member) OR (b.blocker=t.second_member AND b.blocked=t.first_member)) AND
+        NOT EXISTS(SELECT 1 FROM account_restrictions r WHERE r.account_id=p.id AND (r.until_at IS NULL OR r.until_at>?)) AS profileAvailable
+      FROM direct_threads t
       JOIN account_profiles p ON p.id=CASE WHEN t.first_member=? THEN t.second_member ELSE t.first_member END
-      WHERE t.id=? AND (t.first_member=? OR t.second_member=?)`).get(user,id,user,user);
+      WHERE t.id=? AND (t.first_member=? OR t.second_member=?)`).get(Date.now(),user,id,user,user);
   }
   app.get("/api/inbox/threads", (req,res) => {
     const user=req.account.id;
@@ -80,6 +92,7 @@ export function mountInbox(app, db, snapshot) {
         members=[Math.min(user,recipient),Math.max(user,recipient)];
         thread=db.prepare("SELECT id FROM direct_threads WHERE first_member=? AND second_member=?").get(...members);
       }
+      if(membersBlocked(db,user,recipient))return null;
       const before=db.prepare("SELECT thread_id,body FROM direct_messages WHERE sender=? AND request_id=?").get(user,key);
       if (before) return before.thread_id===thread?.id && before.body===body?{threadId:before.thread_id}:{conflict:true};
       if (!thread) {

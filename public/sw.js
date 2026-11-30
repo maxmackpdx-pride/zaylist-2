@@ -9,3 +9,26 @@ self.addEventListener("fetch", event => {
     {status:503, headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}}
   )));
 });
+
+self.addEventListener("push", event => {
+  let alert;
+  try {alert=event.data?.json();} catch {return;}
+  if(alert?.kind!=="inbox") return;
+  const scope=self.registration.scope;
+  const thread=Number.isSafeInteger(alert.thread) && alert.thread>0 ? alert.thread : null;
+  event.waitUntil(self.registration.showNotification("Zaylist",{
+    body:"Open your inbox for an update.",
+    icon:new URL("icons/icon-192.png",scope).href,
+    badge:new URL("icons/icon-mono-512.png",scope).href,
+    tag:thread ? "zaylist-thread-"+thread : "zaylist-inbox",
+    data:{thread}
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const landing=new URL("./",self.registration.scope);
+  landing.searchParams.set("open","inbox");
+  const thread=event.notification.data?.thread;
+  if(Number.isSafeInteger(thread) && thread>0) landing.searchParams.set("thread",String(thread));
+  event.waitUntil(self.clients.openWindow(landing.href));
+});

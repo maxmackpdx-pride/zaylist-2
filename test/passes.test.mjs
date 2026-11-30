@@ -65,6 +65,8 @@ test("a private invitation reserves one spot and a redeemed pass admits once", a
   const { spot } = await api(2, "/claim", { claim: rotated.claim });
   assert.equal((await api(2, "/claim", { claim: rotated.claim })).spot, spot);
   await api(2, "/spot/" + spot, { action: "accept" });
+  assert.deepEqual(await api(2,"/events/1/mine"), {spot:{id:spot,state:"accepted"}});
+  assert.deepEqual(await api(1,"/events/1/mine"), {spot:null});
   const pass = (await api(2, "")).spots[0];
   assert.ok(pass.token);
   assert.equal(countPasses(db, 2, snapshot), 1);

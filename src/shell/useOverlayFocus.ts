@@ -55,19 +55,21 @@ export function useOverlayFocus(rootRef: RefObject<HTMLDivElement | null>) {
       if (returning && returning.isConnected && usable(returning)) {
         returning.focus({ preventScroll: true });
       } else if (active && !active.contains(document.activeElement)) {
-        const first = active.querySelector<HTMLElement>('.overlay-close, .mz-flip-close') ?? tabStops(active)[0];
+        const first = active.querySelector<HTMLElement>('.overlay-close, [data-modal-close]') ?? tabStops(active)[0];
         first?.focus({ preventScroll: true });
       } else if (!active && previous && document.activeElement === document.body) {
         root!.querySelector<HTMLElement>('.wz-ev-close, .mdock-handle')?.focus({ preventScroll: true });
       }
     }
     const cycle = (e: KeyboardEvent) => {
-      if (!active || e.key !== "Tab" || e.defaultPrevented || document.querySelector("dialog:modal")) return;
-      const stops = tabStops(active);
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const scope = root.querySelector<HTMLElement>("dialog:modal") ?? active;
+      if (!scope) return;
+      const stops = tabStops(scope);
       if (!stops.length) return;
       const current = e.composedPath()[0];
       const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
-      if (current === edge || !active.contains(document.activeElement)) {
+      if (current === edge || !scope.contains(document.activeElement)) {
         e.preventDefault();
         (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
       }

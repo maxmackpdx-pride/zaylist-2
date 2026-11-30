@@ -1,0 +1,37 @@
+.place-actions {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.place-actions .btn-word {
+  min-height: 44px;
+  white-space: normal;
+  text-align: start;
+  justify-self: start;
+}
+.place-actions form,
+.place-actions label {
+  display: grid;
+  gap: 8px;
+}
+.place-actions input,
+.place-actions select,
+.place-actions textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--z-black);
+  font: inherit;
+}
+.place-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

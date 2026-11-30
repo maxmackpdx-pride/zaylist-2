@@ -2,6 +2,7 @@
 // Only public event metadata crosses from the snapshot. Identity, authority, spots,
 // tokens, drinks and scan receipts are created in this database.
 import { randomBytes } from "node:crypto";
+import { mountPartyOperations } from "./partyOperations.js";
 import { contactInviteStore } from "./passInvites.js";
 import { addNotice } from "./inbox.js";
 import { appleGuestPass, googleGuestPass, guestPassPdf, walletAvailability } from "./guestPass.js";
@@ -129,6 +130,7 @@ export function mountPasses(app, db, snap) {
         `SELECT capacity-(SELECT count(*) FROM pass_spots WHERE event=? AND state IN ${live}) n FROM pass_lists WHERE event=?`,
       )
       .get(id, id).n - contactInvites.pending(id);
+  mountPartyOperations(app, db, {team, mutation, active, ended, roomLeft, fail, key});
   function drawSpots(id, actor, count, requestId, skipEmpty = false) {
     const past = db
       .prepare("SELECT event,eligible,awarded FROM pass_draws WHERE actor=? AND request_id=?")
@@ -272,6 +274,13 @@ export function mountPasses(app, db, snap) {
       canAdmin: user.role === "owner",
       wallet: walletAvailability(),
     });
+  });
+  app.get("/api/passes/events/:id/mine", (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || !event(id)) return res.json({spot:null});
+    const spot = db.prepare(`SELECT id, state FROM pass_spots WHERE member=? AND event=?
+      AND state IN ('pending','accepted','redeemed') ORDER BY id DESC LIMIT 1`).get(req.account.id,id);
+    res.json({spot:spot ?? null});
   });
   app.get("/api/passes/events", (req, res) => {
     if (req.account.role !== "owner") return unavailable(res);

@@ -13,8 +13,10 @@ The source tree describes the prototype at the time Muse published it. For curre
 - At 402 × 874 the apps-visible start measured 142 px. The tucked dock measured 90 px, open measured 460 px and full measured 772 px. Tucking removed the app buttons from keyboard navigation while keeping the slider operable. A handle tap restored the app shelf. A long pointer drag moved exactly one rung up, and a long downward drag moved one rung back. Dragging across the rail selected Hoüz at its actual stop.
 - The keyboard selected Placez, Afterz, Outzide, Ridez, Hoüz and ZayDark. Home/End selected the first/last stop. Each dock app opened and returned through its own close control. Search opened its focused field, Inbox selected Notifications, the avatar selected You and Home restored the start state.
 - Each lip control measured 44 × 44 px. App buttons measured approximately 65.6 × 44 px. The phone document had no horizontal overflow at this size. Tests used the baked preview catalogue and its sandbox identity.
-- At 402 × 390, open measured 205.25 px and full measured 288 px. A CSS glass fallback covered the Home logo and kept controls legible when the renderer had no map texture. On a GPU-disabled browser, entering a world retained the working drawer and the map retry control. The hardware WebGL map and lens require a graphics-capable run to verify rendering.
+- At 402 × 390, open measured 205.25 px and full measured 288 px. A CSS glass fallback covered the Home logo and kept controls legible when the renderer had no map texture. On a GPU-disabled browser, entering a world retained the working drawer and the map retry control. The separate GPU run rendered public map records with relayed basemap assets. Direct, unrelayed basemap delivery and lens refraction on physical phone hardware remain distinct checks.
 - Under the static `/zaylist-2/` base path, the Flyer Wall opened the selected occurrence in the full drawer. A controlled failure of both the remote poster and its CDN motif loaded the correct 480 px local Monday cover. A real-time transition test advanced a Pacific event from “Starts in 3m” through “On now” to expiry; a later weekend stayed outside the current-weekend band. No page exceptions occurred.
+- The mobile keyboard regression follows the actual openers through Search, Mizzed, a nested post, Scenez and Settings. Tab and Shift+Tab stay inside the foremost dialog. Escape closes one layer and restores its opener. A separate server-backed test exercised the native Sign in dialog and restored focus through all three levels. [scripts/verify-static-preview.py](../scripts/verify-static-preview.py)
+- About resolves all 42 source-relative image paths inside the Pages project. Thirty-six newly bundled public-facing assets match the production source revision. The missing Leaflet mark uses the Simple Icons 14.0.0 vector in white. Opening About lazy-loads its roadmap and artwork.
 - For server-side account, permission, messaging and redemption claims, use the dated checks in [the design record](design-record.md). A tap in the static preview cannot verify a server mutation.
 
 ## Tree inventory
@@ -41,7 +43,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 2.6 | Placez + Events / Services and Shops | In sandbox | Business and gig records share this entry. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx) |
 | 2.7 | Placez + Events / Board | In sandbox | People and rides belong here. Event flyers have their own door. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx) |
 | 2.8 | Placez + Events / Place cards — storefront artwork | In sandbox | Check artwork availability against individual directory records. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx) |
-| 2.9 | Placez + Events / Business SVG logos | Port from live | Use real directory artwork where supplied. Full production coverage requires the directory refresh. [public/directory-logos](../public/directory-logos), [docs/port-list.md](../docs/port-list.md) |
+| 2.9 | Placez + Events / Business SVG logos | Port from live | The public directory refresh found sourced marks for 153 of 161 active entries, including all 22 social groups. The other eight retain their names as text. [public/directory-logos](../public/directory-logos), [docs/port-list.md](../docs/port-list.md) |
 | 2.10 | Placez + Events / Place detail pages | Port from live | The full-drawer detail and matching venue events are implemented. Rendering depends on the fields that the snapshot actually supplies. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx), [docs/port-list.md](../docs/port-list.md) |
 | 2.11 | Placez + Events / Hero ground — downtown Portland skyline | Design ready | Historical pager reference. The current contract governs this drawer; new hero artwork requires Muse direction. [CONTRACT.md](../CONTRACT.md), [docs/design-record.md](../docs/design-record.md) |
 | 2.12 | Afterz | In sandbox | Check the reminder, request, waitlist, host response, and admitted-only meeting point. [server/worlds.js](../server/worlds.js) |
@@ -53,12 +55,12 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 2.18 | Outzide / Opened card — full-bleed artwork | Design ready | Inspect the hero, full-drawer expansion, and return to the originating slot. [src/worlds/Outzide.tsx](../src/worlds/Outzide.tsx) |
 | 2.19 | Outzide / Card-open law — fill the drawer | In sandbox | Full detent belongs to the opened card. Close restores its original position. [src/worlds/Outzide.tsx](../src/worlds/Outzide.tsx), [src/shell/Dock.tsx](../src/shell/Dock.tsx) |
 | 2.20 | Outzide / Trail tips on waypoints | Design ready | Check the tip on its waypoint and distinguish sandbox samples. [src/worlds/Outzide.tsx](../src/worlds/Outzide.tsx) |
-| 2.21 | Outzide / Full artwork for all 385 places | Port from live | A3 requires the actual destination artwork. A placeholder does not satisfy this leaf. [docs/port-list.md](../docs/port-list.md) |
+| 2.21 | Outzide / Full artwork for all 385 places | Port from live | All 385 source records have a motif destination. The source publishes 143 photos and overlays, 20 ranked glows, 379 individual motif references and six shared route motifs. The separately commissioned screenprint batch awaits approval. [server/destinationArt.js](../server/destinationArt.js), [preview-data/destination-details.json](../preview-data/destination-details.json) |
 | 2.22 | Outzide / Four card directions — pick pending | Open question | Poster First, Field Plate, Trail Pass and Data Card await a ruling. Preserve current art and screenprint batch boundaries. [docs/design-record.md](../docs/design-record.md) |
-| 2.23 | Ridez / Request a ride | Astra build | The server-backed request, offer, acceptance and decline paths share stored ride state; preview keeps its demo. [server/worlds.js](../server/worlds.js) |
-| 2.24 | Ridez / Ridez map | Design ready | Requires a ride-specific route and matching endpoints, in addition to the background map. [src/components/MapView.tsx](../src/components/MapView.tsx), [src/worlds/Ridez.tsx](../src/worlds/Ridez.tsx) |
+| 2.23 | Ridez / Request a ride | Astra build | Two RSVP accounts checked in, requested a seat, accepted a match and exercised participant-only pickup and revocation. [server/rideEvents.js](../server/rideEvents.js), [tests/ride-events.test.js](../tests/ride-events.test.js) |
+| 2.24 | Ridez / Ridez map | Design ready | A matched pair saw the permitted endpoints and direction-aware Maps link. Road navigation opens in the external Maps app. The server discards one-shot GPS coordinates after verifying eligibility. [src/worlds/Ridez.tsx](../src/worlds/Ridez.tsx), [server/rideEvents.js](../server/rideEvents.js) |
 | 2.25 | Hoüz / Hoüz map | Design ready | Check a permitted listing's map and its matching detail. [src/components/MapView.tsx](../src/components/MapView.tsx), [src/worlds/Houz.tsx](../src/worlds/Houz.tsx) |
-| 2.26 | ZayDark / Anonymous presence map | Design ready | Service records and anonymous-map client are present. Graphics, expiry and field suppression require different verification. [src/components/WorldMap.tsx](../src/components/WorldMap.tsx), [server/worlds.js](../server/worlds.js) |
+| 2.26 | ZayDark / Anonymous presence map | Design ready | The GPU run had no seeded presence dots. Tests cover opt-in publication, anonymous payloads and expiry. [src/components/WorldMap.tsx](../src/components/WorldMap.tsx), [tests/worlds.test.js](../tests/worlds.test.js) |
 | 2.27 | ZayDark / Chat rooms | Astra build | The city stream and anonymized membership are implemented in the sandbox backend; static preview is a demo. [server/worlds.js](../server/worlds.js) |
 | 2.28 | ZayDark / Scenez goes last in ZayDark ordering | In sandbox | Preserve the ruled internal ordering. [src/worlds/ZayDark.tsx](../src/worlds/ZayDark.tsx), [docs/design-record.md](../docs/design-record.md) |
 
@@ -90,12 +92,12 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 5.1 | Three sheet views: WORLD \| NOTIFICATIONS \| YOU | In sandbox | Operated: the slider selected the world, the tray selected Notifications and the avatar selected You. [src/shell/Dock.tsx](../src/shell/Dock.tsx) |
 | 5.2 | Inbox disc — top-left, inside the sheet | In sandbox | Superseded by the unified lip. Bell and tray are on the right. The tray selected Notifications in the phone test. [CONTRACT.md](../CONTRACT.md), [src/shell/Dock.tsx](../src/shell/Dock.tsx) |
 | 5.3 | You — the avatar on the drawer / Profile header | In sandbox | Read the profile associated with the active viewer. [src/shell/Drawer.tsx](../src/shell/Drawer.tsx) |
-| 5.4 | You — the avatar on the drawer / Edit Profile — full screen | In sandbox | Open, edit, save, reload, and close. [src/you/YouOverlay.tsx](../src/you/YouOverlay.tsx) |
+| 5.4 | You — the avatar on the drawer / Edit Profile — full screen | In sandbox | Account-scoped editing, upload, recrop, reset, cancel and restore of saved originals were exercised at phone size. [src/you/PhotoCrop.tsx](../src/you/PhotoCrop.tsx), [src/you/EditProfile.tsx](../src/you/EditProfile.tsx) |
 | 5.5 | You — the avatar on the drawer / My Schedule | In sandbox | Open a saved record and check personal ownership. [src/you/SchedulePage.tsx](../src/you/SchedulePage.tsx) |
 | 5.6 | You — the avatar on the drawer / My Hearts | In sandbox | Open a saved record and confirm removal. [src/you/HeartsPage.tsx](../src/you/HeartsPage.tsx) |
 | 5.7 | You — the avatar on the drawer / My Posts | In sandbox | Open a post owned by the viewer. [src/you/PostsPage.tsx](../src/you/PostsPage.tsx) |
 | 5.8 | You — the avatar on the drawer / My Passes → Hub | In sandbox | The row opens the Hub wallet. [src/shell/Drawer.tsx](../src/shell/Drawer.tsx), [src/shell/Hubs.tsx](../src/shell/Hubs.tsx) |
-| 5.9 | You — the avatar on the drawer / Settings | In sandbox | Check persistence and delivery separately. [src/you/SettingsPage.tsx](../src/you/SettingsPage.tsx) |
+| 5.9 | You — the avatar on the drawer / Settings | In sandbox | Phone-tested device opt-in, persistent subscription state, mute, disable and cross-account isolation. Actual receipt on a physical subscribed device remains unverified. [src/you/SettingsPage.tsx](../src/you/SettingsPage.tsx) |
 | 5.10 | You — the avatar on the drawer / About | In sandbox | The You menu opens the production About content. [src/shell/AboutOverlay.tsx](../src/shell/AboutOverlay.tsx) |
 | 5.11 | Flag rings, 22 avatars & the picker | In sandbox | Ported preset faces and flag rings follow the stored profile. [src/components/UserAvatar.tsx](../src/components/UserAvatar.tsx), [src/you/EditProfile.tsx](../src/you/EditProfile.tsx) |
 
@@ -110,7 +112,7 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 6.5 | Outzide artwork — 385 places | Port from live | A3. Individual assets must match destination IDs. [docs/port-list.md](../docs/port-list.md) |
 | 6.6 | Flag rings & avatar picker | In sandbox | Existing production port; see the earlier verified change in the design record. [src/components/UserAvatar.tsx](../src/components/UserAvatar.tsx) |
 | 6.7 | Home rails — Tonight & Worlds | Port from live | A5. Both rails need working destinations. [src/shell/Home.tsx](../src/shell/Home.tsx), [docs/port-list.md](../docs/port-list.md) |
-| 6.8 | Place detail pages | Port from live | The drawer uses public place records and matching event IDs. Follow, claim and edits are tracked separately under B7. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx), [docs/port-list.md](../docs/port-list.md) |
+| 6.8 | Place detail pages | Port from live | The drawer uses public place records and matching venue events. An authorized owner exercised private ownership review, edit approval and contact. [server/placeClaims.js](../server/placeClaims.js), [test/place-claims.test.mjs](../test/place-claims.test.mjs) |
 | 6.9 | 17 half-portable items | Port from live | B1 through B17 identify the source/backend dependencies. [docs/port-list.md](../docs/port-list.md) |
 
 ### 7. Ticketing & Passes
@@ -118,21 +120,21 @@ The source tree describes the prototype at the time Muse published it. For curre
 | Path | Muse leaf | Original tag | Current evidence and acceptance check |
 | --- | --- | --- | --- |
 | 7.1 | Ticket in the card | Design ready | Check admission and the matching issue path. [src/worlds/Placez.tsx](../src/worlds/Placez.tsx), [server/passes.js](../server/passes.js) |
-| 7.2 | Pass in the Hub wallet | Design ready | Pass issuance and wallet records are implemented in the sandbox. Wallet issuer certificates remain external. [server/passes.js](../server/passes.js), [src/passes](../src/passes) |
-| 7.3 | One state list | Design ready | Issue, display, and redeem must use the same stored record/state. [server/passes.js](../server/passes.js) |
-| 7.4 | Door scan | Design ready | An authorized door operator redeems once; a repeat must fail safely. [server/passes.js](../server/passes.js), [src/passes](../src/passes) |
-| 7.5 | Bar redemption | Design ready | Check bar item/quantity, event scope, and single-use enforcement. [server/passes.js](../server/passes.js), [src/passes](../src/passes) |
+| 7.2 | Pass in the Hub wallet | Design ready | A guest accepted an invitation, opened their wallet QR/code and downloaded the PDF in the phone test. Issuer credentials govern platform wallet delivery. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
+| 7.3 | One state list | Design ready | Issuance, guest acceptance, wallet, door and bar read the same stored pass. Retries and event withdrawal are covered by the API regression. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
+| 7.4 | Door scan | Design ready | The door admitted the guest once. Concurrent repeated admissions returned the original recorded result. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
+| 7.5 | Bar redemption | Design ready | Bar redemption consumed the last eligible drink. The server enforces party scope, allowance and idempotency keys. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
 | 7.6 | Two choices parked | Open question | Tucker has reserved pre-scan comp renaming and the roles allowed to append night notes. [docs/astra-brief.md](../docs/astra-brief.md), [docs/design-record.md](../docs/design-record.md) |
 
 ### 8. Venue Ops, Owners, Staff, Promoters
 
 | Path | Muse leaf | Original tag | Current evidence and acceptance check |
 | --- | --- | --- | --- |
-| 8.1 | Owners assign tasks to employees | Design ready | Requires party-scoped staff assignments and owner permissions. [docs/astra-brief.md](../docs/astra-brief.md) |
-| 8.2 | Party templates — saved parties | Design ready | Requires a real template creation and reuse path. [docs/astra-brief.md](../docs/astra-brief.md) |
-| 8.3 | SOPs viewable by permission | Design ready | Apply server-side role and party visibility to each document. [docs/astra-brief.md](../docs/astra-brief.md) |
-| 8.4 | Promoter sees only their party | Design ready | Check both party detail and every aggregate with two party scopes. [server/passes.js](../server/passes.js) |
-| 8.5 | Notes, where each role can reach them | Design ready | Verify the three homes and their read/write scopes. [docs/astra-brief.md](../docs/astra-brief.md) |
+| 8.1 | Owners assign tasks to employees | Design ready | At 402 × 874 the host assigned an employee, and the employee completed their own task. Three event scopes and withdrawn-event denial have regression coverage. [server/partyOperations.js](../server/partyOperations.js), [test/party-operations.test.mjs](../test/party-operations.test.mjs) |
+| 8.2 | Party templates — saved parties | Design ready | Host saved a reusable edition. Copying carries permitted settings and procedures. The server tests cover ownership, withdrawn events, retries and limits. [server/partyOperations.js](../server/partyOperations.js), [test/party-operations.test.mjs](../test/party-operations.test.mjs) |
+| 8.3 | SOPs viewable by permission | Design ready | Host created a staff-only procedure and a rostered staff account read it. Tests distinguish owner, full access, promoter, staff and guest. [server/partyOperations.js](../server/partyOperations.js), [test/party-operations.test.mjs](../test/party-operations.test.mjs) |
+| 8.4 | Promoter sees only their party | Design ready | The server checks the requesting member against the event roster on each read or mutation. Three event scopes and withdrawn-event denial were verified. [server/partyOperations.js](../server/partyOperations.js), [test/party-operations.test.mjs](../test/party-operations.test.mjs) |
+| 8.5 | Notes, where each role can reach them | Design ready | Event and talent messages use the stored role and event list. Night-note append roles remain a reserved product choice. [server/passes.js](../server/passes.js), [test/passes.test.mjs](../test/passes.test.mjs) |
 
 ### 9. Permissions, The §03 Matrix
 
@@ -156,14 +158,14 @@ The source tree describes the prototype at the time Muse published it. For curre
 | 10.2 | Sign-up counting — 1,000 in 90 days | Astra build | Count successful unique accounts within the rolling window; no device-local records. [server/auth.js](../server/auth.js), [server/index.js](../server/index.js) |
 | 10.3 | Real messaging — the inbox delivers | Astra build | Member-owned threads, messages and unread notices are backed by the sandbox API. [server/inbox.js](../server/inbox.js), [src/inbox/Inbox.tsx](../src/inbox/Inbox.tsx) |
 | 10.4 | Hearts, RSVPs, posts, passes — made real | Astra build | Account ownership and independent concurrent actions across object types. [server/auth.js](../server/auth.js), [server/index.js](../server/index.js), [server/passes.js](../server/passes.js) |
-| 10.5 | Communities & board economies | Astra build | Club memberships, scoped rooms and moderation have new handlers. Full Sellz/Giftz/Gigz economy parity is a separate gap. [server/community.js](../server/community.js), [docs/port-list.md](../docs/port-list.md) |
+| 10.5 | Communities & board economies | Astra build | Server-backed club rooms and moderation are joined by member-owned artist galleries, gift claims, sales offers, gig contact threads and participant-only handoffs. [server/community.js](../server/community.js), [server/market.js](../server/market.js), [test/market.test.mjs](../test/market.test.mjs) |
 
 ### 11. The Maps, Their Own Repo
 
 | Path | Muse leaf | Original tag | Current evidence and acceptance check |
 | --- | --- | --- | --- |
-| 11.1 | Mapz — the living map | Port from live | A1. Check source layers, clickable records, and accuracy at camera changes. [src/components/WorldMap.tsx](../src/components/WorldMap.tsx), [src/mapz](../src/mapz) |
-| 11.2 | Outzide map sources | Port from live | Port the canonical zaylist-maps assets for each relevant world. [src/mapz/port/outdoor-clusters.ts](../src/mapz/port/outdoor-clusters.ts), [docs/port-list.md](../docs/port-list.md) |
+| 11.1 | Mapz — the living map | Port from live | A GPU browser rendered 21 Placez pins and 34 Outzide groups using relayed basemap assets. The direct-source failure path exposed map recovery. [src/components/WorldMap.tsx](../src/components/WorldMap.tsx), [src/mapz](../src/mapz) |
+| 11.2 | Outzide map sources | Port from live | The map port uses source commit 80a3886c6400402f84df7ef2890e29fd9df7f531 from zaylist-maps. Production-art source revision f52cbfe58e012eed98cc0f655ba931afb7d3f3cc is from pdx-pride-guide. [src/mapz](../src/mapz), [server/destinationArt.js](../server/destinationArt.js) |
 | 11.3 | Two repos, named in every handoff | In sandbox | Application maxmackpdx-pride/zaylist-2, map source maxmackpdx-pride/zaylist-maps. [docs/astra-brief.md](../docs/astra-brief.md) |
 
 ### 12. The Design System & The Gate
@@ -197,21 +199,21 @@ The A numbers are the original portable-now items in [the port list](port-list.m
 
 | Port | Source item | Application disposition |
 | --- | --- | --- |
-| A1 | Mapz, the layer system, hologram cards, venue marks | Layer, hologram and clustering modules are present. Compare every original layer and pin transition on a graphics-capable phone. |
-| A2 | Needz, the curated resources directory + crisis layer (data) | Curated resource import, category director and contact actions share the public dataset across Needz, Placez and search. |
-| A3 | Outzide, full photo/overlay/blend/motif art for all 385 destinations | The supplied checkout carries partial destination assets. The full original-art set and separately approved conversion batch remain distinct dependencies. |
+| A1 | Mapz, the layer system, hologram cards, venue marks | Ported map layers, holograms, venue marks, board pins and clustering. A GPU browser rendered 21 Placez pins and 34 Outzide groups with relayed basemap assets. Direct-source recovery was exercised separately. |
+| A2 | Needz, the curated resources directory + crisis layer (data) | One public production dataset supplies Needz, Placez and search with 95 top-level organizations, 74 nested programs, 42 location records, 11 categories and eight food pantry locations. |
+| A3 | Outzide, full photo/overlay/blend/motif art for all 385 destinations | All 385 records have source art references including 143 published photos/overlays and 20 ranked glows. Fifteen supplied blend recipes run on their matching records. The separate new screenprint batch needs owner approval. |
 | A4 | Section logo family (SVG marks) | Thirteen supplied vector section marks are available under public/brand/sections. The dock retains the approved icon pack. |
-| A5 | Tonight rail + Worlds rail (Home furniture) | Both rails require explicit placement within the current Home composition. Confirm the actual entry points and destination mapping. |
+| A5 | Tonight rail + Worlds rail (Home furniture) | Home keeps the ruled globe, welcome, counter and unified dock. Adding Tonight and Worlds rails requires Tucker’s placement decision. |
 | A6 | Place detail presentation (the read side of PlaceModal) | Placez opens a public place detail with its available contact fields and matching venue events. Write actions belong to B7. |
-| A7 | Directory dataset beyond the snapshot (businesses, logos, community marks) | Three sources differ: the baked snapshot, updated production records and image files. Preserve missing assets honestly; verify refreshed counts before claiming full parity. |
+| A7 | Directory dataset beyond the snapshot (businesses, logos, community marks) | Reconciled the anonymous production export to 161 active OPEN directory records. Of 155 retained records, 90 now carry a separate upstream ID to preserve sandbox links. Six entries were added and one absent entry removed. Of the 161, 153 have sourced marks, including all 22 social groups. Eight display their names as text. The 154 local SVG files include seven newly ported originals. Six venues have verified source heroes. |
 | A8 | Directory subcategories | The production subcategory taxonomy is connected through the directory filter. |
 | A9 | Admission taxonomy + admission filter | Normalized admission types and labels feed the event action and Flyer Wall filter. |
 | A10 | Event type tags | The nine canonical event types are used by the Flyer Wall filter. |
 | A11 | Countdown system | The production formatter feeds the Placez headliner and Flyer Wall using one clock per list. The map hologram keeps its original native countdown. The phone test observed both Starts in and On now. |
 | A12 | Day motif art (weekday covers + posterless fallback) | All seven local weekday covers match their production Git blobs. The large-card weekday designs match the published Foundation v3 recipe. The November 30 event opened its Monday artwork under the Pages base path. |
-| A13 | Outzide kind motifs (art for photo-less destinations) | Requires the production motif family mapped to destination kinds, alongside the image-by-destination work under A3. |
+| A13 | Outzide kind motifs (art for photo-less destinations) | Production supplies 379 per-place motifs and six shared route motifs across all 385 records. Local records expose the source motif for photo-less destinations. [server/destinationArt.js](../server/destinationArt.js) |
 | A14 | Adult content gate (ZayDark) | The ZayDark content acknowledgement gates entry to the adult surfaces. |
-| A15 | Profile cover + photo crop editors (You) | Avatar choices and rings already exist. The cover editor, avatar crop, persistence and rendering are a separate port. |
+| A15 | Profile cover + photo crop editors (You) | Phone-verified avatar and cover crops support drag, zoom, keyboard positioning, reset, cancel, removal and persisted originals for later edits. The 16 illustrated presets match production. [PhotoCrop](../src/you/PhotoCrop.tsx) |
 | A16 | Add to Calendar | Event details and My Schedule share an event calendar export, with Pacific-time handling. |
 | A17 | Perspective Tunnel (Home) | Parked for a product choice. The production perspective tunnel would change the approved Home composition. |
 | A18 | PWA package (manifest, served icons, install card) | Manifest, service worker and local icons are present. Device installation requires a served, compatible browser. |
@@ -226,15 +228,15 @@ The [original audit](gap-audit.md) numbers are preserved below. These groupings 
 | 1.1, 1.4, 2.12 | Accounts, QR sessions, messages, private notifications and read counts are tracked in branches 5 and 10. Test across two independent sessions. |
 | 1.2, 1.22, 2.13 | Map layers, field-map features, destination conditions and social actions are tracked in branches 2 and 11. A list fallback does not establish successful GPU rendering. |
 | 1.3, 2.3, 3.8 | The Scenez UI stays clubs/groups-only. Membership, gated chats, scoped moderation and sourced Featured records have distinct checks. |
-| 1.5, 2.9 | Saved switches can be tested in the app. Actual push delivery additionally requires server registration, a device subscription and receipt on the intended device. Paid notification tiers are parked. |
+| 1.5, 2.9 | At phone size, opt-in, persisted device state, mute, disable and account separation were exercised. Receipt through a physical phone’s push provider remains unverified. Paid notification tiers are parked. [test/push.test.mjs](../test/push.test.mjs) |
 | 1.6, 2.6, 3.9 | Both Needz entries use the curated directory. Verify the director, Placez pop-up and resource search against the same organizations. |
-| 1.7, 2.7 | The Hoüz listing and contact path uses real public records. Housing requests, approvals, household roles and full forming-workspace parity need separate proof. |
-| 1.8, 1.9, 1.10, 1.11, 2.14, 3.4 | Glitz, Sellz, Giftz, Gigz and shared boards span multiple workflows. A readable listing does not establish claim, exchange, offer, assignment, archive or moderation completion. |
+| 1.7, 2.7 | Two accounts exercised owner review of a housing manager, applicant publication and pausing of a unit, a co-lead roster and a household pet. The 402 px workflow used the listing’s own workspace. [tests/housing-management.test.js](../tests/housing-management.test.js), [src/worlds/HousingManagement.tsx](../src/worlds/HousingManagement.tsx) |
+| 1.8, 1.9, 1.10, 1.11, 2.14, 3.4 | Glitz galleries, gift claims, sales offers, private handoffs and listings use the marketplace tests. Gig contact, board ownership and moderation have separate account-scoped handlers. [test/market.test.mjs](../test/market.test.mjs), [tests/listings.test.js](../tests/listings.test.js), [test/community.test.mjs](../test/community.test.mjs) |
 | 1.12, 1.19, 2.11, 3.11 | Host and owner dashboards need object-scoped powers, filtered totals and real moderation effects. Check event operations separately from venue claims, ads and production admin parity. |
 | 1.13, 2.8 | Calendar exports share Pacific-time handling. RSVP ownership, attendance visibility, scoped chat, calendar/week layout, and Stories export remain distinct checks. |
-| 1.14, 1.15, 2.5 | Public place details and subcategories have 2.0 entry points. Claim, edit, add-a-place, invitation, survey and neighborhood paths require separate disposition under A6, A8 and B7. |
-| 1.16, 1.17, 1.18, 3.6 | The You sheet and presets have established paths. Public member profiles, follow graph, global feed, post-as scope and profile editing are distinct downstream capabilities. |
-| 1.20, 2.1, 3.7 | Ridez, location check-ins and destination chat share an account context. Beach logistics, day-scoped carpool and ride matching each require correct original destination, date, role and consent. |
+| 1.14, 1.15, 2.5 | Public place details and subcategories have 2.0 entry points. Tests cover private venue evidence, owner review and approval, approved edits and contact. Add-a-place, surveys and neighborhoods have their own source dispositions. [test/place-claims.test.mjs](../test/place-claims.test.mjs) |
+| 1.16, 1.17, 1.18, 3.6 | Verified opt-in public profiles, follow/unfollow, blocking, privacy projections and opener focus restoration. The feed and post-as boundaries remain separate from the member profile. [server/members.js](../server/members.js), [test/members.test.mjs](../test/members.test.mjs) |
+| 1.20, 2.1, 3.7 | Ridez at-event eligibility, two check-ins, RSVP-scoped seat matching, private pickup and direction-aware external routing were exercised with independent accounts. Destination/buddy chats, outings, saved plans and destination-specific carpool are tracked in the community suite. [tests/ride-events.test.js](../tests/ride-events.test.js), [test/community.test.mjs](../test/community.test.mjs) |
 | 1.21, 3.12 | Home uses the current logo/dock composition. A5, A17, and the real rolling signup counter track the rails, tunnel and statistics separately. |
 | 1.23 | Search should resolve the same IDs as the drawer and active world. Check each sourced dataset with its own read permissions. |
 | 2.2, 3.10 | Mizzed is the sole flip surface. Validate chronological results, original spotted-at record and two-party consent for identity reveal. |

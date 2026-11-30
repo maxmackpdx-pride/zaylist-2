@@ -106,7 +106,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer}:Props) {
         <label className="mz-field-like">{direction==="departing"?"Ride-home neighborhood":"Departure neighborhood"}<input className="wz-input" required maxLength={70} value={area} onChange={e=>setArea(e.target.value)}/></label>
         {data.shareMeeting && <label className="mz-field-like">Meeting point for accepted riders (optional)<input className="wz-input" maxLength={140} value={meeting} onChange={e=>setMeeting(e.target.value)}/></label>}
         {kind==="offer" && <label className="mz-field-like">Available seats<input type="number" required className="wz-input" min={1} max={8} value={seats} onChange={e=>setSeats(e.target.value)}/></label>}
-        <button className="btn-word" disabled={busy||mustCheck}>{kind==="offer"?"Offer ride":"Request ride"}</button>
+        <button className="btn-word" disabled={busy||mustCheck||(atEvent && !selectedEvent)}>{kind==="offer"?"Offer ride":"Request ride"}</button>
       </form>
       <section><p className="eyebrow">{direction==="departing"?"Ride home":"Available routes"}</p>
         <label className="mz-field-like">Filter by neighborhood<input className="wz-input" type="search" value={filter} onChange={e=>setFilter(e.target.value)}/></label>

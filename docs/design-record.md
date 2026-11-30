@@ -42,6 +42,17 @@
 
 ### Nov 29, 2026
 
+- **Public business directory.** The official public API supplied 161 active, open venues. Of those, 155 retained their sandbox identity. Six additions and one removal reconcile the older 156-record public export. Ninety retained venues had different upstream numeric IDs, so production IDs are tracked separately to keep existing saves, follows and claims attached to the right venue. Verified original marks cover 153 venues, including all 22 social groups. State: built.
+
+- **Party operations.** At phone size an owner assigned an employee, saved a staff-only procedure and reused a party template. Staff read the procedure and completed their own assignment. The three-edition regression checks private roster boundaries and revoked roles. Night-note authorship and pre-scan comp renaming remain Tucker decisions. State: built.
+- **Needz lookup.** The directory indexes names, phone numbers, addresses, 74 nested programs and 42 locations across its 95 parent organizations. Program contacts remain attached to the correct service when opened from search. State: built.
+
+- **Mobile interaction and load time.** Home's initial static JavaScript request fell from 1,573,404 to 567,395 bytes in the measured build. MapLibre and the roadmap load when opened. The dock stayed usable with delayed map loading. The active overlay contains keyboard focus, including shadow DOM and nested account screens. Escape restores the opener. State: built.
+- **Member identity, device alerts and ownership.** Public profiles require a member to publish their saved profile. Blocking removes access. Device alerts use account-scoped opt-in, preferences and revocation. Members submitted venue ownership requests and housing-manager applications. Separate reviewers approved sandbox publishing rights. Wallet, roster, private pickup and member records stay scoped to the acting account. State: built.
+- **Ridez.** Two independently signed-in attendees checked into the same event, requested and accepted a seat, opened private pickup directions, then revoked check-in access. Raw GPS coordinates used for check-in are discarded. Directions open in the maps service after the rider taps. State: built.
+- **Source references.** The map port used `maxmackpdx-pride/zaylist-maps` at `80a3886c` and the app sources in `maxmackpdx-pride/pdx-pride-guide` at `f52cbfe5`. The mobile GPU check used a network relay for the basemap. The direct-provider failure and the unavailable-WebGL case both retained the drawer and retry control.
+
+
 - **Surface handoff.** Muse's main revision `36f10e7` removed the Home top bar, centered the Edit Profile avatar and carried the demo history. Each workstream consults the current main branch, this record and `CONTRACT.md`.
 - **107 paths reviewed.** All 13 branches of the supplied Muse tree, 19 ports and 49 audit items are indexed in [path verification](path-verification.md). The index distinguishes a reachable screen from an operated multi-account workflow.
 - **Account and inbox.** Independent members exercised signup, saved profile, cross-tab sign-out, password sign-in, direct messages and read receipts. The server scopes counts and conversations to the requesting account. Password recovery and Google callbacks have provider-isolated tests. State: built.

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import maplibregl from "maplibre-gl";
+import type {Map as LibreMap, MapMouseEvent} from "maplibre-gl";
 import { api, type DestinationCard, type DestinationDetail, type Waypoint } from "../api";
 import type { Nav } from "../store";
 import { useStore } from "../store";
 import { AccessMessage, ConversationView, ReportButton } from "../community/Controls";
 import DayPlan from "../community/DayPlan";
 import { request, staticPreview, reasonText } from "../community/client";
-import MapView from "../components/MapView";
+import MapView, {type MapRenderer} from "../components/MapView";
 import {installPublicTrails} from "../mapz/terrain";
 import DestinationBlend from "../mapz/DestinationBlend";
 import DestinationConditions from "../components/DestinationConditions";
@@ -312,38 +312,40 @@ function AreaMap({detail,onTip,onMapClick}: {
   detail:DestinationDetail; onTip:(wp:Waypoint)=>void;
   onMapClick?:(ll:{lat:number;lng:number})=>void;
 }) {
-  const [map,setMap]=useState<maplibregl.Map|null>(null);
+  const [map,setMap]=useState<LibreMap|null>(null);
+  const renderer=useRef<MapRenderer|null>(null);
   useEffect(()=>{
     if(!map) return;
     return installPublicTrails(map);
   },[map]);
   useEffect(()=>{
-    if(!map) return;
+    if(!map || !renderer.current) return;
     const dest:[number,number]=[detail.lng,detail.lat];
     const el=document.createElement("div");
     el.className="oz-shield-marker";
     el.innerHTML=shieldMarkerHTML(detail);
-    const marker=new maplibregl.Marker({element:el}).setLngLat(dest).addTo(map);
+    const marker=new renderer.current.Marker({element:el}).setLngLat(dest).addTo(map);
     map.jumpTo({center:dest});
     return ()=>{marker.remove();};
   },[map,detail.id,detail.lat,detail.lng]);
   useEffect(()=>{
-    if(!map) return;
+    const library=renderer.current;
+    if(!map || !library) return;
     const markers=detail.waypoints.map(wp=>{
       const dot=document.createElement("button");
       dot.type="button";dot.className="oz-wp-dot";dot.setAttribute("aria-label","Waypoint tip");
       dot.addEventListener("click",e=>{e.stopPropagation();onTip(wp);});
-      return new maplibregl.Marker({element:dot}).setLngLat([wp.lng,wp.lat]).addTo(map);
+      return new library.Marker({element:dot}).setLngLat([wp.lng,wp.lat]).addTo(map);
     });
     return ()=>{markers.forEach(marker=>marker.remove());};
   },[map,detail.waypoints,onTip]);
   useEffect(()=>{
     if(!map || !onMapClick) return;
-    const click=(e:maplibregl.MapMouseEvent)=>onMapClick({lat:e.lngLat.lat,lng:e.lngLat.lng});
+    const click=(e:MapMouseEvent)=>onMapClick({lat:e.lngLat.lat,lng:e.lngLat.lng});
     map.on("click",click);
     return ()=>{map.off("click",click);};
   },[map,onMapClick]);
-  return <MapView center={[detail.lng,detail.lat]} zoom={13} onReady={setMap} className="oz-map"/>;
+  return <MapView center={[detail.lng,detail.lat]} zoom={13} onReady={(m,library)=>{renderer.current=library;setMap(m);}} onDispose={()=>setMap(null)} className="oz-map"/>;
 }
 
 /* Paper trail-tip card body — the production glitch pin seated on the

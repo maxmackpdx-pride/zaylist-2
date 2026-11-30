@@ -1,3 +1,4 @@
+import {publishedDirectoryIdentity} from "./directoryIdentity.js";
 import {destinationArt,venueHero} from "./destinationArt.js";
 // New Zaylist — read-only sandbox server.
 // snapshot.db is a byte copy of production data.db, opened READ-ONLY. It is never written.
@@ -9,12 +10,15 @@ import { mountPasses, countPasses } from "./passes.js";
 import { mountListings } from "./listings.js";
 import { mountMapPlacements } from "./mapPlacements.js";
 import { mountMarket } from "./market.js";
+import { mountMembers } from "./members.js";
+import { mountPush } from "./push.js";
+import { mountPlaceClaims } from "./placeClaims.js";
 import { mountInbox } from "./inbox.js";
 import { mountDestinationConditions } from "./destinationConditions.js";
 import { mountCommunity, communityEvents, destinationCheckedIn } from "./community.js";
 import { mountWorlds } from "./worlds.js";
 import { installAuth, migrateAccountActivity, normalizeHandle, signupCount, validHandle } from "./auth.js";
-import { openSnapshot, publicEvent, eventFields, placeFields, marketFields } from "./snapshot.js";
+import { openSnapshot, publicEvent, eventFields, marketFields } from "./snapshot.js";
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
@@ -228,7 +232,11 @@ function logoFor(b) {
   return null;
 }
 const publicPoster = row => ({...row, poster_image_url: row.poster_image_url?.startsWith("/event-posters/") ? "https://www.zaylist.com"+row.poster_image_url : row.poster_image_url});
-const withLogo = (b) => ({ ...b, logoSvg: logoFor(b), venueHero:venueHero(b.name) });
+const withLogo = (place) => {
+  const published = publishedDirectoryIdentity(place);
+  return {...place, production_id: published?.production_id ?? null,
+    logoSvg: published ? published.logoSvg : logoFor(place), venueHero:venueHero(place.name)};
+};
 
 const app = express();
 // 1mb so a profile avatar data URL (~700KB cap, enforced in the PUT route) parses.
@@ -238,13 +246,16 @@ installAuth(app, box);
 migrateAccountActivity(box);
 mountInbox(app, box, snap);
 mountPasses(app, box, snap);
+mountPush(app, box, {snapshot:snap});
+mountMembers(app, box, profileShape);
+const venueDirectory = mountPlaceClaims(app, box, snap);
 mountWorlds(app, box, Date.now, snap);
 mountCommunity(app, box, {places:placeById,snapshot:snap});
 mountDestinationConditions(app, placeById);
 mountMapPlacements(app, snap, box);
-mountMarket(app, box, snap);
-mountListings(app, box, snap);
-app.get("/api/catalogue/stats", (_req,res)=>{
+const market = mountMarket(app, box, snap);
+const listings = mountListings(app, box, snap);
+function catalogueStats() {
   const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"});
   const today=dateFormat.format(new Date());
   const start=parsePacificDateTime(today);
@@ -252,8 +263,9 @@ app.get("/api/catalogue/stats", (_req,res)=>{
   const end=parsePacificDateTime(nextDate);
   const candidates=snap.prepare(`SELECT date_start FROM events WHERE ${publicEvent}`).all().concat(communityEvents(box,placeById));
   const eventsNext7=candidates.filter(row=>{const time=parsePacificDateTime(row.date_start);return time!==null&&time>=start&&time<end;}).length;
-  res.json({eventsNext7,places:snap.prepare("SELECT count(*) AS n FROM businesses WHERE active=1").get().n,source:snapshotSource});
-});
+  return {eventsNext7,places:venueDirectory.catalogue().length,source:snapshotSource};
+}
+app.get("/api/catalogue/stats", (_req,res)=>res.json(catalogueStats()));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, sandbox: true, snapshotSource }));
 
@@ -280,11 +292,8 @@ app.get("/api/event/:id", (req, res) => {
 });
 
 app.get("/api/businesses", (req, res) => {
-  const type = req.query.type;
-  const rows = type
-    ? snap.prepare(`SELECT ${placeFields.join(",")} FROM businesses WHERE active=1 AND type=? ORDER BY name`).all(type)
-    : snap.prepare(`SELECT ${placeFields.join(",")} FROM businesses WHERE active=1 ORDER BY name`).all();
-  res.json(rows.map(withLogo));
+  const rows = req.query.source === "snapshot" ? venueDirectory.snapshotCatalogue() : venueDirectory.catalogue();
+  res.json(rows.filter(row=>!req.query.type || row.type === req.query.type).map(withLogo));
 });
 
 app.get("/api/sellz", (_req, res) => {
@@ -321,7 +330,7 @@ app.get("/api/search", (req, res) => {
   if (!q) return res.json({ events: [], businesses: [], destinations: [] });
   const like = `%${q}%`;
   const events = snap.prepare(`SELECT id, title, venue_name, date_start, poster_image_url FROM events WHERE (${publicEvent}) AND (title LIKE ? OR venue_name LIKE ?) ORDER BY date_start ASC LIMIT 12`).all(like, like);
-  const businesses = snap.prepare("SELECT id, name, type, neighborhood, image_url FROM businesses WHERE active=1 AND name LIKE ? ORDER BY name LIMIT 12").all(like).map(withLogo);
+  const businesses = venueDirectory.catalogue().filter(row=>row.name.toLowerCase().includes(q)).slice(0,12).map(withLogo);
   const destinations = ALL_PLACES.filter((p) => p.name.toLowerCase().includes(q) || (p.region || "").toLowerCase().includes(q)).slice(0, 12).map(placeCard);
   res.json({ events:[...communityEvents(box,placeById,{query:q}),...events].slice(0,12), businesses, destinations });
 });
@@ -592,6 +601,10 @@ app.get("/api/sandbox/me", (req, res) => {
 // Moderation changes sandbox content only.
 const countRows = (db, sql, ...args) => db.prepare(sql).get(...args).c;
 
+function visibleEventCount() {
+  return countRows(snap, `SELECT COUNT(*) c FROM events WHERE (${publicEvent}) AND date_start>=datetime('now','-1 day')`) + communityEvents(box,placeById).length;
+}
+
 function moderationQueue() {
   const mizzed = box.prepare("SELECT id, author, body, world, sample, created_at FROM mizzed_posts ORDER BY created_at DESC").all()
     .map((r) => ({ kind: "mizzed", id: r.id, author: "anonymous", text: r.body || "", context: r.world || "", sample: !!r.sample, createdAt: r.created_at }));
@@ -604,17 +617,17 @@ function moderationQueue() {
 }
 
 app.get("/api/sandbox/admin/overview", (req, res) => {
-  const eventsLive = "status='LIVE' AND is_public=1 AND date_start >= datetime('now','-1 day')";
+  const stats = catalogueStats();
   res.json({
     events: {
-      total: countRows(snap, `SELECT COUNT(*) c FROM events WHERE ${eventsLive}`),
-      next7Days: countRows(snap, `SELECT COUNT(*) c FROM events WHERE ${eventsLive} AND date_start < datetime('now','+7 days')`),
+      total: visibleEventCount(),
+      next7Days: stats.eventsNext7,
     },
-    places: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1"),
+    places: venueDirectory.catalogue().length,
     destinations: { total: ALL_PLACES.length, featured: FEATURED_IDS.length },
-    gigs: countRows(snap, "SELECT COUNT(*) c FROM gig_posts WHERE status='APPROVED' OR status='LIVE'"),
-    housing: countRows(snap, "SELECT COUNT(*) c FROM housing_posts"),
-    sellz: countRows(snap, "SELECT COUNT(*) c FROM sellz_posts"),
+    gigs: listings.count("gig"),
+    housing: listings.count("housing"),
+    sellz: market.count("sellz"),
     activity: {
       hearts: countRows(box, "SELECT COUNT(*) c FROM hearts"),
       rsvps: countRows(box, "SELECT COUNT(*) c FROM rsvps"),
@@ -657,16 +670,16 @@ app.post("/api/sandbox/admin/moderation/remove", (req, res) => {
 
 app.get("/api/sandbox/admin/content", (_req, res) => {
   const boardOf = (w) => countRows(box, "SELECT COUNT(*) c FROM board_posts WHERE world=?", w);
-  const eventsLive = countRows(snap, "SELECT COUNT(*) c FROM events WHERE status='LIVE' AND is_public=1 AND date_start >= datetime('now','-1 day')");
+  const eventsLive = visibleEventCount();
   const worlds = [
     { world: "placez", label: "Placez", stats: {
-      places: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1"),
+      places: venueDirectory.catalogue().length,
       eventsLive,
-      gigs: countRows(snap, "SELECT COUNT(*) c FROM gig_posts WHERE status='APPROVED' OR status='LIVE'"),
+      gigs: listings.count("gig"),
       boardPosts: boardOf("placez"),
     } },
     { world: "scenez", label: "Scenez", stats: {
-      scenes: countRows(snap, "SELECT COUNT(*) c FROM businesses WHERE active=1 AND type='group'"),
+      scenes: venueDirectory.catalogue().filter(row=>row.type==="group").length,
       boardPosts: boardOf("scenez"),
     } },
     { world: "outzide", label: "Outzide", stats: {
@@ -678,7 +691,7 @@ app.get("/api/sandbox/admin/content", (_req, res) => {
     { world: "afterz", label: "Afterz", stats: { boardPosts: boardOf("afterz") } },
     { world: "ridez", label: "Ridez", stats: { boardPosts: boardOf("ridez") } },
     { world: "houz", label: "Hoüz", stats: {
-      housingPosts: countRows(snap, "SELECT COUNT(*) c FROM housing_posts"),
+      housingPosts: listings.count("housing"),
       boardPosts: boardOf("houz"),
     } },
     { world: "zaydark", label: "ZayDark", stats: {

@@ -5,3 +5,5 @@ preview-dist/
 server/*.db*
 .env
 .env.*
+__pycache__/
+*.pyc

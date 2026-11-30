@@ -10,7 +10,7 @@ import {mountListings} from "../server/listings.js";
 
 test("Housing decisions, full-house waitlist, workspace visibility, Gigz DM retry and isolated snapshots",async t=>{
   const db=new Database(":memory:"),snap=openSnapshot(fileURLToPath(new URL("../server/",import.meta.url))).db;
-  db.exec("CREATE TABLE account_profiles(id INTEGER PRIMARY KEY,display_name TEXT,handle TEXT);INSERT INTO account_profiles VALUES(1,'House','house'),(2,'Requester','requester'),(3,'Applicant','applicant'),(4,'Other','other')");
+  db.exec("CREATE TABLE account_restrictions(account_id INTEGER PRIMARY KEY,until_at TEXT);CREATE TABLE account_profiles(id INTEGER PRIMARY KEY,display_name TEXT,handle TEXT);INSERT INTO account_profiles VALUES(1,'House','house'),(2,'Requester','requester'),(3,'Applicant','applicant'),(4,'Other','other')");
   const app=express();app.use(express.json());app.use((req,res,next)=>{if(req.get("x-test-account"))req.account={id:Number(req.get("x-test-account"))};next();});
   mountInbox(app,db);mountListings(app,db,snap);
   const server=app.listen(0,"127.0.0.1");await once(server,"listening");

@@ -225,4 +225,7 @@ export function mountMarket(app,db,snap) {
     }
     res.json(shape(getLive(family,id),user,true));
   });
+  return {count(family) {
+    return snapshotRows(family,null).length + db.prepare("SELECT COUNT(*) AS n FROM market_listings WHERE family=? AND status<>'removed'").get(family).n;
+  }};
 }

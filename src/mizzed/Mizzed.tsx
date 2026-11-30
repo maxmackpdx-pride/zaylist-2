@@ -194,7 +194,7 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
             <p className="mz-flip-replies">{replyCounts[String(openPost.id)] ?? openPost.replies} {(replyCounts[String(openPost.id)] ?? openPost.replies)===1?"reply":"replies"} so far</p>
             <MizzedReplies key={openPost.id} post={openPost} onCount={n=>setReplyCounts(prev=>({...prev,[String(openPost.id)]:n}))}/>
             <ReportButton key={"report-"+openPost.id} kind="mizzed" id={Number(openPost.id)}/>
-            <button className="community-minor" onClick={()=>setOpenId(null)}>Close post</button>
+            <button className="community-minor" data-modal-close onClick={()=>setOpenId(null)}>Close post</button>
           </div>
         </div>
       )}

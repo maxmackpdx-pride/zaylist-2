@@ -1,3 +1,5 @@
+import EventPassLink from "../passes/EventPassLink";
+import { AddPlace, PlaceClaimActions } from "../components/PlaceClaimActions";
 import { ListingComposer, GigActions } from "./ListingActions";
 import { EventArtwork } from "../components/EventArtwork";
 import { eventStatus, useEventClock } from "../shared/eventCountdown";
@@ -6,11 +8,11 @@ import EventCalendar from "../components/EventCalendar";
 import { admissionDisplayLabel, admissionEventLinkLabel } from "../shared/admission";
 import { eventDate } from "../shared/pacific";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import maplibregl from "maplibre-gl";
+import type {Map as LibreMap} from "maplibre-gl";
 import { focusResource } from "../needz/Directory";
 import { api, type BusinessRow, type EventRow } from "../api";
 import { useStore, type Nav } from "../store";
-import MapView from "../components/MapView";
+import MapView, {type MapRenderer} from "../components/MapView";
 import BoardPushPin from "../mizzed/BoardPushPin";
 import { dayColor } from "../mizzed/Mizzed";
 import "../mizzed/push-pins.css";
@@ -140,12 +142,12 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
   const prev = idx > 0 ? upcoming[idx - 1] : null;
   const next = idx >= 0 && idx < upcoming.length - 1 ? upcoming[idx + 1] : null;
 
-  const handleMap = useCallback((map: maplibregl.Map) => {
+  const handleMap = useCallback((map: LibreMap, renderer:MapRenderer) => {
     if (e.lat == null || e.lng == null) return;
     const el = document.createElement("div");
     el.className = "wz-ev-map-dot";
     el.style.background = dc;
-    new maplibregl.Marker({ element: el }).setLngLat([e.lng, e.lat]).addTo(map);
+    new renderer.Marker({ element: el }).setLngLat([e.lng, e.lat]).addTo(map);
   }, [e.id, e.lat, e.lng, dc]);
 
   const share = async () => {
@@ -201,6 +203,7 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
         {tab === "INFO" && (
           <div role="tabpanel" className="wz-ev-panel">
             <EventCalendar event={e} />
+            <EventPassLink eventId={e.id} openPass={nav.openPass} />
             {e.description && <p className="wz-ev-desc">{e.description}</p>}
             {!e.ticket_url && e.admission && (
               <p className="wz-ev-line">Admission: {admissionDisplayLabel(e.admission)}</p>
@@ -413,6 +416,17 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       .catch(() => toast("This event is unavailable."));
   }, [active, pendingEventId, events, loaded, openEventCard, clearPendingEvent]);
 
+  useEffect(() => {
+    let active = true;
+    const refresh = () => api.businesses().then(rows => {
+      if (!active) return;
+      setBusinesses(rows);
+      setPinnedBiz(old => old ? rows.find(row => row.id === old.id) || null : null);
+    }).catch(() => {if(active) toast("Couldn’t refresh places.");});
+    window.addEventListener("catalogue-changed",refresh);
+    return () => {active=false;window.removeEventListener("catalogue-changed",refresh);};
+  },[toast]);
+
   // A pending business pins its row (heart works through the store).
   // There is no single-business endpoint, so the loaded list is the only source.
   useEffect(() => {
@@ -561,6 +575,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
       {place.address&&<p>{place.address}</p>}{place.hours&&<p>{place.hours}</p>}
       {place.website&&/^https?:\/\//i.test(place.website)&&<a className="btn-word" href={place.website} target="_blank" rel="noreferrer">Visit website</a>}
       {atVenue.length>0&&<section><h3>Events here</h3>{atVenue.map(e=><button className="notif-row" key={e.id} onClick={()=>openEventCard(e)}>{e.title} · {fmtDayTime(e.date_start)}</button>)}</section>}
+      <PlaceClaimActions key={place.id} place={place}/>
       <footer className="wz-ev-footer"><HeartBtn kind="business" id={place.id}/></footer>
     </article></div>;
   }
@@ -674,6 +689,7 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
 
         {cat === "SERVICES AND SHOPS" && (
           <>
+            <AddPlace onChoose={nav.openPlace}/>
             {services.length === 0
               ? <p className="wz-empty">{loaded ? "No services or shops in the snapshot." : "Loading…"}</p>
               : <DirectoryFilter rows={services} render={bizRow}/>}

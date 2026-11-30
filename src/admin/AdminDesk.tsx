@@ -1,3 +1,5 @@
+import {PlaceReviewDesk} from "../components/PlaceClaimActions";
+import {PropertyManagerDesk} from "../worlds/HousingManagement";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import "./admin.css";
@@ -205,7 +207,9 @@ export default function AdminDesk() {
 
       <h3 className="admin-subhead eyebrow">Moderation</h3>
       <ReportQueue />
+      <PlaceReviewDesk />
       <AccountReviewDesk />
+      <PropertyManagerDesk />
       {queueError ? (
         <p className="search-hint">Moderation queue unavailable — the admin endpoints did not answer.</p>
       ) : queue === null ? (

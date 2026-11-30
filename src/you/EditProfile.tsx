@@ -1,3 +1,4 @@
+import {MemberVisibility} from "./MemberProfileOverlay";
 import PhotoCrop from "./PhotoCrop";
 import type { PhotoKind, SourceCrop } from "./profileCrop";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -281,6 +282,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
         )}
       </section>
 
+      {loaded && !import.meta.env.VITE_PREVIEW && <MemberVisibility handle={form.handle} dirty={dirty}/>}
       <div className="you-save-bar">
         <button
           type="button"

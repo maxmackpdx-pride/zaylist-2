@@ -53,6 +53,79 @@ def check_release_files():
     print("Release shell, Pages fallback and public demo seed passed.", flush=True)
 
 
+def check_keyboard(page):
+    def traverse(scope):
+        for key in (["Tab"] * 12 + ["Shift+Tab"] * 16):
+            page.keyboard.press(key)
+            assert scope.evaluate("scope => scope.contains(document.activeElement)"), key
+
+    search = page.get_by_role("button", name="Search", exact=True)
+    search.press("Enter")
+    panel = page.get_by_role("dialog", name="Search", exact=True)
+    expect(panel).to_have_attribute("aria-modal", "true")
+    expect(panel.get_by_role("searchbox", name="Search Zaylist")).to_be_focused()
+    assert page.locator('[aria-label="Choose a world"]').evaluate("el => !!el.closest('[inert]')")
+    traverse(panel)
+    page.keyboard.press("Escape")
+    expect(search).to_be_focused()
+
+    mizzed = page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name="Mizzed")
+    mizzed.press("Enter")
+    board = page.get_by_role("dialog", name="Mizzed", exact=True)
+    expect(board.get_by_role("button", name="Close Mizzed")).to_be_focused()
+    post = board.locator(".mz-open-post").first
+    post.press("Enter")
+    paper = page.get_by_role("dialog", name="Mizzed post", exact=True)
+    expect(paper.get_by_role("button", name="Close post")).to_be_focused()
+    traverse(paper)
+    page.keyboard.press("Escape")
+    expect(paper).to_have_count(0)
+    expect(post).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(mizzed).to_be_focused()
+
+    scenez = page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name="Scenez")
+    scenez.press("Enter")
+    hub = page.get_by_role("dialog", name="Scenez", exact=True)
+    hub.get_by_role("button", name="You", exact=False).press("Enter")
+    row = hub.get_by_role("button", name="Settings", exact=True)
+    row.press("Enter")
+    settings = page.get_by_role("dialog", name="Settings", exact=True)
+    expect(settings.get_by_role("button", name="Close", exact=True)).to_be_focused()
+    assert hub.evaluate("el => !!el.closest('[inert]')")
+    traverse(settings)
+    page.keyboard.press("Escape")
+    expect(row).to_be_focused()
+    about_row = hub.get_by_role("button", name="About", exact=True)
+    about_row.press("Enter")
+    about = page.get_by_role("dialog", name="About", exact=True)
+    close_about = about.get_by_role("button", name="Close About")
+    expect(close_about).to_be_focused()
+    # The source roadmap mounts asynchronously into its own shadow root.
+    page.wait_for_function("document.querySelector('.about-roadmap-host')?.shadowRoot?.querySelector('a,button')")
+    media = page.locator(".about-roadmap-host").evaluate(
+        "host => [...new Set([...host.shadowRoot.querySelectorAll('img')].map(img => img.src))]"
+    )
+    for src in media:
+        if urlsplit(src).netloc == urlsplit(page.url).netloc:
+            assert urlsplit(src).path.startswith(BASE), src
+            response = page.context.request.get(src)
+            assert response.ok and response.headers["content-type"].startswith("image/"), src
+    page.keyboard.press("Tab")
+    assert page.locator(".about-roadmap-host").evaluate("host => !!host.shadowRoot.activeElement")
+    page.keyboard.press("Shift+Tab")
+    expect(close_about).to_be_focused()
+    page.keyboard.press("Shift+Tab")
+    assert about.evaluate("el => el.contains(document.activeElement)")
+    page.keyboard.press("Tab")
+    expect(close_about).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(about_row).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(scenez).to_be_focused()
+    print("Mobile keyboard entry, bidirectional focus loops, nested Escape and opener restoration passed.", flush=True)
+
+
 def check_device(browser, base):
     settings = dict(viewport={"width": 402, "height": 874}, is_mobile=True,
                     has_touch=True, reduced_motion="reduce", timezone_id="America/Los_Angeles")
@@ -101,6 +174,7 @@ def check_device(browser, base):
     print("Cold launch, five install icons, worker scope and both shortcuts passed.", flush=True)
 
     page.goto(base, wait_until="domcontentloaded")
+    check_keyboard(page)
     for name, title in (("Scenez", "Scenez"), ("Mizzed", "Mizzed"),
                         ("Hub", "The Hub"), ("Needz", "Needz"), ("Glitz", "Glitz")):
         page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name=name, exact=True).click()

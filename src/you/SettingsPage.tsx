@@ -1,3 +1,4 @@
+import DevicePush from "./DevicePush";
 import ProjectLinks from "../components/ProjectLinks";
 import { accountRequest,sessionChanged } from "./account";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -17,8 +18,8 @@ const GROUPS: { title: string; edge: string; rows: RowDef[] }[] = [
     edge: "var(--cyan)",
     rows: [
       { key: "notifyReplies", label: "Replies to my posts", sub: "Mizzed replies and board answers" },
-      { key: "notifyRides", label: "Ride offers", sub: "When a driver offers or answers a ride" },
-      { key: "notifyEvents", label: "Event reminders", sub: "A nudge before things you're in on" },
+      { key: "notifyRides", label: "Ride offers", sub: "Ride offers, replies and check-in alerts" },
+      { key: "notifyEvents", label: "Event reminders", sub: "Guest passes and Afterz updates" },
     ],
   },
   {
@@ -123,15 +124,14 @@ export default function SettingsPage() {
               />
             </div>
           ))}
+          {group.title==="Notifications" && !import.meta.env.VITE_PREVIEW && <DevicePush />}
         </section>
       ))}
       {error && <p className="you-error" role="alert">{error}</p>}
       <ProjectLinks />
       <div className="stub-note">
         <b>SANDBOX</b>
-        These switches save to your sandbox profile. Production notification delivery
-        is not wired in the sandbox, so a switch here shapes this build only — nothing
-        is emailed or pushed anywhere.
+        {import.meta.env.VITE_PREVIEW ? "This preview saves settings in this browser." : "Your account stores these preferences. Each device has its own alert switch."}
       </div>
     </div>
   );

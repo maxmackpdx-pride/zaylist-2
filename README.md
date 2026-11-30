@@ -11,12 +11,12 @@ and can never write to production. This repository is the build's source home.
 ## Run it locally
 
 ```bash
-npm install
+npm ci
 npm start          # builds the client and serves app + API on http://127.0.0.1:4173
 ```
 
 Dev mode: `node server/index.js` (API on 4173) + `npm run dev` (Vite on 5173,
-proxies /api). Typecheck/build only: `npm run build`.
+proxies /api). Use `npm run typecheck` for TypeScript and `npm run build` for the production bundle.
 
 A clean checkout opens the published catalogue in read-only memory. To use an authorized private snapshot, set `ZAYLIST_SNAPSHOT_DB` to its SQLite file. The server opens that file read-only. Set `ZAYLIST_SANDBOX_DB` to choose the sandbox write store. The default is `server/sandbox.db`. Both databases stay outside Git. `GET /api/health` reports the source in use.
 
@@ -55,7 +55,7 @@ The [path inventory](docs/path-verification.md) accounts for the 107 paths in th
 
 - The server supports sandbox accounts, invitations, passes, messaging and member activity. Its public catalogue can use either the private SQLite snapshot or the public records shipped here.
 - The GitHub Pages build reads committed demo data. Build it with `node scripts/build-preview.mjs`. The generated site is in `preview-dist/` and expects the `/zaylist-2/` base path.
-- Run `npm ci`, `npx tsc --noEmit`, `npm run build` and `node --test` to check the source. Provider credentials and a compatible camera or phone are necessary for provider-signed or device-specific verification.
+- Run `npm ci`, `npm run typecheck`, `npm run build` and `npm test` to check the source. Provider credentials and a compatible camera or phone are necessary for provider-signed or device-specific verification.
 - Production source repositories are [pdx-pride-guide](https://github.com/maxmackpdx-pride/pdx-pride-guide) and [zaylist-maps](https://github.com/maxmackpdx-pride/zaylist-maps).
 
 ## Layout
@@ -80,3 +80,5 @@ Register from You → Settings in the server-backed build. Each account starts w
 The Home and Owner Desk count registrations in this sandbox. `GET /api/metrics/signups` returns its trailing 90-day count. Pass a past ISO timestamp in the `end` query parameter for a historical window. Static Pages cannot create accounts or retrieve this counter.
 
 Password and QR sign-in run against the sandbox database. Set `SANDBOX_ORIGIN` to the public HTTPS sandbox origin behind a reverse proxy. A phone scanning the QR needs access to that same origin. A reset email provider additionally requires `SANDBOX_RESEND_API_KEY` and `SANDBOX_RESEND_FROM_EMAIL`. Google sign-in requires `SANDBOX_GOOGLE_CLIENT_ID`, `SANDBOX_GOOGLE_CLIENT_SECRET`, and the registered redirect URI `SANDBOX_ORIGIN/api/auth/google/callback`. Existing members can link Google in Settings. Configure only the providers enabled for this sandbox. Keep credentials outside the repository.
+
+Device alerts in the server-backed sandbox require separate `SANDBOX_VAPID_PUBLIC_KEY`, `SANDBOX_VAPID_PRIVATE_KEY` and `SANDBOX_VAPID_SUBJECT` values. The subject is the sender’s HTTPS URL or mailto contact. Each signed-in device opts in from Settings. Signing out revokes that device’s registration. Device subscriptions and pending deliveries stay in the sandbox database. A push displays a generic inbox alert and opens the corresponding conversation when available.

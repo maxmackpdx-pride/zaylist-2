@@ -34,7 +34,7 @@ function transportFromEnvironment() {
 export function mountPush(app,db,{snapshot,transport=transportFromEnvironment(),interval=15000}={}) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS push_devices (
-      id INTEGER PRIMARY KEY, account INTEGER NOT NULL, session TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
+      id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, session TEXT NOT NULL, endpoint TEXT NOT NULL UNIQUE,
       p256dh TEXT NOT NULL, auth TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS push_message_prefs (account INTEGER PRIMARY KEY, direct INTEGER NOT NULL DEFAULT 1);

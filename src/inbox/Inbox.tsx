@@ -1,3 +1,4 @@
+import {openMember} from "../you/memberNavigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { openAccount, useAccount } from "../you/account";
 import type { NotifRow, NotifTarget } from "../shell/Drawer";
@@ -5,7 +6,7 @@ import "./inbox.css";
 
 const preview = !!import.meta.env.VITE_PREVIEW;
 type Notice = {id:number; kind:NotifTarget["kind"]; refId:string; title:string; sub:string; seen:number};
-type Thread = {id:number; name:string; handle:string};
+type Thread = {id:number; name:string; handle:string;profileAvailable?:number};
 type Message = {id:number; mine:number; body:string; sentAt:string};
 type Page = {thread:Thread; messages:Message[]; older:boolean};
 export type InboxState = {rows:Notice[]; unread:number; state:"loading"|"ready"|"guest"|"error"};
@@ -144,6 +145,7 @@ export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["sta
     {mode==="threads" && <>{!loading&&!error&&!threads.length && <p>No conversations yet.</p>}
       {threads.map(t=><button className="notif-row" key={t.id} onClick={()=>enter("thread",t.id)}>{t.name} · @{t.handle}</button>)}</>}
     {mode==="thread" && page && <><h3>{page.thread.name} · @{page.thread.handle}</h3>
+      {!!page.thread.profileAvailable && <button className="btn-word" onClick={()=>openMember(page.thread.handle)}>View profile</button>}
       {page.older && <button className="btn-word" disabled={busy} onClick={older}>Earlier messages</button>}
       <ol className="inbox-thread">{page.messages.map(m=><li key={m.id}><strong>{m.mine?"You":page.thread.name}</strong><p>{m.body}</p><time dateTime={m.sentAt}>{new Date(m.sentAt).toLocaleString()}</time></li>)}</ol>
     </>}
