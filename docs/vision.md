@@ -2,6 +2,32 @@
 
 *Historian's record, Nov 29, 2026. Built from what Tucker actually said and approved between Nov 28–29, 2026: this side chat's transcript, the build spec package, the sandbox build's README/CONTRACT, and the rulings logged in memory. His lines are quoted as he wrote them, typos and all. Where a call was Muse's, it says Muse's.*
 
+## Corrected by Tucker — Nov 29, 2026, evening (this section outranks the synthesis below)
+
+Tucker's verdict on the summary of this document: **"A lot of this isn't right so it's not law. Some is."** His corrected version, verbatim:
+
+> same home, new name — 2.0 is production continued, not reimagined: same records, same names, same objects, ported not reinvented...
+>
+> it opens on the globe with the real rainbow worldmark, which rises and sticks; tapping it goes home...
+>
+> worlds with maps are drawers over maps; scenez, glitz, mizzed, needz are full-screen; the slider is six stops and the dock is one unit whose accent follows the stop...
+>
+> placez is also events, scenez is social clubs and groups, zaydark is a free sniffies on an optional anonymous map — adult events can't land there
+>
+> tokens are law, the guide is a filter run before anything is shown, the pins are the react glitch pins...
+>
+> numbers are real or they're dashes; stubs wear labels; blocks surface the moment they exist...
+>
+> you is a person in this app: avatar on the drawer, list inside the sheet, edit profile full screen...
+
+What this correction changes against the synthesis below:
+
+- **Placez is also events** — places and events come together on the Placez surface, just like on the map (also ruled separately the same evening).
+- **Scenez is *social* clubs and groups** — the word "social" is his.
+- **ZayDark's anonymous map is OPTIONAL** — presence on it is opt-in, not a default state.
+- **Adult events can't land in ZayDark** — ZayDark carries no events.
+- Lines from the earlier summary that he did not carry into his version (the card-open law, the Outzide screenprint method, the Astra sentence) are not affirmed by this correction. They stand or fall on their own original rulings, which are recorded separately — this document's synthesis of them is not law.
+
 ## 1. What 2.0 is — the thesis
 
 2.0 is not a redesign of Zaylist. It is the same product, continued, in a new body he designed by correcting ours.
