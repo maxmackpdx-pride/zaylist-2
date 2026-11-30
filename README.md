@@ -4,8 +4,8 @@ The new Zaylist app — the real 2.0 build (Vite + React client, Express + SQLit
 server), developed as a **read-only sandbox**: it reads a copy of production data
 and can never write to production. This repository is the build's source home.
 
-> Repo note: this repository started life as the card-sizes demo repo and is
-> being renamed to **Zaylist-2.0**. The old demo files that are not part of the
+> Repo note: this repository started life as the card-sizes demo repo and has
+> been renamed to **zaylist-2**. The old demo files that are not part of the
 > new build (e.g. `fonts/`) are leftovers of that demo, not part of this app.
 
 ## Run it locally
@@ -27,18 +27,21 @@ that does travel as text lives in `server/data/` (`places.json`, `details.json`)
 
 ## Live preview
 
-After the rename, the static preview of this build is published from the
+The static preview of this build is published from the
 **gh-pages** branch at:
 
-**https://maxmackpdx-pride.github.io/Zaylist-2.0/**
+**https://maxmackpdx-pride.github.io/zaylist-2/**
 
 (The preview is a baked static export — data baked in, taps persist in the
 browser's localStorage. It is not the live server.)
 
 ## For Astra
 
-Astra's brief for this build will live in `docs/` in this repo once added
-(`docs/astra-brief-*.md`). Until then, the binding documents are:
+Astra's brief for this build lives at `docs/astra-brief.md`. Also in `docs/`:
+`docs/vision.md` (the vision of record), `docs/gap-audit.md`, and
+`docs/asset-inventory/` (where every asset lives and whether it's in use).
+The full baked dataset travels as text in `preview-data/` at the repo root.
+The binding documents are:
 
 - `CONTRACT.md` — the interface the build's workstreams were built against.
 - `docs/you-system.md` — the You (avatar/profile/settings) system spec.
