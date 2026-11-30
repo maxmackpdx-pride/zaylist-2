@@ -9,7 +9,16 @@ The new Zaylist — the real app, built from the approved Second Take design —
 - **Repo:** `zaylist-2` (GitHub, owner `maxmackpdx-pride`)
 - **Source:** the `main` branch — work here
 - **Live preview:** the `gh-pages` branch, served at https://maxmackpdx-pride.github.io/zaylist-2/ — a static export for looking (data baked in, taps persist in the browser's local storage). It is not the live app and never presents itself as one; the build wears a SANDBOX marker.
-- **Binding surface contract:** `CONTRACT.md` in the repo root governs the new build's surfaces. The full design spec is `new-zaylist-build-spec-2026-11-29.md`. Read both before touching a surface.
+- **Binding surface contract:** `CONTRACT.md` in the repo root governs the new build's surfaces. The full design spec is `docs/build-spec.md`. Read both before touching a surface.
+- **Living state:** `docs/design-record.md` is the current state of the design — what changed, what is settled, what is still open. Where this brief and the record disagree, the record is newer. `docs/port-list.md` lists everything already live on zaylist.com that ports over instead of being built (19 portable now) — port before you build. `docs/gap-audit.md` is the full live-site census behind it.
+
+## Update — Nov 29, 2026, later the same day
+
+Three things landed after this brief was written; all are in the repo and verified:
+
+- **The unified Map Dock is the shell now.** One glass shell (lip → drawer reveal → six-stop rail → five-app shelf), four positions (tucked / apps visible / open / full), key-lens glass fed by the real map canvas. `CONTRACT.md` carries its full spec and the list of places its source brief conflicted with Tucker's rulings (rulings won). The separate Dock + Drawer shells it replaced are gone.
+- **Flag avatar rings are done — do not rebuild them.** Production's complete system was ported into the sandbox: all 18 ring IDs, all 22 preset faces, the picker in Edit Profile, server persistence with validation (`src/shared/avatarRings.ts`, `src/components/UserAvatar.tsx`). One deliberate difference from production: the fallback is the stored value or "none", never production's normalize-to-"progress".
+- **The You system back end is real inside the sandbox** (profile/settings endpoints, live counts; passes count honestly null) — `docs/you-system.md` maps it.
 - **Maps live in a separate repo:** `maxmackpdx-pride/zaylist-maps`. Map style and sources come from there; the main repo holds data and the API contract.
 
 Architecture: Vite + React + TypeScript client, Express API, SQLite. The app reads a **read-only production snapshot** (425 events, 162 businesses/places, gigs, housing and sellz posts, 385 destinations) and writes only to its **own sandbox store** (hearts, RSVPs, check-ins, buddy marks, star ratings, trail-tip waypoints, Mizzed posts/replies, board posts). Nothing it does can write to production. Maps are MapLibre on OpenFreeMap tiles — no Leaflet, ever. As you finish real endpoints in production, each labeled stub in the sandbox swaps for the real endpoint.
@@ -95,9 +104,3 @@ For each item: what exists, what is missing, what done looks like. Verify the li
 ## Design authority
 
 Design is settled and is not part of your job. The approved design is the Second Take; the new build's `CONTRACT.md` is binding for its surfaces — the six-stop slider and five-slot dock as one unit, the card-open law (a card grows from its slot to fill the drawer; the sheet rises to full; close returns it to its exact slot), the inbox seated inside the sheet opening its Notifications tab, full-screen headers carrying title + close only. Where the finish plan and the new build's contract differ on a surface, the contract wins for the new build and you flag the difference to Tucker rather than resolving it yourself.
-
-## Screenshots: history, not fact
-
-There is a `screenshots/` folder in this repo. It holds captures of the new build taken on Nov 29, 2026, while it was being built — Home, the worlds, the Outzide card open on its art and its map, the Mizzed board, the You system. Reference them as history only: they show what the build looked like at the moment each one was taken. They are not the current spec and they are not evidence about the current state of anything — surfaces have already moved since some of them were taken. The truth is `CONTRACT.md` and the live preview on the `gh-pages` branch. If a screenshot and the contract disagree, the contract wins and the screenshot is just old.
-
-One mechanical note: the images are stored as base64 text in `screenshots/b64/` because the push route for this repo accepts text only. `screenshots/README.md` has the one-line decode command.
