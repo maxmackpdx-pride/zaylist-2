@@ -5,9 +5,10 @@ import "./flyer-board.css";
 import EventPassLink from "../passes/EventPassLink";
 import { AddPlace, PlaceClaimActions } from "../components/PlaceClaimActions";
 import { ListingComposer, GigActions } from "./ListingActions";
+import EventActionRail from "./EventActionRail";
 import EventBlendHeader from "./EventBlendHeader";
 import { EventArtwork } from "../components/EventArtwork";
-import { useEventClock } from "../shared/eventCountdown";
+import { useEventClock, formatCardCountdown } from "../shared/eventCountdown";
 import DirectoryFilter from "./DirectoryFilter";
 import EventCalendar from "../components/EventCalendar";
 import { admissionDisplayLabel, admissionEventLinkLabel } from "../shared/admission";
@@ -75,10 +76,10 @@ const NEED_ROWS: { label: string; action: "services" | "needz" }[] = [
 
 /* ---------- opened event card (fills the drawer) ---------- */
 
-type EvTab = "INFO" | "MAPS" | "PEOPLE" | "MORE" | "NEARBY";
+type EvTab = "FEED" | "INFO" | "MAPS" | "PEOPLE" | "MORE" | "NEARBY";
 
-function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
-  e: EventRow;
+function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, venueId }: {
+  e: EventRow; venueId?: number;
   pool: EventRow[];
   upcoming: EventRow[];
   onOpen(e: EventRow): void;
@@ -86,10 +87,24 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
   nav: Nav;
 }) {
   const { rsvps, toggleRsvp, toast } = useStore();
-  const { collapse } = useDropIns();
+  const { collapse, activeId } = useDropIns();
   const [tab, setTab] = useState<EvTab>("INFO");
-  const rsvped = rsvps.has(e.id);
-  const dc = dayColor(eventDayCode(e.date_start));
+  const details = e.cardDetails;
+  const [exampleGoing, setExampleGoing] = useState(true);
+  const rsvped = details?.asOf ? exampleGoing : rsvps.has(e.id);
+  const dc = "var(--red)";
+  const now = useEventClock(activeId === "event:"+e.id && !details?.asOf);
+  const at = details?.asOf ? eventDate(details.asOf).getTime() : now;
+  const start = eventDate(e.date_start), end = eventDate(e.date_end);
+  const relative = start.getTime()>at ? ["Starts in", formatCardCountdown(start.getTime()-at)]
+    : end.getTime()>at ? ["Ends in",formatCardCountdown(end.getTime()-at)] : ["Event date", Number.isFinite(start.valueOf()) ? start.toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}) : "See listing"];
+  const time = (d:Date) => d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
+  const facts = details?.glance ?? [
+    Number.isFinite(start.getTime()) && ["Starts",time(start)],
+    Number.isFinite(end.getTime()) && ["Ends",time(end)],
+    e.admission && ["Admission",admissionDisplayLabel(e.admission)],
+    e.age_requirement && e.age_requirement !== "UNKNOWN" && ["Age",e.age_requirement.replace("_PLUS","+").replaceAll("_"," ")]
+  ].filter((entry): entry is string[] => Array.isArray(entry));
 
   const nearby = useMemo(() => pool
     .filter((x) => x.id !== e.id && (x.venue_name === e.venue_name
@@ -97,17 +112,17 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
     .sort((a, b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime())
     .slice(0, 6), [pool, e]);
 
-  // Only tabs with real records render. FEED has no per-event records in the
-  // snapshot API, so it never appears here.
+  // Optional tabs appear only when the selected record supplies their content.
   let eventTags:string[]=[];
   try { const tags=JSON.parse(e.event_types||"[]"); if(Array.isArray(tags)) eventTags=tags.filter(t=>typeof t==="string"); }
   catch { if(e.event_types?.trim()) eventTags=[e.event_types.trim()]; }
   const tabs: { key: EvTab; label: string }[] = [
+    ...(details?.feed?.length ? [{key:"FEED",label:"FEED"} as const] : []),
     { key: "INFO", label: "INFO" },
     ...(e.lat != null && e.lng != null ? [{ key: "MAPS", label: "MAPS" } as const] : []),
-    ...(e.going > 0 ? [{ key: "PEOPLE", label: "PEOPLE" } as const] : []),
+    ...(e.going > 0 || details?.people?.length ? [{ key: "PEOPLE", label: "PEOPLE" } as const] : []),
     ...((eventTags.length || e.age_requirement?.trim()) ? [{ key: "MORE", label: "MORE" } as const] : []),
-    ...(nearby.length > 0 ? [{ key: "NEARBY", label: "NEARBY" } as const] : []),
+    ...(nearby.length > 0 || details?.nearby?.length ? [{ key: "NEARBY", label: "NEARBY" } as const] : []),
   ];
 
   const idx = upcoming.findIndex((x) => x.id === e.id);
@@ -135,7 +150,9 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
 
   return (
     <article className="wz-ev-open">
-      <EventBlendHeader key={e.id} event={e} when={fmtTimeRange(e)}/>
+      <div className="event-sheet-scroll">
+      <EventBlendHeader key={e.id} event={e} when={fmtDayTime(e.date_start)} onVenue={venueId == null ? undefined : ()=>nav.openPlace(venueId)}/>
+      <EventActionRail event={e} nav={nav} collapse={collapse} openMap={()=>setTab("MAPS")} share={share}/>
       <div className="wz-ev-body">
         <div className="wz-ev-tabs" role="tablist" aria-label="Event sections">
           {tabs.map((t) => (
@@ -147,11 +164,25 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
           ))}
         </div>
 
+        {tab === "FEED" && <div role="tabpanel" className="wz-ev-panel">
+          {details?.feed?.map(([heading,body])=><section key={heading} className="event-inset"><strong>{heading}</strong><p>{body}</p></section>)}
+        </div>}
         {tab === "INFO" && (
           <div role="tabpanel" className="wz-ev-panel">
+            <div className="event-inset event-attendance"><strong>{rsvped ? "Going" : "Attendance"}{e.is_public ? " · Public" : ""}</strong>
+              <small>{rsvped ? "On your schedule." : "Add this event to your schedule."}</small></div>
+            <h3 className="event-section-label">Event details</h3>
+            <div className="event-countdown event-inset">
+              <span>{details?.venueMark || e.venue_name?.charAt(0)}<small>{details?.venueLabel || e.venue_name}</small></span>
+              <span><small>{relative[0]}</small><b>{relative[1]}</b></span>
+              <strong>{details?.eventMark || e.title}</strong>
+            </div>
+            {facts.length>0 && <><h3 className="event-section-label">Night at a glance</h3>
+              <dl className="event-glance event-inset">{facts.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></>}
+            {e.description && <><h3 className="event-section-label">About this night</h3><p className="wz-ev-desc">{e.description}</p></>}
+            {details?.prices && <section className="event-inset"><h3 className="event-section-label">Tickets</h3>{details.prices.map(([name,price])=><p key={name}>{name} · {price}</p>)}</section>}
             <EventCalendar event={e} />
             <EventPassLink eventId={e.id} openPass={id=>{collapse(); nav.openPass(id);}} />
-            {e.description && <p className="wz-ev-desc">{e.description}</p>}
             {!e.ticket_url && e.admission && (
               <p className="wz-ev-line">Admission: {admissionDisplayLabel(e.admission)}</p>
             )}
@@ -170,11 +201,7 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
                 onClick={onGigz}>
                 Gigz
               </button>
-              <button type="button" className="chip wz-ev-counter"
-                style={{ "--chip-edge": "var(--orange)" } as CSSProperties}
-                onClick={() => {collapse(); nav.goWorld("ridez");}}>
-                Carpool
-              </button>
+
             </div>
           </div>
         )}
@@ -191,13 +218,15 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
 
         {tab === "PEOPLE" && (
           <div role="tabpanel" className="wz-ev-panel">
-            <p className="display wz-ev-going">{e.going} going</p>
+            {details?.people?.map(([name,role])=><div key={name} className="event-inset"><strong>{name}</strong><p>{role}</p></div>)}
+            {e.going>0 && <p className="display wz-ev-going">{e.going} going</p>}
             {rsvped && <p className="wz-ev-line">You&apos;re in — this is on your schedule.</p>}
           </div>
         )}
 
         {tab === "MORE" && (
           <div role="tabpanel" className="wz-ev-panel">
+            {details?.asOf && <p className="wz-ev-line">Design preview · Event information and countdown as shown in the original Yes Coach demo.</p>}
             <dl className="wz-ev-facts">
               {eventTags.length>0 && (
                 <div className="wz-ev-fact">
@@ -223,6 +252,7 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
 
         {tab === "NEARBY" && (
           <div role="tabpanel" className="wz-ev-panel">
+            {details?.nearby?.map(([name,meta])=><div key={name} className="event-inset"><strong>{name}</strong><p>{meta}</p></div>)}
             {nearby.map((n) => (
               <button key={n.id} type="button" className="wz-ev-nearby-row" onClick={() => onOpen(n)}>
                 <EventArtwork event={n} small className="wz-event-thumb" loading="lazy"/>
@@ -236,16 +266,17 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav }: {
         )}
       </div>
 
+      </div>
       <footer className="wz-ev-footer">
         <button type="button" className="wz-ev-arrow" aria-label="Previous event"
           disabled={!prev} onClick={() => prev && onOpen(prev)}>‹</button>
         <button type="button" className="wz-ev-arrow" aria-label="Next event"
           disabled={!next} onClick={() => next && onOpen(next)}>›</button>
-        <button type="button" className="btn-word wz-ev-share" onClick={share}>Share</button>
+        <button type="button" className="wz-ev-arrow wz-ev-share" aria-label="Share event" onClick={share}>↥</button>
         <button type="button"
-          className={`btn-word wz-ev-sched${rsvped ? " is-on" : ""}`}
-          onClick={() => toggleRsvp(e.id)}>
-          {rsvped ? "On Your Schedule ✓" : "Add to Schedule"}
+          aria-pressed={rsvped} className={`btn-word wz-ev-sched${rsvped ? " is-on" : ""}`}
+          onClick={() => details?.asOf ? setExampleGoing(!exampleGoing) : toggleRsvp(e.id)}>
+          {rsvped ? "Going ✓" : "I’m going"}
         </button>
         <HeartBtn kind="event" id={e.id} />
       </footer>
@@ -340,13 +371,13 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
   }, [upcoming]);
   const hosting = businesses.filter(place => nextAtVenue.has(place.name.trim().toLowerCase()));
   const openEventCard = useCallback(function show(e: EventRow) {
-    open({ id: "event:"+e.id, title:e.title, chrome:"on-art", accent: dayColor(eventDayCode(e.date_start)),
-      content:<OpenEvent key={e.id} e={e} pool={upcoming} upcoming={upcoming} onOpen={show}
+    open({ id: "event:"+e.id, title:e.title, chrome:"on-art", accent:"var(--red)",
+      content:<OpenEvent key={e.id} e={e} venueId={businesses.find(b=>b.name.trim().toLowerCase()===e.venue_name?.trim().toLowerCase())?.id} pool={upcoming} upcoming={upcoming} onOpen={show}
         onGigz={()=>{
           if (nav.openGigz) nav.openGigz();
           else { collapse(); nav.goWorld("placez"); setCat("SERVICES AND SHOPS"); }
         }} nav={nav}/> });
-  }, [open,upcoming,collapse,nav]);
+  }, [open,upcoming,collapse,nav,businesses]);
   const openPlace = useCallback((place: BusinessRow) => open({ id:"place:"+place.id, title:place.name,
     content:<OpenPlace initial={place} events={upcoming} onEvent={openEventCard}/> }),[open,upcoming,openEventCard]);
   const openGig = useCallback((g: any) => open({ id:"gig:"+g.id, title:g.title || g.role || g.name,

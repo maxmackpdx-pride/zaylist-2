@@ -243,6 +243,7 @@ function AppShell() {
       const params=url.searchParams;
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
+      else if(import.meta.env.VITE_PREVIEW && params.get("open")==="yes-coach") nav.openEvent(-311);
       else if(params.get("open")==="events") nav.openFlyerWall();
       else if(params.get("open")==="inbox") {
         const thread = Number(params.get("thread"));

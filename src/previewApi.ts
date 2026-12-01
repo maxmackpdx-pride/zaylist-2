@@ -130,6 +130,11 @@ async function composeDetail(id: string): Promise<DestinationDetail> {
 export const previewApi = {
   events: async (limit = 80) => (await load<EventRow[]>("events.json")).slice(0, limit),
   event: async (id: number) => {
+    if (id === -311) {
+      const row = await load<EventRow>("yes-coach-reference.json");
+      const poster = new URL(import.meta.env.BASE_URL + "board-posters/yes-coach-anniversary.webp", location.origin);
+      return {...row, poster_image_url:poster.href};
+    }
     const row = (await load<EventRow[]>("events.json")).find((e) => e.id === id);
     if (!row) throw new Error(`/api/event/${id} -> 404`);
     return row;

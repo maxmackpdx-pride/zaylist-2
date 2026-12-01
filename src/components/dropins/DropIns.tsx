@@ -89,7 +89,7 @@ export function DropInHost() {
     return () => document.removeEventListener("keydown", escape, true);
   }, [activeId,close]);
   if (!entries.length) return null;
-  return <aside ref={shell} className={'dropin-host' + (active ? '' : ' is-shelved')} aria-label="Open cards">
+  return <aside ref={shell} className={'dropin-host' + (active?.chrome === 'on-art' ? ' event-sheet' : '') + (active ? '' : ' is-shelved')} aria-label="Open cards">
     {entries.some(card => card.id !== activeId) && <nav className="dropin-fan" aria-label="Switch open card">
       {entries.filter(card=>card.id !== activeId).map((card,i) => <button key={card.id} type="button"
         style={{"--card-edge":card.accent ?? "var(--ink)", "--tilt":(i%2 ? 1.4 : -1.4)+"deg"} as CSSProperties}
@@ -98,7 +98,7 @@ export function DropInHost() {
     {stack.limitReached && <p className="dropin-limit" role="status">Five cards are open. Close one to open another.</p>}
     {active && <header className={"dropin-head" + (active.chrome === "on-art" ? " dropin-head--on-art" : "")} style={{"--card-edge":active.accent ?? "var(--ink)"} as CSSProperties}>
       <h2 id={headingId} tabIndex={-1} ref={heading}>{active.title}</h2>
-      <button type="button" onClick={collapse} aria-label="Minimize open cards" title="Minimize cards">⌄</button>
+      {(active.chrome !== "on-art" || entries.length>1) && <button type="button" onClick={collapse} aria-label="Minimize open cards" title="Minimize cards">⌄</button>}
       <button type="button" onClick={()=>close(active.id)} aria-label={'Close '+active.title} title="Close card">×</button>
     </header>}
     {entries.map(card=><section key={card.id} className={"dropin-body" + (card.chrome === "on-art" ? " dropin-body--event" : "")} hidden={card.id!==activeId}

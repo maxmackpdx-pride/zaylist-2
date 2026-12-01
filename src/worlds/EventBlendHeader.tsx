@@ -9,7 +9,7 @@ function ageLabel(value: string) {
   return value?.trim().replace(/_PLUS$/i, "+").replace(/_/g, " ");
 }
 
-export default function EventBlendHeader({event, when}: {event: EventRow; when: string}) {
+export default function EventBlendHeader({event, when, onVenue}: {event: EventRow; when: string; onVenue?:()=>void}) {
   const original = posterUrl(event.poster_image_url);
   const copy = previewPoster(original);
   const sources = [copy, original].filter((url): url is string => !!url);
@@ -30,12 +30,12 @@ export default function EventBlendHeader({event, when}: {event: EventRow; when: 
   return <header className={"event-blend-header" + (poster ? "" : " without-poster")}>
     {poster && <button type="button" className="event-blend-poster" onClick={openPoster} aria-label={"View full flyer for " + event.title}>
       <img alt="" src={poster} decoding="async" onError={()=>setSourceIndex(i=>i+1)}/>
-      <span className="event-blend-zoom" aria-hidden="true">⛶</span>
+
     </button>}
     <div className="event-blend-facts">
-      <h2 className="display">{event.title}</h2>
-      <p>{when}{when && event.venue_name && " · "}<b>{event.venue_name}</b></p>
-      {chips.length>0 && <div className="event-blend-chips">{chips.map(chip=><span key={chip}>{chip}</span>)}</div>}
+      <h2 className="display">{event.cardDetails?.titleLines?.map(line=><span key={line} className="event-title-line">{line}</span>) ?? event.title}</h2>
+      <p>{when}{when && event.venue_name && " · "}{onVenue ? <button type="button" className="event-venue-link" onClick={onVenue}>{event.venue_name} ›</button> : <b>{event.venue_name}</b>}</p>
+      {(chips.length>0 || event.cardDetails?.claimed) && <div className="event-blend-chips">{event.cardDetails?.claimed && <span className="claimed">Claimed</span>}{chips.map(chip=><span key={chip}>{chip}</span>)}</div>}
     </div>
     {poster && <dialog ref={dialog} className="event-original-dialog" aria-label={event.title + " full flyer"} onClose={()=>setFullSource(null)}>
       <header><strong>{event.title}</strong><button type="button" autoFocus onClick={()=>dialog.current?.close()} aria-label="Close full flyer">×</button></header>
