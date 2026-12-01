@@ -8,12 +8,18 @@
    aligned through the flat face and bend only at the bevel.
 
    Build adaptation: the demo feeds the lens a static terrain.webp. Here
-   the texture is a live snapshot of the actual MapLibre canvas (App
-   captures it on map idle/moveend, display filter included, and hands it
-   in via setImage). The snapshot is viewport-sized, so the shader's
-   cover-fit registration is exact while the camera is at rest; during a
-   camera drag the texture lags until the next idle capture. With no
-   image (Home, before first capture) the WebGL path still renders the
+   the texture is the actual MapLibre canvas, two ways in: a settled
+   snapshot (App captures it on map idle/moveend and hands it in via
+   setImage) and a LIVE feed (App calls setLiveCanvas from inside the
+   map's own render event, so the GL upload reads the drawing buffer in
+   its documented window, every rendered frame). While anything moves —
+   camera pan, drawer drag, world slide — the glass refracts the frame
+   the map just drew, not where the map was at the last moveend; when
+   the camera settles, the snapshot retakes the texture so the resting
+   registration is the settled capture, exactly as before. The optics
+   canvas backs at the full device pixel ratio (a 1.5x cap read as
+   clunky stepping inside the bands on a 3x display). With no source
+   (Home, before first capture) the WebGL path still renders the
    smoked-glass material over the shader's dark fallback backdrop. */
 
 const vertex = `
@@ -240,7 +246,7 @@ interface LensScene {
 function createCanvasRenderer(
   canvas: HTMLCanvasElement,
   transmission: number,
-  getImage: () => HTMLImageElement | null
+  getImage: () => (HTMLImageElement | HTMLCanvasElement) | null
 ): CpuRenderer | null {
   const context = canvas.getContext("2d");
   if (!context) return null;
@@ -278,12 +284,14 @@ function createCanvasRenderer(
 
   function prepare(width: number, height: number, cssW: number, cssH: number) {
     const image = getImage();
-    if (!image || !image.naturalWidth) { base = null; return; }
+    const srcW = image ? ((image as HTMLImageElement).naturalWidth || (image as HTMLCanvasElement).width) : 0;
+    const srcH = image ? ((image as HTMLImageElement).naturalHeight || (image as HTMLCanvasElement).height) : 0;
+    if (!image || !srcW) { base = null; return; }
     canvas.width = width; canvas.height = height;
     background.width = width; background.height = height;
     scaleX = width / cssW; scaleY = height / cssH;
-    const cover = Math.max(cssW / image.naturalWidth, cssH / image.naturalHeight);
-    const iw = image.naturalWidth * cover, ih = image.naturalHeight * cover;
+    const cover = Math.max(cssW / srcW, cssH / srcH);
+    const iw = srcW * cover, ih = srcH * cover;
     source!.drawImage(image, (cssW - iw) * scaleX / 2, (cssH - ih) * scaleY / 2, iw * scaleX, ih * scaleY);
     const shade = source!.createLinearGradient(0, 0, 0, height);
     for (const [stop, color] of [[0, "#0b110ee8"], [0.16, "#0b120d1c"], [0.38, "transparent"], [0.72, "#080c0a24"], [1, "#070907a8"]] as [number, string][]) shade.addColorStop(stop, color);
@@ -307,7 +315,10 @@ function createCanvasRenderer(
 
   function render(scene: LensScene) {
     const { cssW, cssH, shell, panel, thumb, radii, railEnds, railY } = scene;
-    const ratio = Math.min(1, 720 / cssW, 1250 / cssH);
+    // 2x device backing: the old 1x cap was the CPU path's share of the
+    // "clunky" stepping. Full 3x is not sustainable for a per-pixel JS
+    // loop, so the fallback caps at 2x (the GL path runs full DPR).
+    const ratio = Math.min(2, 1440 / cssW, 2500 / cssH);
     const width = Math.max(1, Math.round(cssW * ratio)), height = Math.max(1, Math.round(cssH * ratio));
     if (!base || canvas.width !== width || canvas.height !== height || scaleX !== width / cssW || scaleY !== height / cssH) {
       prepare(width, height, cssW, cssH);
@@ -418,6 +429,11 @@ function createCanvasRenderer(
 
 export interface KeyLensHandle {
   setImage(img: HTMLImageElement | null): void;
+  /* Live feed: the MapLibre canvas itself, handed in from inside the
+     map's render event while the camera is moving. Each call uploads
+     the frame the map just drew, so the glass stays registered to the
+     live background instead of the last moveend snapshot. */
+  setLiveCanvas(canvas: HTMLCanvasElement | null): void;
   refresh(): void;
   destroy(): void;
 }
@@ -438,6 +454,13 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
   const reduced = window.matchMedia("(prefers-reduced-transparency: reduce)");
   let image: HTMLImageElement | null = null;
   let imageDirty = false;
+  /* Live feed state. The texture holds whichever source was fed most
+     recently: the live canvas while the camera moves, the settled
+     snapshot once App re-captures at moveend. */
+  let liveCanvas: HTMLCanvasElement | null = null;
+  let liveLoaded = false;
+  let liveDirty = false;
+  let activeSource: "image" | "live" = "image";
   let glRenderer: GlRenderer | null = null;
   let cpuRenderer: CpuRenderer | null = null;
   let mode: "webgl" | "canvas2d" | "css" | null = null;
@@ -466,12 +489,29 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
     replacement.className = canvas.className;
     canvas.replaceWith(replacement);
     canvas = replacement;
-    cpuRenderer = createCanvasRenderer(canvas, transmission, () => image);
+    cpuRenderer = createCanvasRenderer(canvas, transmission, () =>
+      activeSource === "live" && liveCanvas ? liveCanvas : image);
     failed = !cpuRenderer;
     mode = failed ? "css" : "canvas2d";
     previousGeometry = "";
     markReady(false);
     canvas.dataset.renderer = mode;
+  }
+
+  /* Upload the live canvas into the GL texture. Called synchronously
+     from setLiveCanvas — i.e. from inside the map's render event, the
+     documented window for reading its drawing buffer — and again from
+     draw() as a catch-up when the renderer was created in between. */
+  function uploadLiveTexture(): boolean {
+    if (!glRenderer || !liveCanvas) return false;
+    try {
+      const gl = glRenderer.gl;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, liveCanvas);
+      glRenderer.imageLoaded = true;
+      liveLoaded = true;
+      liveDirty = false;
+      return true;
+    } catch { return false; }
   }
 
   function draw(now: number) {
@@ -489,7 +529,12 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
       else useCanvas();
       if (failed) return;
     }
-    if (glRenderer && image && imageDirty) {
+    if (glRenderer && activeSource === "live" && liveDirty) {
+      // Catch-up upload (the synchronous upload in setLiveCanvas is the
+      // usual path; this covers a renderer created after the last feed).
+      if (!uploadLiveTexture()) { useCanvas(); if (failed) return; }
+    }
+    if (glRenderer && activeSource === "image" && image && imageDirty) {
       try {
         const gl = glRenderer.gl;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
@@ -497,9 +542,9 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
         imageDirty = false;
       } catch { useCanvas(); if (failed) return; }
     }
-    // The CPU shader samples an actual map image. Until one exists the
+    // The CPU shader samples an actual map source. Until one exists the
     // shell must keep its CSS glass; an empty canvas is transparent.
-    if (cpuRenderer && !image?.naturalWidth) {
+    if (cpuRenderer && !(activeSource === "live" ? liveCanvas : image?.naturalWidth)) {
       markReady(false);
       previousGeometry = "";
       return;
@@ -524,22 +569,32 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
     };
     if (cpuRenderer) {
       const geometry = JSON.stringify(scene);
-      if (geometry !== previousGeometry) {
+      // A live frame re-renders even when the silhouettes are still:
+      // the backdrop moved, not the glass. invalidate() makes prepare()
+      // re-read the current source (the live canvas mid-pan).
+      const liveFrame = activeSource === "live" && liveDirty;
+      if (geometry !== previousGeometry || liveFrame) {
+        if (liveFrame) { cpuRenderer.invalidate(); liveDirty = false; }
         cpuRenderer.render(scene);
         previousGeometry = geometry;
         nextCpuDraw = performance.now() + 30;
       }
     } else if (glRenderer) {
       const { gl, uniforms: u } = glRenderer;
-      const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+      // Full device pixel ratio: the old 1.5x cap rendered the glass
+      // at half the display's pixel density — the visible stepping
+      // ("clunky") inside the chrome bands on a 3x phone.
+      const ratio = window.devicePixelRatio || 1;
       const width = Math.max(1, Math.round(rootBox.width * ratio));
       const height = Math.max(1, Math.round(rootBox.height * ratio));
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       gl.viewport(0, 0, width, height);
       gl.uniform2f(u.canvasSize, width, height);
       gl.uniform2f(u.cssSize, rootBox.width, rootBox.height);
-      gl.uniform2f(u.mapSize, image?.naturalWidth || rootBox.width, image?.naturalHeight || rootBox.height);
-      gl.uniform1f(u.haveMap, image && glRenderer.imageLoaded ? 1 : 0);
+      const srcW = activeSource === "live" && liveCanvas ? liveCanvas.width : image?.naturalWidth || rootBox.width;
+      const srcH = activeSource === "live" && liveCanvas ? liveCanvas.height : image?.naturalHeight || rootBox.height;
+      gl.uniform2f(u.mapSize, srcW, srcH);
+      gl.uniform1f(u.haveMap, (activeSource === "live" ? liveLoaded : !!(image && glRenderer.imageLoaded)) ? 1 : 0);
       gl.uniform4fv(u.shell, dockBox);
       gl.uniform4fv(u.panel, EMPTY);
       gl.uniform4fv(u.thumb, thumbBox);
@@ -597,8 +652,29 @@ export function mountKeyLens({ canvas, root, shell, thumb, rail, onReadyChange }
       if (img === image) return;
       image = img;
       imageDirty = true;
+      // The settled snapshot retakes the texture from the live feed.
+      activeSource = "image";
       if (cpuRenderer) cpuRenderer.invalidate();
       previousGeometry = "";
+      schedule();
+    },
+    setLiveCanvas(next: HTMLCanvasElement | null) {
+      liveCanvas = next;
+      if (!next) {
+        liveLoaded = false;
+        liveDirty = false;
+        if (activeSource === "live") activeSource = "image";
+        schedule();
+        return;
+      }
+      activeSource = "live";
+      liveDirty = true;
+      // Upload right here: this call arrives inside the map's render
+      // event, the window where its drawing buffer is readable. The
+      // scheduled draw then paints the shell from the fresh texture.
+      // (If the GL renderer doesn't exist yet, draw() catches up.)
+      if (glRenderer) uploadLiveTexture();
+      else if (cpuRenderer) previousGeometry = "";
       schedule();
     },
     refresh: schedule,

@@ -238,6 +238,7 @@ export default function Dock({
   onYou,
   youMenu,
   lensImage,
+  lensHandleRef,
   children,
 }: {
   worlds: WorldDef[];
@@ -261,6 +262,9 @@ export default function Dock({
   /* Live snapshot of the MapLibre canvas (App's feed) for the key-lens
      glass; null on Home / before the first capture. */
   lensImage: HTMLImageElement | null;
+  /* App's handle on the mounted key-lens, for the live per-frame feed
+     (setLiveCanvas from inside the map's render event). */
+  lensHandleRef?: { current: KeyLensHandle | null };
   children: ReactNode;
 }) {
   const shellRef = useRef<HTMLElement>(null);
@@ -474,10 +478,12 @@ export default function Dock({
       onReadyChange: setOpticsReady,
     });
     lensRef.current = lens;
+    if (lensHandleRef) lensHandleRef.current = lens;
     return () => {
       lens.destroy();
       host.replaceChildren();
       lensRef.current = null;
+      if (lensHandleRef && lensHandleRef.current === lens) lensHandleRef.current = null;
     };
   }, []);
   useEffect(() => {

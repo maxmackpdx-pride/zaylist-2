@@ -10,6 +10,7 @@ import { useInbox } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
 import Dock, { type WorldDef } from "./shell/Dock";
+import type { KeyLensHandle } from "./shell/keyLens";
 import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
@@ -79,14 +80,17 @@ export default function App() {
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
   const [pendingGigId, setPendingGigId] = useState<number | null>(null);
   const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
-  // Key-lens feed: the dock's glass refracts the ACTUAL map. Capture the
-  // MapLibre canvas (inside its own render event, the documented
-  // snapshot window) with the canvas's display filter baked in, whenever
-  // the camera settles or the world (and its label state) changes. The
-  // snapshot is viewport-sized, so the lens texture stays registered to
-  // the viewport; it refreshes on moveend, not per frame.
+  // Key-lens feed: the dock's glass refracts the ACTUAL map. Two feeds:
+  // a LIVE one — every map render event hands the lens the map canvas
+  // itself, uploaded inside that event (the documented snapshot
+  // window), so while the camera moves the glass refracts the frame
+  // just drawn — and the settled snapshot below (moveend capture, the
+  // canvas's display filter baked in), which retakes the texture when
+  // the camera comes to rest. The snapshot is viewport-sized, so the
+  // lens texture stays registered to the viewport either way.
   const [lensImage, setLensImage] = useState<HTMLImageElement | null>(null);
   const lensCapPending = useRef(false);
+  const lensApiRef = useRef<KeyLensHandle | null>(null);
   useEffect(() => {
     setLensImage(null);
     if (!bgMap || screen === "home") return;
@@ -129,13 +133,26 @@ export default function App() {
       });
       bgMap.triggerRepaint();
     };
+    // Live feed: MapLibre fires "render" after every frame it draws —
+    // during a pan that is every animation frame. Handing the canvas
+    // over inside the event lets the lens upload the fresh frame while
+    // its drawing buffer is still readable, so the chrome glass tracks
+    // the moving map instead of the last moveend snapshot.
+    const feedLive = () => {
+      const api = lensApiRef.current;
+      if (!api) return;
+      try { api.setLiveCanvas(bgMap.getCanvas()); } catch { /* best-effort */ }
+    };
+    bgMap.on("render", feedLive);
     bgMap.on("moveend", capture);
     capture();
     return () => {
       alive = false;
       lensCapPending.current = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
+      bgMap.off("render", feedLive);
       bgMap.off("moveend", capture);
+      lensApiRef.current?.setLiveCanvas(null);
     };
   }, [bgMap, screen]);
 
@@ -429,6 +446,7 @@ export default function App() {
           onYou={openYouView}
           youMenu={youMenu}
           lensImage={lensImage}
+          lensHandleRef={lensApiRef}
         >
           {screen === "home" ? (
             <p className="home-sheet-note">The worlds wait on the slider below.</p>
