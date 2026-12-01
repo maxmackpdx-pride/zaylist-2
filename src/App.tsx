@@ -1,0 +1,449 @@
+import type { CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import MapView from "./components/MapView";
+import { api, type DestinationCard } from "./api";
+import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
+import Worldmark from "./shell/Worldmark";
+import Dock, { type WorldDef } from "./shell/Dock";
+import Drawer, { YouMenu, type NotifRow } from "./shell/Drawer";
+import Home from "./shell/Home";
+import AboutOverlay from "./shell/AboutOverlay";
+import Search from "./shell/Search";
+import HubOverlay from "./shell/Hubs";
+import Placez from "./worlds/Placez";
+import Outzide from "./worlds/Outzide";
+import Afterz from "./worlds/Afterz";
+import Ridez from "./worlds/Ridez";
+import Houz from "./worlds/Houz";
+import ZayDark from "./worlds/ZayDark";
+import FlyerWall from "./worlds/FlyerWall";
+import Mizzed from "./mizzed/Mizzed";
+import YouOverlay from "./you/YouOverlay";
+import { applyCalmMode, getSettings } from "./you/youApi";
+import "./shell/shell.css";
+
+export const WORLDS: WorldDef[] = [
+  { key: "placez", name: "PLACEZ", accent: "var(--ink)" },
+  { key: "afterz", name: "AFTERZ", accent: "var(--afterz-yellow)" },
+  { key: "outzide", name: "OUTZIDE", accent: "var(--orange)" },
+  { key: "ridez", name: "RIDEZ", accent: "var(--orange)" },
+  { key: "houz", name: "HOÜZ", accent: "var(--cyan)" },
+  { key: "zaydark", name: "ZAYDARK", accent: "var(--red)" },
+];
+
+const HUB_ACCENTS: Record<HubName, string> = {
+  scenez: "var(--red)",
+  mizzed: "var(--magenta)",
+  hub: "var(--cyan)",
+  needz: "var(--acid-green)",
+  glitz: "var(--acid-yellow)",
+};
+
+type Overlay = "flyerwall" | "search" | "about" | null;
+type DrawerTab = "world" | "notifications" | "you";
+
+export default function App() {
+  const { toastMsg } = useStore();
+  const [screen, setScreen] = useState<"home" | WorldKey>("home");
+  const [hub, setHub] = useState<HubName | null>(null);
+  const [youPage, setYouPage] = useState<YouPage | null>(null);
+  // Apply a saved Calm Mode from cold start (the Settings page owns the toggle).
+  useEffect(() => {
+    getSettings()
+      .then((s) => applyCalmMode(s.calmMode))
+      .catch(() => {});
+  }, []);
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [detent, setDetentState] = useState<Detent>("rest");
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>("world");
+  const [pendingDest, setPendingDest] = useState<string | null>(null);
+  const [pendingBizId, setPendingBizId] = useState<number | null>(null);
+  const [pendingEventId, setPendingEventId] = useState<number | null>(null);
+  const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
+  const zdMarkers = useRef<maplibregl.Marker[]>([]);
+  const bgDestMarkers = useRef<maplibregl.Marker[]>([]);
+  const featuredDestCache = useRef<DestinationCard[] | null>(null);
+
+  // ZayDark backdrop: anonymous-presence dots only (simulated — the panel
+  // says so). Fixed offsets around Portland so the pattern is stable.
+  useEffect(() => {
+    for (const m of zdMarkers.current) m.remove();
+    zdMarkers.current = [];
+    if (!bgMap || screen !== "zaydark") return;
+    const OFF: Array<[number, number]> = [
+      [0.004, 0.012], [-0.011, 0.016], [0.017, 0.006], [-0.02, 0.002],
+      [0.009, 0.02], [-0.005, 0.008], [0.024, 0.014], [-0.016, 0.021],
+      [0.001, 0.004], [0.013, 0.017], [-0.008, 0.013], [0.02, 0.009],
+    ];
+    for (const [dlng, dlat] of OFF) {
+      const el = document.createElement("div");
+      el.className = "zd-dot";
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([-122.6784 + dlng, 45.5152 + dlat])
+        .addTo(bgMap);
+      zdMarkers.current.push(marker);
+    }
+  }, [bgMap, screen]);
+
+  // Outzide backdrop: small orange dots for the FEATURED destinations on the
+  // map behind the drawer. Destination list is fetched once and cached.
+  useEffect(() => {
+    for (const m of bgDestMarkers.current) m.remove();
+    bgDestMarkers.current = [];
+    if (!bgMap || screen !== "outzide") return;
+    let cancelled = false;
+    const plot = (featured: DestinationCard[]) => {
+      if (cancelled) return;
+      for (const d of featured) {
+        if (typeof d.lat !== "number" || typeof d.lng !== "number") continue;
+        const el = document.createElement("div");
+        el.className = "bg-dest-dot";
+        const marker = new maplibregl.Marker({ element: el })
+          .setLngLat([d.lng, d.lat])
+          .addTo(bgMap);
+        bgDestMarkers.current.push(marker);
+      }
+    };
+    if (featuredDestCache.current) plot(featuredDestCache.current);
+    else
+      api.destinations()
+        .then((data) => {
+          featuredDestCache.current = data.featured;
+          plot(data.featured);
+        })
+        .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [bgMap, screen]);
+  const [notifRead, setNotifRead] = useState(false);
+
+  const nav: Nav = useMemo(
+    () => ({
+      goHome() {
+        setScreen("home");
+        setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+        // Home's sheet rests at its peek strip, on its HOME tab.
+        setDetentState("peek");
+        setDrawerTab("world");
+      },
+      goWorld(w: WorldKey) {
+        setScreen(w);
+        setDetentState("rest");
+        setDrawerTab("world");
+        setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      openHub(h: HubName) {
+        setHub(h);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      closeHub() {
+        setHub(null);
+      },
+      openFlyerWall() {
+        setOverlay("flyerwall");
+      },
+      closeFlyerWall() {
+        setOverlay((o) => (o === "flyerwall" ? null : o));
+      },
+      openSearch() {
+        setOverlay("search");
+      },
+      closeSearch() {
+        setOverlay((o) => (o === "search" ? null : o));
+      },
+      openAbout() {
+        setOverlay("about");
+      },
+      closeAbout() {
+        setOverlay((o) => (o === "about" ? null : o));
+      },
+      openDestination(id: string) {
+        setPendingDest(id);
+        setScreen("outzide");
+        setDetentState("rest");
+        setDrawerTab("world");
+        setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      openPlace(id: number) {
+        setPendingBizId(id);
+        setScreen("placez");
+        setDetentState("rest");
+        setDrawerTab("world");
+        setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      openEvent(id: number) {
+        setPendingEventId(id);
+        setScreen("placez");
+        setDetentState("rest");
+        setDrawerTab("world");
+        setHub(null);
+        setYouPage(null);
+        setOverlay(null);
+      },
+      openYou(p: YouPage) {
+        setYouPage(p);
+      },
+      closeYou() {
+        setYouPage(null);
+      },
+      setDetent(d: Detent) {
+        setDetentState(d);
+      },
+    }),
+    []
+  );
+
+  const clearPendingDest = useMemo(() => () => setPendingDest(null), []);
+  const clearPendingBiz = useMemo(() => () => setPendingBizId(null), []);
+  const clearPendingEvent = useMemo(() => () => setPendingEventId(null), []);
+
+  const notifications: NotifRow[] = [
+    {
+      id: "mizzed-reply",
+      title: "Mizzed reply",
+      sub: "Someone replied to your Mizzed post",
+      onTap: () => nav.openHub("mizzed"),
+    },
+    {
+      id: "ride-offer",
+      title: "Ride offer",
+      sub: "A driver offered you a ride",
+      onTap: () => nav.goWorld("ridez"),
+    },
+    {
+      id: "house-chat",
+      title: "House chat",
+      sub: "New message in a house thread",
+      onTap: () => nav.goWorld("houz"),
+    },
+    {
+      id: "gig-reply",
+      title: "Gig reply",
+      sub: "A reply about a gig you posted",
+      onTap: () => nav.goWorld("placez"),
+    },
+  ];
+
+  const overlayOpen = hub !== null || overlay !== null || youPage !== null;
+  const activeWorld = screen === "home" ? null : WORLDS.find((w) => w.key === screen) ?? null;
+  const dockAccent = hub ? HUB_ACCENTS[hub] : activeWorld ? activeWorld.accent : "var(--ink)";
+
+  const cycleDetent = () =>
+    setDetentState((d) => (d === "full" ? "rest" : d === "rest" ? "peek" : "full"));
+
+  const pickTab = (t: DrawerTab) => {
+    setDrawerTab(t);
+    if (t === "notifications") setNotifRead(true);
+  };
+
+  // Home's sheet: the disc (or the Notifications tab) raises it to rest;
+  // returning to the HOME tab restores the peek strip. The badge count is
+  // the notifications list itself, so it can never drift from the queue.
+  const homeTab = (t: DrawerTab) => {
+    setDrawerTab(t);
+    if (t === "notifications") {
+      setNotifRead(true);
+      setDetentState("rest");
+    } else if (t === "you") {
+      setDetentState("rest");
+    } else {
+      setDetentState("peek");
+    }
+  };
+
+  // The avatar tap, in any sheet: raise to rest on the YOU view.
+  const openYouView = () => {
+    setDrawerTab("you");
+    setDetentState("rest");
+  };
+
+  const youMenu = <YouMenu nav={nav} />;
+
+  return (
+    <div className="phone">
+      {/* Map behind everything on world screens; home hides it behind the globe. */}
+      {screen !== "home" && (
+        <div className="map-wrap" aria-hidden="true">
+          <MapView labels={screen !== "zaydark"} onReady={setBgMap} attribution="top-left" />
+        </div>
+      )}
+      {screen !== "home" && <div className="map-top-scrim" aria-hidden="true" />}
+
+      <Worldmark
+        variant={screen === "home" ? "home" : "world"}
+        hidden={overlayOpen}
+        onTap={nav.goHome}
+      />
+
+      <div className="sandbox-chip mono" aria-hidden="true">
+        {import.meta.env.VITE_PREVIEW ? "SANDBOX · PREVIEW" : "SANDBOX"}
+      </div>
+
+      {/* On Home the search button lives in the top bar's right cluster
+          (Home.tsx); everywhere else it keeps its top-left spot. */}
+      {!overlayOpen && screen !== "home" && (
+        <button
+          type="button"
+          className="search-fab glass"
+          style={{ "--glass-edge": "var(--line)" } as CSSProperties}
+          onClick={nav.openSearch}
+          aria-label="Search"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.3-4.3" />
+          </svg>
+        </button>
+      )}
+
+      {screen === "home" && (
+        <Home nav={nav} aboutOpen={overlay === "about"} sheetEngaged={drawerTab !== "world" || detent !== "peek"} />
+      )}
+
+      {screen === "home" && (
+        <Drawer
+          worldName="HOME"
+          accent="var(--ink)"
+          detent={detent}
+          onCycleDetent={() => homeTab("world")}
+          tab={drawerTab}
+          onTab={homeTab}
+          badge={notifRead ? 0 : notifications.length}
+          onInbox={() => homeTab("notifications")}
+          notifications={notifications}
+          onYou={openYouView}
+          youMenu={youMenu}
+          homeMode
+          onStripTap={() => nav.goWorld("placez")}
+        >
+          <p className="home-sheet-note">The worlds wait on the slider below.</p>
+        </Drawer>
+      )}
+
+      {screen !== "home" && activeWorld && (
+        <Drawer
+          worldName={activeWorld.name}
+          accent={activeWorld.accent}
+          detent={detent}
+          onCycleDetent={cycleDetent}
+          tab={drawerTab}
+          onTab={pickTab}
+          badge={notifRead ? 0 : notifications.length}
+          onInbox={() => pickTab("notifications")}
+          notifications={notifications}
+          onYou={openYouView}
+          youMenu={youMenu}
+        >
+          <div style={{ display: screen === "placez" ? "block" : "none" }}>
+            <Placez
+              nav={nav}
+              active={screen === "placez"}
+              pendingBizId={pendingBizId}
+              pendingEventId={pendingEventId}
+              clearPendingBiz={clearPendingBiz}
+              clearPendingEvent={clearPendingEvent}
+            />
+          </div>
+          <div style={{ display: screen === "afterz" ? "block" : "none" }}>
+            <Afterz nav={nav} active={screen === "afterz"} />
+          </div>
+          <div style={{ display: screen === "outzide" ? "block" : "none" }}>
+            <Outzide
+              nav={nav}
+              active={screen === "outzide"}
+              pendingDest={pendingDest}
+              clearPendingDest={clearPendingDest}
+            />
+          </div>
+          <div style={{ display: screen === "ridez" ? "block" : "none" }}>
+            <Ridez nav={nav} active={screen === "ridez"} />
+          </div>
+          <div style={{ display: screen === "houz" ? "block" : "none" }}>
+            <Houz nav={nav} active={screen === "houz"} />
+          </div>
+          <div style={{ display: screen === "zaydark" ? "block" : "none" }}>
+            <ZayDark nav={nav} active={screen === "zaydark"} />
+          </div>
+        </Drawer>
+      )}
+
+      <Dock
+        worlds={WORLDS}
+        activeWorld={screen === "home" ? null : (screen as WorldKey)}
+        accent={dockAccent}
+        activeHub={hub}
+        onWorld={nav.goWorld}
+        onHub={nav.openHub}
+      />
+
+      {hub && hub !== "mizzed" && (
+        <HubOverlay
+          hub={hub}
+          nav={nav}
+          badge={notifRead ? 0 : notifications.length}
+          notifications={notifications}
+          onInboxSeen={() => setNotifRead(true)}
+        />
+      )}
+
+      {hub === "mizzed" && (
+        <div className="overlay" role="dialog" aria-label="Mizzed">
+          <header
+            className="overlay-header"
+            style={{ "--overlay-accent": HUB_ACCENTS.mizzed } as CSSProperties}
+          >
+            <span className="overlay-title display">Mizzed</span>
+            <button type="button" className="overlay-close" onClick={nav.closeHub} aria-label="Close Mizzed">
+              ✕
+            </button>
+          </header>
+          <div className="overlay-body">
+            <Mizzed nav={nav} />
+          </div>
+        </div>
+      )}
+
+      {overlay === "flyerwall" && (
+        <div className="overlay" role="dialog" aria-label="Flyer Wall">
+          <header
+            className="overlay-header"
+            style={{ "--overlay-accent": "var(--ink)" } as CSSProperties}
+          >
+            <span className="overlay-title display">Flyer Wall</span>
+            <button type="button" className="overlay-close" onClick={nav.closeFlyerWall} aria-label="Close Flyer Wall">
+              ✕
+            </button>
+          </header>
+          <div className="overlay-body">
+            <FlyerWall nav={nav} />
+          </div>
+        </div>
+      )}
+
+      {overlay === "search" && <Search nav={nav} />}
+
+      {overlay === "about" && <AboutOverlay nav={nav} />}
+
+      {youPage && (
+        <YouOverlay page={youPage} onClose={nav.closeYou} onNavigate={nav.openYou} nav={nav} />
+      )}
+
+      {toastMsg && (
+        <div className="shell-toast" role="status">
+          {toastMsg}
+        </div>
+      )}
+    </div>
+  );
+}

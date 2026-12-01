@@ -1,0 +1,627 @@
+/* OUTZIDE world — flagship. Tokens only (map paint hexes live in TSX as
+   artwork). Orange is the world accent; magenta / acid-green / afterz-yellow
+   carry the counter + rating chips on the open card's graphic. */
+
+.oz-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 28px;
+  scrollbar-width: thin;
+}
+
+/* ---------- header + category chips ---------- */
+
+.oz-header { padding: 4px 0 0; }
+.oz-title {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--orange);
+}
+.oz-eyebrow { color: var(--orange); margin: 6px 0 0; }
+
+.oz-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 8px;
+  padding: 8px 0 10px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--z-oled);
+}
+.oz-chip-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.oz-chip-btn.on {
+  border-color: var(--orange);
+  color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: inset 0 -2px 0 var(--orange);
+}
+
+.oz-lede {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.oz-section-title {
+  margin: 22px 0 10px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.oz-empty { color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
+.oz-retry { color: var(--cyan); text-decoration: underline; font-size: 14px; min-height: 44px; }
+
+/* ---------- destination front card ---------- */
+
+.oz-card-list { display: flex; flex-direction: column; gap: 20px; }
+.oz-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--z-black);
+}
+.oz-card-art { position: relative; height: 158px; --sky-max: 10px; }
+.oz-art { position: absolute; inset: 0; }
+.oz-card-shield { position: absolute; top: 12px; left: 12px; z-index: 4; }
+.oz-shield { display: block; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55)); }
+
+.oz-card-block {
+  padding: 14px 16px 16px;
+  background: var(--z-oled);
+  border-top: 2px solid var(--orange);
+}
+.oz-card-eyebrow { color: var(--ink-faint); margin: 0 0 4px; }
+.oz-card-name {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 0.98;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.oz-card-data {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+.oz-card-kind {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acid-green);
+}
+.oz-card-hook {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.oz-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.oz-view-btn { flex: 1; }
+
+/* ---------- favorites: your saved ---------- */
+
+.oz-saved-group { margin-bottom: 26px; }
+.oz-saved-title { margin: 2px 0 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--orange); }
+
+/* ---------- directory ---------- */
+
+.oz-directory { margin-top: 26px; }
+.oz-input {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+.oz-input:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+
+.oz-dir-list { display: flex; flex-direction: column; margin-top: 10px; }
+.oz-dir-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.oz-dir-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.oz-dir-meta {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ---------- board: paper posts, no pins ---------- */
+
+.oz-board { display: flex; flex-direction: column; gap: 16px; }
+.oz-postbox {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oz-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.oz-textarea:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+.oz-post-btn { align-self: flex-end; }
+.oz-post-btn:disabled { opacity: 0.45; cursor: default; }
+
+.oz-paper-grid { display: flex; flex-direction: column; gap: 14px; }
+.oz-paper {
+  background: var(--ink);
+  color: var(--z-black);
+  border-radius: 4px;
+  padding: 16px 16px 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+.oz-paper-0 { transform: rotate(-0.7deg); }
+.oz-paper-1 { transform: rotate(0.6deg); }
+.oz-paper-2 { transform: rotate(-0.3deg); }
+.oz-paper-body { margin: 0; font-size: 15.5px; line-height: 1.5; overflow-wrap: break-word; }
+.oz-paper-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- open destination: fills the drawer ---------- */
+
+.oz-open {
+  display: flex;
+  flex-direction: column;
+  /* Card-open law: the filled card grows out of the tapped card's band of
+     the sheet (--grow-t / --grow-b are measured in Outzide.tsx at tap time;
+     defaults center the grow when no slot was measurable, e.g. deep links). */
+  animation: oz-grow 400ms var(--ease) backwards;
+}
+@keyframes oz-grow {
+  from { clip-path: inset(var(--grow-t, 38%) 0 var(--grow-b, 38%) 0); opacity: 0.3; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+.oz-open-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px 28px;
+}
+.oz-open-loading {
+  position: relative;
+  padding: 20px 16px 28px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+.oz-open-loading .oz-close { align-self: flex-end; }
+.oz-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid var(--orange);
+  background: var(--z-black);
+  color: var(--ink);
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oz-graphic {
+  position: relative;
+  --sky-max: 22px;
+  height: clamp(300px, 42dvh, 430px);
+  flex: none;
+  overflow: hidden;
+  background: var(--surface);
+  touch-action: pan-y;
+}
+.oz-graphic-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 9;
+  margin-left: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.oz-graphic-shield { position: absolute; top: 12px; left: 12px; z-index: 6; }
+.oz-graphic-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 72px 14px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 52%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+}
+.oz-graphic-name {
+  margin: 0;
+  font-size: clamp(30px, 10.5vw, 44px);
+  font-weight: 800;
+  line-height: 0.95;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.oz-graphic-region {
+  margin: 5px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.oz-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+.oz-chip-row .chip { pointer-events: auto; }
+.oz-counter-chip { min-height: 36px; }
+.oz-counter-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.oz-counter-chip:active { transform: scale(0.97); }
+.oz-stars { display: inline-flex; gap: 1px; }
+.oz-star { color: var(--ink-faint); font-size: 12px; }
+.oz-star.on { color: var(--afterz-yellow); }
+
+.oz-map { z-index: 1; }
+.oz-shield-marker { width: 42px; height: 42px; pointer-events: none; }
+.oz-wp-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--orange);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.45), 0 0 0 4px var(--orange);
+  cursor: pointer;
+  padding: 0;
+}
+.oz-map-tools { position: absolute; top: 12px; left: 12px; z-index: 6; }
+.oz-drop-btn { font-size: 14px; min-height: 44px; padding: 0 14px; }
+.oz-drop-btn.armed { background: var(--orange); color: var(--z-black); }
+
+.oz-tip-card {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  z-index: 7;
+  max-width: 248px;
+  background: linear-gradient(178deg, #f5efdd, #e9e1c9);
+  color: #1a1a1a;
+  border-radius: 4px;
+  padding: 14px 38px 12px 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.6deg);
+}
+.oz-tip-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 36px;
+  height: 36px;
+  color: var(--z-black);
+  font-size: 14px;
+}
+.oz-sample-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--z-black);
+  color: var(--afterz-yellow);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.oz-tip-text { margin: 0; font-size: 14.5px; line-height: 1.5; overflow-wrap: break-word; }
+.oz-tip-author { margin: 8px 0 0; font-size: 13px; font-weight: 600; }
+
+.oz-drop-form {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 48px;
+  z-index: 7;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.oz-drop-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.oz-ghost-btn { color: var(--ink-dim); }
+
+.oz-dots {
+  position: absolute;
+  right: 62px;
+  top: 10px;
+  z-index: 8;
+  display: flex;
+  gap: 2px;
+}
+.oz-dot {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.oz-dot::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+.oz-dot.on::after { background: var(--orange); border-color: var(--orange); }
+
+.oz-checkin { width: 100%; min-height: 52px; font-size: 19px; }
+.oz-checkin:disabled { opacity: 0.55; }
+
+/* action bar — ONE slim row of five word actions, no icons, no wrap */
+.oz-actions { display: flex; flex-wrap: nowrap; gap: 8px; }
+.oz-action {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.oz-action.on { border-color: var(--orange); box-shadow: inset 0 -2px 0 var(--orange); }
+
+.oz-panel { display: flex; flex-direction: column; gap: 10px; }
+.oz-plan {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface);
+}
+.oz-plan-gotime { margin: 0; font-size: 12px; letter-spacing: 0.06em; color: var(--orange); }
+.oz-plan-events { margin: 0; font-size: 12px; letter-spacing: 0.06em; color: var(--acid-green); }
+.oz-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.oz-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.oz-fact-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.oz-fact-value { font-size: 15px; line-height: 1.45; color: var(--ink); overflow-wrap: break-word; }
+.oz-fact-source { color: var(--ink-faint); font-size: 13px; }
+.oz-host {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface);
+}
+.oz-host .oz-input { margin-top: 0; }
+
+/* conditions */
+.oz-conditions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.oz-cond { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.oz-cond-value { font-size: 14.5px; line-height: 1.35; color: var(--ink); overflow-wrap: break-word; }
+.oz-official {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+.oz-note { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-dim); overflow-wrap: break-word; }
+
+/* rating */
+.oz-rate { display: flex; flex-direction: column; gap: 6px; }
+.oz-rate-row { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.oz-rate-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+.oz-rate-btn.on { color: var(--afterz-yellow); }
+.oz-rate-btn:disabled { opacity: 0.55; }
+
+/* footer */
+.oz-open-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  background: var(--z-oled);
+  /* Span the filled card's full width, past the body padding, and sit on
+     the sheet's bottom edge when the scroll rests. */
+  margin: 2px -16px -28px;
+  padding: 12px 16px 14px;
+}
+.oz-save-btn { flex: 1; }
+.oz-credit { margin: 0; font-size: 10.5px; line-height: 1.5; letter-spacing: 0.04em; color: var(--ink-faint); }
+
+/* ---------- open card tabs (only tabs with real records render) ---------- */
+
+.oz-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 8px;
+}
+.oz-tabs::-webkit-scrollbar { display: none; }
+.oz-tab-btn {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.oz-tab-btn.on {
+  border-color: var(--orange);
+  color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: inset 0 -2px 0 var(--orange);
+}
+.oz-tab-panel {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.oz-tab-panel .oz-dir-list { margin-top: 0; }
+.oz-tab-panel .oz-note { color: var(--ink); }
+.oz-tab-map {
+  position: relative;
+  height: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.oz-tip-inline {
+  position: relative;
+  margin-top: 26px;
+  background: linear-gradient(178deg, #f5efdd, #e9e1c9);
+  color: #1a1a1a;
+  border-radius: 4px;
+  padding: 20px 38px 12px 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  transform: rotate(-0.6deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oz-paper-0, .oz-paper-1, .oz-paper-2, .oz-tip-card, .oz-tip-inline { transform: none; }
+  .oz-open { animation: none; }
+}
+
+/* Tip note pin — the production glitch pin seated on the paper's top edge. */
+.oz-tip-pin { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 34px; height: 41px; pointer-events: none; }
+.oz-tip-pin .ab-pin { width: 34px; height: 41px; }
+.oz-tip-card { margin-top: 30px; padding-top: 20px; }
+.oz-chips::-webkit-scrollbar { display: none; }
+.oz-chip-btn { flex: none; }
+
+/* Open state: .oz-scroll steps out of the way (no own scroll box) so the
+   drawer's scroller owns the sheet and the SAVE footer's sticky bottom
+   anchors to the sheet, not to the end of the article. It also breaks out
+   of the shell's .drawer-content padding (shell.css: 14px sides/top, 156px
+   bottom scroll clearance) with matching negative margins, so the opened
+   card FILLS the sheet edge to edge — no floating panel. If the shell ever
+   grows a full-bleed content mode, this breakout can retire. */
+.oz-scroll.oz-open-state {
+  overflow: visible;
+  height: auto;
+  padding: 0;
+  margin: -14px -14px -156px;
+}
+.boardz-punk-scope .oz-tip-pin .ab-pin { top: 0; left: 0; }
