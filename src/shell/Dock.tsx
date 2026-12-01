@@ -18,8 +18,9 @@ export interface WorldDef {
 
 /* The unified map dock (Map Dock package, Nov 29, 2026 — START-HERE.md is
    the brief): ONE glass shell holding, top to bottom, the lip (top
-   shortcuts + the double-line handle), the drawer reveal (tab bar + world
-   content / Notifications / You), the six-stop world rail, and the
+   shortcuts + the double-line handle), the drawer reveal (world
+   content / Notifications / You, switched from the lip — the tab row
+   was removed Dec 1, 2026), the six-stop world rail, and the
    five-app shelf. It replaces the old separate Drawer sheet + Dock unit.
 
    Positions (the brief's three, at the build's 402x874 frame; the brief
@@ -518,7 +519,12 @@ export default function Dock({
         <span className="mdock-seam" aria-hidden="true" />
         <div className="mdock-lip">
           <nav className="mdock-lip-side mdock-lip-left" aria-label="Explore">
-            {lipBtn("Home", houseGlyph, onHome)}
+            {/* The lip Home is the World view (prototype model, Tucker
+                Dec 1, 2026): with the tab row gone, the lip controls
+                switch the reveal's views — Home = World, bell/Inbox =
+                Notifications, avatar = You. The Home SCREEN stays on
+                the pinned worldmark, as before. */}
+            {lipBtn("Home", houseGlyph, () => onTab("world"))}
             {lipBtn("Search", searchGlyph, onSearch)}
           </nav>
           <button
@@ -552,36 +558,10 @@ export default function Dock({
 
         <div className="mdock-reveal" ref={revealRef}>
           <div className="drawer-scroll" ref={scrollRef}>
-            <div className="drawer-tabs" role="tablist" aria-label="Drawer sections">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "world"}
-                className={`drawer-tab display${tab === "world" ? " on" : ""}`}
-                onClick={() => onTab("world")}
-              >
-                {worldName}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "notifications"}
-                className={`drawer-tab display${tab === "notifications" ? " on" : ""}`}
-                onClick={() => onTab("notifications")}
-              >
-                Notifications
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === "you"}
-                className={`drawer-tab display${tab === "you" ? " on" : ""}`}
-                onClick={() => onTab("you")}
-              >
-                YOU
-              </button>
-            </div>
-
+            {/* No tab row (Tucker, Dec 1, 2026): the views switch from
+                the lip — Home = World, bell/Inbox = Notifications,
+                avatar = You — and the lip's 64px fade strip is the
+                chrome's gradient into this scroll area. */}
             {tab === "world" ? (
               <div className="drawer-content">{children}</div>
             ) : tab === "notifications" ? (

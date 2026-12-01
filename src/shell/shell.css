@@ -700,10 +700,23 @@
 
 
 
-/* reveal: the drawer body inside the shell — the tab bar rides the top
-   of its scroller, sticky, exactly as the old sheet had it. */
+/* reveal: the drawer body inside the shell. The tab row is gone
+   (Tucker, Dec 1, 2026): the lip controls switch the views, and the
+   lip's fade strip above is the only transition into the content. */
 .mdock-reveal { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
-.drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* The scrollable area stands on the closed state's own black (Tucker,
+   Dec 1, 2026): with no background of its own, the expanded reveal was
+   backed entirely by the key-lens canvas — hundreds of pixels of the
+   11%-transmission material over the live map, whose smoke floor is
+   blue-weighted (2,2,4) and whose backdrop is saturation-boosted, so
+   expanded chrome read too transparent and a little blue. The closed
+   rungs never showed it (the reveal is ~0px there; only the narrow
+   chrome bands carry the lens, and they still do). The scroller now
+   carries the flat 95% black glass recipe — neutral rgba(5,5,6) — so
+   expanded states hold the same black as closed, the map never ghosts
+   through the scroll area, and the lens keeps painting the lip, rail
+   and shelf bands exactly as before. */
+.drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; background: rgba(5, 5, 6, 0.95); }
 .mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.95); }
 
 /* rail: the build's slider, kept — continuous drag, capsule thumb,
