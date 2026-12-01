@@ -1,0 +1,207 @@
+/* You pages — profile, settings, schedule, hearts, posts.
+   Tokens + new glass only; component shapes follow clean grouped-list /
+   switch-row settings patterns translated into the house glass language. */
+
+.you-seam { margin: 0; flex: none; }
+.you-body { display: flex; flex-direction: column; gap: 14px; }
+.you-page { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- identity + nav strip ---------- */
+.you-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.you-identity-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.you-identity-name {
+  font-size: 23px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.05;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.you-identity-sub {
+  font-size: 11px; letter-spacing: 0.06em; color: var(--ink-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.you-avatar {
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; overflow: hidden; background: var(--z-black);
+  color: var(--ink-dim);
+}
+.you-avatar-ring {
+  padding: 2px;
+  background: var(--spectrum-ring);
+  box-shadow: 0 0 14px rgba(123, 0, 255, 0.45), 0 0 10px rgba(0, 255, 255, 0.22);
+}
+.you-avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--z-black); }
+.you-avatar-glyph { width: 62%; height: 62%; }
+
+.you-nav {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.you-nav::-webkit-scrollbar { display: none; }
+.you-nav-item {
+  min-height: 44px; flex: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(5, 5, 6, 0.72);
+}
+.you-nav-item.on { border-color: var(--violet); background: rgba(5, 5, 6, 0.9); }
+.you-nav-label {
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-dim);
+}
+.you-nav-item.on .you-nav-label { color: var(--ink); }
+.you-nav-count { font-size: 11px; color: var(--ink-faint); }
+.you-nav-item.on .you-nav-count { color: var(--ink); }
+
+/* ---------- cards + groups ---------- */
+.you-card { padding: 16px; }
+.you-group-title { margin: 0 0 12px; }
+.you-section-title { margin: 6px 0 10px; }
+.you-hint { color: var(--ink-faint); font-size: 13px; line-height: 1.5; margin: 0; }
+.you-error { color: var(--red); font-size: 13.5px; font-weight: 600; line-height: 1.45; margin: 10px 0 0; }
+
+/* ---------- edit profile ---------- */
+.you-avatar-edit { display: flex; align-items: center; gap: 16px; }
+.you-avatar-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.you-btn-sm { min-height: 44px; padding: 0 14px; font-size: 15px; }
+.you-text-btn {
+  color: var(--cyan); font-size: 14px; font-weight: 600;
+  min-height: 44px; padding: 0 6px;
+  display: inline-flex; align-items: center;
+}
+.you-file-input { display: none; }
+.you-member-since { color: var(--ink-faint); font-size: 10px; letter-spacing: 0.18em; margin: 14px 0 0; }
+
+.you-field { display: block; margin-bottom: 14px; }
+.you-field:last-child { margin-bottom: 0; }
+.you-field-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.you-field-count { color: var(--ink-faint); letter-spacing: 0.05em; }
+.you-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.you-field-row .you-field { margin-bottom: 14px; }
+
+.you-input {
+  width: 100%; min-height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 16px;
+  outline: none;
+}
+.you-input::placeholder { color: var(--ink-faint); }
+.you-input:focus { border-color: var(--cyan); }
+.you-textarea { resize: vertical; line-height: 1.45; font-family: var(--font-body); min-height: 84px; }
+.you-input-wrap { position: relative; display: block; }
+.you-input-prefix {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--ink-faint); font-size: 15px; pointer-events: none;
+}
+.you-input-prefixed { padding-left: 30px; }
+
+.you-link-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.you-link-row .you-input { flex: 1; min-width: 0; }
+.you-icon-btn {
+  width: 44px; height: 44px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--ink-dim); font-size: 13px;
+}
+.you-icon-btn:active { transform: scale(0.96); }
+
+.you-save-bar { display: flex; flex-direction: column; }
+.you-save-btn { width: 100%; }
+.you-save-btn:disabled { opacity: 0.45; cursor: default; }
+.you-saved {
+  color: var(--acid-green); font-size: 10px; letter-spacing: 0.18em;
+  text-align: center; margin: 10px 0 0;
+}
+
+/* ---------- settings switches ---------- */
+.you-switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0;
+}
+.you-switch-row + .you-switch-row { border-top: 1px solid var(--line); }
+.you-switch-row:first-of-type { padding-top: 0; }
+.you-switch-text { min-width: 0; }
+.you-switch-label { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.you-switch-sub { display: block; color: var(--ink-dim); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+
+.you-switch {
+  width: 52px; height: 44px; flex: none;
+  border: none;
+  background: none;
+  position: relative;
+}
+.you-switch::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 6px; bottom: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.you-switch-knob {
+  position: absolute; left: 3px; top: 50%;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ink-faint);
+  transform: translate(0, -50%);
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease);
+}
+.you-switch.on::before { background: rgba(0, 255, 255, 0.16); border-color: var(--cyan); }
+.you-switch.on .you-switch-knob { background: var(--cyan); transform: translate(20px, -50%); }
+
+/* ---------- list rows (schedule / hearts) ---------- */
+.you-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.you-row:last-child { border-bottom: none; }
+.you-row-thumb {
+  width: 46px; height: 58px; flex: none;
+  border-radius: 10px; object-fit: cover;
+  background: var(--surface-2);
+}
+.you-row-thumb-logo { object-fit: contain; padding: 6px; background: var(--surface); }
+.you-row-thumb-blank {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
+}
+.you-row-main { flex: 1; min-width: 0; text-align: left; padding: 6px 0; }
+.you-row-main:disabled { cursor: default; }
+.you-row-title {
+  display: block; font-size: 15.5px; font-weight: 600; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.you-row-sub {
+  display: block; color: var(--ink-dim); font-size: 12.5px; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.you-row-heart { width: 44px; height: 44px; }
+
+/* ---------- posts ---------- */
+.you-post {
+  border: 1px solid var(--line); border-radius: 16px;
+  background: var(--surface);
+  padding: 12px 14px; margin-bottom: 10px;
+}
+.you-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.you-post-spotted { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-faint); }
+.you-post-body { font-size: 14.5px; line-height: 1.5; margin: 0; }
+.you-post-foot { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-faint); margin: 8px 0 0; }
+
+/* ---------- Calm Mode (the Settings switch made real) ----------
+   Production's own stylesheets key off html.calm-mode; here it softens the
+   glass and stills motion app-wide while the switch is on. */
+html.calm-mode *,
+html.calm-mode *::before,
+html.calm-mode *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+html.calm-mode .glass {
+  backdrop-filter: blur(6px) saturate(1);
+  -webkit-backdrop-filter: blur(6px) saturate(1);
+}

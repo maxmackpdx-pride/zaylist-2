@@ -1,0 +1,1085 @@
+/* Shell chrome: worldmark, dock, drawer, home, overlays, hubs, search, toast.
+   Token vars ONLY (tokens.css). No raw hex. Targets ≥44px. */
+
+/* ---------- layers ---------- */
+.map-wrap { position: absolute; inset: 0; z-index: 0; }
+
+.sandbox-chip {
+  position: absolute;
+  /* Below the top chrome on the right: Home's top bar (44px tall from
+     top:10px) owns the top-right corner now — the glow avatar sits
+     there — so the marker drops to just under that row. Still clear of
+     the pinned worldmark on world screens and of the globe's BETA on
+     Home. Always visible; that is the sandbox law. */
+  top: 64px;
+  right: 12px;
+  z-index: 60;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: rgba(5, 5, 6, 0.88);
+  pointer-events: none;
+}
+
+/* Fade the backdrop map out under the header zone so its labels never
+   garble behind the pinned worldmark or the SANDBOX chip. */
+.map-top-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 128px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+}
+/* Backdrop attribution lives top-left, below the search button — never
+   behind the dock. */
+.map-wrap .maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin: 76px 0 0 10px;
+}
+
+.search-fab {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  padding: 0;
+}
+
+/* ---------- home top bar ---------- */
+/* Production's phone-home row (Tucker, Nov 29, 2026): HOME / ABOUT glass
+   pills top-left, the search button top-right. (The glow avatar started
+   in this bar and moved onto the drawer sheet the same day — see
+   .glow-avatar below.) Home only — world screens keep the pinned
+   worldmark chrome and the FAB above. The bar sits over the globe
+   layer; the welcome pop-up (z 45) layers above it, and at 402x874 the
+   centered pop-up never reaches this row anyway.
+   The pill recipe is production's LIVE znav-control glass, measured on
+   zaylist.com at 402x874 (Nov 29, 2026): resting = the 165deg dark-teal
+   gradient, 1px rgba(172,207,231,.16) edge, the four-part inset shadow
+   stack, #AEB7C4 text; active = ACID-YELLOW text, a color-mix(78%) acid
+   edge, the indicator fill (sky radial + panel-cyan-tinted 160deg
+   gradient) and the inset highlight stack. Glyphs stay ours. */
+.home-topbar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.home-topbar-left,
+.home-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.topbar-pill {
+  --glass-edge: var(--line);
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--prod-chrome);
+  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
+  border-color: rgba(172, 207, 231, 0.16);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0.75px rgba(226, 244, 255, 0.2),
+    inset 0 -1px 0.75px rgba(112, 166, 196, 0.1),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+}
+.topbar-pill-active {
+  --glass-edge: var(--acid-yellow);
+  color: var(--acid-yellow);
+  background:
+    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
+    linear-gradient(160deg, color-mix(in srgb, var(--panel-cyan) 8%, transparent), rgba(5, 12, 18, 0.65) 66%, color-mix(in srgb, var(--panel-cyan) 10%, transparent));
+  border-color: color-mix(in srgb, var(--acid-yellow) 78%, transparent);
+  box-shadow:
+    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
+    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
+    inset 0 0 6px 3px rgba(124, 214, 250, 0.05),
+    inset 0 -6px 9px -8px rgba(255, 255, 255, 0.38);
+}
+/* The search button, seated in the bar instead of floating top-left.
+   It takes production's utility-pill recipe (the .hub-disclosure
+   znav-control: same resting glass as ABOUT) with the utility glyph
+   color — production's panel cyan. Shape and glyph stay ours. */
+.topbar-search {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: auto;
+  --glass-edge: var(--line);
+  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
+  border-color: rgba(172, 207, 231, 0.16);
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0.75px rgba(226, 244, 255, 0.2),
+    inset 0 -1px 0.75px rgba(112, 166, 196, 0.1),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+  color: var(--panel-cyan);
+}
+/* The You button: his avatar with its glow (standing design) — a 40px
+   spectrum-ringed disc inside a 44px target. The ring is the canonical
+   spectrum order as a conic token; the face is his photo, falling back
+   to a person glyph where the image cannot load. It sits ON TOP OF THE
+   DRAWER (Tucker, Nov 29, 2026): fully inside the sheet's lip at the
+   top-right, mirroring the inbox disc at top-left, in every sheet
+   state; in the Scenez/Glitz hubs it mirrors the inbox disc in the
+   header instead. Tapping it opens the YOU view (the menu list). */
+.glow-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.glow-avatar-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 2px;
+  background: var(--spectrum-ring);
+  box-shadow:
+    0 0 14px rgba(123, 0, 255, 0.45),
+    0 0 8px rgba(0, 255, 255, 0.35);
+}
+.glow-avatar-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--z-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.glow-avatar-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- worldmark ---------- */
+/* The mark is production's rainbow ZAYLIST artwork (zaylist-primary.svg),
+   height-driven the way production drives it: height set, width auto.
+   The drop-shadow stack is production's own .home-front__mark-core
+   treatment, so the outline mark stays readable over the globe. */
+.worldmark {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  transition:
+    top 0.45s var(--ease),
+    opacity 0.3s var(--ease);
+}
+.wm-art {
+  display: block;
+  width: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #000) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95));
+  transition: height 0.45s var(--ease);
+}
+/* Hero rest position: production's phone composition (Tucker's
+   screenshot, Nov 29, 2026: "Like this") — the mark's letterforms span
+   ~85% of the frame width (~340px at 402px; the artwork's letterforms
+   are ~87% of its width, so the art runs ~392px wide, 135px tall) and
+   the mark sits in the globe's upper-center, its center ~63px above
+   the sphere's center (production's offset). The sphere's center rode
+   up to ~38% of the frame when the counter bar took ~70px of stage
+   (Nov 29, 2026), so the mark's center sits at ~31%: same offset,
+   higher pair. The home button is 147px tall (135px art + 12px
+   padding), hence -74px.
+   The width MUST be explicit: as an absolutely positioned box at
+   left:50%, shrink-to-fit caps the button at the width remaining
+   right of center (201px at a 402px frame), and the global
+   img{max-width:100%} then squeezes the 392px art into 193px —
+   the mark painted at half width, distorted. The explicit 400px
+   box (4px side padding) stays inside the 402px frame while the
+   transparent artwork margins carry the letterforms to their 340px. */
+.worldmark-home { top: calc(31dvh - 74px); padding: 6px 4px; width: 400px; }
+.worldmark-home .wm-art { height: 135px; }
+.worldmark-world { top: 8px; }
+.worldmark-world .wm-art { height: 36px; }
+.worldmark-hidden { opacity: 0; pointer-events: none; }
+
+/* ---------- home ---------- */
+.home {
+  position: absolute;
+  inset: 0;
+  /* NO z-index here on purpose: a z-index on this positioned box makes
+     .home a stacking context, which traps .home-welcome's z-index
+     inside it — the welcome pop-up then paints as one unit at .home's
+     level (was 5) and the worldmark (z 40, a sibling in .phone) draws
+     OVER the pop-up. With z-index auto there is no context, so the
+     pop-up's own z-index competes in .phone's context and can sit
+     above the mark. Nothing else relied on the old value: the only
+     other z-indexed descendant (flight credit, z 1) still lands
+     below the drawer (20) and dock (30). */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* The globe component's own header inset (it reads --home-header-height
+     from .home-front): it lowers the sphere's center inside the stage
+     without moving the stage box. 44px: with the counter-bar stage
+     (below), the remaining stage height minus this inset still feeds
+     the radius formula's width cap, so the sphere stays full-bleed
+     while its center rides at ~38% of an 874px frame. */
+  --home-header-height: 44px;
+}
+/* The globe is the real production PortlandMetroGlobe canvas (ported,
+   src/components/PortlandMetroGlobe.tsx). The wrap is its stage: the
+   canvas fills it and draws the sphere inside; on phones production's
+   own radius formula fills the width and crops the sides slightly. */
+.globe-wrap {
+  position: relative;
+  width: 100%;
+  /* Stage: the component's mobile radius formula, min(width*.54,
+     availableHeight*.52), stays width-capped at this frame — radius
+     ~217px, so the sphere is ~434px across (108% of the 402px frame,
+     bleeding off both edges). The counter bar (Nov 29, 2026) took
+     ~70px from the stage (margin 12dvh→9dvh, height 58dvh→53dvh), so
+     the sphere now spans ~13%→63% of the frame's height around a
+     ~38% center; the seam + tagline + counter bar follow the stage
+     and stay clear of the strip; the welcome pop-up floats centered
+     over the home and covers them while open — expected for a pop-up. */
+  height: min(53dvh, 512px);
+  margin-top: 9dvh;
+  flex: none;
+}
+.home-front__metro-globe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.home-front__flight-credit {
+  position: absolute;
+  right: 10px;
+  bottom: 2px;
+  z-index: 1;
+  font-size: 9px;
+  opacity: 0.8;
+  color: var(--ink-faint);
+}
+.home-front__flight-credit a { color: inherit; }
+.globe-beta {
+  position: absolute;
+  /* Production placement: BETA rides ON the globe above the mark.
+     19% of the counter-bar stage lands its line at ~19% of the frame
+     height (~167px at 874px) — on the sphere (top edge ~115px) and
+     clear of the mark's box top (~197px) and letterforms (~236px). */
+  top: 19%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--ink);
+  pointer-events: none;
+}
+.home-seam { width: 60%; margin-top: 17px; flex: none; }
+.home-tagline {
+  margin: 12px 0 0;
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--ink-faint);
+}
+
+/* Counter bar — production's home stat strip (Tucker, Nov 29, 2026:
+   "Can a counter bar fit?"): columns divided by hairlines on the black
+   ground, a big Barlow Condensed number over a letterspaced uppercase
+   label, number and label both in the column's token color. Static —
+   not buttons. Two columns only: production's third (NEW USERS WITHIN
+   90 DAYS) has no real sandbox source and is omitted, never invented
+   (see Home.tsx). Sits between the tagline and the Home strip, funded
+   by the globe stage's ~70px. */
+.home-counters {
+  align-self: stretch;
+  flex: none;
+  display: flex;
+  margin: 14px 16px 0;
+}
+.home-counter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  text-align: center;
+}
+.home-counter + .home-counter { border-left: 1px solid var(--line); }
+.home-counter-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--counter-color, var(--ink));
+}
+.home-counter-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  text-transform: uppercase;
+  color: var(--counter-color, var(--ink));
+}
+
+/* The welcome pop-up FLOATS (Tucker, Nov 29, 2026: "the pop up is a pop
+   up not a drawer"): a wrapper centered on the screen's middle holds the
+   card, clear of the strip and the dock — a pop-up over the home, not a
+   sheet rising from the bottom. The Explore pills ride the same wrapper
+   and peek from behind the card's bottom edge; when the card is
+   dismissed the wrapper collapses and the pills settle centered where
+   the card was. */
+.home-welcome {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  /* A modal pop-up layers ABOVE the worldmark (z 40): while it is open
+     it cleanly covers whatever part of the mark falls behind it, and
+     nothing draws over its content. Still below the full-screen
+     overlays (z 50) and the SANDBOX chip (z 60). This only works
+     because .home carries no z-index — see the note there. */
+  z-index: 45;
+}
+.home-popup {
+  position: relative;
+  z-index: 2;
+  padding: 18px;
+  /* Solid fill: the shared .glass alpha lets the tagline and seam ghost
+     through the card when it floats over the globe (text overlap). A pop-up
+     is solid; the glass edge and glow stay. */
+  background: var(--z-black);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 255, 255, 0.16);
+}
+/* Pills are 44px tall; top: calc(100% - 28px) tucks them behind the card
+   with 16px peeking out below its bottom edge. */
+.home-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 28px);
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  transition:
+    top 0.45s var(--ease),
+    transform 0.45s var(--ease),
+    opacity 0.3s var(--ease);
+}
+.home-actions .btn-word { flex: 1; }
+/* The welcome pills take production's ACTIVE text-pill recipe (measured
+   live, Nov 29, 2026 — the HOME pill's treatment) in each pill's own
+   --btn-edge color, so Home's buttons read as one family: indicator
+   fill (sky radial + edge-tinted 160deg gradient), color-mix(78%)
+   edge, the inset highlight stack, and the label in the edge color.
+   Scoped to .home-actions: .btn-word elsewhere keeps the base recipe. */
+.home-actions .btn-word {
+  background:
+    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
+    linear-gradient(160deg, color-mix(in srgb, var(--btn-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.65) 66%, color-mix(in srgb, var(--btn-edge, var(--cyan)) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--btn-edge, var(--cyan)) 78%, transparent);
+  box-shadow:
+    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
+    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
+    inset 0 0 6px 3px rgba(124, 214, 250, 0.05),
+    inset 0 -6px 9px -8px rgba(255, 255, 255, 0.38);
+  color: var(--btn-edge, var(--cyan));
+}
+.home-actions-up { top: 50%; transform: translateY(-50%); }
+/* Engaging the Home sheet dismisses the whole welcome layer: the settled
+   pills leave with the card instead of floating over the sheet's rows. */
+.home-actions-gone { opacity: 0; pointer-events: none; }
+.home-popup .eyebrow { color: var(--cyan); }
+.home-popup-x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+.home-popup-title {
+  margin: 10px 0 0;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.02;
+  color: var(--ink);
+}
+.home-popup-body {
+  margin: 10px 0 2px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  max-width: 92%;
+}
+
+/* ---------- dock ---------- */
+.dock-anchor {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 30;
+}
+/* The unit's visual recipe is production's LIVE mobile dock, measured on
+   zaylist.com at 402x874 (Nov 29, 2026): ONE long capsule container —
+   28px radius, near-black fill rgba(5,5,6,.88) under production's teal
+   glass tint (its .z-glass__tint gradient, at its .58 layer opacity),
+   a 1px accent edge, and production's measured shadow set: a 2px
+   near-black outer ring, a bright inset top highlight, and a soft
+   accent glow outside (10px at ~5%) and in (8px at ~4.5%). The app's
+   structure does NOT change: slider row on top of the icon row inside
+   the same unit, and the unit's edge/glow follow ONE live accent
+   (--glass-edge) — the rail selection's token, exact at rest, blended
+   mid-drag, white on Home, the open hub's token while a hub is open
+   (production's own measured edge was its cyan; the accent-following
+   is app law). Glyphs stay the build's icon pack — only the container
+   and button recipe ported. Fixed footprint: 113px tall (1px border +
+   4px pad + 44px slider + 1px divider + 6px gap + 52px pills + 4px
+   pad + 1px border), its top edge 123px above the screen bottom
+   (anchor offset included) — inside the 128px the drawer clears and
+   the 148px the toast / home pop-up sit at. */
+.dock-unit {
+  padding: 4px 10px;
+  border-radius: 28px;
+  background:
+    linear-gradient(164deg, rgba(123, 182, 201, 0.075), rgba(7, 13, 20, 0.03) 38%, rgba(4, 8, 12, 0.1) 66%, rgba(57, 102, 144, 0.064)),
+    rgba(5, 5, 6, 0.88);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    0 0 0 2px rgba(5, 5, 6, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.51),
+    0 0 10px color-mix(in srgb, var(--glass-edge, transparent) 5%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--glass-edge, transparent) 4.5%, transparent);
+}
+.dock-slider {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  /* Inset by half the thumb's width so the capsule stays inside the unit
+     at the end stops. */
+  padding: 0 31px;
+  touch-action: none;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+.dock-rail { position: relative; flex: 1; height: 100%; }
+.dock-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--line);
+  border-radius: 2px;
+}
+.dock-dot {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 1.5px solid var(--ink-faint);
+}
+/* The active stop's circle is covered by the capsule thumb; a half-exposed
+   one mid-drag only brightens its stroke, never fills. */
+.dock-dot.on { border-color: var(--ink-dim); }
+/* The thumb is production's selected-indicator as a soft pill in the
+   live accent (measured live, Nov 29, 2026): sky radial highlight +
+   accent-tinted 160deg gradient over rgba(5,12,18,.55), a 1px
+   color-mix(78%) accent edge, and the inset highlight stack. The grip
+   glyph is ours and takes the accent, like production's selected tab
+   glyph. Geometry (62x36 capsule) is unchanged. */
+.dock-thumb {
+  position: absolute;
+  top: 50%;
+  width: 62px;
+  height: 36px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
+    linear-gradient(160deg, color-mix(in srgb, var(--thumb-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.55) 66%, color-mix(in srgb, var(--thumb-edge, var(--cyan)) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--thumb-edge, var(--cyan)) 78%, transparent);
+  box-shadow:
+    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
+    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
+    inset 0 0 6px 3px rgba(124, 214, 250, 0.05);
+  color: var(--thumb-edge, var(--cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 0.35s var(--ease);
+  pointer-events: none;
+}
+/* While dragging, the thumb tracks the finger's progress exactly — no lag. */
+.dock-slider.dragging .dock-thumb { transition: none; }
+.dock-icons {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+/* Five soft pills, one per destination — production's dock-tab recipe
+   (measured live, Nov 29, 2026): the 165deg dark-teal gradient fill, a
+   transparent 1px border (the definition comes from the fill + shadow
+   stack, not an edge), and glyphs in production's znav gray
+   (--prod-chrome). No individual accent borders: the unit's edge
+   carries the accent. The open hub's pill takes production's selected
+   treatment — the indicator fill in the live accent (which IS the open
+   hub's token, via App's accent), a color-mix(78%) edge, the inset
+   highlight stack, and the glyph in the accent. Glyphs stay ours. */
+.dock-btn {
+  flex: 1;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--prod-chrome);
+  background: linear-gradient(165deg, rgba(15, 22, 29, 0.29), rgba(0, 2, 6, 0.43));
+  border: 1px solid transparent;
+  border-radius: 26px;
+  box-shadow:
+    0 5px 14px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(222, 241, 252, 0.08),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.22);
+  position: relative;
+}
+.dock-btn.on {
+  color: var(--glass-edge, var(--ink));
+  background:
+    radial-gradient(110% 150% at 12% 0%, rgba(175, 232, 253, 0.18), transparent 46%),
+    linear-gradient(160deg, color-mix(in srgb, var(--glass-edge, var(--cyan)) 8%, transparent), rgba(5, 12, 18, 0.55) 66%, color-mix(in srgb, var(--glass-edge, var(--cyan)) 10%, transparent));
+  border-color: color-mix(in srgb, var(--glass-edge, var(--cyan)) 78%, transparent);
+  box-shadow:
+    inset 2px 2px 1px -1px rgba(225, 249, 255, 0.72),
+    inset -1px -1px 1px rgba(148, 223, 245, 0.3),
+    inset 0 0 6px 3px rgba(124, 214, 250, 0.05);
+}
+
+/* ---------- drawer ---------- */
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* The sheet ends above the dock unit — content never slides under it. */
+  bottom: 128px;
+  z-index: 20;
+  background: var(--z-oled);
+  border-radius: 22px 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: height 0.45s var(--ease);
+}
+.detent-rest { height: min(56%, 540px); }
+.detent-full { height: calc(100% - 224px); }
+.detent-peek { height: 148px; }
+.drawer-rim {
+  flex: none;
+  height: 6px;
+  /* Raised rim: light top highlight, the current world's accent only as a
+     faint tint in the rim's edge light. */
+  background: color-mix(in srgb, var(--drawer-accent, var(--ink)) 22%, var(--surface-2));
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.drawer-lip {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  padding: 5px 10px 0;
+}
+.drawer-inbox {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.inbox-disc {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inbox-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--z-oled);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drawer-handle {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.handle-bar {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ink-faint);
+}
+.drawer-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 24px; }
+.drawer-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  background: var(--z-oled);
+  border-bottom: 1px solid var(--line);
+  padding: 0 8px;
+}
+.drawer-tab {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.drawer-tab.on {
+  color: var(--drawer-accent, var(--ink));
+  border-bottom-color: var(--drawer-accent, var(--ink));
+}
+.drawer-content {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 156px;
+  min-height: 100%;
+}
+
+/* notifications */
+.notif-note { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-faint); margin: 2px 0 8px; }
+.notif-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.notif-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notif-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.notif-sub { font-size: 13px; color: var(--ink-dim); }
+.notif-sample {
+  flex: none;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 7px;
+}
+
+/* you menu (the sheet's third view; also the Scenez/Glitz hubs' You view) */
+.you-menu { display: flex; flex-direction: column; }
+.you-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.you-profile .glow-avatar-ring { flex: none; }
+.you-profile-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.you-profile-name { font-size: 17px; font-weight: 700; color: var(--ink); }
+.you-profile-handle { font-size: 13px; color: var(--ink-dim); }
+.you-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.you-row-glyph {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.you-row-label { flex: 1; font-size: 15px; font-weight: 600; color: var(--ink); min-width: 0; }
+.you-row-chev { flex: none; color: var(--ink-faint); display: flex; }
+.you-stub-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* Home peek strip: on Home the sheet collapses to its lip — rim (6px) +
+   lip row (5px pad + 44px target) = 55px — with the inbox disc seated
+   fully inside the top-left, the HOME label, the handle, and TAP TO
+   ENTER at the right. The scroll region hides outright; the disc raises
+   the sheet onto its Notifications tab, returning restores the strip. */
+.drawer-strip { height: 55px; }
+.drawer-strip .drawer-scroll { display: none; }
+.drawer-strip-btn {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px 0 6px;
+  text-align: left;
+}
+.drawer-strip-label {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  color: var(--ink);
+}
+.drawer-strip-btn .handle-bar { margin-inline: auto; }
+.drawer-strip-hint {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.home-sheet-note { color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
+
+/* ---------- full-screen overlays ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: var(--z-oled);
+  display: flex;
+  flex-direction: column;
+}
+.overlay-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  /* The SANDBOX chip sits below this header now (top: 64px); the wide
+     right padding stays as the close button's breathing room. */
+  padding: 8px 104px 8px 16px;
+  border-bottom: 1px solid var(--overlay-accent, var(--line));
+}
+.overlay-title { font-size: 24px; font-weight: 700; letter-spacing: 0.04em; }
+/* Scenez/Glitz headers carry the inbox disc in the top-left zone, seated
+   inside the header beside the title — never floating over content —
+   and the glow avatar in the top-right zone beside the close, mirroring
+   the disc. */
+.overlay-header-left { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.overlay-header-right { display: flex; align-items: center; gap: 4px; flex: none; }
+.overlay-header .drawer-inbox { margin-left: -8px; }
+.overlay-header .glow-avatar { margin-right: -8px; }
+.hub-notif-list { padding-top: 4px; }
+.overlay-close {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--ink);
+}
+.overlay-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px 16px 40px; }
+
+/* About overlay: the ported production roadmap page brings its own
+   layout inside its shadow root, so the body drops the default padding.
+   The host rule hands the shadow tree the production global names its
+   stylesheet expects, mapped to sandbox tokens (shadow DOM inherits
+   custom properties from the host); --panel-cyan / --panel-orange /
+   --ink-border-strong / --z-black already live in tokens.css. */
+.about-overlay-body { padding: 0; }
+.about-roadmap-host {
+  display: block;
+  --neon-cyan: var(--cyan);
+  --neon-magenta: var(--magenta);
+  --neon-violet: var(--violet);
+  --neon-orange: var(--orange);
+  --green-acid: var(--acid-green);
+  --yellow: var(--afterz-yellow);
+  --mono: var(--font-mono);
+}
+
+/* ---------- hubs ---------- */
+.hub-section-title { margin: 22px 0 10px; }
+.hub-section-title:first-child { margin-top: 2px; }
+
+.scenez-featured-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.scenez-featured-card h3 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.05; }
+.scenez-featured-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-dim); text-transform: capitalize; }
+.scenez-featured-desc { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-dim); }
+
+.dir-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.dir-row-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dir-row-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.dir-row-sub { font-size: 13px; color: var(--ink-dim); text-transform: capitalize; }
+
+.board-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.board-input {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 12px;
+  font-size: 15px;
+}
+.board-post {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.board-post-body { margin: 0; font-size: 15px; line-height: 1.45; }
+.board-post-meta { margin: 6px 0 0; font-size: 10px; letter-spacing: 0.1em; color: var(--ink-faint); }
+
+.pass-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--cyan);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.pass-card-main { flex: 1; min-width: 0; }
+.pass-card-title { margin: 0; font-size: 22px; font-weight: 700; }
+.pass-card-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-dim); }
+.qr {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(7, 9px);
+  gap: 2px;
+  padding: 8px;
+  background: var(--ink);
+  border-radius: 8px;
+}
+.qr i { width: 9px; height: 9px; }
+.qr i.on { background: var(--z-oled); }
+
+.needz-intro { margin: 2px 0 4px; font-size: 15px; line-height: 1.5; color: var(--ink-dim); }
+.needz-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.needz-cat {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+.needz-cat.on { border-color: var(--acid-green); color: var(--ink); }
+.needz-row-wrap { border-bottom: 1px solid var(--line); }
+.needz-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 4px;
+  text-align: left;
+}
+.needz-row-caret { flex: none; font-size: 20px; color: var(--acid-green); width: 24px; text-align: center; }
+.needz-detail { padding: 2px 4px 14px; font-size: 14px; line-height: 1.5; color: var(--ink-dim); }
+.needz-detail p { margin: 0 0 6px; }
+.needz-detail-addr { color: var(--ink); }
+
+.glitz-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.glitz-tab {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+.glitz-tab.on { border-color: var(--acid-yellow); color: var(--ink); }
+.sellz-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.sellz-price { flex: none; font-size: 14px; color: var(--acid-yellow); }
+.glitz-map-note { margin-top: 16px; }
+
+/* ---------- search ---------- */
+.search-input {
+  width: 100%;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 14px;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.search-hint { color: var(--ink-dim); font-size: 14px; line-height: 1.5; }
+.search-group-title { margin: 20px 0 6px; }
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.search-row-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.search-row-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.search-row-sub { font-size: 13px; color: var(--ink-dim); }
+.search-tag { flex: none; }
+
+/* ---------- toast (solid, NOT glass) ---------- */
+.shell-toast {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 148px;
+  z-index: 70;
+  max-width: 86%;
+  background: var(--z-black);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* ZayDark anonymous-presence dot (simulated backdrop). */
+.zd-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 12px 2px rgba(255, 0, 0, 0.55);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Outzide backdrop: featured-destination dot on the map behind the drawer. */
+.bg-dest-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 12px 2px rgba(255, 123, 0, 0.55);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Business SVG logo slots (production white-vector marks). */
+.dir-row-logo { width: 42px; height: 42px; object-fit: contain; flex: none; }
+.scenez-featured-logo { height: 54px; max-width: 180px; object-fit: contain; object-position: left center; display: block; margin-bottom: 8px; }
