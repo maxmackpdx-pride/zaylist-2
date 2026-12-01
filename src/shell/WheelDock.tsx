@@ -10,8 +10,8 @@
 // themselves live in src/wheel/ and are unchanged from the spec port.
 //
 // Detent geometry (JS RUNGS below must match wheel.css): the fixed
-// chrome is topbar 3 + lip 44 + wheel zone 76 + dock row 54 = 177px.
-// peek = 177 (chrome only), apps = 229 (+52, the old shelf step, now a
+// chrome is topbar 3 + lip 44 + wheel zone 56 + dock row 54 = 157px.
+// peek = 157 (chrome only), apps = 209 (+52, the old shelf step, now a
 // reveal slice), rest = 495 (the old 318px reveal depth), full =
 // phoneH − 102 (the shell's clamp, preserved verbatim).
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
@@ -20,19 +20,19 @@ import { NotificationList, YouButton, type NotifRow } from "./Drawer";
 import { mountKeyLens, type KeyLensHandle } from "./keyLens";
 import { WHEEL_WORLDS, NW, wrapIdx, circDelta, worldIndex } from "../wheel/worlds";
 import { TIMING } from "../wheel/timing";
+import { wheelInv, NO_LIGHTS, type LightsState } from "../wheel/gel";
+import { newGelState, type GelStateRef } from "../wheel/gelState";
 import GelWheel, { newWheelRuntime, type WheelRuntime } from "../wheel/GelWheel";
 import TopColorBar from "../wheel/TopColorBar";
 import SelectorMorph from "../wheel/SelectorMorph";
 import OverlayLayer, { newOverlayRuntime, type OverlayRuntime } from "../wheel/OverlayLayer";
 import HeroHeader from "../wheel/HeroHeader";
-import { useLightsOff } from "../wheel/useLightsOff";
 import "../wheel/wheel.css";
 
 export type WheelDockTab = "world" | "notifications" | "you";
 
 const LADDER: Detent[] = ["peek", "apps", "rest", "full"];
-const RUNGS = [177, 229, 495];
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const RUNGS = [157, 209, 495];
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(
@@ -174,6 +174,8 @@ export default function WheelDock({
   const [landedAt, setLandedAt] = useState(() => performance.now());
   const [labelPhase, setLabelPhase] = useState<"name" | "lines">("name");
   const labelPhaseRef = useRef<"name" | "lines">("name");
+  const [dragName, setDragName] = useState<string | null>(null);
+  const [wheelDragging, setWheelDragging] = useState(false);
   const [hint, setHint] = useState<{ dir: "up" | "down" | "both"; k: number } | null>(null);
   const [announce, setAnnounce] = useState("");
   const [opticsReady, setOpticsReady] = useState(false);
@@ -185,7 +187,16 @@ export default function WheelDock({
   const overlayRtRef = useRef<OverlayRuntime>(undefined!);
   if (!overlayRtRef.current) overlayRtRef.current = newOverlayRuntime();
   const landedRef = useRef({ key: current.key, at: landedAt });
-  const animRef = useRef<number | null>(null);
+  /* The shared gelFrame state: GelWheel's frame publishes into it
+     every frame (disp/vel, landAts, sels, lights-off, …); WheelDock,
+     TopColorBar, SelectorMorph and OverlayLayer all read it. */
+  const gelStateRef = useRef<GelStateRef["current"]>(undefined!);
+  if (!gelStateRef.current) {
+    const gs = newGelState();
+    gs.disp = currentIdx; gs.target = currentIdx; gs.landedKey = current.key;
+    gelStateRef.current = gs;
+  }
+  const gelState = gelStateRef as GelStateRef;
   const notifyRef = useRef(false);
   const onLandRef = useRef(onLand);
   onLandRef.current = onLand;
@@ -196,7 +207,10 @@ export default function WheelDock({
   const overlayOpenRef = useRef(overlayOpen);
   overlayOpenRef.current = overlayOpen;
 
-  const lightsRef = useLightsOff(current.key, landedAt, reduced);
+  /* Lights-off state is GelWheel's now (folded into its gelFrame);
+     this plain ref is the drawing's channel, written by GelWheel
+     from GelState every frame. */
+  const lightsRef = useRef<LightsState>({ ...NO_LIGHTS });
 
   const shellRef = useRef<HTMLElement>(null);
   const opticsRef = useRef<HTMLCanvasElement>(null);
@@ -205,46 +219,57 @@ export default function WheelDock({
   const scrollRef = useRef<HTMLDivElement>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<{ x: number; y: number } | null>(null);
+  const edgeLeanTimer = useRef<number | null>(null);
   const hintTimer = useRef<number | null>(null);
-
+  const labelTimer = useRef<number | null>(null);
+  const labelFadeTimer = useRef<number | null>(null);
   const land = useCallback((idx: number, notify: boolean) => {
     const now = performance.now();
     const w = WHEEL_WORLDS[idx];
     landedRef.current = { key: w.key, at: now };
-    runtimeRef.current.pulseAt = now;
-    overlayRtRef.current.impulse += 1;
+    /* Signature stamps (pulseAt / landAts) are GelState's — GelWheel's
+       frame stamps them when the spring settles. land() only carries
+       the shell-side landing: current world, label, hero, App nav. */
     setCurrentIdx(idx);
     setLandedAt(now);
     setAnnounce(w.slot);
     if (notify) onLandRef.current(w.key);
   }, []);
 
-  const animateTo = useCallback((target: number, notify = true) => {
-    if (animRef.current) cancelAnimationFrame(animRef.current);
+  /* Edge lean (clone holdEdgeLean/pulseEdgeLean): the top edge's
+     bulge leans ±3px toward travel — held while a drag keeps moving
+     (sign follows the target's travel: target rising → +3, falling
+     → −3, per the clone's moveWheelDrag dp test), pulsed for 560ms
+     on a discrete jump (clone setWorld fromSlider path). The lean
+     rides the mdock section's --edge-lean property; wheel.css's
+     topbar (and its core filament) transform from it. */
+  const holdEdgeLean = useCallback((px: number) => {
+    if (edgeLeanTimer.current) window.clearTimeout(edgeLeanTimer.current);
+    shellRef.current?.style.setProperty("--edge-lean", `${px}px`);
+  }, []);
+  const pulseEdgeLean = useCallback((dir: number) => {
+    holdEdgeLean(dir * 3);
+    edgeLeanTimer.current = window.setTimeout(() => holdEdgeLean(0), 560);
+  }, [holdEdgeLean]);
+
+  /* Spring-only drive (clone): animateTo sets ONLY the target — the
+     short way around from the current target — and GelWheel's
+     135/10.8 spring is the only motion. The landing itself is
+     announced by the follow watcher below when the spring settles
+     (or, under reduced motion, when the snapped display arrives).
+     Discrete jumps through here (keyboard, tap-jump, external nav)
+     pulse the edge lean toward the jump; drag settles pass
+     pulseLean=false — their lean was the drag's held lean, already
+     cleared on release. */
+  const animateTo = useCallback((target: number, notify = true, pulseLean = true) => {
     notifyRef.current = notify;
-    const from = progressRef.current;
-    const d = circDelta(target - from);
-    if (Math.abs(d) < 0.001 || reduced) {
-      progressRef.current = wrapIdx(target);
-      land(wrapIdx(target), notify);
-      return;
-    }
-    const dur = TIMING.navBaseMs + TIMING.navPerWorldMs * Math.abs(d);
-    const t0 = performance.now();
-    const stepFn = (t: number) => {
-      const k = clamp01((t - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 3);
-      progressRef.current = from + d * e;
-      if (k < 1) {
-        animRef.current = requestAnimationFrame(stepFn);
-      } else {
-        animRef.current = null;
-        progressRef.current = wrapIdx(target);
-        land(wrapIdx(target), notifyRef.current);
-      }
-    };
-    animRef.current = requestAnimationFrame(stepFn);
-  }, [land, reduced]);
+    const cur = progressRef.current;
+    const delta = circDelta(target - cur);
+    const next = cur + delta;
+    progressRef.current = next;
+    gelStateRef.current.target = next;
+    if (pulseLean && delta !== 0) pulseEdgeLean(delta > 0 ? 1 : -1);
+  }, [pulseEdgeLean]);
 
   /* Initial stop: adopt it without navigating (App owns the landing). */
   useEffect(() => { land(startIdx, false); /* once */ }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -264,13 +289,36 @@ export default function WheelDock({
   const pulseHint = useCallback(() => {
     if (hintTimer.current) window.clearTimeout(hintTimer.current);
     const d = detentRef.current;
-    setHint({ dir: d === "peek" ? "up" : d === "full" ? "down" : "both", k: performance.now() });
-    hintTimer.current = window.setTimeout(() => setHint(null), 3050);
+    /* Clone directions: full → down only; every other detent → both
+       (the clone's up-only case is its `hidden` stage, which has no
+       port equivalent here). */
+    setHint({ dir: d === "full" ? "down" : "both", k: performance.now() });
+    /* While the hint pulses, the top edge breathes (the other layer
+       writes its CSS against .wheel-topbar; the class rides the
+       mdock section, as in the clone where it rides the body). */
+    shellRef.current?.classList.add("wheel-edge-breathing");
+    hintTimer.current = window.setTimeout(() => {
+      setHint(null);
+      shellRef.current?.classList.remove("wheel-edge-breathing");
+    }, 3050);
   }, []);
   const killHint = useCallback(() => {
     if (hintTimer.current) window.clearTimeout(hintTimer.current);
     setHint(null);
+    shellRef.current?.classList.remove("wheel-edge-breathing");
   }, []);
+
+  /* The clone's cancelLocationSequence: the name leaves the slot at
+     once, the pull lines take it, and any hint in flight dies. */
+  const cancelLocationSequence = useCallback(() => {
+    if (labelTimer.current) window.clearTimeout(labelTimer.current);
+    if (labelFadeTimer.current) window.clearTimeout(labelFadeTimer.current);
+    labelTimer.current = null;
+    labelFadeTimer.current = null;
+    setLabelPhase("lines");
+    labelPhaseRef.current = "lines";
+    killHint();
+  }, [killHint]);
 
   /* Landing label: world name for 5s, then the pull lines take the
      slot and the DRAG hint plays once (spec §center slot). */
@@ -278,20 +326,38 @@ export default function WheelDock({
     setLabelPhase("name");
     labelPhaseRef.current = "name";
     killHint();
-    if (reduced) { setLabelPhase("lines"); labelPhaseRef.current = "lines"; return; }
-    const t1 = window.setTimeout(() => {
+    /* While a wheel drag is in progress the 5s/240ms timers are
+       suspended: the slot stays in name phase (showing the passing
+       world via dragName) and the count only starts once the drag
+       ends and this effect re-runs. */
+    if (wheelDragging) return;
+    /* The name holds the full 5s — reduced motion included — then
+       the lines fade in where the name was, and after the clone's
+       240ms fade beat the DRAG hint runs (5240ms total). */
+    labelTimer.current = window.setTimeout(() => {
       setLabelPhase("lines");
       labelPhaseRef.current = "lines";
-      pulseHint();
+      labelFadeTimer.current = window.setTimeout(() => pulseHint(), 240);
     }, TIMING.labelNameMs);
-    return () => window.clearTimeout(t1);
-  }, [landedAt, reduced, pulseHint, killHint]);
+    return () => {
+      if (labelTimer.current) window.clearTimeout(labelTimer.current);
+      if (labelFadeTimer.current) window.clearTimeout(labelFadeTimer.current);
+    };
+  }, [landedAt, pulseHint, killHint, wheelDragging]);
 
-  /* A detent snap landing replays the hint (the clone pulses on every
-     stage change), once the label is in its lines phase. */
+  /* A detent snap landing pulses the hint IMMEDIATELY (the clone
+     pulses on every stage change), cancelling the name sequence
+     first. (GelState.sheetVel is NOT stepped here any more — the
+     follow watcher derives it live from the sheet's rendered
+     height every frame.) */
+  const prevDetentRef = useRef(detent);
   useEffect(() => {
-    if (labelPhaseRef.current === "lines") pulseHint();
-  }, [detent, pulseHint]);
+    const prev = prevDetentRef.current;
+    prevDetentRef.current = detent;
+    if (prev === detent) return;
+    cancelLocationSequence();
+    pulseHint();
+  }, [detent, cancelLocationSequence, pulseHint]);
 
   /* Pause the canvases when the tab hides or an overlay covers the dock. */
   useEffect(() => {
@@ -305,32 +371,64 @@ export default function WheelDock({
     return () => document.removeEventListener("visibilitychange", apply);
   }, [overlayOpen]);
 
-  /* Wheel velocity (world-units/sec, signed) for the gel tails and
-     wake ripples: tracked from the progress ref every frame. */
+  /* The follow watcher (clone gelFrame's world follow + this loop's
+     velocity bookkeeping), reading GelState every frame:
+       (a) while dragging, the world SWAP follows the DISPLAY:
+           when wrapIdx(round(GelState.disp)) changes → land(that,
+           true). The centre slot's NAME follows the TARGET instead
+           (dragName, no landing): the passing world from
+           round(GelState.target), set as it changes during the
+           drag and cleared on drag end by the zone handlers;
+       (b) while not dragging, once the spring's display is within
+           half a stop of the target, a new rounded target lands
+           with the pending notify flag.
+     This loop owns GelState.sheetVel as a LIVE derivative of the
+     sheet's rendered height and mirrors the spring velocity into
+     the wheel runtime. (GelState.wheelAcc is GelWheel's own —
+     computed in its frame loop from its own vel/dt.)
+     sheetVel sign: the clone's tVel = (sheetTop − lastTop)/dt,
+     where sheetTop is the sheet's top edge. This sheet is
+     bottom-anchored, so sheetTop = phoneH − height and its
+     velocity is −(height velocity): sheetVel = −(h − lastH)/dt.
+     It returns to ~0 on its own when the sheet settles. */
   useEffect(() => {
     let raf = 0;
-    let last = progressRef.current;
+    let lastH: number | null = null;
     let lastT = performance.now();
+    let lastDragTargetIdx: number | null = null;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const now = performance.now();
       const dt = (now - lastT) / 1000;
+      const gs = gelStateRef.current;
       if (dt > 0) {
-        const v = circDelta(progressRef.current - last) / dt;
-        const rt = runtimeRef.current;
-        rt.velocity = rt.velocity * 0.6 + v * 0.4;
-        last = progressRef.current;
+        const h = shellRef.current?.getBoundingClientRect().height;
+        if (h != null) {
+          if (lastH != null) gs.sheetVel = -(h - lastH) / Math.max(dt, 0.008);
+          lastH = h;
+        }
         lastT = now;
+        runtimeRef.current.velocity = gs.vel;
+      }
+      if (gs.dragging) {
+        const w = wrapIdx(Math.round(gs.disp));
+        if (w !== currentIdxRef.current) land(w, true);
+        const tIdx = wrapIdx(Math.round(gs.target));
+        if (tIdx !== lastDragTargetIdx) {
+          lastDragTargetIdx = tIdx;
+          setDragName(WHEEL_WORLDS[tIdx].slot);
+        }
+      } else {
+        lastDragTargetIdx = null;
+        if (Math.abs(circDelta(gs.target - gs.disp)) <= 0.5) {
+          const w = wrapIdx(Math.round(gs.target));
+          if (w !== currentIdxRef.current) land(w, notifyRef.current);
+        }
       }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
-
-  /* Drawer movement kicks the Hoüz key pendulum (its runtime impulse). */
-  useEffect(() => {
-    overlayRtRef.current.impulse += 1;
-  }, [detent]);
+  }, [land]);
 
   /* Overlay anchor: the wheel zone's centre in phone coordinates. */
   useEffect(() => {
@@ -341,7 +439,8 @@ export default function WheelDock({
       if (!shell || !zone || !phone) return;
       const pr = phone.getBoundingClientRect();
       const zr = zone.getBoundingClientRect();
-      anchorRef.current = { x: zr.left - pr.left + zr.width / 2, y: zr.top - pr.top + zr.height / 2 };
+      /* Clone gelWheelMetrics: cy sits 3.2px above the zone's centre. */
+      anchorRef.current = { x: zr.left - pr.left + zr.width / 2, y: zr.top - pr.top + zr.height / 2 - 3.2 };
     };
     measure();
     window.addEventListener("resize", measure);
@@ -394,6 +493,8 @@ export default function WheelDock({
       const hs = rungHeights();
       const h = Math.max(hs[0] - 26, Math.min(hs[3] + 26, startH + dy));
       shell.style.height = `${h}px`;
+      /* GelState.sheetVel is not fed from this dy stream — the
+         follow watcher derives it from the rendered height. */
     };
     const clearDrag = () => {
       shell.style.height = "";
@@ -404,7 +505,9 @@ export default function WheelDock({
         startIdx = LADDER.indexOf(detentRef.current);
         startH = rungHeights()[startIdx];
         shell.dataset.dragging = "true";
-        killHint();
+        /* Clone startDrag: a handle pull takes the centre slot back
+           at once (cancelLocationSequence) and kills the hint. */
+        cancelLocationSequence();
       },
       onMove: (dy) => applyDragHeight(dy),
       onEnd: (dy, velocity) => {
@@ -423,7 +526,7 @@ export default function WheelDock({
         onDetent(detentRef.current === "peek" ? "apps" : "peek");
       },
     });
-  }, [onDetent]);
+  }, [onDetent, cancelLocationSequence]);
 
   /* The reveal locks its scroll while tucked (peek/apps); the scroller
      resets when the view or world changes (the old drawer's rules). */
@@ -439,17 +542,24 @@ export default function WheelDock({
     if (sc) sc.scrollTop = 0;
   }, [detent, tab, current.key]);
 
-  /* Wheel drag: pull the beam; the gel swells at the finger (thumbX)
-     and the dots follow; release lands the nearest stop. */
-  const dragRef = useRef<{ x: number; startP: number; moved: boolean; downAt: number } | null>(null);
+  /* Wheel drag (clone startWheelDrag/moveWheelDrag/endWheelDrag):
+     the finger drags the fluid itself — the TARGET moves directly
+     at the clone's sensitivity (one world-step at the centre spans
+     wheelFrac's slope there: .475 of the half-width ≈ .2375 of the
+     full bar), the gel spring follows, and the gel swells at the
+     finger (thumbX). Release settles to the nearest stop; a tap
+     (<7px total movement) on a side droplet sends the wheel to
+     that world via wheelInv. */
+  const dragRef = useRef<{ x: number; startTarget: number; moved: number; lastTarget: number } | null>(null);
   const zonePointer = {
     onPointerDown: (e: React.PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       killHint();
-      if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = null; }
-      dragRef.current = { x: e.clientX, startP: progressRef.current, moved: false, downAt: performance.now() };
+      dragRef.current = { x: e.clientX, startTarget: progressRef.current, moved: 0, lastTarget: progressRef.current };
+      setWheelDragging(true);
       const rt = runtimeRef.current;
       rt.dragging = true;
+      gelStateRef.current.dragging = true;
       rt.thumbX = e.clientX - (zoneRef.current?.getBoundingClientRect().left ?? 0);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     },
@@ -457,26 +567,57 @@ export default function WheelDock({
       const d = dragRef.current;
       if (!d) return;
       const w = zoneRef.current?.clientWidth || 390;
-      const dp = ((e.clientX - d.x) / w) * (NW / 2.2);
-      if (Math.abs(e.clientX - d.x) > 3) d.moved = true;
-      progressRef.current = d.startP - dp;
+      const dx = e.clientX - d.x;
+      if (Math.abs(dx) > d.moved) d.moved = Math.abs(dx);
+      const dp = -dx / (w * 0.2375);
+      progressRef.current = d.startTarget + dp;
+      gelStateRef.current.target = progressRef.current;
+      /* Travel lean (clone moveWheelDrag): the per-move target
+         delta past 0.004 holds the edge at ±3px toward travel. */
+      const travel = progressRef.current - d.lastTarget;
+      if (travel > 0.004) holdEdgeLean(3);
+      else if (travel < -0.004) holdEdgeLean(-3);
+      d.lastTarget = progressRef.current;
       runtimeRef.current.thumbX = e.clientX - (zoneRef.current?.getBoundingClientRect().left ?? 0);
     },
-    onPointerUp: () => {
+    onPointerUp: (e: React.PointerEvent) => {
       const d = dragRef.current;
       dragRef.current = null;
       const rt = runtimeRef.current;
       rt.dragging = false;
+      gelStateRef.current.dragging = false;
       rt.thumbX = null;
+      setWheelDragging(false);
+      setDragName(null);
+      holdEdgeLean(0);
       if (!d) return;
-      const target = Math.round(progressRef.current);
-      animateTo(target, true);
+      if (d.moved < 7) {
+        /* Tap: if it landed on a side droplet, go to that world. */
+        const rect = zoneRef.current?.getBoundingClientRect();
+        const w = rect?.width || 390;
+        const tapX = rect ? e.clientX - rect.left : w / 2;
+        const dClick = wheelInv(tapX, w);
+        if (Math.abs(dClick) >= 0.45) {
+          animateTo(Math.round(d.startTarget) + Math.round(dClick), true);
+        } else {
+          /* Non-side tap settles to round(startTarget) exactly —
+             the clone's endWheelDrag tap branch settles to
+             round(startProg), not the live progress. */
+          animateTo(Math.round(d.startTarget), true, false);
+        }
+      } else {
+        animateTo(Math.round(progressRef.current), true, false);
+      }
     },
     onPointerCancel: () => {
       dragRef.current = null;
       const rt = runtimeRef.current;
       rt.dragging = false;
+      gelStateRef.current.dragging = false;
       rt.thumbX = null;
+      setWheelDragging(false);
+      setDragName(null);
+      holdEdgeLean(0);
     },
   };
 
@@ -495,7 +636,7 @@ export default function WheelDock({
       <div className="mdock-optics-host" aria-hidden="true">
         <canvas ref={opticsRef} className="mdock-optics" />
       </div>
-      <OverlayLayer worldKey={current.key} landedAt={landedAt} anchorRef={anchorRef} runtime={overlayRtRef} reduced={reduced} />
+      <OverlayLayer gelState={gelState} anchorRef={anchorRef} runtime={overlayRtRef} reduced={reduced} />
       <section
         ref={shellRef}
         className="mdock drawer"
@@ -506,7 +647,14 @@ export default function WheelDock({
         aria-label={`${current.slot} dock`}
         style={{ "--glass-edge": live, "--mdock-live": live, "--drawer-accent": live, "--wheel-accent": live } as CSSProperties}
       >
-        <TopColorBar progressRef={progressRef} />
+        <TopColorBar gelState={gelState} />
+        {/* Top-edge wheel-drag strip (clone #gelTop): transparent,
+            rendered BEFORE the lip so the lip's handle/buttons keep
+            their pointer events in their own boxes; it carries the
+            same handlers as .wheel-zone. See .wheel-top-strip in
+            wheel.css for the hit-testing (z-index + lip
+            pointer-events) reasoning. */}
+        <div className="wheel-top-strip" aria-hidden="true" {...zonePointer} />
         <div className="mdock-lip wdock-lip">
           <span className="wdock-lip-side" aria-hidden="true" />
           <button
@@ -516,7 +664,7 @@ export default function WheelDock({
             aria-label={open ? "Drag to resize the dock, or tap to close it" : "Drag to resize the dock, or tap to open it"}
           >
             {labelPhase === "name" ? (
-              <span className="wheel-world-name display">{current.slot}</span>
+              <span className="wheel-world-name display">{dragName ?? current.slot}</span>
             ) : (
               <span key={hint?.k ?? 0} className={`wheel-pull-lines${hint ? ` wheel-hint-${hint.dir}` : ""}`} aria-hidden="true">
                 <i /><i />
@@ -571,14 +719,16 @@ export default function WheelDock({
           onKeyDown={onWheelKey}
           {...zonePointer}
         >
+          <SelectorMorph gelState={gelState} reduced={reduced} layer="under" />
           <GelWheel
             progressRef={progressRef}
             runtime={runtimeRef}
             lightsRef={lightsRef}
             landedRef={landedRef}
+            gelState={gelState}
             reduced={reduced}
           />
-          <SelectorMorph world={current} active landedAt={landedAt} reduced={reduced} />
+          <SelectorMorph gelState={gelState} reduced={reduced} layer="over" />
           <span className="wdock-thumb-anchor" aria-hidden="true" />
         </div>
 

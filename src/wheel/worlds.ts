@@ -46,7 +46,7 @@ export const WHEEL_WORLDS: WheelWorld[] = [
   { key: "needz", slot: "Needz", accent: "#a6ff3e", wheel: "#a6ff3e", token: "--w-needz",
     sub: "Help, sorted with you — food, a place to stay, health care, care & support.", ...H("needz") },
   { key: "gigz", slot: "Gigz", accent: "#8a3dff", wheel: "#d4ff00", token: "--w-gigz",
-    sub: "Gigz — shifts and crew calls for the night: door, setup, coat check, barback.", ...H("gigz") },
+    sub: "Gigz — shifts and crew calls for the night: door, setup, coat check, barback. Post a shift, pick it up, get confirmed.", ...H("gigz") },
   { key: "glitz", slot: "Glitz", accent: "#ffce3d", wheel: "#ffce3d", token: "--w-glitz",
     sub: "Glitz Market — Artitz, Gifts, Sellz. Map wakes when a location is shared.", ...H("glitz") },
   { key: "scenez", slot: "Scenez", accent: "#2e5bff", wheel: "#2e5bff", token: "--w-scenez",

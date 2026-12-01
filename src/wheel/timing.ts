@@ -10,66 +10,60 @@ export const TIMING = {
   jelloDecay: 5.0,
   jelloFreq: 27,
   jelloAmp: 0.15,
-  /** Settle echo + landing pulse travel the beam both ways on landing. */
-  settleEchoMs: 1100,
-  /** Wake ripples: speed-scaled, gone in under a second. */
-  wakeMs: 900,
+  /** Settle echo: a swelling crest travels out the beam both ways on
+      landing, gone in 0.9s (clone drawGelBottom: et=(now-pulseAt)/900). */
+  settleEchoMs: 900,
+  /** Landing pulse ring: one soft ring breathes out of the centre
+      droplet over 750ms (clone: pt=(now-pulseAt)/750). */
+  landingPulseMs: 750,
+  /** Wake ripples: shed by fast dots, expand and fade in 850ms
+      (clone: wa=(now-born)/850). */
+  wakeMs: 850,
   /** Scenez heart ripples: three in succession. */
   scenezRippleMs: 950,
   scenezRippleStaggerMs: 240,
-  scenezRipples: 3,
-  /** Glitz ripples are reduced; glitter twinkles around the center dot. */
-  glitzRippleMs: 700,
-  glitzGlitterMs: 2600,
-  /** ZayDark steam wall: slow rise, gone by ~5.2s. */
-  steamMs: 5200,
-  steamPeakAlpha: 0.3,
-  steamMinH: 60,
-  steamMaxH: 114,
-  /** Hoüz blueprint fades at ~4–5s; the key stays. */
-  blueprintMs: 4600,
-  /** Gigz coin flip: ~6.5s, four turns, a slight slowdown at each face. */
-  coinFlipMs: 6500,
-  coinTurns: 4,
-  /** Afterz spotlight envelope: ~2.9s total (cut 20% from ~3.6s). */
-  spotlightMs: 2900,
-  /** Hub comets (faster timing, Dec 1, 2026): first launch ~0.17s, last
-      merge ~2.2s, full sequence ~3.5s. Six comets, both sides. */
-  hubFirstCometS: 0.17,
-  hubLastMergeS: 2.2,
-  hubSequenceMs: 3500,
-  /** Lights-off flicker before the off state holds. */
-  flickerMs: 650,
-  /** Needz EKG: beats run, then the line returns; the box keeps its spike. */
-  ekgBeats: 4,
-  ekgBeatMs: 820,
-  /** Ridez tire: spin on arrival, jello brake to a stop. */
-  tireSpinMs: 3400,
-  /** Wheel navigation tween (WheelDock.animateTo): base + per world
-      of travel, cubic ease-out; jumps take the short way around. */
-  navBaseMs: 300,
-  navPerWorldMs: 190,
-  /** Hero crossfade between swipes (HeroHeader + wheel.css). */
-  heroFadeMs: 340,
-  /** SelectorMorph landing stamp default duration (landingStamp). */
-  landingStampMs: 620,
-  /** Placez waypoint: icon morph cycle + settle time (WaypointPlug). */
-  placezMorphCycleMs: 950,
-  placezSettleMs: 3800,
+  /** Needz EKG: a 1.15s beat–pause cycle (the writing head sweeps the
+      first ~45%, the line rests for the rest); the beam beats for
+      ~3 cycles (nek target while beats-since-landing < 3.05), then the
+      line returns to normal while the box keeps its spike. */
+  ekgBeatMs: 1150,
+  /** Liquid pump on the beam: one pulse every 1500ms travels both ways
+      (clone: pumpP=((now/1500)%1)*1.45). */
+  pumpMs: 1500,
+  /** gelFrame springs (clone): the wheel's displayed progress chases
+      its target at 135/10.8; each droplet chases the wheel at 95/9.6. */
+  wheelSpringK: 135,
+  wheelSpringDamp: 10.8,
+  dotSpringK: 95,
+  dotSpringDamp: 9.6,
+  /** Thumb pressure eases in at 11/s while dragging, out at 5.5/s. */
+  pressInRate: 11,
+  pressOutRate: 5.5,
+  /** ZayDark stretch (zdWide) eases in at 3.2/s, out at 5/s. */
+  zdWideInRate: 3.2,
+  zdWideOutRate: 5,
+  /** Lights-off amounts (zdOff/azOff) ease in at 7/s, out at 4/s,
+      once the 0.55s arrival flicker has finished. */
+  offInRate: 7,
+  offOutRate: 4,
+  /** Hub state easings (clone gelFrame): hubGrey in 3.4 / out 2.4
+      while landed, hubOff in 2.6 / out 3.2, both out at 3 away. */
+  hubGreyInRate: 3.4,
+  hubGreyOutRate: 2.4,
+  hubOffInRate: 2.6,
+  hubOffOutRate: 3.2,
+  hubAwayRate: 3,
+  /** EKG beam envelope eases in at 7.5/s, back out at 3.0/s. */
+  ekgBeamInRate: 7.5,
+  ekgBeamOutRate: 3,
+  /** Selector (capsule) bloom = centre bloom × 0.9 (clone: the capsule
+      carries 10% LESS bloom than the centre dot, ×0.90). */
+  capsuleBloomFactor: 0.9,
+  /** ZayDark red / Afterz yellow bloom in the off state: +15%
+      (clone droplet loop: bloomB *= 1 + 0.15*off; capsule stroke
+      ×1.15 on those worlds). */
+  offBloomBoost: 1.15,
 } as const;
-
-/** Shared landing stamp: every SelectorMorph plug-in eases in on the same
-    curve — a fast fluid grow with a soft overshoot, then the jello settle
-    (TIMING.jello*) takes over. Returns 0..1 progress for t in ms. */
-export function landingStamp(tMs: number, durMs = TIMING.landingStampMs): number {
-  if (tMs <= 0) return 0;
-  if (tMs >= durMs) return 1;
-  const t = tMs / durMs;
-  // Overshooting ease-out (the fluid grow): rises past 1 slightly, settles.
-  const c = 1.70158;
-  const u = t - 1;
-  return 1 + (c + 1) * u * u * u + c * u * u;
-}
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const smooth = (a: number, b: number, x: number) => {

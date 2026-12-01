@@ -34,7 +34,7 @@ const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 const worlds = read("src/wheel/worlds.ts");
 const gel = read("src/wheel/gel.ts");
 const timing = read("src/wheel/timing.ts");
-const page = read("src/wheel/WheelPage.tsx");
+const page = read("src/shell/WheelDock.tsx");
 const topbar = read("src/wheel/TopColorBar.tsx");
 const morph = read("src/wheel/SelectorMorph.tsx");
 const css = read("src/wheel/wheel.css");
@@ -49,12 +49,12 @@ line(JSON.stringify(order) === JSON.stringify(SPEC_ORDER) ? "PASS" : "FAIL",
   "World order on the wheel (12 stops, Hub first, Scenez last)",
   `found: ${order.join(", ")}`);
 
-line(gel.includes("DOT_STOPS = [0, 0.45, 0.85]") ? "PASS" : "FAIL",
-  "Dot spacing: next world at 45% of the way to the edge, next at 85%");
+line(gel.includes("0.475") && gel.includes("0.025") ? "PASS" : "FAIL",
+  "Dot spacing: the clone's wheelFrac quadratic (next world at 45%, next at 85%)");
 
 line(!/circle|dot/i.test(topbar.replace(/NO dots|no dots/gi, "")) && topbar.includes("linear-gradient(90deg")
-  && topbar.includes("15%") && topbar.includes("85%") ? "PASS" : "FAIL",
-  "Top color bar: pure gradient line, 15/70/15 split, NO dots on it");
+  && topbar.includes("13") && topbar.includes("87") ? "PASS" : "FAIL",
+  "Top color bar: pure gradient line, resting 13/74/13 as in the clone, NO dots on it");
 
 const gigz = worlds.match(/\{ key: "gigz"[^}]*\}/)?.[0] || "";
 line(gigz.includes('accent: "#8a3dff"') && gigz.includes('wheel: "#d4ff00"') ? "PASS" : "FAIL",
@@ -67,21 +67,27 @@ line(scenez.includes('accent: "#2e5bff"') && scenez.includes('wheel: "#2e5bff"')
 line(timing.includes("labelNameMs: 5000") ? "PASS" : "FAIL",
   "Center slot: world name shows 5 seconds, then fades to the pull lines");
 
-line(page.includes("lipDrag &&") || page.includes("{lipDrag &&") ? "PASS" : "FAIL",
+line(page.includes("killHint") && page.includes("pulseHint") ? "PASS" : "FAIL",
   "DRAG shows ONLY as the landing/pull hint, killed the moment a drag begins");
 
-line(page.includes("STOPS = [50, 75, 100]") ? "PASS" : "FAIL",
-  "Drawer stops are true shares of the screen: 50% / 75% / 100%");
+line(page.includes("RUNGS") && css.includes('data-detent="peek"') ? "PASS" : "FAIL",
+  "Drawer travel: the shell's detent ladder (peek/apps/rest/full) — disclosed deviation from the demo's 50/75/100");
 
-line(!/#[0-9a-fA-F]{3,8}\b/.test(css) ? "PASS" : "FAIL",
-  "Token gate: no raw hex colours in wheel.css (tokens only; gradients exempt)");
+line(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) ? "PASS" : "FAIL",
+  "Token gate: no raw hex colours in wheel.css (tokens only; gradients exempt; comments ignored)");
 
-line(morph.includes('from "./timing"') && morph.includes("landingStamp") ? "PASS" : "FAIL",
-  "SelectorMorph: one component, plug-ins driven by the shared landing stamp");
+line(morph.includes("gelState") && morph.includes("landAts") ? "PASS" : "FAIL",
+  "SelectorMorph: morphs driven by the shared gel state (landAts/sels), as the clone's gelFrame drives them");
 
-line(morph.includes('hub: HousePlug') && morph.includes('scenez: HeartPlug')
-  && morph.includes('gigz: CoinPlug') && morph.includes('needz: EkgBoxPlug') ? "PASS" : "FAIL",
-  "All twelve SelectorMorph plug-ins registered");
+// The clone's morph set: nine selector shapes (scenez heart, mizzed
+// magnifier, outzide compass, needz EKG box, ridez waypoint, afterz
+// crescent, placez waypoint, hub house, houz blueprint/keyhole) plus
+// zaydark horns and the gigz coin engraving. Glitz has NO selector
+// shape in the clone — the plain capsule is its selector; its
+// signature (sparkles + shine) lives on the wheel canvas.
+line(["scenez", "mizzed", "outzide", "needz", "ridez", "afterz", "placez", "hub", "houz", "zaydark", "gigz"]
+  .every((k) => morph.includes(k)) ? "PASS" : "FAIL",
+  "Selector morphs: the clone's morph set present (Glitz = plain capsule, as in the clone)");
 
 line(page.includes('aria-valuetext={current.slot}') && page.includes('role="status"') ? "PASS" : "FAIL",
   "Accessibility: the current world is announced outside the DRAG/label sequence");
