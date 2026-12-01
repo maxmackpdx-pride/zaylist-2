@@ -45,7 +45,7 @@ function useDots(active:boolean) {
 }
 
 export default function WorldMap({world,nav,onReady,onBoard}:{
-  world:WorldKey; nav:Nav; onReady:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
+  world:WorldKey; nav:Nav; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
 }) {
   const [map,setMap]=useState<LibreMap|null>(null);
   const [catalog,setCatalog]=useState<{world:WorldKey; entities:Entity[]}|null>(null);
@@ -63,8 +63,8 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
   const cameras=useRef(new Map<WorldKey,CameraOptions>());
   const acknowledged=useAdultChatAck();
   const dots=useDots(world==="zaydark" && acknowledged);
-  const ready=useCallback((m:LibreMap)=>{setMap(m);onReady(m);},[onReady]);
-  const dispose=useCallback(()=>{setMap(null);onReady(null);},[onReady]);
+  const ready=useCallback((m:LibreMap)=>{setMap(m);onReady?.(m);},[onReady]);
+  const dispose=useCallback(()=>{setMap(null);onReady?.(null);},[onReady]);
 
   useEffect(()=>{
     const changed=()=>reload(n=>n+1);

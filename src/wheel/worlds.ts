@@ -16,6 +16,7 @@ export interface WheelWorld {
   wheel: string;
   /** Token var name for CSS use. */
   token: string;
+  part: string;
   sub: string;
   hero: string;
   hero660: string;
@@ -27,29 +28,29 @@ const H = (k: string) => ({
 });
 
 export const WHEEL_WORLDS: WheelWorld[] = [
-  { key: "hub", slot: "Hub", accent: "#ffffff", wheel: "#ffffff", token: "--w-hub",
+  { key: "hub", part: "The Hub · Part of Zaylist", slot: "Hub", accent: "#ffffff", wheel: "#ffffff", token: "--w-hub",
     sub: "The Hub — your passes, scanning, redemption. The logged-in home.", ...H("hub") },
-  { key: "placez", slot: "Placez", accent: "#ffffff", wheel: "#ffffff", token: "--w-placez",
+  { key: "placez", part: "Placez + Events · Part of Zaylist", slot: "Placez", accent: "#ffffff", wheel: "#ffffff", token: "--w-placez",
     sub: "Places and the nights that happen in them — directory, events, rides, board.", ...H("placez") },
-  { key: "afterz", slot: "Afterz", accent: "#ffdd00", wheel: "#ffdd00", token: "--w-afterz",
+  { key: "afterz", part: "Afterz · Part of Zaylist", slot: "Afterz", accent: "#ffdd00", wheel: "#ffdd00", token: "--w-afterz",
     sub: "Afterz — the room after the night. Hosted, host-admitted, waitlist + Second please.", ...H("afterz") },
-  { key: "outzide", slot: "Outzide", accent: "#ff7b00", wheel: "#ff7b00", token: "--w-outzide",
+  { key: "outzide", part: "Outzide · Part of Zaylist", slot: "Outzide", accent: "#ff7b00", wheel: "#ff7b00", token: "--w-outzide",
     sub: "Destinations, people, rides, the board.", ...H("outzide") },
-  { key: "zaydark", slot: "ZayDark", accent: "#ff0000", wheel: "#ff0000", token: "--w-zaydark",
+  { key: "zaydark", part: "ZayDark · Part of Zaylist", slot: "ZayDark", accent: "#ff0000", wheel: "#ff0000", token: "--w-zaydark",
     sub: "A free Sniffies, with a lot more — anonymous presence, chat rooms, no addresses.", ...H("zaydark") },
-  { key: "mizzed", slot: "Mizzed", accent: "#ff00ff", wheel: "#ff00ff", token: "--w-mizzed",
+  { key: "mizzed", part: "Mizzed · Part of Zaylist", slot: "Mizzed", accent: "#ff00ff", wheel: "#ff00ff", token: "--w-mizzed",
     sub: "Missed connections — every post from every world, one continuous board.", ...H("mizzed") },
-  { key: "ridez", slot: "Ridez", accent: "#8a3dff", wheel: "#8a3dff", token: "--w-ridez",
+  { key: "ridez", part: "Ridez · Part of Zaylist", slot: "Ridez", accent: "#8a3dff", wheel: "#8a3dff", token: "--w-ridez",
     sub: "Rides that work like Uber — request, match, route. Plus Ride Home.", ...H("ridez") },
-  { key: "houz", slot: "Hoüz", accent: "#00ffff", wheel: "#00ffff", token: "--w-houz",
+  { key: "houz", part: "Our Hoüz · Part of Zaylist", slot: "Hoüz", accent: "#00ffff", wheel: "#00ffff", token: "--w-houz",
     sub: "Our Hoüz — houses and rooms, location first. Join, looking, building, managed.", ...H("houz") },
-  { key: "needz", slot: "Needz", accent: "#a6ff3e", wheel: "#a6ff3e", token: "--w-needz",
+  { key: "needz", part: "Needz · Part of Zaylist", slot: "Needz", accent: "#a6ff3e", wheel: "#a6ff3e", token: "--w-needz",
     sub: "Help, sorted with you — food, a place to stay, health care, care & support.", ...H("needz") },
-  { key: "gigz", slot: "Gigz", accent: "#8a3dff", wheel: "#d4ff00", token: "--w-gigz",
+  { key: "gigz", part: "Gigz · Part of Zaylist", slot: "Gigz", accent: "#8a3dff", wheel: "#d4ff00", token: "--w-gigz",
     sub: "Gigz — shifts and crew calls for the night: door, setup, coat check, barback. Post a shift, pick it up, get confirmed.", ...H("gigz") },
-  { key: "glitz", slot: "Glitz", accent: "#ffce3d", wheel: "#ffce3d", token: "--w-glitz",
+  { key: "glitz", part: "Glitz Market · Part of Zaylist", slot: "Glitz", accent: "#ffce3d", wheel: "#ffce3d", token: "--w-glitz",
     sub: "Glitz Market — Artitz, Gifts, Sellz. Map wakes when a location is shared.", ...H("glitz") },
-  { key: "scenez", slot: "Scenez", accent: "#2e5bff", wheel: "#2e5bff", token: "--w-scenez",
+  { key: "scenez", part: "Scenez · Part of Zaylist", slot: "Scenez", accent: "#2e5bff", wheel: "#2e5bff", token: "--w-scenez",
     sub: "Clubs and groups — the scenes themselves. Featured, directory, board.", ...H("scenez") },
 ];
 

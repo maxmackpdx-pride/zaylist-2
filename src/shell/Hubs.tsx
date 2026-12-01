@@ -1,145 +1,27 @@
 import GlitzMarket from "../market/GlitzMarket";
 import type { MarketTarget } from "../market/data";
 import NeedzHub from "../needz/Directory";
-import SectionMark from "../components/SectionMark";
 import type { CSSProperties } from "react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
-import { useStore, type HubName, type Nav } from "../store";
+import { useStore, type HubName } from "../store";
 import PassWallet from "../passes/PassWallet";
 import ClubRoom from "../community/ClubRoom";
 import { HeartBtn } from "../worlds/Placez";
-import { InboxButton, NotificationList, YouButton, YouMenu, type NotifRow } from "./Drawer";
-
-// Full-screen hubs: Scenez, The Hub, Needz, Glitz. (Mizzed is its own
-// component, rendered by App.) Header is title + close only — except the
-// Scenez and Glitz headers, which also carry the inbox disc in their
-// top-left (Tucker, Nov 29, 2026: inbox on by default in the hubs) and
-// the glow avatar at their right (the avatar sits on top of the drawer;
-// in the hubs it mirrors the inbox disc in the header). The disc opens
-// the Notifications view inside the hub and the avatar opens the You
-// view — the same rows and tab presentation as the drawer's tabs.
-
-const TITLES: Record<string, string> = {
-  scenez: "Scenez",
-  hub: "The Hub",
-  needz: "Needz",
-  glitz: "Glitz",
-};
-
-const ACCENTS: Record<string, string> = {
-  scenez: "var(--red)",
-  hub: "var(--cyan)",
-  needz: "var(--acid-green)",
-  glitz: "var(--acid-yellow)",
-};
-
-export default function HubOverlay({
-  hub,
-  nav,
-  badge,
-  notifications,
-  onInboxSeen,
-  pendingMarket,
-  clearPendingMarket,
-  pendingPassId,
-  clearPendingPass,
-}: {
-  hub: HubName;
-  nav: Nav;
-  badge: number;
-  notifications: NotifRow[];
-  onInboxSeen: () => void;
-  pendingMarket?: MarketTarget|null;
+// The shell supplies the common hero, wheel, inbox and profile controls.
+export default function HubContent({hub, pendingMarket, clearPendingMarket, pendingPassId, clearPendingPass}: {
+  hub: Exclude<HubName, "mizzed">;
+  pendingMarket?: MarketTarget | null;
   clearPendingMarket?: () => void;
-  pendingPassId?: string|null;
+  pendingPassId?: string | null;
   clearPendingPass?: () => void;
 }) {
-  const [view, setView] = useState<"main" | "notifications" | "you">("main");
-  useEffect(() => setView("main"), [hub,pendingMarket]);
-  if (hub === "mizzed") return null; // App renders ./mizzed/Mizzed instead.
-  const withInbox = hub === "scenez" || hub === "glitz";
-  const openNotifs = () => {
-    setView("notifications");
-    onInboxSeen();
-  };
-  const hubTabs = (
-    <div
-      className="drawer-tabs"
-      role="tablist"
-      aria-label="Hub sections"
-      style={{ "--drawer-accent": ACCENTS[hub] } as CSSProperties}
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "main"}
-        className={`drawer-tab display${view === "main" ? " on" : ""}`}
-        onClick={() => setView("main")}
-      >
-        {TITLES[hub].toUpperCase()}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "notifications"}
-        className={`drawer-tab display${view === "notifications" ? " on" : ""}`}
-        onClick={openNotifs}
-      >
-        Notifications
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={view === "you"}
-        className={`drawer-tab display${view === "you" ? " on" : ""}`}
-        onClick={() => setView("you")}
-      >
-        YOU
-      </button>
-    </div>
-  );
-  return (
-    <div className="overlay" role="dialog" aria-label={TITLES[hub]}>
-      <header
-        className="overlay-header"
-        style={{ "--overlay-accent": ACCENTS[hub] } as CSSProperties}
-      >
-        <div className="overlay-header-left">
-          {withInbox && <InboxButton badge={badge} onClick={openNotifs} />}
-          <span className="overlay-title display"><SectionMark name={hub} label={TITLES[hub]} /></span>
-        </div>
-        <div className="overlay-header-right">
-          {withInbox && <YouButton onClick={() => setView("you")} />}
-          <button type="button" className="overlay-close" onClick={nav.closeHub} aria-label={`Close ${TITLES[hub]}`}>
-            ✕
-          </button>
-        </div>
-      </header>
-      <div className="overlay-body">
-        {withInbox && view === "notifications" ? (
-          <div>
-            {hubTabs}
-            <div className="hub-notif-list">
-              <NotificationList notifications={notifications} />
-            </div>
-          </div>
-        ) : withInbox && view === "you" ? (
-          <div>
-            {hubTabs}
-            <YouMenu nav={nav} />
-          </div>
-        ) : (
-          <>
-            {hub === "scenez" && <ScenezHub />}
-            {hub === "hub" && <PassWallet pendingPassId={pendingPassId} clearPendingPass={clearPendingPass} />}
-            {hub === "needz" && <NeedzHub />}
-            {hub === "glitz" && <GlitzMarket pendingMarket={pendingMarket} clearPendingMarket={clearPendingMarket}/>}
-          </>
-        )}
-      </div>
-    </div>
-  );
+  switch (hub) {
+    case "scenez": return <ScenezHub />;
+    case "hub": return <PassWallet pendingPassId={pendingPassId} clearPendingPass={clearPendingPass} />;
+    case "needz": return <NeedzHub />;
+    case "glitz": return <GlitzMarket pendingMarket={pendingMarket} clearPendingMarket={clearPendingMarket} />;
+  }
 }
 
 function useAsync<T>(fn: () => Promise<T>): T | null {

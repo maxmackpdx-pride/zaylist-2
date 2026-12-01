@@ -2,7 +2,6 @@ import { useOverlayFocus } from "./shell/useOverlayFocus";
 import SectionMark from "./components/SectionMark";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
 import WorldMap from "./components/WorldMap";
 import MemberProfileOverlay from "./you/MemberProfileOverlay";
 import AccountDialog from "./you/AccountDialog";
@@ -11,12 +10,11 @@ import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouP
 import Worldmark from "./shell/Worldmark";
 import WheelDock from "./shell/WheelDock";
 import { useAccount } from "./you/account";
-import type { KeyLensHandle } from "./shell/keyLens";
 import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
 import Search from "./shell/Search";
-import HubOverlay from "./shell/Hubs";
+import HubContent from "./shell/Hubs";
 import Placez from "./worlds/Placez";
 import Outzide from "./worlds/Outzide";
 import Afterz from "./worlds/Afterz";
@@ -28,14 +26,6 @@ import Mizzed from "./mizzed/Mizzed";
 import YouOverlay from "./you/YouOverlay";
 import { applyCalmMode, getSettings } from "./you/youApi";
 import "./shell/shell.css";
-
-const HUB_ACCENTS: Record<HubName, string> = {
-  scenez: "var(--red)",
-  mizzed: "var(--magenta)",
-  hub: "var(--cyan)",
-  needz: "var(--acid-green)",
-  glitz: "var(--acid-yellow)",
-};
 
 type Overlay = "flyerwall" | "search" | "about" | null;
 type DrawerTab = "world" | "notifications" | "you";
@@ -61,7 +51,6 @@ export default function App() {
   // The gel wheel's stop (shell/WheelDock). App owns it so wheel
   // landings and the shell's own navigation stay in sync both ways.
   const [wheelStop, setWheelStop] = useState("placez");
-  const suppressWheelSync = useRef(false);
   // The account drives the home rule: signed out → the globe page,
   // signed in → the Hub. undefined while the session resolves.
   const account = useAccount();
@@ -80,83 +69,6 @@ export default function App() {
   const [pendingPassId,setPendingPassId] = useState<string | null>(null);
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
   const [pendingGigId, setPendingGigId] = useState<number | null>(null);
-  const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
-  // Key-lens feed: the dock's glass refracts the ACTUAL map. Two feeds:
-  // a LIVE one — every map render event hands the lens the map canvas
-  // itself, uploaded inside that event (the documented snapshot
-  // window), so while the camera moves the glass refracts the frame
-  // just drawn — and the settled snapshot below (moveend capture, the
-  // canvas's display filter baked in), which retakes the texture when
-  // the camera comes to rest. The snapshot is viewport-sized, so the
-  // lens texture stays registered to the viewport either way.
-  const [lensImage, setLensImage] = useState<HTMLImageElement | null>(null);
-  const lensCapPending = useRef(false);
-  const lensApiRef = useRef<KeyLensHandle | null>(null);
-  useEffect(() => {
-    setLensImage(null);
-    if (!bgMap || screen === "home") return;
-    let alive = true;
-    let objectUrl: string | null = null;
-    const capture = () => {
-      if (lensCapPending.current) return;
-      lensCapPending.current = true;
-      bgMap.once("render", () => {
-        lensCapPending.current = false;
-        if (!alive) return;
-        try {
-          const src = bgMap.getCanvas();
-          const c = document.createElement("canvas");
-          c.width = src.width;
-          c.height = src.height;
-          const ctx = c.getContext("2d");
-          if (!ctx) return;
-          ctx.filter = src.style.filter || "none";
-          ctx.drawImage(src, 0, 0);
-          ctx.filter = "none";
-          c.toBlob((b) => {
-            if (!b || !alive) return;
-            const url = URL.createObjectURL(b);
-            const img = new Image();
-            img.onload = () => {
-              if (!alive) {
-                URL.revokeObjectURL(url);
-                return;
-              }
-              if (objectUrl) URL.revokeObjectURL(objectUrl);
-              objectUrl = url;
-              setLensImage(img);
-            };
-            img.src = url;
-          }, "image/png");
-        } catch {
-          /* best-effort: the lens falls back to its dark backdrop */
-        }
-      });
-      bgMap.triggerRepaint();
-    };
-    // Live feed: MapLibre fires "render" after every frame it draws —
-    // during a pan that is every animation frame. Handing the canvas
-    // over inside the event lets the lens upload the fresh frame while
-    // its drawing buffer is still readable, so the chrome glass tracks
-    // the moving map instead of the last moveend snapshot.
-    const feedLive = () => {
-      const api = lensApiRef.current;
-      if (!api) return;
-      try { api.setLiveCanvas(bgMap.getCanvas()); } catch { /* best-effort */ }
-    };
-    bgMap.on("render", feedLive);
-    bgMap.on("moveend", capture);
-    capture();
-    return () => {
-      alive = false;
-      lensCapPending.current = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      bgMap.off("render", feedLive);
-      bgMap.off("moveend", capture);
-      lensApiRef.current?.setLiveCanvas(null);
-    };
-  }, [bgMap, screen]);
-
   const inbox = useInbox();
   const [notifRead, setNotifRead] = useState(false);
 
@@ -174,6 +86,7 @@ export default function App() {
         // globe page (screen "home" above) with the wheel at Placez.
         if (accountRef.current) {
           setHub("hub");
+          setDetentState("rest");
           setWheelStop("hub");
         } else {
           setWheelStop("placez");
@@ -181,6 +94,7 @@ export default function App() {
       },
       goWorld(w: WorldKey) {
         setScreen(w);
+        setWheelStop(w);
         setDetentState("rest");
         setDrawerTab("world");
         setHub(null);
@@ -189,11 +103,16 @@ export default function App() {
       },
       openHub(h: HubName) {
         setHub(h);
+        setWheelStop(h);
+        setDrawerTab("world");
+        setDetentState("rest");
         setYouPage(null);
         setOverlay(null);
       },
       closeHub() {
         setHub(null);
+        setScreen("placez");
+        setWheelStop("placez");
       },
       openFlyerWall() {
         setOverlay("flyerwall");
@@ -216,6 +135,7 @@ export default function App() {
       openDestination(id: string) {
         setPendingDest(id);
         setScreen("outzide");
+        setWheelStop("outzide");
         setDetentState("rest");
         setDrawerTab("world");
         setHub(null);
@@ -225,6 +145,7 @@ export default function App() {
       openPlace(id: number) {
         setPendingBizId(id);
         setScreen("placez");
+        setWheelStop("placez");
         setDetentState("rest");
         setDrawerTab("world");
         setHub(null);
@@ -232,14 +153,18 @@ export default function App() {
         setOverlay(null);
       },
       openPass(id: number) {
+        setWheelStop("hub");
         setPendingPassId(String(id));
         setOverlay(null);
         setYouPage(null);
         setHub("hub");
+        setDetentState("rest");
+        setDrawerTab("world");
       },
       openEvent(id: number) {
         setPendingEventId(id);
         setScreen("placez");
+        setWheelStop("placez");
         setDetentState("rest");
         setDrawerTab("world");
         setHub(null);
@@ -263,31 +188,16 @@ export default function App() {
   // surface of its own — gigs live in Placez — so its stop lands there
   // while the wheel itself stays on Gigz.
   const landStop = (key: string) => {
-    suppressWheelSync.current = true;
     setWheelStop(key);
-    if (key === "gigz") {
-      nav.goWorld("placez");
-    } else if (key === "placez" || key === "afterz" || key === "outzide" || key === "ridez" || key === "houz" || key === "zaydark") {
-      nav.goWorld(key as WorldKey);
+    setDrawerTab("world");
+    setDetentState(d => d === "peek" || d === "apps" ? "rest" : d);
+    if (["hub", "scenez", "needz", "glitz", "mizzed"].includes(key)) {
+      setHub(key as HubName);
     } else {
-      nav.openHub(key as HubName);
+      setHub(null);
+      setScreen(key === "gigz" ? "placez" : key as WorldKey);
     }
   };
-
-  // The reverse direction: shell navigation that did NOT come from the
-  // wheel (deep links, notification targets, hub close buttons) moves
-  // the wheel to the stop the shell is actually showing. A landing's
-  // own navigation is suppressed exactly once (the clear effect below
-  // runs after every commit, so the flag can never go stale).
-  const shellStop = hub ?? (screen === "home" ? null : screen);
-  useEffect(() => {
-    if (!shellStop || shellStop === wheelStop) return;
-    if (suppressWheelSync.current) return;
-    setWheelStop(shellStop);
-  }, [shellStop, wheelStop]);
-  useEffect(() => {
-    suppressWheelSync.current = false;
-  });
 
   // Initial landing, once the session resolves: signed in → home is
   // the Hub; signed out stays on the globe.
@@ -297,6 +207,7 @@ export default function App() {
     homeInitRef.current = true;
     if (account) {
       setHub("hub");
+      setDetentState("rest");
       setWheelStop("hub");
     }
   }, [account]);
@@ -392,8 +303,17 @@ export default function App() {
     target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId})}));
   const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
 
-  const overlayOpen = hub !== null || overlay !== null || youPage !== null;
-  const activeWorld = screen === "home" ? null : screen;
+  const overlayOpen = overlay !== null || youPage !== null;
+  const globeHome = !hub && screen === "home";
+  const mapWorld = hub || screen === "home" ? "placez" : screen;
+
+
+  const resizeDock = useMemo(() => (next: Detent) => {
+    if (globeHome && drawerTab === "world" && next !== "peek" && next !== "apps") {
+      setScreen("placez");
+    }
+    setDetentState(next);
+  }, [globeHome, drawerTab]);
 
   const pickTab = (t: DrawerTab) => {
     setDrawerTab(t);
@@ -406,22 +326,6 @@ export default function App() {
   const worldInbox = () => {
     pickTab("notifications");
     setDetentState((d) => (d === "peek" || d === "apps" ? "rest" : d));
-  };
-
-  // Home's dock: the bell (or the Notifications tab) raises it to rest;
-  // returning to the HOME tab restores the apps position. The badge
-  // count is the notifications list itself, so it can never drift from
-  // the queue.
-  const homeTab = (t: DrawerTab) => {
-    setDrawerTab(t);
-    if (t === "notifications") {
-      setNotifRead(true);
-      setDetentState("rest");
-    } else if (t === "you") {
-      setDetentState("rest");
-    } else {
-      setDetentState("apps");
-    }
   };
 
   // The avatar tap, in any sheet: raise to rest on the YOU view.
@@ -445,17 +349,17 @@ export default function App() {
   return (
     <InboxStatus.Provider value={inbox.state}><div ref={phoneRef} className="phone">
       {/* Map behind everything on world screens; home hides it behind the globe. */}
-      {screen !== "home" && (
+      {!globeHome && (
         <div className="map-wrap">
-          <WorldMap key={screen === "zaydark" ? "private" : "public"} world={screen} nav={nav} onReady={setBgMap}
+          <WorldMap key={mapWorld === "zaydark" ? "private" : "public"} world={mapWorld} nav={nav}
             onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
         </div>
       )}
-      {screen !== "home" && <div className="map-top-scrim" aria-hidden="true" />}
+      {!globeHome && <div className="map-top-scrim" aria-hidden="true" />}
 
       <Worldmark
-        variant={screen === "home" ? "home" : "world"}
-        hidden={overlayOpen}
+        variant={globeHome ? "home" : "world"}
+        hidden={overlayOpen || detent === "full"}
         onTap={nav.goHome}
       />
 
@@ -463,47 +367,41 @@ export default function App() {
         {import.meta.env.VITE_PREVIEW ? "SANDBOX · PREVIEW" : "SANDBOX"}
       </div>
 
-      {/* Search lives in the dock's lip now (the brief's top shortcuts).
-          Home's top bar is gone entirely (Tucker, Nov 29, 2026): only
-          the worldmark stays at the top — Home, About, Search and the
-          avatar all live in the top of the drawer. */}
-
-      {screen === "home" && (
+      {globeHome && (
         <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
-      {/* The shell's drawer: the gel wheel is its navigation now
-          (shell/WheelDock.tsx), wired to the same plumbing the old
-          dock used — the inbox context and its badge, the You view,
-          the key-lens feed, the detent ladder. On Home its reveal
-          carries the home note; on worlds it carries the active world. */}
-      {(screen === "home" || activeWorld) && (
         <WheelDock
           stop={wheelStop}
           onLand={landStop}
           onHome={nav.goHome}
-          onSearch={nav.openSearch}
+          onSearch={overlay === "search" ? nav.closeSearch : nav.openSearch}
+          search={overlay === "search" ? <Search nav={nav} /> : null}
           onAbout={nav.openAbout}
           detent={detent}
-          onDetent={(d) => setDetentState(d)}
+          onDetent={resizeDock}
           tab={drawerTab}
           badge={badge}
-          onInbox={() => (screen === "home" ? homeTab("notifications") : worldInbox())}
+          onInbox={() => { nav.closeSearch(); worldInbox(); }}
           notifications={notifications}
-          onYou={openYouView}
+          onYou={() => { nav.closeSearch(); openYouView(); }}
           youMenu={youMenu}
-          lensImage={lensImage}
-          lensHandleRef={lensApiRef}
           overlayOpen={overlayOpen}
-          showHero={screen !== "home"}
+          showHero={!globeHome}
         >
-          {screen === "home" ? (
-            <></>
+          {hub === "mizzed" ? (
+            <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
+          ) : hub ? (
+            <HubContent hub={hub} pendingMarket={pendingMarket} clearPendingMarket={() => setPendingMarket(null)}
+              pendingPassId={pendingPassId} clearPendingPass={() => setPendingPassId(null)} />
+          ) : globeHome ? (
+            null
           ) : (
             <>
               <div style={{ display: screen === "placez" ? "block" : "none" }}>
                 <Placez
                   nav={nav}
+                  gigz={wheelStop === "gigz"}
                   active={screen === "placez"}
                   pendingBizId={pendingBizId}
                   pendingEventId={pendingEventId}
@@ -546,36 +444,6 @@ export default function App() {
             </>
           )}
         </WheelDock>
-      )}
-
-      {hub && hub !== "mizzed" && (
-        <HubOverlay
-          hub={hub}
-          pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
-          pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}
-          nav={nav}
-          badge={badge}
-          notifications={notifications}
-          onInboxSeen={() => setNotifRead(true)}
-        />
-      )}
-
-      {hub === "mizzed" && (
-        <div className="overlay" role="dialog" aria-label="Mizzed">
-          <header
-            className="overlay-header"
-            style={{ "--overlay-accent": HUB_ACCENTS.mizzed } as CSSProperties}
-          >
-            <span className="overlay-title display"><SectionMark name="mizzed" label="Mizzed" /></span>
-            <button type="button" className="overlay-close" onClick={nav.closeHub} aria-label="Close Mizzed">
-              ✕
-            </button>
-          </header>
-          <div className="overlay-body">
-            <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
-          </div>
-        </div>
-      )}
 
       {overlay === "flyerwall" && (
         <div className="overlay" role="dialog" aria-label="Flyer Wall">
@@ -594,7 +462,7 @@ export default function App() {
         </div>
       )}
 
-      {overlay === "search" && <Search nav={nav} />}
+
 
       {overlay === "about" && <AboutOverlay nav={nav} />}
 

@@ -11,7 +11,7 @@ export type YouPage = "edit-profile" | "settings" | "schedule" | "hearts" | "pos
 /* The unified dock's positions, low to high: peek = apps tucked,
    apps = apps visible (the start state), rest = drawer open at the
    brief's depth, full = drawer open tall (card-open). */
-export type Detent = "peek" | "apps" | "rest" | "full";
+export type Detent = "peek" | "apps" | "rest" | "tall" | "full";
 
 export interface Nav {
   goHome(): void;

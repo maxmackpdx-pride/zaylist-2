@@ -1,6 +1,6 @@
 import { loadResources, matchResources, focusResource } from "../needz/Directory";
 import type { CSSProperties } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type DestinationCard } from "../api";
 import type { Nav } from "../store";
 
@@ -13,6 +13,15 @@ interface Results {
 const EMPTY: Results = { events: [], businesses: [], destinations: [] };
 
 export default function Search({ nav }: { nav: Nav }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!root.current?.contains(target) && !target.closest('[aria-label="Search"]')) nav.closeSearch();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [nav]);
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
   const [resources,setResources] = useState<{id:string;name:string;scope:string}[]>([]);
@@ -55,28 +64,13 @@ export default function Search({ nav }: { nav: Nav }) {
   const total = resources.length + results.events.length + results.businesses.length + results.destinations.length;
 
   return (
-    <div className="overlay" role="dialog" aria-label="Search">
-      <header
-        className="overlay-header"
-        style={{ "--overlay-accent": "var(--cyan)" } as CSSProperties}
-      >
-        <span className="overlay-title display">Search</span>
-        <button type="button" className="overlay-close" onClick={nav.closeSearch} aria-label="Close search">
-          ✕
-        </button>
-      </header>
-      <div className="overlay-body">
-        <input
-          className="search-input"
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Events, places, destinations…"
-          aria-label="Search Zaylist"
-          autoFocus
-        />
-
-        {!searched && <p className="search-hint">Search events, places, and destinations.</p>}
+    <div className="wheel-search" role="search" aria-label="Search Zaylist" ref={root}>
+      <div className="wheel-search-field">
+        <input className="search-input" type="search" value={q} autoFocus
+          onChange={e => setQ(e.target.value)} aria-label="Search Zaylist" />
+        <button type="button" onClick={nav.closeSearch} aria-label="Close search">×</button>
+      </div>
+      <div className="wheel-search-results" hidden={!q.trim() || (!searched && !error && !resources.length)}>
         {error && <p role="alert">Some results couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
         {searched && !error && total === 0 && (
           <p className="search-hint">Nothing matched “{q.trim()}” in the sandbox snapshot.</p>

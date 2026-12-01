@@ -311,8 +311,8 @@ function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
 
 /* ---------- Placez world ---------- */
 
-export default function Placez({ nav, active, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
-  nav: Nav; active: boolean;
+export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
+  nav: Nav; active: boolean; gigz?: boolean;
   pendingEventId: number | null; pendingBizId: number | null; pendingGigId: number | null;
   clearPendingEvent(): void; clearPendingBiz(): void; clearPendingGig(): void;
 }) {
@@ -322,6 +322,9 @@ export default function Placez({ nav, active, pendingEventId, pendingBizId, pend
   const [openGig, setOpenGig] = useState<number|null>(null);
   const [gigs, setGigs] = useState<any[]>([]);
   const [cat, setCat] = useState<Cat>("FAVORITES");
+  useEffect(() => {
+    if (gigz) setCat("SERVICES AND SHOPS");
+  }, [gigz]);
   const [openRow, setOpenRow] = useState<EventRow | null>(null);
   const [pinnedBiz, setPinnedBiz] = useState<BusinessRow | null>(null);
   const [boardPosts, setBoardPosts] = useState<any[]>([]);
