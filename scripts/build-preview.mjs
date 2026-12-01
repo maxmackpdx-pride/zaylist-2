@@ -26,6 +26,18 @@ run(path.join(root, "node_modules", ".bin", "vite"),
   ["build", "--outDir", "preview-dist", "--emptyOutDir"],
   { VITE_PREVIEW: "1", PREVIEW_BASE });
 
+// 2b. Base guard: the export MUST reference its assets under
+// PREVIEW_BASE. A build that ran without the env (plain `vite build`)
+// ships base "/" and every asset 404s on Pages — a white screen that
+// local dist-serving probes mask. Fail loudly instead (Dec 1, 2026:
+// the ce1481ad republish shipped base "/" and blanked the live demo).
+{
+  const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
+  if (!html.includes(`src="${PREVIEW_BASE}assets/`) || !html.includes(`href="${PREVIEW_BASE}assets/`)) {
+    throw new Error(`build-preview: index.html does not reference ${PREVIEW_BASE}assets/ — wrong base, refusing to ship`);
+  }
+}
+
 // 3. Baked JSON -> preview-dist/data (public/ assets already copied by vite).
 fs.mkdirSync(path.join(outDir, "data"), { recursive: true });
 for (const f of fs.readdirSync(path.join(root, "preview-data"))) {
