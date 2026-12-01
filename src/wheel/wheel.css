@@ -341,3 +341,51 @@
   /* Reduced motion: the drop-down grow snaps to its end state. */
   .dd-card, .dd-card-grow { transition: none !important; }
 }
+
+/* HOME, logged out: the homepage globe layer. Above the sheet, dock
+   and effect overlays — it is a place, not an effect. */
+.wheel-globe-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--z-oled);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+}
+.wheel-globe-x {
+  position: absolute;
+  top: 14px; right: 14px;
+  width: 38px; height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+}
+.wheel-globe-wrap {
+  width: min(72vw, 300px);
+  aspect-ratio: 1;
+}
+.wheel-globe-login {
+  min-height: 46px;
+  padding: 0 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.wheel-globe-note {
+  max-width: 300px;
+  text-align: center;
+  color: var(--ink);
+  opacity: 0.75;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 0;
+}

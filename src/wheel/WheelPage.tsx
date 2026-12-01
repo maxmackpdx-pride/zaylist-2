@@ -9,12 +9,15 @@
 // centred, ⓘ + avatar top right, top left empty), world content inside
 // the sheet under its HeroHeader, and the dock unit at the bottom:
 // TopColorBar, the GelWheel with its SelectorMorph, and the dock row
-// (home, search, bell, envelope).
+// (home, search, bell, envelope). HOME follows Tucker's rule: the
+// globe page when not signed in, the Hub when signed in.
 
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 import type { Map as LibreMap } from "maplibre-gl";
 import MapView from "../components/MapView";
 import UserAvatar from "../components/UserAvatar";
+import { PortlandMetroGlobe } from "../components/PortlandMetroGlobe";
+import { useAccount } from "../you/account";
 import { WHEEL_WORLDS, NW, wrapIdx, circDelta, worldIndex } from "./worlds";
 import { TIMING } from "./timing";
 import GelWheel, { newWheelRuntime, type WheelRuntime } from "./GelWheel";
@@ -53,6 +56,14 @@ export default function WheelPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [openCard, setOpenCard] = useState<string | null>(null);
+  // HOME rule (Tucker): home is the globe page when NOT signed in, the
+  // Hub when signed in — no exceptions. Sign-in comes from the build's
+  // real account where one exists; the globe layer's own Log in is this
+  // route's sign-in (the reference demo's behaviour), landing on the Hub.
+  const account = useAccount();
+  const [demoLogin, setDemoLogin] = useState(false);
+  const signedIn = Boolean(account) || demoLogin;
+  const [globeOpen, setGlobeOpen] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const wheelZoneRef = useRef<HTMLDivElement>(null);
@@ -115,6 +126,11 @@ export default function WheelPage() {
   }, [land, reduced]);
 
   const jumpTo = useCallback((idx: number) => animateTo(idx), [animateTo]);
+
+  const goHome = useCallback(() => {
+    if (signedIn) jumpTo(worldIndex("hub"));
+    else setGlobeOpen(true);
+  }, [signedIn, jumpTo]);
 
   /* --------------------------- wheel dragging --------------------------- */
   const dragRef = useRef<{ x: number; prog: number; lastX: number; lastT: number } | null>(null);
@@ -343,7 +359,7 @@ export default function WheelPage() {
           <SelectorMorph world={current} active={morphActive} landedAt={landedAt} reduced={reduced} />
         </div>
         <nav className="wheel-dock" aria-label="Dock">
-          <button type="button" aria-label="Home" onClick={() => jumpTo(worldIndex("hub"))}>⌂</button>
+          <button type="button" aria-label={signedIn ? "Home — the Hub" : "Home — the Zaylist homepage globe, logged out"} onClick={goHome}>⌂</button>
           <button type="button" aria-label="Search" aria-expanded={searchOpen}
             onClick={() => setSearchOpen((s) => !s)}>⌕</button>
           <button type="button" aria-label="Notifications">
@@ -374,6 +390,25 @@ export default function WheelPage() {
 
       <OverlayLayer worldKey={current.key} landedAt={landedAt} anchorRef={anchorRef}
         runtime={overlayRt} reduced={reduced} />
+
+      {/* HOME, logged out: the Zaylist homepage globe (the repo's real
+          PortlandMetroGlobe, port-first). Log in lands on the Hub, the
+          logged-in home. Signed in, the home button goes straight to
+          the Hub and this layer never opens. */}
+      {globeOpen && (
+        <div className="wheel-globe-layer" role="dialog" aria-modal="true" aria-label="Home — the Zaylist homepage globe">
+          <button type="button" className="wheel-globe-x" aria-label="Close home"
+            onClick={() => setGlobeOpen(false)}>✕</button>
+          <div className="wheel-globe-wrap">
+            <PortlandMetroGlobe active={globeOpen} still={reduced} />
+          </div>
+          <button type="button" className="wheel-globe-login"
+            onClick={() => { setDemoLogin(true); setGlobeOpen(false); jumpTo(worldIndex("hub")); }}>
+            Log in
+          </button>
+          <p className="wheel-globe-note">You&rsquo;re logged out — this globe is home. Log in, and home is the Hub.</p>
+        </div>
+      )}
 
       <div className="wheel-live" role="status" aria-live="polite">{announce}</div>
     </div>
