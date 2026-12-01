@@ -128,6 +128,12 @@ const fragment = `
       specular = gain * (0.28 * pow(facing,24.) * min(1.0, sinTheta*4.0) +
         0.23 * fresnel * (0.15 + 0.85*side) * sinTheta);
       shade -= (1.0-side) * sinTheta * 0.16;
+      // The shell's top edge belongs to the DOM seam (the --lens-mask
+      // colour bar): rim light pooling under it bent the bar's
+      // silhouette into a wavy, asymmetric band. The specular fades in
+      // only below the seam's first 12px, so the rendered bar follows
+      // the mask profile exactly.
+      if (onShell) specular *= smoothstep(2.0, 12.0, p.y - shell.y);
     }
 
     vec3 rgb = backdrop(p);
@@ -153,7 +159,8 @@ const fragment = `
       specular += (1.0-specular)*(0.018*exp(-line*line/1.8) + 0.008*exp(-line*line/18.0));
     } else if (onShell && p.x >= railEnds.x && p.x <= railEnds.y) {
       float track = 1.0-smoothstep(0.55,1.35,abs(p.y-railY));
-      vec3 ink = mix(vec3(0.37,0.40,0.38),vec3(0.20,0.22,0.21),smoothstep(-1.0,1.0,p.y-railY));
+      // The prototype's track line: a flat 2px line at white 13%.
+      vec3 ink = vec3(0.13);
       rgb = mix(rgb,ink,track);
     }
     float coverage = clamp(field.z*canvasSize.x/cssSize.x,0.0,1.0);
@@ -362,6 +369,9 @@ function createCanvasRenderer(
             const side = clamp(0.5 + 0.5 * (nx * -0.375 + ny * -0.649519) / 0.75, 0, 1);
             shine = gain * (0.28 * facing ** 24 * Math.min(1, m.sin * 4) + 0.23 * m.fresnel * (0.15 + 0.85 * side) * m.sin);
             dark -= 0.16 * (1 - side) * m.sin;
+            // Same seam rule as the GL path: no rim light in the
+            // shell's top 12px, where the DOM colour bar rides.
+            if (isShell) shine *= clamp((y - top - 2) / 10, 0, 1);
             out[k] = sample(material, px + bx * scaleX * 1.0425, py + by * scaleY * 1.0425, 0);
             out[k + 1] = sample(material, px + bx * scaleX, py + by * scaleY, 1);
             out[k + 2] = sample(material, px + bx * scaleX * 0.9575, py + by * scaleY * 0.9575, 2);
@@ -392,10 +402,10 @@ function createCanvasRenderer(
     shape(shell, radii[0], radii[1], "shell");
     const railStart = clamp(Math.ceil(railEnds[0] * scaleX), 0, width), railEnd = clamp(Math.floor(railEnds[1] * scaleX), 0, width);
     for (let y = clamp(Math.floor((railY - 1) * scaleY), 0, height); y < Math.min(height, Math.ceil((railY + 1) * scaleY)); y++) {
-      const face = (y + 0.5) / scaleY < railY ? 96 : 57;
+      const face = 33; // the prototype's track line: flat white at 13%
       for (let x = railStart; x < railEnd; x++) {
         const i = (y * width + x) * 4;
-        out[i] = face; out[i + 1] = face + 4; out[i + 2] = face + 1;
+        out[i] = face; out[i + 1] = face; out[i + 2] = face;
       }
     }
     shape(thumb, thumb[3] / 2, thumb[3] / 2, "thumb");

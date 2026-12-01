@@ -28,7 +28,10 @@ export interface WorldDef {
    - apps  = apps visible  (142px: lip + rail + app shelf) — the start state
    - rest  = drawer open   (460px: + the reveal at the brief's depth)
    - full  = drawer open, tall (the build's card-open detent layered on
-     the open position: calc(100dvh - 102px))
+     the open position: calc(100dvh - 102px) — the 102px headroom is
+     load-bearing: it keeps the sheet's handle clear of the pinned
+     worldmark button (z 40, top center) and the sandbox chip, which
+     sit exactly over the lip's center and right side at the top)
    The handle moves ONE position per pull (drag, tap, or ArrowUp/Down).
 
    Nov 30, 2026 — the Muse's Solve drawer prototype's settled chrome
@@ -540,7 +543,7 @@ export default function Dock({
               badge > 0 ? `Notifications, ${badge} unread` : "Notifications",
               bellGlyph,
               onInbox,
-              badge > 0 ? <span className="mdock-count mono">{badge}</span> : undefined
+              badge > 0 ? <span className="mdock-count">{badge}</span> : undefined
             )}
             {lipBtn("Inbox", trayGlyph, onInbox)}
             <YouButton onClick={onYou} size={28} />
@@ -650,6 +653,7 @@ export default function Dock({
           >
             <div className="dock-rail" ref={railRef} data-swiping={dragP !== null || undefined}>
               <div className="dock-track" />
+              <div className="dock-fill" style={{ width: `${(shownP / last) * 100}%` }} aria-hidden="true" />
               {worlds.map((w, i) => (
                 <span
                   key={w.key}
