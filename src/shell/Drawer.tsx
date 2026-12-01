@@ -110,7 +110,7 @@ function profileFace(profile: YouProfile | null) {
   };
 }
 
-export function YouButton({ onClick }: { onClick: () => void }) {
+export function YouButton({ onClick, size = 40 }: { onClick: () => void; size?: number }) {
   const profile = useYouProfile();
   return (
     <button
@@ -119,7 +119,7 @@ export function YouButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="You — open your menu"
     >
-      <UserAvatar {...profileFace(profile)} size={40} />
+      <UserAvatar {...profileFace(profile)} size={size} />
     </button>
   );
 }

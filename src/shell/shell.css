@@ -404,7 +404,7 @@
   border-radius: 26px 26px 28px 28px;
   background:
     linear-gradient(153deg, rgba(227, 244, 250, 0.035), transparent 38%),
-    rgba(5, 5, 6, 0.89);
+    rgba(5, 5, 6, 0.95);
   backdrop-filter: blur(18px) saturate(1.3);
   -webkit-backdrop-filter: blur(18px) saturate(1.3);
   box-shadow:
@@ -435,28 +435,51 @@
   -webkit-mask-image: linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, 0.13) 14px, rgba(0, 0, 0, 0.6) 27px, #000 38px);
   mask-image: linear-gradient(180deg, transparent 0 3px, rgba(0, 0, 0, 0.13) 14px, rgba(0, 0, 0, 0.6) 27px, #000 38px);
 }
-/* The 1px rainbow seam: wraps and tapers around both upper corners via
-   the package's seam mask; the current world color fills its inner
-   half and blends horizontally (the ::after inlay). Stop colors are
-   tokens: panel cyan / acid green / afterz yellow / panel orange /
-   magenta / violet — the brief's violet stop (#BF6BFF) is not a token,
-   so the token violet stands in (see CONTRACT). */
+/* The top colour bar IS the shell's top edge (Muse's Solve prototype
+   port, Nov 30, 2026 — supersedes the rainbow seam): a solid block of
+   the live accent, flush on the edge with no black above it, cut by
+   the shared --lens-mask (tokens.css) — the lens-flare silhouette,
+   ~4.4px at the centre, tapering in accelerating drops to a long soft
+   tail that dissolves to nothing around the corners. The ::after is
+   the near-white CORE filament inside the colour: the same mask
+   squashed to 11px and narrowed to the central 64%, hottest at the
+   centre, gone by the yellow markers — flat colour, no glow, so the
+   bar reads as trapped light in black glass. The spectrum survives
+   where it belongs: the avatar's Pride ring (never tokenised). */
 .mdock-seam {
   position: absolute;
   inset: 0 0 auto;
   height: 38px;
   z-index: 9;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--panel-cyan) 0%, var(--acid-green) 15%, var(--afterz-yellow) 32%, var(--panel-orange) 48%, var(--magenta) 69%, var(--violet) 87%, var(--panel-cyan) 100%);
-  -webkit-mask: url("./assets/dock-seam-mask.svg") center top / 100% 100% no-repeat;
-  mask: url("./assets/dock-seam-mask.svg") center top / 100% 100% no-repeat;
+  border-radius: 26px 26px 0 0;
+  background: var(--mdock-live, var(--ink));
+  opacity: 0.9;
+  -webkit-mask-image: var(--lens-mask);
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--lens-mask);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  transition: background 0.5s var(--ease);
 }
 .mdock-seam::after {
   content: "";
   position: absolute;
-  inset: 0;
-  clip-path: inset(0.5px 0.2px 0 round 24.65px 24.65px 0 0);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--mdock-live, var(--ink)) 28%, transparent), var(--mdock-live, var(--ink)) 40%, var(--mdock-live, var(--ink)) 60%, color-mix(in srgb, var(--mdock-live, var(--ink)) 28%, transparent));
+  left: 0;
+  right: 0;
+  top: 1.4px;
+  height: 11px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.34) 33%, rgba(255, 255, 255, 0.94) 50%, rgba(255, 255, 255, 0.34) 67%, rgba(255, 255, 255, 0) 80%);
+  opacity: 0.95;
+  -webkit-mask-image: var(--lens-mask);
+  -webkit-mask-size: 64% 100%;
+  -webkit-mask-position: 50% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: var(--lens-mask);
+  mask-size: 64% 100%;
+  mask-position: 50% 0;
+  mask-repeat: no-repeat;
 }
 
 /* lip: Home + Search left, handle center, bell / inbox / avatar right —
@@ -482,8 +505,9 @@
   display: grid;
   place-items: center;
   padding: 0;
-  color: var(--ink);
+  color: var(--mdock-live, var(--ink));
   border-radius: 22px;
+  transition: color 0.5s var(--ease), transform 0.5s var(--ease);
 }
 .mdock-lip-btn svg { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.58)); }
 .mdock-lip-btn:focus-visible,
@@ -503,7 +527,7 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--cyan);
+  background: var(--mdock-live, var(--cyan));
   color: var(--z-oled);
   font-size: 9px;
   font-weight: 700;
@@ -558,17 +582,112 @@
   @keyframes mdock-grip-bloom { 0%, 100% { opacity: 0.045; } 50% { opacity: 0.095; } }
 }
 
+/* ---------- prototype port (Nov 30, 2026): DRAG hint + tucked lip ----------
+   The DRAG word is a transient hint, never a standing label: on every
+   landing it pulses twice over 3s while the grip lines make ONE smooth
+   excursion in the directions the drawer can still move from that
+   rung — both ways mid-ladder, up only at the tucked rung, down only
+   at full. The word drifts with the lines but out of sync: later
+   peaks, shorter travel. */
+.mdock-drag-word {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--ink-faint);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 6;
+}
+.mdock-handle.hinting .mdock-grip { animation: mdock-line-both 3s cubic-bezier(0.45, 0, 0.25, 1) 1; }
+.mdock-handle.hint-up.hinting .mdock-grip { animation-name: mdock-line-up; }
+.mdock-handle.hint-down.hinting .mdock-grip { animation-name: mdock-line-down; }
+.mdock-handle.hinting .mdock-drag-word { animation: mdock-draghint 3s ease-in-out 1, mdock-word-both 3s cubic-bezier(0.45, 0, 0.25, 1) 1; }
+.mdock-handle.hint-up.hinting .mdock-drag-word { animation: mdock-draghint 3s ease-in-out 1, mdock-word-up 3s cubic-bezier(0.45, 0, 0.25, 1) 1; }
+.mdock-handle.hint-down.hinting .mdock-drag-word { animation: mdock-draghint 3s ease-in-out 1, mdock-word-down 3s cubic-bezier(0.45, 0, 0.25, 1) 1; }
+@keyframes mdock-draghint {
+  0% { opacity: 0; color: var(--ink-faint); }
+  25% { opacity: 1; color: var(--ink); }
+  50% { opacity: 0; color: var(--ink-faint); }
+  75% { opacity: 1; color: var(--ink); }
+  100% { opacity: 0; color: var(--ink-faint); }
+}
+@keyframes mdock-line-both { 0% { transform: translateY(0); } 30% { transform: translateY(-7px); } 70% { transform: translateY(7px); } 100% { transform: translateY(0); } }
+@keyframes mdock-line-up { 0% { transform: translateY(0); } 45% { transform: translateY(-8px); } 100% { transform: translateY(0); } }
+@keyframes mdock-line-down { 0% { transform: translateY(0); } 45% { transform: translateY(8px); } 100% { transform: translateY(0); } }
+@keyframes mdock-word-both { 0% { transform: translate(-50%, 0); } 38% { transform: translate(-50%, -4px); } 78% { transform: translate(-50%, 4px); } 100% { transform: translate(-50%, 0); } }
+@keyframes mdock-word-up { 0% { transform: translate(-50%, 0); } 54% { transform: translate(-50%, -5px); } 100% { transform: translate(-50%, 0); } }
+@keyframes mdock-word-down { 0% { transform: translate(-50%, 0); } 54% { transform: translate(-50%, 5px); } 100% { transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mdock-handle.hinting .mdock-grip,
+  .mdock-handle.hinting .mdock-drag-word { animation: none; }
+}
+
+/* The tucked rung is the prototype's apps-hidden stop: the lip strips
+   down to one size — every shrunken element renders at the
+   notification count disc's 15.5px. Lip glyphs are 20px, so their
+   buttons scale to 0.775; the bell's count becomes a solid disc in
+   the page colour (20px at that scale = 15.5px) and its glyph hides;
+   the avatar follows at the same rendered size with its Pride glow
+   off; the grip reduces to a single half-width line. Transforms only —
+   the 44px targets and the rung's layout height are untouched. */
+.mdock[data-detent="peek"] .mdock-lip-btn { transform: scale(0.775); }
+.mdock[data-detent="peek"] .mdock-lip-btn:has(.mdock-count) svg { display: none; }
+.mdock[data-detent="peek"] .mdock-count {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 11px;
+  box-shadow: none;
+}
+.glow-avatar .user-avatar { transition: transform 0.5s var(--ease); }
+.mdock[data-detent="peek"] .glow-avatar .user-avatar { transform: scale(0.554); }
+.mdock[data-detent="peek"] .glow-avatar .user-avatar::before,
+.mdock[data-detent="peek"] .glow-avatar .user-avatar::after { opacity: 0; animation: none; }
+.mdock[data-detent="peek"] .mdock-grip { width: 12px; }
+.mdock[data-detent="peek"] .mdock-grip::after { display: none; }
+.mdock[data-detent="peek"] .mdock-handle::before { display: none; }
+
+
+
 /* reveal: the drawer body inside the shell — the tab bar rides the top
    of its scroller, sticky, exactly as the old sheet had it. */
 .mdock-reveal { flex: 1; min-height: 0; overflow: hidden; position: relative; z-index: 1; }
 .drawer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
-.mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.72); }
+.mdock[data-optics="ready"] .drawer-tabs { background: rgba(5, 5, 6, 0.95); }
 
 /* rail: the build's slider, kept — continuous drag, capsule thumb,
    hollow stops, accent blending — seated directly above the app shelf.
    The brief's world-name label rides above the thumb on selection. */
 .mdock-railwrap { position: relative; z-index: 3; flex: none; }
-.mdock[data-open="true"] .mdock-railwrap { box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.09); }
+/* No divider line where the chrome meets the scroll area (prototype
+   port): the bottom chrome fades into the reveal — a 44px gradient
+   strip rising off the rail's top edge, from nothing to the chrome's
+   own black, full width. It shows only while the drawer is open. */
+.mdock-railwrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -44px;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.16) 22%, rgba(0, 0, 0, 0.38) 45%, rgba(0, 0, 0, 0.62) 66%, rgba(0, 0, 0, 0.83) 84%, rgba(0, 0, 0, 0.95) 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+.mdock[data-open="true"] .mdock-railwrap::before { opacity: 1; }
 .dock-slider {
   height: 44px;
   display: flex;
@@ -697,7 +816,8 @@
   padding: 2px 0 3px;
   height: 52px;
   grid-template-rows: 44px;
-  border-top: 1px solid var(--line);
+  /* No divider above the app row (prototype port): the rail's fade
+     above is the only transition into the chrome. */
   --idle-bloom: color-mix(in srgb, var(--mdock-live, var(--ink)) 2%, transparent);
 }
 .mdock-app {
@@ -708,9 +828,10 @@
   min-height: 44px;
   padding: 0;
   border-radius: 22px;
-  color: var(--ink);
+  color: var(--mdock-live, var(--ink));
   background: transparent;
   touch-action: manipulation;
+  transition: color 0.5s var(--ease);
 }
 .mdock-app svg {
   position: relative;

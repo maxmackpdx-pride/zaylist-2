@@ -31,6 +31,17 @@ export interface WorldDef {
      the open position: calc(100dvh - 102px))
    The handle moves ONE position per pull (drag, tap, or ArrowUp/Down).
 
+   Nov 30, 2026 — the Muse's Solve drawer prototype's settled chrome
+   was ported into this shell: lip/dock icons wear the live page colour,
+   the top colour bar is the accent edge itself under the shared
+   --lens-mask with its near-white core, chrome black is 95% solid, the
+   chrome-to-scroll transitions are gradient fades (no divider lines),
+   the tucked rung strips the lip to the count disc's 15.5px size, the
+   lip avatar runs at the 27.7px unit, and the DRAG hint pulses
+   direction-aware on landings. The rail, the key-lens glass, the
+   ≥44px targets and the production flag-ring avatar are the build's
+   own and stay.
+
    Glyphs stay the build's icon pack (Tucker's ruling, Nov 29, 2026): the
    five app glyphs and the thumb grip are the existing set. Two lip glyphs
    do not exist in the pack — the house (Home) and the bell — so those two
@@ -392,6 +403,18 @@ export default function Dock({
     return unbind;
   }, []);
 
+  /* ---- DRAG hint (prototype port, Nov 30, 2026): a transient pulse on
+     every landing, never a standing label. Direction follows the rung:
+     up only from the tucked rung, down only from full, both between. */
+  const [hint, setHint] = useState<{ dir: "up" | "down" | "both"; k: number } | null>(null);
+  useEffect(() => {
+    const idx = LADDER.indexOf(detent);
+    const dir = idx === 0 ? "up" : idx === LADDER.length - 1 ? "down" : "both";
+    setHint({ dir, k: Date.now() });
+    const tm = setTimeout(() => setHint(null), 3000);
+    return () => clearTimeout(tm);
+  }, [detent]);
+
   const handleClick = () => {
     const idx = LADDER.indexOf(detent);
     const next = idx >= 2 ? idx - 1 : idx + 1;
@@ -498,7 +521,7 @@ export default function Dock({
           <button
             ref={handleRef}
             type="button"
-            className="mdock-handle"
+            className={`mdock-handle${hint ? ` hinting hint-${hint.dir}` : ""}`}
             onClick={handleClick}
             onKeyDown={handleKeyDown}
             aria-label={handleLabel}
@@ -508,6 +531,9 @@ export default function Dock({
             title={`${handleLabel} · Pull or press ↑ / ↓`}
           >
             <span className="mdock-grip" aria-hidden="true" />
+            <span key={hint?.k ?? 0} className="mdock-drag-word" aria-hidden="true">
+              DRAG
+            </span>
           </button>
           <nav className="mdock-lip-side mdock-lip-right" aria-label="Account shortcuts">
             {lipBtn(
@@ -517,7 +543,7 @@ export default function Dock({
               badge > 0 ? <span className="mdock-count mono">{badge}</span> : undefined
             )}
             {lipBtn("Inbox", trayGlyph, onInbox)}
-            <YouButton onClick={onYou} />
+            <YouButton onClick={onYou} size={28} />
           </nav>
         </div>
 
