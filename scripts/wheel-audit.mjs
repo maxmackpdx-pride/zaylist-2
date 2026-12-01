@@ -100,7 +100,7 @@ try {
   let heroFail = "";
   for (const k of SPEC_ORDER) {
     for (const suffix of ["", "-660"]) {
-      const r = await fetch(new URL(`wheel/heroes/banner-${k}${suffix}.webp`, base));
+      const r = await fetch(new URL(`wheel/heroes/banner-${k}${suffix}.webp`, base), { method: "HEAD" });
       if (r.status !== 200 || !r.headers.get("content-type")?.includes("image/webp")) heroFail += ` banner-${k}${suffix}.webp:${r.status}`;
     }
   }
