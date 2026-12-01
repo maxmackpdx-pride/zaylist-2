@@ -30,15 +30,19 @@ export function useWorldData<T>(world:string,active:boolean) {
     const refresh=()=>{if(!document.hidden) void read();};
     const timer=window.setInterval(refresh,6000);
     const identity=()=>{setData(null);setActionError("");void read();};
+    const changed=(e:Event)=>{if((e as CustomEvent).detail!==seq)void read();};
+    window.addEventListener("world-updated:"+world,changed);
     window.addEventListener("account-changed",identity);document.addEventListener("visibilitychange",refresh);
-    return ()=>{++seq.current;clearInterval(timer);window.removeEventListener("account-changed",identity);document.removeEventListener("visibilitychange",refresh);};
-  },[active,read]);
+    return ()=>{++seq.current;clearInterval(timer);window.removeEventListener("world-updated:"+world,changed);window.removeEventListener("account-changed",identity);document.removeEventListener("visibilitychange",refresh);};
+  },[active,read,world]);
   const [actionError,setActionError]=useState("");
   async function change(path:string,body:unknown) {
     if(lock.current) return false;
     lock.current=true;setBusy(true);setActionError("");
     try {
-      await worldRequest(world+path,body); await read();
+      await worldRequest(world+path,body);
+      window.dispatchEvent(new CustomEvent("world-updated:"+world,{detail:seq}));
+      await read();
       window.dispatchEvent(new Event("inbox-changed"));return true;
     } catch(err) {if((err as any).status===401) openAccount();setActionError((err as Error).message);return false;}
     finally{lock.current=false;setBusy(false);}

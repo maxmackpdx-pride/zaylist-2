@@ -1,114 +1,50 @@
-import { useState, type CSSProperties } from "react";
-import type { Nav } from "../../store";
-import "../worlds.css";
+import AfterzBoard from "../AfterzBoard";
+import AfterzSchedule from "../AfterzSchedule";
+import type {Nav} from "../../store";
+import {useState} from "react";
+import DrawerCollection from "../../components/DrawerCollection";
+import {useDropIns} from "../../components/dropins/DropIns";
+import {RoomCapacity,WorldCard,worldInk} from "../WorldCard";
+import {demoState} from "./demoState";
 
-interface Room {
-  id: string; name: string; host: string; capacity: number | null; taken: number | null; sample: boolean;
+type Room={id:string;name:string;host:string;spots:number;state:"open"|"reminder"|"requested"|"waitlist"|"second";mine?:boolean};
+const rooms=demoState<Room[]>([
+  {id:"az-1",name:"Rooftop Wind-Down",host:"M.",spots:5,state:"open"},
+  {id:"az-2",name:"Basement Listening Room",host:"J. + K.",spots:0,state:"waitlist"},
+  {id:"az-3",name:"Kitchen Table Cards",host:"R.",spots:7,state:"open"}
+]);
+const paint=worldInk("var(--afterz-yellow)");
+function RoomDetail({id}:{id:string}) {
+  const room=rooms.useValue().find(r=>r.id===id);
+  if(!room)return <p className="wz-empty">This room has closed.</p>;
+  const status=(state:Room["state"])=>rooms.update(all=>all.map(r=>r.id===id?{...r,state}:r));
+  return <div className="wz az world-detail" style={paint}><p className="eyebrow">Afterz · Sample room</p><h3 className="display">{room.name}</h3>
+    <p className="az-spots mono">{room.spots?room.spots+" spots left":"Full"}</p><p>Hosted by {room.host}</p>
+    {room.mine?<button className="btn-word" onClick={()=>rooms.update(all=>all.filter(r=>r.id!==id))}>Close sample room</button>:<>
+    {room.state==="open" && <button className="btn-word" onClick={()=>status("reminder")}>Remind me</button>}
+    {room.state==="reminder" && <button className="btn-word" onClick={()=>status("requested")}>Request a spot</button>}
+    {room.state==="requested" && <p role="status">Sample request pending. An invitation requires host approval.</p>}
+    {room.state==="waitlist" && <button className="btn-word" onClick={()=>status("second")}>Second please</button>}
+    {room.state==="second" && <p role="status">Second request recorded in this preview.</p>}
+    {["reminder","requested","second"].includes(room.state) && <button className="btn-word" onClick={()=>status(room.spots?"open":"waitlist")}>Cancel</button>}</>}
+  </div>;
 }
-type Ladder = "remind" | "want" | "in" | "waitlist";
-
-const SAMPLE_ROOMS: Room[] = [
-  { id: "az-1", name: "Rooftop Wind-Down", host: "Hosted by M.", capacity: 12, taken: 7, sample: true },
-  { id: "az-2", name: "Basement Listening Room", host: "Hosted by J. + K.", capacity: 8, taken: 8, sample: true },
-  { id: "az-3", name: "Kitchen Table Cards", host: "Hosted by R.", capacity: 10, taken: 3, sample: true },
-];
-
-export default function Afterz({ nav }: { nav: Nav; active: boolean }) {
-  const [rooms, setRooms] = useState<Room[]>(SAMPLE_ROOMS);
-  const [state, setState] = useState<Record<string, Ladder>>({});
-  const [secondPlease, setSecondPlease] = useState<Record<string, boolean>>({});
-  const [hosting, setHosting] = useState(false);
-  const [hostName, setHostName] = useState("");
-
-  const ladderFor = (r: Room): Ladder =>
-    state[r.id] || (r.capacity !== null && r.taken !== null && r.taken >= r.capacity ? "waitlist" : "remind");
-
-  const advance = (r: Room) => {
-    const cur = ladderFor(r);
-    if (cur === "remind") setState((s) => ({ ...s, [r.id]: "want" }));
-    else if (cur === "want") {
-      setState((s) => ({ ...s, [r.id]: "in" }));
-      setRooms((rs) => rs.map((x) => x.id === r.id && x.taken !== null ? { ...x, taken: x.taken + 1 } : x));
-    }
-  };
-
-  const addRoom = () => {
-    if (!hostName.trim()) return;
-    setRooms((rs) => [{ id: `az-local-${Date.now()}`, name: hostName.trim(), host: "Hosted by you", capacity: null, taken: null, sample: false }, ...rs]);
-    setHostName("");
-    setHosting(false);
-  };
-
-  return (
-    <div className="wz az">
-      <p className="az-window mono">DOORS 9 PM – 6 AM</p>
-      <p className="stub-note">
-        <b>Sample rooms</b>
-        Sample rooms — Afterz has no public production feed.
-      </p>
-
-      {rooms.map((r) => {
-        const ladder = ladderFor(r);
-        const spotsLeft = r.capacity !== null && r.taken !== null ? Math.max(0, r.capacity - r.taken) : null;
-        return (
-          <article key={r.id} className="az-room glass" style={{ "--glass-edge": "var(--afterz-yellow)" } as CSSProperties}>
-            <h3 className="display az-room-name">{r.name}</h3>
-            <p className="wz-row-sub">{r.host}</p>
-            <p className="az-spots mono">{spotsLeft === null ? "SPOTS —" : spotsLeft > 0 ? `${spotsLeft} SPOTS LEFT` : "FULL"}</p>
-
-            {ladder === "remind" && (
-              <button className="btn-word" style={{ "--btn-edge": "var(--afterz-yellow)" } as CSSProperties} onClick={() => advance(r)}>
-                Remind Me
-              </button>
-            )}
-            {ladder === "want" && (
-              <button className="btn-word" style={{ "--btn-edge": "var(--afterz-yellow)" } as CSSProperties} onClick={() => advance(r)}>
-                I Want To Come
-              </button>
-            )}
-            {ladder === "in" && (
-              <div className="az-in">
-                <span className="chip az-in-chip" style={{ "--chip-edge": "var(--afterz-yellow)" } as CSSProperties}>You&apos;re In</span>
-                <p className="az-meet">Meeting point revealed to accepted guests — check back at doors.</p>
-              </div>
-            )}
-            {ladder === "waitlist" && (
-              <div className="az-in">
-                <span className="chip" style={{ "--chip-edge": "var(--afterz-yellow)" } as CSSProperties}>Waitlist</span>
-                {secondPlease[r.id]
-                  ? <p className="az-meet">Second noted — the host sees you asked twice, nicely.</p>
-                  : <button className="btn-word" style={{ "--btn-edge": "var(--afterz-yellow)" } as CSSProperties}
-                      onClick={() => setSecondPlease((s) => ({ ...s, [r.id]: true }))}>
-                      Second Please
-                    </button>}
-              </div>
-            )}
-          </article>
-        );
-      })}
-
-      {hosting ? (
-        <div className="az-host-form glass" style={{ "--glass-edge": "var(--afterz-yellow)" } as CSSProperties}>
-          <label className="mz-field-like">
-            <span className="eyebrow">Room name</span>
-            <input className="wz-input" value={hostName} onChange={(e) => setHostName(e.target.value)}
-              maxLength={60} placeholder="Name your Afterz" />
-          </label>
-          <div className="wz-btn-row">
-            <button className="btn-word" style={{ "--btn-edge": "var(--afterz-yellow)" } as CSSProperties}
-              onClick={addRoom} disabled={!hostName.trim()}>
-              Open the room
-            </button>
-            <button className="btn-word" onClick={() => setHosting(false)}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <button className="btn-word az-host-btn" style={{ "--btn-edge": "var(--afterz-yellow)" } as CSSProperties}
-          onClick={() => setHosting(true)}>
-          Host an Afterz
-        </button>
-      )}
-      <span className="wz-nav-sink" aria-hidden="true" data-nav={nav ? "ok" : ""} />
-    </div>
-  );
+function Host(){
+  const [name,setName]=useState(""),[seats,setSeats]=useState("4");const {close}=useDropIns();
+  return <form className="wz az world-detail" style={paint} onSubmit={e=>{e.preventDefault();if(!name.trim())return;
+    rooms.update(all=>[{id:"sample-"+Date.now(),name:name.trim(),host:"you",spots:Number(seats),state:"open",mine:true},...all]);close("afterz:host");}}>
+    <label className="mz-field-like">Room name<input className="wz-input" required maxLength={60} value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label className="mz-field-like">Guest spots<input className="wz-input" type="number" required min={1} max={1000} value={seats} onChange={e=>setSeats(e.target.value)}/></label>
+    <p className="wz-row-sub">This room appears in your browser session.</p><button className="btn-word">Open sample room</button></form>;
+}
+export default function Afterz({nav}:{nav:Nav;active:boolean}){
+  const rows=rooms.useValue(),{open}=useDropIns();
+  const [page,setPage]=useState("rooms");
+  return <div className="wz az" style={paint}><p className="az-window mono">Doors 9 PM – 6 AM · Portland</p>
+    <div className="world-action-rail" role="group" aria-label="Afterz pages">{["rooms","board"].map(k=><button type="button" className="chip wz-cat-chip" key={k} aria-pressed={page===k} onClick={()=>setPage(k)}>{k==="rooms"?"Rooms":"Board"}</button>)}</div>
+    {page==="board"?<AfterzBoard signedIn/>:<>
+    <button className="btn-word" onClick={()=>open({id:"afterz:host",title:"Host an Afterz",accent:"var(--afterz-yellow)",content:<Host/>})}>Host an Afterz</button>
+    <DrawerCollection title="Sample rooms" rows={rows} render={r=><WorldCard key={r.id} art={<RoomCapacity spots={r.spots}/>} title={r.name} kind={r.spots?"Afterz room":"Waitlist"} meta={`Hosted by ${r.host}`} onOpen={()=>open({id:"afterz:"+r.id,title:r.name,accent:"var(--afterz-yellow)",content:<RoomDetail id={r.id}/>})}/>}/>
+    <AfterzSchedule nav={nav}/></>}
+  </div>;
 }

@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import DrawerCollection from "../components/DrawerCollection";
+import {useDropIns} from "../components/dropins/DropIns";
+import { useEffect, useState, useCallback } from "react";
 import { CRISIS_LINES, isCrisisQuery, rankForCrisis } from "./crisisSearch";
 
 type Resource = {id:string;name:string;desc:string;scope:string;categories:string[];serviceTags?:string[];aliases?:string[];
@@ -27,33 +29,53 @@ export function matchResources(resources:Resource[],query:string) {
   return isCrisisQuery(term) ? rankForCrisis(resources,term,text,matches) : resources.filter(matches);
 }
 let landing={query:"",id:""};
-export function focusResource(query="",id=""){landing={query,id};}
+export function focusResource(query="",id="") {
+  landing={query,id};
+  window.dispatchEvent(new Event("needz-focus"));
+}
 
 export default function NeedzDirectory(){
-  const [start]=useState(()=>landing);
-  const [q,query]=useState(start.query);
-  const [id,select]=useState(start.id);
+  const [focus,setFocus]=useState(()=>landing);
   const [cat,category]=useState("");
   const [data,setData]=useState<Directory|null>(null);
   const [failed,error]=useState(false);
   const [attempt,retry]=useState(0);
-  useEffect(()=>{landing={query:"",id:""};let active=true;loadResources().then(d=>{if(active)setData(d);}).catch(()=>{if(active)error(true);});return()=>{active=false;};},[attempt]);
-  useEffect(()=>{if(id && data)document.getElementById("needz-"+id)?.scrollIntoView({block:"nearest"});},[id,data]);
-  const rows=matchResources((data?.resources||[]).filter(r=>!cat || r.categories.includes(cat)),q);
+  const {open}=useDropIns();
+  const openResource=useCallback((resource:Resource)=>open({
+    id:"needz:"+resource.id, title:resource.name, accent:"var(--w-needz)", content:<ResourceDetails r={resource}/>
+  }),[open]);
+  useEffect(()=>{
+    landing={query:"",id:""};
+    const receive=()=>{setFocus(landing);category("");landing={query:"",id:""};};
+    window.addEventListener("needz-focus",receive);
+    return ()=>window.removeEventListener("needz-focus",receive);
+  },[]);
+  useEffect(()=>{let active=true;loadResources().then(d=>{if(active)setData(d);}).catch(()=>{if(active)error(true);});return()=>{active=false;};},[attempt]);
+  useEffect(()=>{
+    if(!focus.id || !data)return;
+    const record=data.resources.find(r=>r.id===focus.id);
+    if(record)openResource(record);
+    setFocus(previous=>({...previous,id:""}));
+  },[data,focus.id,openResource]);
+  const rows=matchResources((data?.resources||[]).filter(r=>!cat || r.categories.includes(cat)),focus.query);
   return <section className="needz-hub">
-    <label>Find a resource<input className="search-input" type="search" value={q} placeholder="Service, organization or phone" onChange={e=>{query(e.target.value);select("");}}/></label>
-    {data && <label>Category<select className="search-input" value={cat} onChange={e=>category(e.target.value)}>
-      <option value="">All resources</option>{data.categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-    <details open={isCrisisQuery(q)||undefined}><summary className="needz-row">Immediate help</summary>
+    <details open={isCrisisQuery(focus.query)||undefined}><summary className="needz-row">Immediate help</summary>
       {CRISIS_LINES.map(l=><p key={l.name}><a href={"tel:"+l.tel}>{l.name} · {l.number}</a></p>)}</details>
+    {data && <nav className="world-section-rail" aria-label="Resource categories">
+      {[{id:"",name:"All"},...data.categories].map(item=><button className="chip" key={item.id} aria-pressed={cat===item.id}
+        onClick={()=>{category(item.id);setFocus({id:"",query:""});}}>{item.name}</button>)}
+    </nav>}
     {failed && <p role="alert">Couldn’t load resources. <button className="btn-word" onClick={()=>{error(false);retry(n=>n+1);}}>Retry</button></p>}
     {!data&&!failed && <p role="status">Loading resources…</p>}
-    {data&&!rows.length&&<p>No resources match this search.</p>}
-    {rows.map(r=><div key={r.id} id={"needz-"+r.id}>
-      <button type="button" className="needz-row" aria-expanded={id===r.id} onClick={()=>select(r.id===id?"":r.id)}>
-        <span className="dir-row-main"><strong>{r.name}</strong><span>{r.scope}</span></span>
-      </button>
-      {id===r.id&&<div className="needz-detail"><p>{r.desc}</p>
+    {data&&!rows.length&&<p>No services match this selection.</p>}
+    <DrawerCollection title="Services" key={cat+focus.query} rows={rows} size={8} layout="list" render={r=>(
+      <button key={r.id} className="world-front" onClick={()=>openResource(r)}>
+        <small>{r.scope}</small><strong>{r.name}</strong>{r.howToStart && <small>{r.howToStart}</small>}
+      </button>)}/>
+  </section>;
+}
+function ResourceDetails({r}:{r:Resource}) {
+  return <div className="needz-detail"><p>{r.desc}</p>
         {r.howToStart&&<p>{r.howToStart}</p>}{r.addr&&<p>{r.addr}</p>}{r.hours&&<p>{r.hours}</p>}
         {r.phone&&<p><a href={callLink(r.phone)}>{r.phoneLabel||"Call"} · {r.phone.replace(/^tel:/,"")}</a></p>}
         {r.url&&<p><a href={r.url} target="_blank" rel="noreferrer">Visit website</a></p>}
@@ -67,6 +89,5 @@ export default function NeedzDirectory(){
           {program.phone&&<a href={callLink(program.phone)}>{program.phoneLabel||program.phone.replace(/^tel:/,"")}</a>}
         </div>)}
         {r.sourceChecked&&<small>Source checked {r.sourceChecked}</small>}
-      </div>}</div>)}
-  </section>;
+    </div>;
 }

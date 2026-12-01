@@ -1,3 +1,5 @@
+import DrawerCollection from "../components/DrawerCollection";
+import {useDropIns} from "../components/dropins/DropIns";
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, type MizzedPost } from "../api";
 import { useStore, type Nav } from "../store";
@@ -39,7 +41,9 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   const [body, setBody] = useState("");
   const [spotted, setSpotted] = useState("");
   const [world, setWorld] = useState<string>("PLACEZ");
-  const [openId, setOpenId] = useState<number | string | null>(null);
+  const {open,collapse}=useDropIns();
+  const [filter,setFilter]=useState("ALL");
+  const [attempt,retry]=useState(0);
   const [boardError, setBoardError] = useState(false);
   const [saving,setSaving] = useState(false);
   const [replyCounts, setReplyCounts] = useState<Record<string, number>>({});
@@ -49,7 +53,7 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
     const reload=()=>api.mizzed().then(p=>{if(active){setPosts(p);setLoaded(true);setBoardError(false);}}).catch(()=>{if(active)setBoardError(true);});
     void reload(); window.addEventListener("community-moderated",reload);
     return ()=>{active=false;window.removeEventListener("community-moderated",reload);};
-  }, []);
+  }, [attempt]);
 
   // Pending deep link: once the board is loaded, open the target post's
   // flip view. Clear pending either way so a stale id can't reopen it.
@@ -57,13 +61,17 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
     if (pendingPostId == null || !loaded) return;
     const found = posts.find((p) => String(p.id) === String(pendingPostId));
     if (found) {
-      setOpenId(found.id);
+      openNote(found);
 
     }
     clearPendingPost?.();
   }, [pendingPostId, loaded, posts, clearPendingPost]);
 
-  const openPost = posts.find((p) => p.id === openId) || null;
+  function openNote(post:MizzedPost) {
+    open({id:"mizzed:"+post.id,title:post.spotted || "Mizzed connection",accent:"var(--magenta)",
+      content:<NoteDetails post={post} onOrigin={()=>{collapse(); stampTap(post);}}
+        onReply={n=>setReplyCounts(previous=>({...previous,[String(post.id)]:n}))}/>});
+  }
   const hasSample = posts.some((p) => p.sample);
 
   const stampTap = (p: MizzedPost) => {
@@ -145,59 +153,33 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
         </p>
       )}
 
-      {boardError && <p role="alert">The board could not be loaded. Reopen Mizzed to try again.</p>}
+      {boardError && <p role="alert">The board could not be loaded. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
       {!loaded && !boardError && <p className="mz-empty">Loading the board…</p>}
       {loaded && posts.length === 0 && <p className="mz-empty">No posts yet. Yours could be the first.</p>}
 
-      <div className="mz-board">
-        {posts.map((p, i) => (
-          <div
-            key={p.id}
-            className={`mz-post-wrap${p.expired ? " is-expired" : ""}`}
-            style={{ "--c": dayColor(p.dayLabel), transform: `rotate(${((i % 5) - 2) * 0.9}deg)` } as CSSProperties}
-          >
-            <BoardPushPin postKey={`mz-${p.id}`} />
-            <article className="mz-post">
-              <button className="mz-open-post" onClick={() => setOpenId(p.id)}>{p.body}</button>
-              <button className="mz-stamp" onClick={() => stampTap(p)}>{p.spotted} · {p.world}</button>
-              <span className="mz-post-foot">
-                <span className="chip mz-day-chip" style={{ "--chip-edge": dayColor(p.dayLabel) } as CSSProperties}>{p.dayLabel}</span>
-                <span className="mz-replies">{replyCounts[String(p.id)] ?? p.replies} {(replyCounts[String(p.id)] ?? p.replies)===1?"reply":"replies"}</span>
-                {p.expired && <span className="mz-expired-tag">Expired</span>}
-              </span>
-            </article>
-          </div>
-        ))}
-      </div>
-
-      {openPost && (
-        <div className="mz-flip" role="dialog" aria-label="Mizzed post" onClick={() => setOpenId(null)}
-          onKeyDown={event => {
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            event.stopPropagation();
-            setOpenId(null);
-          }}>
-          <div className="mz-flip-paper" onClick={(e) => e.stopPropagation()}>
-            <span
-              className="mz-flip-pin"
-              style={{ "--c": dayColor(openPost.dayLabel), "--day-thu": dayColor(openPost.dayLabel) } as CSSProperties}
-              aria-hidden="true"
-            >
-              <BoardPushPin postKey={`mz-${openPost.id}`} />
-            </span>
-            <p className="mz-flip-body">{openPost.body}</p>
-            <button className="mz-stamp mz-stamp-big" onClick={() => stampTap(openPost)}>
-              {openPost.spotted} · {openPost.world}
-            </button>
-            <p className="mz-flip-when mono">WHEN: {openPost.dayLabel}</p>
-            <p className="mz-flip-replies">{replyCounts[String(openPost.id)] ?? openPost.replies} {(replyCounts[String(openPost.id)] ?? openPost.replies)===1?"reply":"replies"} so far</p>
-            <MizzedReplies key={openPost.id} post={openPost} onCount={n=>setReplyCounts(prev=>({...prev,[String(openPost.id)]:n}))}/>
-            <ReportButton key={"report-"+openPost.id} kind="mizzed" id={Number(openPost.id)}/>
-            <button className="community-minor" data-modal-close onClick={()=>setOpenId(null)}>Close post</button>
-          </div>
-        </div>
-      )}
+      {posts.length>0 && <nav className="world-section-rail" aria-label="Originating world">
+        {["ALL",...new Set(posts.map(p=>p.world).filter(Boolean))].map(w=><button key={w} className="chip" aria-pressed={filter===w} onClick={()=>setFilter(w)}>{w}</button>)}
+      </nav>}
+      <DrawerCollection title="Missed connections" key={filter} rows={posts.filter(p=>filter==="ALL" || p.world===filter)} render={p=>(
+        <button className="mz-note-face" key={p.id} onClick={()=>openNote(p)}>
+          <BoardPushPin postKey={`mz-${p.id}`}/>
+          <img src={import.meta.env.BASE_URL+"brand/family/mizzed-connection.svg"} alt="" loading="lazy"/>
+          <strong>{p.body}</strong>
+          <span>{p.spotted} · {p.world}</span>
+          <small>{p.dayLabel} · {replyCounts[String(p.id)] ?? p.replies} replies{p.expired?" · Expired":""}</small>
+        </button>)}/>
     </div>
   );
+}
+
+function NoteDetails({post,onOrigin,onReply}:{post:MizzedPost;onOrigin:()=>void;onReply:(n:number)=>void}) {
+  const [count,setCount]=useState(post.replies);
+  return <article className="mz-expanded boardz-punk-scope">
+    <img className="mz-note-mark" src={import.meta.env.BASE_URL+"brand/family/mizzed-connection.svg"} alt="Mizzed Connections"/>
+    <p className="mz-letter">{post.body}</p>
+    <p>{post.dayLabel} · {count} {count===1?"reply":"replies"}{post.expired?" · Expired":""}</p>
+    <button className="btn-word" onClick={onOrigin}>{post.spotted} · {post.world}</button>
+    <MizzedReplies post={post} onCount={n=>{setCount(n);onReply(n);}}/>
+    <ReportButton kind="mizzed" id={Number(post.id)}/>
+  </article>;
 }

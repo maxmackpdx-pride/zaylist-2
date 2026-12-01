@@ -114,44 +114,9 @@
 .wz-rsvp-btn { flex: 1; }
 .wz-event-cost { min-width: 0; max-width: 38%; overflow: hidden; text-overflow: ellipsis; }
 
-/* Opened event card — fills the drawer (card-open law). In open state the
-   .wz padding is zeroed and the card pulls -14px against .drawer-content's
-   padding, so the poster bleeds to the sheet's edges, top included. */
 .wz-open-state { padding: 0; gap: 0; }
-.wz-ev-open {
-  margin: -14px -14px 0;
-  background: var(--z-oled);
-  display: flex; flex-direction: column;
-  /* Fill the sheet's visible area: at the full detent the unified dock
-     is calc(100dvh - 102px) of the phone, and lip + rail + app shelf +
-     drawer tabs + content padding take ~301px around the content. */
-  min-height: calc(100dvh - 301px);
-}
-.wz-ev-posterzone { position: relative; background: var(--z-oled); }
-.wz-ev-poster-img {
-  width: 100%; height: auto; max-height: 64dvh;
-  object-fit: contain; background: var(--z-oled); margin: 0 auto;
-}
-.wz-ev-poster-img.is-wide { max-height: 42dvh; }
-.wz-ev-posterless { position: relative; padding: 22px 18px; }
-.wz-ev-tape {
-  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 64px; height: 13px; border-radius: 0 0 3px 3px; opacity: 0.9;
-}
-.wz-ev-posterless-title { font-size: 40px; line-height: 1.0; margin: 0; overflow-wrap: anywhere; }
-.wz-ev-close {
-  position: absolute; top: 10px; right: 10px; z-index: 3;
-  width: 44px; height: 44px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--z-black); color: var(--ink);
-  display: inline-flex; align-items: center; justify-content: center; font-size: 16px;
-}
+.wz-ev-open { display: flex; flex-direction: column; background: var(--z-oled); }
 .wz-ev-body { padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 10px; }
-.wz-ev-title { font-size: 36px; line-height: 1.0; margin: 0; overflow-wrap: anywhere; }
-.wz-ev-when {
-  margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  font-size: 14.5px; font-weight: 600; line-height: 1.35;
-}
-.wz-ev-venue { margin: 0; font-size: 14px; color: var(--ink-dim); }
 .wz-ev-tabs {
   display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
   border-bottom: 1px solid var(--line); margin-top: 4px;

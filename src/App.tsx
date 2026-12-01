@@ -1,16 +1,15 @@
 import { useOverlayFocus } from "./shell/useOverlayFocus";
-import SectionMark from "./components/SectionMark";
-import type { CSSProperties } from "react";
+import { DropInProvider, DropInHost, useDropIns } from "./components/dropins/DropIns";
 import { useEffect, useMemo, useRef, useState } from "react";
 import WorldMap from "./components/WorldMap";
 import MemberProfileOverlay from "./you/MemberProfileOverlay";
 import AccountDialog from "./you/AccountDialog";
-import { useInbox } from "./inbox/Inbox";
+import { DockInbox, useInbox, type DockChannel } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
 import WheelDock from "./shell/WheelDock";
 import { useAccount } from "./you/account";
-import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
+import { YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
 import Search from "./shell/Search";
@@ -27,10 +26,16 @@ import YouOverlay from "./you/YouOverlay";
 import { applyCalmMode, getSettings } from "./you/youApi";
 import "./shell/shell.css";
 
-type Overlay = "flyerwall" | "search" | "about" | null;
-type DrawerTab = "world" | "notifications" | "you";
+type Overlay = "search" | "about" | null;
+type DrawerTab = "world" | "you";
 
 export default function App() {
+  return <DropInProvider><AppShell /></DropInProvider>;
+}
+function AppShell() {
+  const drop = useDropIns();
+  const dropRef = useRef(drop);
+  dropRef.current = drop;
   const phoneRef = useRef<HTMLDivElement>(null);
   useOverlayFocus(phoneRef);
   const { toastMsg } = useStore();
@@ -70,11 +75,19 @@ export default function App() {
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
   const [pendingGigId, setPendingGigId] = useState<number | null>(null);
   const inbox = useInbox();
+  const [dockChannel,setDockChannel] = useState<DockChannel|null>(null);
+  const [mailThread,setMailThread] = useState<number|null>(null);
+  useEffect(() => {
+    function reset() { setDockChannel(null); setMailThread(null); }
+    window.addEventListener("account-changed", reset);
+    return () => window.removeEventListener("account-changed", reset);
+  },[]);
   const [notifRead, setNotifRead] = useState(false);
 
   const nav: Nav = useMemo(
     () => ({
       goHome() {
+        dropRef.current.collapse();
         setScreen("home");
         setHub(null);
         setYouPage(null);
@@ -93,6 +106,7 @@ export default function App() {
         }
       },
       goWorld(w: WorldKey) {
+        dropRef.current.collapse();
         setScreen(w);
         setWheelStop(w);
         setDetentState("rest");
@@ -101,7 +115,12 @@ export default function App() {
         setYouPage(null);
         setOverlay(null);
       },
+      openGigz() {
+        nav.goWorld("placez");
+        setWheelStop("gigz");
+      },
       openHub(h: HubName) {
+        dropRef.current.collapse();
         setHub(h);
         setWheelStop(h);
         setDrawerTab("world");
@@ -115,18 +134,21 @@ export default function App() {
         setWheelStop("placez");
       },
       openFlyerWall() {
-        setOverlay("flyerwall");
+        setOverlay(null);
+        dropRef.current.open({id:"flyer-wall", title:"Events · Flyer Wall", content:<FlyerWall nav={nav} />});
       },
       closeFlyerWall() {
-        setOverlay((o) => (o === "flyerwall" ? null : o));
+        dropRef.current.close("flyer-wall");
       },
       openSearch() {
+        dropRef.current.collapse();
         setOverlay("search");
       },
       closeSearch() {
         setOverlay((o) => (o === "search" ? null : o));
       },
       openAbout() {
+        dropRef.current.collapse();
         setOverlay("about");
       },
       closeAbout() {
@@ -172,6 +194,7 @@ export default function App() {
         setOverlay(null);
       },
       openYou(p: YouPage) {
+        dropRef.current.collapse();
         setYouPage(p);
       },
       closeYou() {
@@ -205,7 +228,8 @@ export default function App() {
   useEffect(() => {
     if (homeInitRef.current || account === undefined) return;
     homeInitRef.current = true;
-    if (account) {
+    const landing = new URL(window.location.href);
+    if (account && !landing.searchParams.has("event") && !landing.searchParams.has("open")) {
       setHub("hub");
       setDetentState("rest");
       setWheelStop("hub");
@@ -220,7 +244,13 @@ export default function App() {
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
       else if(params.get("open")==="events") nav.openFlyerWall();
-      else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
+      else if(params.get("open")==="inbox") {
+        const thread = Number(params.get("thread"));
+        const valid = Number.isSafeInteger(thread) && thread>0;
+        setMailThread(valid ? thread : null);
+        setDockChannel(valid ? "mail" : "notifications");
+        if (valid) { url.searchParams.delete("thread"); history.replaceState(history.state, "", url); }
+      }
     };
     openLink();
     window.addEventListener("hashchange", openLink);
@@ -301,9 +331,9 @@ export default function App() {
     },
   ] : inbox.rows.map(n => ({id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
     target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId})}));
-  const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
+  const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread - inbox.mailUnread;
 
-  const overlayOpen = overlay !== null || youPage !== null;
+  const overlayOpen = overlay !== null || youPage !== null || dockChannel !== null || drop.activeId !== null;
   const globeHome = !hub && screen === "home";
   const mapWorld = hub || screen === "home" ? "placez" : screen;
 
@@ -315,28 +345,21 @@ export default function App() {
     setDetentState(next);
   }, [globeHome, drawerTab]);
 
-  const pickTab = (t: DrawerTab) => {
-    setDrawerTab(t);
-    if (t === "notifications") setNotifRead(true);
-  };
-
-  // The dock's bell / inbox buttons: open the Notifications view in
-  // place (the build's standing behavior for the inbox disc), raising
-  // the dock to the open position when it is tucked or at apps.
-  const worldInbox = () => {
-    pickTab("notifications");
-    setDetentState((d) => (d === "peek" || d === "apps" ? "rest" : d));
-  };
-
+  function selectDockChannel(channel: DockChannel) {
+    nav.closeSearch();
+    setDockChannel(channel);
+    if (channel === "notifications") setNotifRead(true);
+  }
   // The avatar tap, in any sheet: raise to rest on the YOU view.
   const openYouView = () => {
+    dropRef.current.collapse();
     setDrawerTab("you");
     setDetentState("rest");
   };
 
   useEffect(()=>{
     function escape(event:KeyboardEvent){
-      if(event.key!=="Escape"||event.defaultPrevented||document.querySelector("dialog[open]"))return;
+      if(event.key!=="Escape"||event.defaultPrevented||dropRef.current.activeId||document.querySelector("dialog[open]"))return;
       if(youPage) nav.closeYou();
       else if(overlay) setOverlay(null);
       else if(hub) nav.closeHub();
@@ -347,7 +370,7 @@ export default function App() {
   const youMenu = <YouMenu nav={nav} />;
 
   return (
-    <InboxStatus.Provider value={inbox.state}><div ref={phoneRef} className="phone">
+    <div ref={phoneRef} className="phone">
       {/* Map behind everything on world screens; home hides it behind the globe. */}
       {!globeHome && (
         <div className="map-wrap">
@@ -382,8 +405,9 @@ export default function App() {
           onDetent={resizeDock}
           tab={drawerTab}
           badge={badge}
-          onInbox={() => { nav.closeSearch(); worldInbox(); }}
-          notifications={notifications}
+          mailBadge={inbox.mailUnread}
+          onNotifications={() => selectDockChannel("notifications")}
+          onMail={() => { setMailThread(null); selectDockChannel("mail"); }}
           onYou={() => { nav.closeSearch(); openYouView(); }}
           youMenu={youMenu}
           overlayOpen={overlayOpen}
@@ -445,24 +469,9 @@ export default function App() {
           )}
         </WheelDock>
 
-      {overlay === "flyerwall" && (
-        <div className="overlay" role="dialog" aria-label="Flyer Wall">
-          <header
-            className="overlay-header"
-            style={{ "--overlay-accent": "var(--ink)" } as CSSProperties}
-          >
-            <span className="overlay-title display"><SectionMark name="flyerwall" label="Flyer Wall" /></span>
-            <button type="button" className="overlay-close" onClick={nav.closeFlyerWall} aria-label="Close Flyer Wall">
-              ✕
-            </button>
-          </header>
-          <div className="overlay-body">
-            <FlyerWall nav={nav} />
-          </div>
-        </div>
-      )}
-
-
+      <DropInHost />
+      {dockChannel && <DockInbox channel={dockChannel} inbox={inbox} rows={notifications}
+        threadId={mailThread} onSelect={selectDockChannel} onClose={()=>setDockChannel(null)} />}
 
       {overlay === "about" && <AboutOverlay nav={nav} />}
 
@@ -477,6 +486,6 @@ export default function App() {
           {toastMsg}
         </div>
       )}
-    </div></InboxStatus.Provider>
+    </div>
   );
 }

@@ -51,6 +51,17 @@ test("the two members share one conversation, keep their private inboxes, and ca
   db.prepare("INSERT INTO pass_spots VALUES(8,42,?)").run(recipient);
   addNotice(db,recipient,"pass",8,"Guest spot","Public party");
   assert.equal((await (await call("/api/inbox",bob)).json()).unread,1);
+  addNotice(db,recipient,"message",first.threadId,"New mail","");
+  const notices=await (await call("/api/inbox?channel=notifications",bob)).json();
+  assert.equal(notices.unread,2);assert.equal(notices.mailUnread,1);
+  assert.ok(notices.rows.every(row=>row.kind!=="message"));
+  await call("/api/inbox/seen",bob,{channel:"notifications",through:notices.latestMail});
+  assert.equal((await (await call("/api/inbox",bob)).json()).mailUnread,1);
+  addNotice(db,recipient,"pass",8,"Guest spot","Public party");
+  const mixed=await (await call("/api/inbox",bob)).json();
+  await call("/api/inbox/seen",bob,{channel:"mail",through:mixed.rows[0].id});
+  const afterMail=await (await call("/api/inbox",bob)).json();
+  assert.equal(afterMail.mailUnread,0);assert.equal(afterMail.unread,1);
   snapshot.prepare("UPDATE events SET is_private=1 WHERE id=42").run();
   const withdrawn=await (await call("/api/inbox",bob)).json();
   assert.equal(withdrawn.unread,0);

@@ -1,5 +1,5 @@
 import {openMember} from "../you/memberNavigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { openAccount, useAccount } from "../you/account";
 import type { NotifRow, NotifTarget } from "../shell/Drawer";
 import "./inbox.css";
@@ -9,7 +9,7 @@ type Notice = {id:number; kind:NotifTarget["kind"]; refId:string; title:string; 
 type Thread = {id:number; name:string; handle:string;profileAvailable?:number};
 type Message = {id:number; mine:number; body:string; sentAt:string};
 type Page = {thread:Thread; messages:Message[]; older:boolean};
-export type InboxState = {rows:Notice[]; unread:number; state:"loading"|"ready"|"guest"|"error"};
+export type InboxState = {rows:Notice[]; unread:number; mailUnread:number; latestMail:number|null; state:"loading"|"ready"|"guest"|"error"};
 
 async function request<T>(path:string, body?:unknown):Promise<T> {
   const response = await fetch("/api/inbox"+path, body===undefined ? {cache:"no-store"} : {
@@ -22,35 +22,45 @@ async function request<T>(path:string, body?:unknown):Promise<T> {
   return response.json();
 }
 const refresh = () => window.dispatchEvent(new Event("inbox-changed"));
-export function useInbox() {
+const emptyInbox = (state:InboxState["state"]):InboxState => ({state,rows:[],unread:0,mailUnread:0,latestMail:null});
+export function useInbox(): InboxState {
   const account = useAccount();
-  const [data,setData] = useState<InboxState>({rows:[],unread:0,state:"loading"});
-  useEffect(() => {
-    if (preview || account === undefined) return;
-    if (!account) {setData({rows:[],unread:0,state:"guest"});return;}
-    let active=true, seq=0;
-    const load=async () => {
+  const accountId = account?.id;
+  const [data,setData]=useState<{owner:number; inbox:InboxState}|null>(null);
+  useEffect(()=>{
+    if(preview || accountId===undefined) return;
+    let active=true, sequence=0;
+    const read=async ()=>{
       if(document.hidden) return;
-      const current=++seq;
+      const revision=++sequence;
       try {
-        const result=await request<{rows:Notice[];unread:number}>("");
-        if(active && current===seq) setData({...result,state:"ready"});
-      } catch(e) {
-        if(active && current===seq) setData({rows:[],unread:0,state:(e as any).status===401?"guest":"error"});
+        const result=await request<Omit<InboxState,"state">>("?channel=notifications");
+        if(active && revision===sequence) setData({owner:accountId,inbox:{...result,state:"ready"}});
+      } catch(error) {
+        if(active && revision===sequence) setData({owner:accountId,inbox:emptyInbox((error as {status?:number}).status===401?"guest":"error")});
       }
     };
-    void load();
-    const timer=setInterval(load,8000);
-    window.addEventListener("inbox-changed",load);
-    document.addEventListener("visibilitychange",load);
-    return () => {active=false; clearInterval(timer);window.removeEventListener("inbox-changed",load);document.removeEventListener("visibilitychange",load);};
-  },[account === undefined ? "loading" : account?.id]);
-  return data;
+    const changed=()=>{sequence++;setData(null);};
+    void read();
+    const timer=setInterval(read,8000);
+    window.addEventListener("account-changed",changed);
+    window.addEventListener("inbox-changed",read);
+    document.addEventListener("visibilitychange",read);
+    return ()=>{
+      active=false;clearInterval(timer);
+      window.removeEventListener("account-changed",changed);
+      window.removeEventListener("inbox-changed",read);
+      document.removeEventListener("visibilitychange",read);
+    };
+  },[accountId]);
+  if (preview || account===null) return emptyInbox("guest");
+  return data && accountId===data.owner ? data.inbox : emptyInbox("loading");
 }
 
-export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["state"]}) {
-  const [mode,setMode]=useState<"inbox"|"threads"|"compose"|"thread">("inbox");
-  const [threadId,setThreadId]=useState<number|null>(null);
+function MailContent({state,initialThread,onClose}:{state:InboxState["state"];initialThread:number|null;onClose:()=>void}) {
+  const [mode,setMode]=useState<"threads"|"compose"|"thread">(initialThread ? "thread" : "threads");
+  const [threadId,setThreadId]=useState<number|null>(initialThread);
+  const [limit,setLimit]=useState(10);
   const [threads,setThreads]=useState<Thread[]>([]);
   const [page,setPage]=useState<Page|null>(null);
   const [handle,setHandle]=useState("");
@@ -61,12 +71,6 @@ export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["sta
   const sendKey=useRef("");
   const sequence=useRef(0);
   const [later,setLater]=useState(0);
-  const newest=rows[0]?.id;
-  useEffect(()=>{
-    if(state!=="ready" || !newest) return;
-    const unseen=rows.some(row=>row.unread);
-    if(unseen) request("/seen",{through:Number(newest)}).then(refresh).catch(()=>setError("Couldn’t mark notifications as read."));
-  },[state,newest,rows.some(row=>row.unread)]);
   useEffect(()=>{
     if(state!=="ready" || (mode!=="threads" && mode!=="thread")) return;
     let alive=true, inFlight=false;
@@ -98,15 +102,6 @@ export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["sta
     sequence.current++; sendKey.current=""; setError("");setBody("");setHandle("");
     setPage(null);setThreadId(id);setMode(next);
   },[]);
-  useEffect(()=>{
-    if (state !== "ready") return;
-    const url = new URL(window.location.href);
-    const value = url.searchParams.get("thread");
-    if (url.searchParams.get("open") !== "inbox" || !value || !/^[1-9][0-9]*$/.test(value) || !Number.isSafeInteger(Number(value))) return;
-    enter("thread",Number(value));
-    url.searchParams.delete("thread");
-    history.replaceState(history.state,"",url);
-  },[state,enter]);
   async function send(e:FormEvent) {
     e.preventDefault();
     if(busy || !body.trim()) return;
@@ -127,25 +122,16 @@ export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["sta
       if(current===sequence.current)setPage(prev=>prev?{...prev,older:result.older,messages:[...result.messages,...prev.messages]}:prev);
     }catch(e){setError((e as Error).message);}finally{setBusy(false);}
   }
-  if(state==="guest") return <button className="btn-word" onClick={()=>openAccount()}>Sign in to see your inbox</button>;
-  if(state==="loading") return <p role="status">Loading inbox…</p>;
-  if(state==="error") return <div role="alert">Inbox unavailable. <button className="btn-word" onClick={refresh}>Retry</button></div>;
-  return <section className="inbox-content" aria-label="Inbox">
-    {mode==="inbox" && <>
-      <button className="btn-word" onClick={()=>enter("threads")}>Messages</button>
-      {rows.length===0 && <p>No notifications yet.</p>}
-      {rows.map(n=><button key={n.id} className="notif-row" onClick={()=>n.target.kind==="message"?enter("thread",Number(n.target.refId)):n.onTap()}>
-        <span className="notif-main"><span className="notif-title">{n.title}</span><span className="notif-sub">{n.sub}</span></span>
-      </button>)}
-    </>}
-    {mode!=="inbox" && <div className="inbox-actions">
-      <button className="btn-word" onClick={()=>enter(mode==="threads"?"inbox":"threads")}>{mode==="threads"?"Notifications":"Conversations"}</button>
+  return <section className="inbox-content" aria-label="Mail conversations">
+    <div className="inbox-actions">
+      {mode!=="threads" && <button className="btn-word" onClick={()=>enter("threads")}>Back to conversations</button>}
       {mode==="threads" && <button className="btn-word" onClick={()=>enter("compose")}>New message</button>}
-    </div>}
+    </div>
     {mode==="threads" && <>{!loading&&!error&&!threads.length && <p>No conversations yet.</p>}
-      {threads.map(t=><button className="notif-row" key={t.id} onClick={()=>enter("thread",t.id)}>{t.name} · @{t.handle}</button>)}</>}
+      {threads.slice(0,limit).map(t=><button className="notif-row" key={t.id} onClick={()=>enter("thread",t.id)}><strong>{t.name || t.handle}</strong><span>@{t.handle}</span></button>)}
+      {threads.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+10)}>More conversations</button>}</>}
     {mode==="thread" && page && <><h3>{page.thread.name} · @{page.thread.handle}</h3>
-      {!!page.thread.profileAvailable && <button className="btn-word" onClick={()=>openMember(page.thread.handle)}>View profile</button>}
+      {!!page.thread.profileAvailable && <button className="btn-word" onClick={()=>{onClose();openMember(page.thread.handle);}}>View profile</button>}
       {page.older && <button className="btn-word" disabled={busy} onClick={older}>Earlier messages</button>}
       <ol className="inbox-thread">{page.messages.map(m=><li key={m.id}><strong>{m.mine?"You":page.thread.name}</strong><p>{m.body}</p><time dateTime={m.sentAt}>{new Date(m.sentAt).toLocaleString()}</time></li>)}</ol>
     </>}
@@ -157,4 +143,78 @@ export function InboxContent({rows,state}:{rows:NotifRow[];state:InboxState["sta
     </form>}
     {error && <p role="alert">{error} <button className="btn-word" onClick={()=>{refresh();setLater(n=>n+1);}}>Refresh</button></p>}
   </section>;
+}
+
+function PreviewMail() {
+  const [opened,setOpened]=useState(false);
+  return <section className="inbox-content" aria-label="Mail preview">
+    <p className="eyebrow">Sample conversation · read-only</p>
+    {opened ? <>
+      <button className="btn-word" onClick={()=>setOpened(false)}>Back to conversations</button>
+      <h3>Trail meetup</h3>
+      <ol className="inbox-thread">
+        <li><strong>Trail host</strong><p>Meet at the main trailhead before the group walk.</p></li>
+        <li><strong>Guest</strong><p>I’ll meet the group there.</p></li>
+      </ol>
+    </> : <button className="notif-row" onClick={()=>setOpened(true)}>
+      <strong>Trail meetup</strong><span>Trail host · Group walk</span>
+    </button>}
+    <p className="hub-access-note">Sign in to the server-backed sandbox to send private messages.</p>
+  </section>;
+}
+
+export type DockChannel = "notifications" | "mail";
+
+export function DockInbox({channel,onSelect,onClose,inbox,rows,threadId}:{
+  channel:DockChannel;onSelect:(channel:DockChannel)=>void;onClose:()=>void;
+  inbox:InboxState;rows:NotifRow[];threadId:number|null;
+}) {
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [limit,setLimit]=useState(10);
+  const [readError,setReadError]=useState(false);
+  const [attempt,setAttempt]=useState(0);
+  const newest=channel==="mail" ? inbox.latestMail : Number(rows[0]?.id);
+  const unread=channel==="mail" ? inbox.mailUnread : inbox.unread-inbox.mailUnread;
+  useLayoutEffect(()=>{
+    const node=dialog.current!;
+    const previous=document.activeElement;
+    node.showModal();
+    return ()=>{
+      node.close();
+      if(previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true});
+    };
+  },[]);
+  useEffect(()=>{
+    setReadError(false);
+    if(preview || !unread || !newest || inbox.state!=="ready") return;
+    let live=true;
+    request("/seen",{channel,through:newest}).then(refresh).catch(()=>{if(live)setReadError(true);});
+    return ()=>{live=false;};
+  },[channel,newest,unread,inbox.state,attempt]);
+  return <dialog ref={dialog} className="dock-inbox" aria-labelledby="dock-inbox-title"
+    onCancel={event=>{event.preventDefault();onClose();}}
+    onClick={event=>{if(event.target!==dialog.current)return;const box=dialog.current.getBoundingClientRect();
+      if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)onClose();}}>
+    <header className="dock-inbox-head"><h2 id="dock-inbox-title">{channel==="mail"?"Mail":"Notifications"}</h2>
+      <button type="button" autoFocus className="btn-word" aria-label={"Close "+channel} onClick={onClose}>Close</button></header>
+    <div className="hub-view-rail" role="group" aria-label="Inbox panels">
+      <button type="button" className="chip" aria-pressed={channel==="notifications"} onClick={()=>onSelect("notifications")}>Notifications</button>
+      <button type="button" className="chip" aria-pressed={channel==="mail"} onClick={()=>onSelect("mail")}>Mail</button>
+    </div>
+    <div className="dock-inbox-scroll">
+      {readError && <p role="alert">Read status could not be saved. <button className="btn-word" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
+      {!preview && inbox.state==="guest" ? <button className="btn-word" onClick={()=>{onClose();openAccount();}}>Sign in to open {channel}</button>
+      : !preview && inbox.state==="loading" ? <p role="status">Loading {channel}…</p>
+      : !preview && inbox.state==="error" ? <p role="alert">Inbox unavailable. <button className="btn-word" onClick={refresh}>Retry</button></p>
+      : channel==="notifications" ? <>
+        {preview && <p className="eyebrow">Sample activity</p>}
+        {!rows.length && <p>No notifications yet.</p>}
+        {rows.slice(0,limit).map(row=><button className="notif-row" key={row.id} onClick={()=>{onClose();row.onTap();}}>
+          <span className="notif-main"><strong className="notif-title">{row.title}</strong><span className="notif-sub">{row.sub}</span></span>
+        </button>)}
+        {rows.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+10)}>More notifications</button>}
+      </> : preview ? <PreviewMail/>
+      : <MailContent state={inbox.state} initialThread={threadId} onClose={onClose} />}
+    </div>
+  </dialog>;
 }

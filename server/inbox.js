@@ -32,8 +32,8 @@ export function mountInbox(app, db, snapshot) {
   });
   const visibleEvent = snapshot?.prepare(`SELECT 1 FROM events WHERE id=? AND ${publicEvent}`);
   const visibleNotices = "account_id=@account AND (kind<>'pass' OR @passIds IS NULL OR ref_id IN (SELECT value FROM json_each(@passIds)))";
-  const latestNotices = db.prepare(`SELECT id,kind,ref_id AS refId,title,sub,seen FROM inbox_notices WHERE ${visibleNotices} ORDER BY id DESC LIMIT 100`);
-  const unreadNotices = db.prepare(`SELECT count(*) AS n FROM inbox_notices WHERE seen=0 AND ${visibleNotices}`);
+  const latestNotices = db.prepare(`SELECT id,kind,ref_id AS refId,title,sub,seen FROM inbox_notices WHERE ${visibleNotices} AND (@notifications=0 OR kind<>'message') ORDER BY id DESC LIMIT 100`);
+  const unreadNotices = db.prepare(`SELECT count(*) AS unread, count(*) FILTER (WHERE kind='message') AS mailUnread, max(id) FILTER (WHERE kind='message') AS latestMail FROM inbox_notices WHERE seen=0 AND ${visibleNotices}`);
   app.get("/api/inbox", (req,res) => {
     const account = req.account.id;
     // The catalogue and member activity use separate databases. Check each held
@@ -41,12 +41,15 @@ export function mountInbox(app, db, snapshot) {
     const spots = visibleEvent ? db.prepare("SELECT id,event FROM pass_spots WHERE member=?").all(account) : null;
     const passIds = spots && JSON.stringify(spots.filter(spot => visibleEvent.get(spot.event)).map(spot => String(spot.id)));
     const params = {account, passIds};
-    res.json({rows:latestNotices.all(params), unread:unreadNotices.get(params).n});
+    res.json({rows:latestNotices.all({...params, notifications:Number(req.query.channel==="notifications")}), ...unreadNotices.get(params)});
   });
   app.post("/api/inbox/seen", (req,res) => {
     const through=Number(req.body.through);
     if (!Number.isSafeInteger(through) || through < 1) return res.status(400).json({error:"Choose a notification."});
-    db.prepare("UPDATE inbox_notices SET seen=1 WHERE account_id=? AND id<=?").run(req.account.id,through);
+    const channel = req.body.channel ?? "all";
+    if (!["all","mail","notifications"].includes(channel)) return res.status(400).json({error:"Choose an inbox channel."});
+    db.prepare("UPDATE inbox_notices SET seen=1 WHERE account_id=? AND id<=? AND (?='all' OR (kind='message')=(?='mail'))")
+      .run(req.account.id,through,channel,channel);
     res.json({ok:true});
   });
   function threadFor(id, user) {

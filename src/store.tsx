@@ -16,6 +16,7 @@ export type Detent = "peek" | "apps" | "rest" | "tall" | "full";
 export interface Nav {
   goHome(): void;
   goWorld(w: WorldKey): void;
+  openGigz?(): void;
   openHub(h: HubName): void;
   closeHub(): void;
   openFlyerWall(): void;

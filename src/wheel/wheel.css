@@ -153,6 +153,10 @@
   align-items: center;
   justify-content: center;
 }
+/* Expanded drawers trade banner height for a second row of useful content. */
+.mdock:is([data-detent="tall"], [data-detent="full"]) .wheel-hero {
+  height: clamp(100px, 15dvh, 136px);
+}
 /* The clone's shared vignette (.hero-media::after): every header's
    edges taper into OLED black on ALL sides — solid black at the
    edges (var(--z-oled) is the token for the clone's #000) through
@@ -253,13 +257,11 @@
 .wheel-overlay.wheel-key { z-index: 36; }
 .wheel-hero-header {
   position: sticky; top: 0; transform-origin: 50% 0;
-  padding: 7px 0 20px; text-align: center; pointer-events: none;
+  padding-top: 7px; pointer-events: none;
   background: var(--z-oled);
   transform: translateX(var(--hero-drift, 0px)) scale(var(--hero-scale, 1));
   margin-bottom: var(--hero-overlap, 0px);
 }
-.wheel-hero-part { padding: 11px 12px 0; font-size: 11px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; color: var(--ink-dim); }
-.wheel-hero-sub { margin: 4px 0 0; padding: 0 20px; font-size: 12.5px; color: var(--ink-dim); }
 .wheel-hero-header + .drawer-content { position: relative; background: var(--z-oled); }
 @media (max-width:400px) {
   .phone .mdock { --expanded-lip: 64px; }

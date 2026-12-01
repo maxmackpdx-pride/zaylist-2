@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import {useDropIns} from "../components/dropins/DropIns";
+import {EventRolePreview,RolePicker,type PreviewRole} from "./EventRolePreview";
+import HubPreview from "./HubPreview";
 import qr from "qrcode-generator";
 import AdminDesk from "../admin/AdminDesk";
 import { AccessMessage } from "../community/Controls";
@@ -374,11 +377,18 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
 function Hosting({ id }: { id: number }) {
   const path = base + "/team/" + id,
     team = useResource<Team>(path, true);
+  const [preview,setPreview] = useState<PreviewRole|null>(null);
   if (!team.data) return <AccessMessage error={team.error} retry={team.refresh} />;
   const t = team.data,
     r = t.rights;
+  if (r.role === "owner" && preview) return <section className="pass-team">
+    <RolePicker value={preview} onChange={setPreview} />
+    <EventRolePreview id={id} role={preview} exit={()=>setPreview(null)} />
+  </section>;
   return (
     <section className="pass-team">
+      <span className="eyebrow">Event access · {r.role}</span>
+      {r.role === "owner" && <RolePicker value={null} onChange={setPreview} />}
       <p>{t.ended ? "Event ended" : t.remaining + " of " + t.capacity + " guest spots available"}</p>
       {!t.ended && (
         <>
@@ -603,6 +613,14 @@ export default function PassWallet(props: Pending) {
   }, []);
   return <PersonalWallet key={session} {...props} />;
 }
+function PassDetail({id}:{id:number}) {
+  const wallet = useResource<Wallet>(base,true);
+  if (!wallet.data) return <AccessMessage error={wallet.error} retry={wallet.refresh} />;
+  const spot = wallet.data.spots.find(spot=>spot.id===id);
+  if (!spot) return <p role="status">This guest invitation is unavailable.</p>;
+  return <GuestSpot spot={spot} providers={wallet.data.wallet} refresh={wallet.refresh} highlight />;
+}
+
 function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
   const wallet = useResource<Wallet>(base, true);
   const readClaim = () => /^#invite=([a-zA-Z0-9_-]{43})$/.exec(location.hash)?.[1] || "";
@@ -612,24 +630,19 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, []);
-  const [selected, setSelected] = useState<number | null>(null),
-    [activeInvite, setActiveInvite] = useState<string | null>(null);
+  const {open} = useDropIns();
+  const [view,setView] = useState("Personal");
+  const [limit,setLimit] = useState(8);
+  const [activeInvite,setActiveInvite] = useState<string|null>(null);
   useEffect(() => {
-    if (pendingPassId) {
-      setActiveInvite(String(pendingPassId));
-      clearPendingPass?.();
-      wallet.refresh();
-    }
-  }, [pendingPassId, clearPendingPass, wallet.refresh]);
-  if (staticPreview)
-    return (
-      <section>
-        <h2 className="hub-section-title eyebrow">Guest passes</h2>
-        <div className="stub-note">
-          <b>Static preview</b>Guest invitations and door scans require the server-backed sandbox.
-        </div>
-      </section>
-    );
+    if (!pendingPassId || !wallet.data) return;
+    const spot = wallet.data.spots.find(spot=>String(spot.id)===pendingPassId);
+    setView("Personal");
+    setActiveInvite(pendingPassId);
+    clearPendingPass?.();
+    if (spot) open({id:"pass-"+spot.id,title:spot.title,content:<PassDetail id={spot.id}/>});
+  },[pendingPassId, clearPendingPass, wallet.data, open]);
+  if (staticPreview) return <HubPreview/>;
   if (!wallet.data)
     return (
       <section>
@@ -639,61 +652,42 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
       </section>
     );
   const w = wallet.data;
+  const sections = ["Personal", ...(w.teams.length || w.canConfigure ? ["Hosting"] : []), ...(w.canAdmin ? ["Owner Desk"] : [])];
+  const selected = claim || !sections.includes(view) ? "Personal" : view;
   return (
-    <div className="pass-wallet">
-      <h2 className="hub-section-title eyebrow">Guest passes</h2>
-      {claim && (
-        <ClaimInvite
-          claim={claim}
-          onClaim={(spot) => {
-            history.replaceState(null, "", location.pathname + location.search);
-            setClaim("");
-            setActiveInvite(String(spot));
-            wallet.refresh();
-          }}
-        />
-      )}
-      {!w.spots.length && <p className="search-hint">Your guest invitations will appear here.</p>}
-      {activeInvite && !w.spots.some((s) => String(s.id) === activeInvite) && (
-        <p role="status">This guest invitation is unavailable.</p>
-      )}
-      {w.spots.map((s) => (
-        <GuestSpot
-          key={s.id}
-          spot={s}
-          providers={w.wallet}
-          refresh={wallet.refresh}
-          highlight={String(s.id) === activeInvite}
-        />
-      ))}
-      {(w.teams.length > 0 || w.canConfigure) && (
-        <>
-          <h2 className="hub-section-title eyebrow">Hosting</h2>
-          {w.teams.map((e) => (
-            <div key={e.id}>
-              <button
-                className="btn-word pass-team-toggle"
-                aria-expanded={selected === e.id}
-                onClick={() => setSelected(selected === e.id ? null : e.id)}
-              >
-                {e.title}
-              </button>
-              {selected === e.id && <Hosting key={e.id} id={e.id} />}
-            </div>
-          ))}
-          {w.canConfigure && (
-            <Fold name="Set up a guest list">
-              <Configure refresh={wallet.refresh} />
-            </Fold>
-          )}
-        </>
-      )}
-      {w.canAdmin && (
-        <>
-          <h2 className="hub-section-title eyebrow">Owner Desk</h2>
-          <AdminDesk />
-        </>
-      )}
+    <div className="pass-wallet hub-workspace">
+      <nav className="hub-view-rail" aria-label="Hub views">{sections.map(section=>
+        <button key={section} type="button" className="chip" aria-pressed={section===selected}
+          onClick={()=>{setView(section);setLimit(8);}}>{section}</button>)}</nav>
+      {selected==="Personal" && <>
+        <h2 className="hub-section-title eyebrow">Guest passes</h2>
+        {claim && <ClaimInvite claim={claim} onClaim={spot=>{
+          history.replaceState(null,"",location.pathname+location.search);
+          setClaim(""); setActiveInvite(String(spot)); wallet.refresh();
+          open({id:"pass-"+spot,title:"Guest pass",content:<PassDetail id={spot}/>});
+        }} />}
+        {!w.spots.length && <p className="hub-access-note">Your guest invitations will appear here.</p>}
+        {activeInvite && !w.spots.some(s=>String(s.id)===activeInvite) && <p role="status">This guest invitation is unavailable.</p>}
+        <div className="hub-tool-rail" aria-label="Your passes">
+          {w.spots.slice(0,limit).map(spot=><button key={spot.id} type="button" className="hub-tool-card"
+            onClick={()=>open({id:"pass-"+spot.id,title:spot.title,content:<PassDetail id={spot.id}/>})}>
+            <span className="eyebrow">{stateLabels[spot.state] || spot.state}</span><strong>{spot.title}</strong>
+            <span>{[spot.venue,fmtDayTime(spot.dateStart)].filter(Boolean).join(" · ")}</span>
+          </button>)}
+        </div>
+        {w.spots.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+8)}>More passes</button>}
+      </>}
+      {selected==="Hosting" && <>
+        <h2 className="hub-section-title eyebrow">Assigned events</h2>
+        <div className="hub-tool-rail" aria-label="Assigned events">{w.teams.slice(0,limit).map(event=>
+          <button key={event.id} type="button" className="hub-tool-card" onClick={()=>open({
+            id:"event-team-"+event.id,title:event.title,content:<Hosting id={event.id}/>
+          })}><span className="eyebrow">Event team</span><strong>{event.title}</strong>
+          <span>{[event.venue,fmtDayTime(event.dateStart)].filter(Boolean).join(" · ")}</span></button>)}</div>
+        {w.teams.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+8)}>More events</button>}
+        {w.canConfigure && <Fold name="Set up a guest list"><Configure refresh={wallet.refresh}/></Fold>}
+      </>}
+      {selected==="Owner Desk" && w.canAdmin && <AdminDesk/>}
     </div>
   );
 }

@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { Nav, YouPage } from "../store";
 import UserAvatar from "../components/UserAvatar";
-import { InboxContent, type InboxState } from "../inbox/Inbox";
-import { createContext, useContext } from "react";
 import { getMe, getProfile, type YouProfile } from "../you/youApi";
 
 /* This module now holds the shared sheet pieces the unified map dock
@@ -16,7 +14,6 @@ import { getMe, getProfile, type YouProfile } from "../you/youApi";
 /* A notification's typed target: the actual object the row concerns.
    App resolves the target into a navigation (pending-id deep link, the
    same pattern as event/business deep links) — no row is a dead end. */
-export const InboxStatus = createContext<InboxState["state"]>("loading");
 export type NotifKind = "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message";
 export interface NotifTarget {
   kind: NotifKind;
@@ -280,28 +277,3 @@ export function YouMenu({ nav }: { nav: Nav }) {
     </div>
   );
 }
-
-/* The notifications rows, identical in the drawer tab and inside the hubs. */
-export function NotificationList({
-  notifications,
-}: {
-  notifications: NotifRow[];
-}) {
-  const status = useContext(InboxStatus);
-  if (!import.meta.env.VITE_PREVIEW) return <InboxContent rows={notifications} state={status} />;
-  return (
-    <>
-      <p className="notif-note mono">Sandbox sample notifications</p>
-      {notifications.map((n) => (
-        <button key={n.id} type="button" className="notif-row" onClick={n.onTap}>
-          <span className="notif-main">
-            <span className="notif-title">{n.title}</span>
-            <span className="notif-sub">{n.sub}</span>
-          </span>
-          <span className="notif-sample mono">Sample</span>
-        </button>
-      ))}
-    </>
-  );
-}
-

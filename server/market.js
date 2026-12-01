@@ -103,6 +103,27 @@ export function mountMarket(app,db,snap) {
       db.prepare("UPDATE market_reports SET outcome=? WHERE family=? AND ref=? AND outcome IS NULL").run(outcome,report.family,report.ref);
     })();res.json({ok:true});
   });
+  app.get("/api/market/search",(req,res)=>{
+    const term=field(req.query.q,100).toLowerCase();
+    if(!term)return res.json([]);
+    const matches=db.prepare(`
+      SELECT 'member-'||l.id id,l.family,l.title,l.neighborhood FROM market_listings l
+      LEFT JOIN account_profiles p ON p.id=l.owner AND l.family='artitz'
+      WHERE l.status IN ('open','reserved') AND (l.family='artitz' OR l.expires_at>?)
+        AND instr(lower(l.title||' '||l.neighborhood||' '||l.category||' '||coalesce(p.display_name,'')),?)>0
+      ORDER BY l.id DESC LIMIT 8`).all(new Date().toISOString(),term);
+    for (const family of ["sellz","giftz"]) {
+      if(matches.length>=8)break;
+      const rows=snapshotRows(family,null);
+      for(const row of rows) {
+        if(!["active","open","reserved","pending","snapshot"].includes(row.status))continue;
+        if(![row.title,row.neighborhood,row.category].join(" ").toLowerCase().includes(term))continue;
+        matches.push({id:row.id,family,title:row.title,neighborhood:row.neighborhood});
+        if(matches.length===8)break;
+      }
+    }
+    res.json(matches);
+  });
   app.get("/api/market/:family/follow",auth,(req,res)=>{
     if(!families.has(req.params.family))return unavailable(res);
     res.json({following:!!db.prepare("SELECT 1 FROM market_follows WHERE member=? AND family=?").get(req.account.id,req.params.family)});

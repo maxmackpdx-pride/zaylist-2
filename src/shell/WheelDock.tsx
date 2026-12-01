@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Detent } from "../store";
-import { NotificationList, YouButton, type NotifRow } from "./Drawer";
+import { YouButton } from "./Drawer";
 import { WHEEL_WORLDS, NW, wrapIdx, circDelta, worldIndex } from "../wheel/worlds";
 import { TIMING } from "../wheel/timing";
 import { wheelInv } from "../wheel/gel";
@@ -8,7 +8,7 @@ import { mountReferenceWheel } from "../wheel/referenceWheel";
 import HeroHeader from "../wheel/HeroHeader";
 import "../wheel/wheel.css";
 
-export type WheelDockTab = "world" | "notifications" | "you";
+export type WheelDockTab = "world" | "you";
 
 const LADDER: Detent[] = ["peek", "apps", "rest", "tall", "full"];
 
@@ -130,8 +130,9 @@ export interface WheelDockProps {
   onDetent: (d: Detent) => void;
   tab: WheelDockTab;
   badge: number;
-  onInbox: () => void;
-  notifications: NotifRow[];
+  mailBadge: number;
+  onNotifications: () => void;
+  onMail: () => void;
   onYou: () => void;
   youMenu: ReactNode;
 
@@ -146,7 +147,7 @@ export interface WheelDockProps {
 
 export default function WheelDock({
   stop, onLand, onHome, onSearch, search, onAbout,
-  detent, onDetent, tab, badge, onInbox, notifications,
+  detent, onDetent, tab, badge, mailBadge, onNotifications, onMail,
   onYou, youMenu, overlayOpen, showHero, children,
 }: WheelDockProps) {
   const reduced = useReducedMotion();
@@ -541,16 +542,10 @@ export default function WheelDock({
             {tab === "world" && showHero && (
               <header className="wheel-hero-header">
                 <HeroHeader worldKey={current.key} />
-                <div className="wheel-hero-part">{current.part}</div>
-                <p className="wheel-hero-sub">{current.sub}</p>
               </header>
             )}
             <div className="drawer-content">
-              {tab === "world" ? children : tab === "notifications" ? (
-                <NotificationList notifications={notifications} />
-              ) : (
-                youMenu
-              )}
+              {tab === "world" ? children : youMenu}
             </div>
           </div>
         </div>
@@ -575,13 +570,13 @@ export default function WheelDock({
         <nav className="wdock-dockrow" aria-label="Dock">
           <button type="button" className="wdock-btn" aria-label="Home" onClick={onHome}>{GLYPH.home}</button>
           <button type="button" className="wdock-btn" aria-label="Search" onClick={onSearch}>{GLYPH.search}</button>
-          <button type="button" className="wdock-btn" aria-label={badge > 0 ? `Notifications, ${badge} unread` : "Notifications"} onClick={onInbox}>
+          <button type="button" className="wdock-btn" aria-label={badge > 0 ? `Notifications, ${badge} unread` : "Notifications"} onClick={onNotifications}>
             {GLYPH.bell}
             {badge > 0 && <span className="mdock-count">{badge > 99 ? "99+" : badge}</span>}
           </button>
-          <button type="button" className="wdock-btn" aria-label={badge > 0 ? `Messages, ${badge} unread` : "Messages"} onClick={onInbox}>
+          <button type="button" className="wdock-btn" aria-label={mailBadge > 0 ? `Mail, ${mailBadge} unread` : "Mail"} onClick={onMail}>
             {GLYPH.mail}
-            {badge > 0 && <span className="mdock-count">{badge > 99 ? "99+" : badge}</span>}
+            {mailBadge > 0 && <span className="mdock-count">{mailBadge > 99 ? "99+" : mailBadge}</span>}
           </button>
         </nav>
       </section>

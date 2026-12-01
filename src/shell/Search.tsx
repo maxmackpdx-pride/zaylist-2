@@ -1,3 +1,5 @@
+import {focusMarket,previewMarket,type MarketHit} from "../market/data";
+import {staticPreview,request} from "../community/client";
 import { loadResources, matchResources, focusResource } from "../needz/Directory";
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -24,6 +26,7 @@ export default function Search({ nav }: { nav: Nav }) {
   }, [nav]);
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
+  const [market,setMarket]=useState<MarketHit[]>([]);
   const [resources,setResources] = useState<{id:string;name:string;scope:string}[]>([]);
   const [error,setError] = useState(false);
   const [attempt,retry] = useState(0);
@@ -31,7 +34,7 @@ export default function Search({ nav }: { nav: Nav }) {
 
   useEffect(() => {
     const query = q.trim();
-    setError(false);setSearched(false);setResources([]);setResults(EMPTY);
+    setError(false);setMarket([]);setSearched(false);setResources([]);setResults(EMPTY);
     if (!query) {
       setResults(EMPTY);
       setSearched(false);
@@ -39,6 +42,10 @@ export default function Search({ nav }: { nav: Nav }) {
     }
     let live = true;
     const t = setTimeout(() => {
+      const listings=staticPreview
+        ? api.sellz().then(rows=>rows.map(previewMarket).filter(r=>[r.title,r.category,r.neighborhood].join(" ").toLowerCase().includes(query.toLowerCase())).slice(0,8))
+        : request<MarketHit[]>("/api/market/search?q="+encodeURIComponent(query));
+      listings.then(rows=>{if(live)setMarket(rows);}).catch(()=>{if(live)setError(true);});
       loadResources().then(d=>{if(live)setResources(matchResources(d.resources,query).slice(0,12));}).catch(()=>{if(live)setError(true);});
       api
         .search(query)
@@ -61,7 +68,7 @@ export default function Search({ nav }: { nav: Nav }) {
     };
   }, [q,attempt]);
 
-  const total = resources.length + results.events.length + results.businesses.length + results.destinations.length;
+  const total = market.length + resources.length + results.events.length + results.businesses.length + results.destinations.length;
 
   return (
     <div className="wheel-search" role="search" aria-label="Search Zaylist" ref={root}>
@@ -70,7 +77,7 @@ export default function Search({ nav }: { nav: Nav }) {
           onChange={e => setQ(e.target.value)} aria-label="Search Zaylist" />
         <button type="button" onClick={nav.closeSearch} aria-label="Close search">×</button>
       </div>
-      <div className="wheel-search-results" hidden={!q.trim() || (!searched && !error && !resources.length)}>
+      <div className="wheel-search-results" hidden={!q.trim() || (!searched && !error && !resources.length && !market.length)}>
         {error && <p role="alert">Some results couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
         {searched && !error && total === 0 && (
           <p className="search-hint">Nothing matched “{q.trim()}” in the sandbox snapshot.</p>
@@ -123,6 +130,11 @@ export default function Search({ nav }: { nav: Nav }) {
           </section>
         )}
 
+        {market.length>0 && <section><h2 className="search-group-title eyebrow">Glitz Market</h2>{market.map(item=>(
+          <button key={item.family+item.id} className="search-row" onClick={()=>{focusMarket(item);nav.openHub("glitz");}}>
+            <span className="search-row-main"><strong>{item.title}</strong><span>{item.neighborhood}</span></span>
+            <span className="chip">{item.family}</span>
+          </button>))}</section>}
         {results.destinations.length > 0 && (
           <section>
             <h2 className="search-group-title eyebrow">Destinations</h2>

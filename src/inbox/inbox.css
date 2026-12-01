@@ -7,3 +7,20 @@
 .inbox-thread li {padding:12px 0;border-bottom:1px solid var(--line);}
 .inbox-thread p {white-space:pre-wrap;margin:4px 0;}
 .inbox-thread time {font:12px var(--font-mono);color:var(--ink-dim);}
+
+.dock-inbox {
+  position: fixed; inset: auto 0 0; margin: 0 auto; width: min(100%, 480px);
+  max-width: none; max-height: min(80dvh, 680px); box-sizing: border-box;
+  padding: 16px 16px max(18px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0;
+  border: 1px solid var(--line); background: var(--z-black); color: var(--ink); font: inherit;
+  overflow: hidden;
+}
+.dock-inbox[open] {display: flex; flex-direction: column; animation: dock-inbox-rise .24s var(--ease);}
+.dock-inbox::backdrop {background: color-mix(in srgb, var(--z-black) 64%, transparent);}
+.dock-inbox-head {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.dock-inbox-head h2 {margin:0; font: 700 30px/1 var(--font-display);}
+.dock-inbox button {min-height:44px;}
+.dock-inbox-scroll {overflow:auto;overscroll-behavior:contain;min-height:80px;}
+.dock-inbox .notif-row {display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;}
+@keyframes dock-inbox-rise {from {transform:translateY(100%);} to {transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce) {.dock-inbox[open] {animation:none;}}

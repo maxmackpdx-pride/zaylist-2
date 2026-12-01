@@ -1,3 +1,4 @@
+import DrawerCollection from "../components/DrawerCollection";
 import { useState, type ReactNode } from "react";
 import type { BusinessRow } from "../api";
 import { directorySubcategories } from "../shared/directorySubcategories";
@@ -14,6 +15,6 @@ export default function DirectoryFilter({rows,render}:{rows:BusinessRow[];render
       {!!categories.size&&<label>Offering <select className="catalog-filter" value={type} onChange={e=>setType(e.target.value)}>
         <option value="">All offerings</option>{[...categories].map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>}
     </div>
-    {matches.map(render)}{!matches.length&&<p>No places match these filters.</p>}
+    <DrawerCollection key={area+type} title="Places" rows={matches} size={8} layout="list" render={render}/>{!matches.length&&<p>No places match these filters.</p>}
   </div>;
 }
