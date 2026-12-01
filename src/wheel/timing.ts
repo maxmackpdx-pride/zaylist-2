@@ -45,7 +45,7 @@ export const TIMING = {
   ekgBeatMs: 820,
   /** Ridez tire: spin on arrival, jello brake to a stop. */
   tireSpinMs: 3400,
-  /** Wheel navigation tween (WheelPage.animateTo): base + per world
+  /** Wheel navigation tween (WheelDock.animateTo): base + per world
       of travel, cubic ease-out; jumps take the short way around. */
   navBaseMs: 300,
   navPerWorldMs: 190,

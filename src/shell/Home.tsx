@@ -87,7 +87,6 @@ export default function Home({
     }
     return ()=>{active=false;window.removeEventListener("account-changed",loadSignups);};
   },[]);
-  const explore = () => nav.goWorld("placez");
   const still = usePrefersStillMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
@@ -176,24 +175,6 @@ export default function Home({
           </div>
         )}
 
-        <div className={`home-actions${welcome ? "" : " home-actions-up"}${sheetEngaged ? " home-actions-gone" : ""}`}>
-          <button
-            type="button"
-            className="btn-word"
-            style={{ "--btn-edge": "var(--acid-yellow)" } as CSSProperties}
-            onClick={explore}
-          >
-            Explore
-          </button>
-          <button
-            type="button"
-            className="btn-word"
-            style={{ "--btn-edge": "var(--cyan)" } as CSSProperties}
-            onClick={explore}
-          >
-            Let&rsquo;s go
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -9,7 +9,8 @@
 // the reason — an audit that claims those would be lying.
 //
 // Usage: node scripts/wheel-audit.mjs [url]
-//   default url: http://127.0.0.1:5173/demo/wheel (npm run dev)
+//   default url: http://127.0.0.1:5173/ (npm run dev; the wheel is
+//   integrated into the shell — the old /demo/wheel route is gone)
 //   exit 0 = no FAILs (MANUAL lines do not fail the run)
 //
 // Made-by: Muse
@@ -18,7 +19,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const url = process.argv[2] || "http://127.0.0.1:5173/demo/wheel";
+const url = process.argv[2] || "http://127.0.0.1:5173/";
 const origin = new URL(url).origin;
 
 let pass = 0, fail = 0, manual = 0;

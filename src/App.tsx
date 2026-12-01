@@ -9,7 +9,8 @@ import AccountDialog from "./you/AccountDialog";
 import { useInbox } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
-import Dock, { type WorldDef } from "./shell/Dock";
+import WheelDock from "./shell/WheelDock";
+import { useAccount } from "./you/account";
 import type { KeyLensHandle } from "./shell/keyLens";
 import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
@@ -27,15 +28,6 @@ import Mizzed from "./mizzed/Mizzed";
 import YouOverlay from "./you/YouOverlay";
 import { applyCalmMode, getSettings } from "./you/youApi";
 import "./shell/shell.css";
-
-export const WORLDS: WorldDef[] = [
-  { key: "placez", name: "PLACEZ", accent: "var(--ink)" },
-  { key: "afterz", name: "AFTERZ", accent: "var(--afterz-yellow)" },
-  { key: "outzide", name: "OUTZIDE", accent: "var(--orange)" },
-  { key: "ridez", name: "RIDEZ", accent: "var(--orange)" },
-  { key: "houz", name: "HOÜZ", accent: "var(--cyan)" },
-  { key: "zaydark", name: "ZAYDARK", accent: "var(--red)" },
-];
 
 const HUB_ACCENTS: Record<HubName, string> = {
   scenez: "var(--red)",
@@ -66,6 +58,15 @@ export default function App() {
   // all five apps visible (the "apps" position).
   const [detent, setDetentState] = useState<Detent>("apps");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("world");
+  // The gel wheel's stop (shell/WheelDock). App owns it so wheel
+  // landings and the shell's own navigation stay in sync both ways.
+  const [wheelStop, setWheelStop] = useState("placez");
+  const suppressWheelSync = useRef(false);
+  // The account drives the home rule: signed out → the globe page,
+  // signed in → the Hub. undefined while the session resolves.
+  const account = useAccount();
+  const accountRef = useRef(account);
+  accountRef.current = account;
   const [pendingDest, setPendingDest] = useState<string | null>(null);
   const [pendingBizId, setPendingBizId] = useState<number | null>(null);
   const [pendingEventId, setPendingEventId] = useState<number | null>(null);
@@ -169,6 +170,14 @@ export default function App() {
         // Home's dock rests at the apps position, on its HOME tab.
         setDetentState("apps");
         setDrawerTab("world");
+        // Home rule: signed in → the Hub is home; signed out → the
+        // globe page (screen "home" above) with the wheel at Placez.
+        if (accountRef.current) {
+          setHub("hub");
+          setWheelStop("hub");
+        } else {
+          setWheelStop("placez");
+        }
       },
       goWorld(w: WorldKey) {
         setScreen(w);
@@ -249,6 +258,48 @@ export default function App() {
     }),
     []
   );
+
+  // A wheel landing becomes shell navigation. Gigz has no shell
+  // surface of its own — gigs live in Placez — so its stop lands there
+  // while the wheel itself stays on Gigz.
+  const landStop = (key: string) => {
+    suppressWheelSync.current = true;
+    setWheelStop(key);
+    if (key === "gigz") {
+      nav.goWorld("placez");
+    } else if (key === "placez" || key === "afterz" || key === "outzide" || key === "ridez" || key === "houz" || key === "zaydark") {
+      nav.goWorld(key as WorldKey);
+    } else {
+      nav.openHub(key as HubName);
+    }
+  };
+
+  // The reverse direction: shell navigation that did NOT come from the
+  // wheel (deep links, notification targets, hub close buttons) moves
+  // the wheel to the stop the shell is actually showing. A landing's
+  // own navigation is suppressed exactly once (the clear effect below
+  // runs after every commit, so the flag can never go stale).
+  const shellStop = hub ?? (screen === "home" ? null : screen);
+  useEffect(() => {
+    if (!shellStop || shellStop === wheelStop) return;
+    if (suppressWheelSync.current) return;
+    setWheelStop(shellStop);
+  }, [shellStop, wheelStop]);
+  useEffect(() => {
+    suppressWheelSync.current = false;
+  });
+
+  // Initial landing, once the session resolves: signed in → home is
+  // the Hub; signed out stays on the globe.
+  const homeInitRef = useRef(false);
+  useEffect(() => {
+    if (homeInitRef.current || account === undefined) return;
+    homeInitRef.current = true;
+    if (account) {
+      setHub("hub");
+      setWheelStop("hub");
+    }
+  }, [account]);
 
   useEffect(()=>{
     const openLink=()=>{
@@ -342,8 +393,7 @@ export default function App() {
   const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
 
   const overlayOpen = hub !== null || overlay !== null || youPage !== null;
-  const activeWorld = screen === "home" ? null : WORLDS.find((w) => w.key === screen) ?? null;
-  const dockAccent = hub ? HUB_ACCENTS[hub] : activeWorld ? activeWorld.accent : "var(--ink)";
+  const activeWorld = screen === "home" ? null : screen;
 
   const pickTab = (t: DrawerTab) => {
     setDrawerTab(t);
@@ -422,24 +472,21 @@ export default function App() {
         <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
       )}
 
-      {/* The unified map dock: lip + drawer reveal + world rail + app
-          shelf in one glass shell (shell/Dock.tsx). On Home its reveal
+      {/* The shell's drawer: the gel wheel is its navigation now
+          (shell/WheelDock.tsx), wired to the same plumbing the old
+          dock used — the inbox context and its badge, the You view,
+          the key-lens feed, the detent ladder. On Home its reveal
           carries the home note; on worlds it carries the active world. */}
       {(screen === "home" || activeWorld) && (
-        <Dock
-          worlds={WORLDS}
-          activeWorld={screen === "home" ? null : (screen as WorldKey)}
-          accent={dockAccent}
-          activeHub={hub}
-          onWorld={nav.goWorld}
-          onHub={nav.openHub}
+        <WheelDock
+          stop={wheelStop}
+          onLand={landStop}
           onHome={nav.goHome}
           onSearch={nav.openSearch}
-          worldName={screen === "home" ? "HOME" : activeWorld!.name}
+          onAbout={nav.openAbout}
           detent={detent}
           onDetent={(d) => setDetentState(d)}
           tab={drawerTab}
-          onTab={screen === "home" ? homeTab : pickTab}
           badge={badge}
           onInbox={() => (screen === "home" ? homeTab("notifications") : worldInbox())}
           notifications={notifications}
@@ -447,6 +494,8 @@ export default function App() {
           youMenu={youMenu}
           lensImage={lensImage}
           lensHandleRef={lensApiRef}
+          overlayOpen={overlayOpen}
+          showHero={screen !== "home"}
         >
           {screen === "home" ? (
             <p className="home-sheet-note">The worlds wait on the slider below.</p>
@@ -496,7 +545,7 @@ export default function App() {
               </div>
             </>
           )}
-        </Dock>
+        </WheelDock>
       )}
 
       {hub && hub !== "mizzed" && (

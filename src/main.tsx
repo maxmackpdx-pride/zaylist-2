@@ -12,18 +12,12 @@ import "./tokens.css";
 import "./components/art.css";
 import "./components/user-avatar.css";
 import App from "./App";
-import WheelPage from "./wheel/WheelPage";
 import { StoreProvider } from "./store";
-
-// Phase 3 port route: the gel wheel + drawer at /demo/wheel — unlinked,
-// no flag (docs/wheel-spec.md). The main shell (and its old drawer) is
-// untouched; this is the rollback-safe landing for the new drawer.
-const isWheelRoute = window.location.pathname.replace(/\/+$/, "").endsWith("/demo/wheel");
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <StoreProvider>
-      {isWheelRoute ? <WheelPage /> : <App />}
+      <App />
     </StoreProvider>
   </React.StrictMode>
 );

@@ -1,113 +1,41 @@
-/* Wheel + drawer (Phase 3 port) — tokens only; colours come from the
-   --w-* wheel tokens and the shared token system. Gradients are exempt
-   from the token gate per the spec's standing constraints. */
+/* Wheel styles — integrated into the shell's drawer (shell/WheelDock.tsx).
+   Tokens only; colours come from the --w-* wheel tokens and the shared
+   token system. Gradients are exempt from the token gate per the spec's
+   standing constraints. The detent heights below restate the shell's
+   ladder for the wheel drawer's geometry (fixed chrome: topbar 3 +
+   lip 44 + wheel zone 76 + dock row 54 = 177px); the full rung keeps
+   the shell's 102px worldmark headroom clamp verbatim. They are scoped
+   under .phone so they win over shell.css without editing it. */
 
-.wheel-page {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  height: 100dvh;
-  margin: 0 auto;
-  background: var(--z-oled);
-  overflow: hidden;
-  font-family: var(--font-body);
-  color: var(--ink);
-}
+.phone .mdock[data-detent="peek"] { height: 177px; }
+.phone .mdock[data-detent="apps"] { height: 229px; }
+.phone .mdock[data-detent="rest"] { height: clamp(229px, 56.6dvh, min(495px, calc(100dvh - 102px))); }
+.phone .mdock[data-detent="full"] { height: max(229px, calc(100dvh - 102px)); }
+.phone .mdock[data-detent="full"] { border-radius: 0; }
 
-.wheel-map { position: absolute; inset: 0; }
-
-.wheel-map-controls {
-  position: absolute;
-  right: 10px;
-  bottom: 270px;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 18px;
-  --glass-edge: var(--wheel-accent, var(--cyan));
-}
-.wheel-map-controls button {
-  width: 38px; height: 38px;
-  border-radius: 12px;
-  font-size: 17px;
-  color: var(--ink);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.wheel-map-controls button:active { background: var(--surface-2); }
-
-/* ------------------------------- sheet ------------------------------- */
-.wheel-sheet {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: 128px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  border-radius: 26px 26px 0 0;
-  border-bottom: none;
-  --glass-edge: var(--wheel-accent, var(--ink));
-  overflow: hidden;
-  will-change: height;
-}
-.wheel-sheet-full { border-radius: 0; }
-
+/* ------------------------------- top bar ------------------------------ */
 .wheel-topbar {
   flex: none;
   height: 3px;
   width: 100%;
 }
 
-/* -------------------------------- lip -------------------------------- */
-.wheel-lip {
-  flex: none;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  min-height: 46px;
-  padding: 4px 10px;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-.wheel-lip:active { cursor: grabbing; }
-.wheel-lip-left { display: block; }
-.wheel-lip-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-.wheel-lip-btn {
-  width: 30px; height: 30px;
-  border-radius: 50%;
-  border: 1.6px solid var(--wheel-accent, var(--ink));
-  color: var(--wheel-accent, var(--ink));
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.wheel-avatar {
-  border-radius: 50%;
-  padding: 0;
-  display: inline-flex;
-}
-.wheel-grip-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 120px;
-  min-height: 30px;
-}
+/* --------------------------------- lip -------------------------------- */
+/* Centre column is the grip slot (name / pull lines), sized to the
+   label; the right side carries ⓘ + the avatar, the left stays empty
+   (spec §lip/dock). Overrides the shell lip's fixed 44px centre. */
+.mdock .wdock-lip { grid-template-columns: 1fr auto 1fr; }
+.wdock-lip-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wdock-lip-right { justify-content: flex-end; }
+.mdock .wdock-handle { width: auto; min-width: 140px; height: 44px; }
+
 .wheel-world-name {
   font-size: 21px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--wheel-accent, var(--ink));
+  white-space: nowrap;
 }
 .wheel-pull-lines {
   display: flex;
@@ -121,26 +49,39 @@
   border-radius: 2px;
   background: var(--wheel-accent, var(--ink));
 }
-.wheel-pull-anim i { animation: wheel-pull-bob 0.7s ease-in-out infinite alternate; }
-.wheel-pull-anim i:nth-child(2) { animation-delay: 0.12s; }
-@keyframes wheel-pull-bob {
-  from { transform: translateY(-2.5px); }
-  to { transform: translateY(2.5px); }
-}
+/* The DRAG hint, copied from the reference demo: on a landing the
+   word fades in and out twice over one 3s sequence while the lines
+   make ONE smooth excursion and settle — only in the directions the
+   drawer can still move from this detent. The word drifts with the
+   lines but out of sync: later peaks, shorter travel. At rest the
+   word is not rendered at all. */
+.wheel-pull-lines.wheel-hint-both { animation: wheel-line-both 3s cubic-bezier(.45,0,.25,1) 1; }
+.wheel-pull-lines.wheel-hint-up { animation: wheel-line-up 3s cubic-bezier(.45,0,.25,1) 1; }
+.wheel-pull-lines.wheel-hint-down { animation: wheel-line-down 3s cubic-bezier(.45,0,.25,1) 1; }
+@keyframes wheel-line-both { 0%{transform:translateY(0) scale(1,1)} 30%{transform:translateY(-7px) scale(1.07,.92)} 55%{transform:translateY(2px) scale(.97,1.05)} 70%{transform:translateY(7px) scale(1.07,.92)} 88%{transform:translateY(-1px) scale(.99,1.02)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes wheel-line-up { 0%{transform:translateY(0) scale(1,1)} 45%{transform:translateY(-8px) scale(1.07,.92)} 72%{transform:translateY(1px) scale(.98,1.04)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes wheel-line-down { 0%{transform:translateY(0) scale(1,1)} 45%{transform:translateY(8px) scale(1.07,.92)} 72%{transform:translateY(-1px) scale(.98,1.04)} 100%{transform:translateY(0) scale(1,1)} }
 .wheel-drag-word {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.28em;
   color: var(--ink-dim);
 }
-
-/* ----------------------------- sheet body ----------------------------- */
-.wheel-sheet-scroll {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  position: relative;
+.wheel-drag-word.wheel-word-both { animation: wheel-drag-hint 3s ease-in-out 1, wheel-word-both 3s cubic-bezier(.45,0,.25,1) 1; }
+.wheel-drag-word.wheel-word-up { animation: wheel-drag-hint 3s ease-in-out 1, wheel-word-up 3s cubic-bezier(.45,0,.25,1) 1; }
+.wheel-drag-word.wheel-word-down { animation: wheel-drag-hint 3s ease-in-out 1, wheel-word-down 3s cubic-bezier(.45,0,.25,1) 1; }
+@keyframes wheel-drag-hint {
+  0%{opacity:0;color:var(--ink-dim);text-shadow:0 0 0 transparent}
+  25%{opacity:1;color:var(--ink);text-shadow:0 0 14px var(--wheel-accent, transparent)}
+  50%{opacity:0;color:var(--ink-dim);text-shadow:0 0 0 transparent}
+  75%{opacity:1;color:var(--ink);text-shadow:0 0 14px var(--wheel-accent, transparent)}
+  100%{opacity:0;color:var(--ink-dim);text-shadow:0 0 0 transparent}
 }
+@keyframes wheel-word-both { 0%{transform:translateY(0) scale(1,1)} 38%{transform:translateY(-4px) scale(1.05,.94)} 62%{transform:translateY(1px) scale(.98,1.03)} 78%{transform:translateY(4px) scale(1.05,.94)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes wheel-word-up { 0%{transform:translateY(0) scale(1,1)} 54%{transform:translateY(-5px) scale(1.05,.94)} 78%{transform:translateY(1px) scale(.98,1.03)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes wheel-word-down { 0%{transform:translateY(0) scale(1,1)} 54%{transform:translateY(5px) scale(1.05,.94)} 78%{transform:translateY(-1px) scale(.98,1.03)} 100%{transform:translateY(0) scale(1,1)} }
+
+/* --------------------------------- hero -------------------------------- */
 .wheel-hero {
   position: relative;
   height: 248px;
@@ -165,110 +106,11 @@
     linear-gradient(90deg, var(--z-oled) 0%, transparent 10%, transparent 90%, var(--z-oled) 100%);
   opacity: 0.92;
 }
-.wheel-sheet-body {
-  padding: 14px 16px 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  background: var(--z-black);
-  min-height: 130%;
-}
-.wheel-world-sub { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-dim); }
-.wheel-world-list { display: flex; flex-direction: column; gap: 6px; }
-.wheel-world-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  font-size: 14px;
-}
-.wheel-world-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.wheel-world-row-sub {
-  color: var(--ink-faint);
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
-/* --------------------- drop-down cards (Phase 4) --------------------- */
-/* Card law: one continuous grow (no flip), open fills the drawer,
-   closing shrinks back to the card's exact slot. The grow is a
-   grid-rows 0fr→1fr transition — the detail unfolds top-to-bottom
-   out of the closed card; the open card also stretches from the
-   body padding to the sheet's full width (margin-inline animates
-   with it, so the return lands in the exact slot). */
-.dd-card {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  margin-inline: 0;
-  transition: margin-inline 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dd-card-open {
-  margin-inline: -16px; /* fill the drawer: sheet body padding is 16px */
-  border-radius: 0;
-}
-.dd-card-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  font-size: 14px;
-  color: var(--ink);
-}
-.dd-card-title { font-weight: 600; }
-.dd-card-chevron { margin-left: auto; color: var(--ink-faint); font-size: 12px; flex: none; }
-.dd-card-grow {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.dd-card-open .dd-card-grow { grid-template-rows: 1fr; }
-.dd-card-grow-inner { overflow: hidden; min-height: 0; }
-.dd-card-detail {
-  padding: 2px 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.dd-card-hero {
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 10px;
-  background: var(--z-oled);
-  display: block;
-}
-.dd-card-sub { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-dim); }
-.dd-card-go {
-  align-self: flex-start;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  background: var(--surface-2);
-  color: var(--ink);
-}
-
-/* ------------------------------ dock unit ------------------------------ */
-.wheel-dockunit {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  z-index: 20;
-  border-radius: 24px 24px 0 0;
-  border-bottom: none;
-  --glass-edge: var(--wheel-accent, var(--ink));
-  padding: 2px 10px calc(8px + env(safe-area-inset-bottom));
-}
+/* ------------------------------- wheel zone ---------------------------- */
 .wheel-zone {
   position: relative;
+  flex: none;
   height: 76px;
   touch-action: none;
   cursor: grab;
@@ -284,46 +126,43 @@
   pointer-events: none;
   overflow: visible;
 }
-.wheel-dock {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  height: 48px;
+/* Invisible geometry anchor for the key-lens: a capsule-sized box at
+   the wheel's centre (the selector's place) — never painted. */
+.wdock-thumb-anchor {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 92px; height: 30px;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+  pointer-events: none;
 }
-.wheel-dock button {
+
+/* ------------------------------- dock row ------------------------------ */
+.wdock-dockrow {
+  flex: none;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px;
+}
+.wdock-btn {
+  position: relative;
   width: 46px; height: 46px;
   border-radius: 50%;
-  font-size: 21px;
   color: var(--ink);
   display: inline-flex; align-items: center; justify-content: center;
 }
-.wheel-dock button:active { background: var(--surface-2); }
-.wheel-search {
-  padding: 6px 4px 10px;
-  display: flex; flex-direction: column; gap: 8px;
-}
-.wheel-search input {
-  min-height: 42px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  padding: 0 12px;
-  font-size: 15px;
-}
-.wheel-search-results { display: flex; flex-wrap: wrap; gap: 6px; }
-.wheel-search-results button {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 13px;
-  background: var(--surface);
-}
+.wdock-btn svg { width: 23px; height: 23px; }
+.wdock-btn:active { background: var(--surface-2); }
 
+/* ------------------------------ FX overlay ----------------------------- */
+/* Above the sheet and its heroes (layer law: effects never go under
+   the heroes), below the shell's full-screen overlays (z 50). */
 .wheel-overlay {
   position: absolute;
   inset: 0;
-  z-index: 30;
+  z-index: 34;
   width: 100%; height: 100%;
   pointer-events: none;
 }
@@ -337,55 +176,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel-pull-anim i, .wheel-hero-in { animation: none !important; }
-  /* Reduced motion: the drop-down grow snaps to its end state. */
-  .dd-card, .dd-card-grow { transition: none !important; }
-}
-
-/* HOME, logged out: the homepage globe layer. Above the sheet, dock
-   and effect overlays — it is a place, not an effect. */
-.wheel-globe-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  background: var(--z-oled);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 24px;
-}
-.wheel-globe-x {
-  position: absolute;
-  top: 14px; right: 14px;
-  width: 38px; height: 38px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 15px;
-}
-.wheel-globe-wrap {
-  width: min(72vw, 300px);
-  aspect-ratio: 1;
-}
-.wheel-globe-login {
-  min-height: 46px;
-  padding: 0 34px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-}
-.wheel-globe-note {
-  max-width: 300px;
-  text-align: center;
-  color: var(--ink);
-  opacity: 0.75;
-  font-size: 14px;
-  line-height: 1.45;
-  margin: 0;
+  .wheel-pull-lines.wheel-hint-both, .wheel-pull-lines.wheel-hint-up, .wheel-pull-lines.wheel-hint-down,
+  .wheel-drag-word, .wheel-hero-in { animation: none !important; }
 }
