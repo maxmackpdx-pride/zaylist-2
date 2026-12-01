@@ -40,6 +40,10 @@
 
 *Newest first. Each entry: date · what changed · who ruled it · state where it applies.*
 
+### Dec 1, 2026
+
+- **Gel wheel + drawer ported (Phase 3 of the wheel migration plan).** The demo's wheel and drawer are rebuilt in React at the unlinked route `/demo/wheel` (`src/wheel/`), checked against `docs/wheel-spec.md`: wheel tokens first (`--w-*` in `src/tokens.css`, Gigz acid #D4FF00, Scenez heart red #FF3355, Ridez cyan/white), `GelWheel` (beam, droplets, pump, wake ripples, thumb swell, settle echo, 45%/85% spacing, the demo's bloom/pinch/jello/lights-off math in `gel.ts`), `TopColorBar` (15/70/15, no dots), one `SelectorMorph` with twelve plug-ins, one `OverlayLayer` (steam wall, tire smoke, spotlight, Hub comets + bokeh, Glitz glitter, Hoüz key pendulum), `HeroHeader` carrying the demo's own processed banners, the `LightsOff` state machine (ZayDark full off, Afterz near-off, Hub white stays lit), drawer stops 50/75/100 with bellows spring and the scroll auto-raise/close behaviours, the final lip/dock arrangement (grip centred, ⓘ beside the avatar top right, dock = home/search/bell/envelope), and the map-control set on the map surface (Phase 3 addendum). The old drawer is untouched behind the main shell — rollback is intact; the swap is a later explicit step. Typecheck, build and the test suite pass; the route serves locally. Not yet done: Hoüz blueprint motif, true path-morph interpolation between capsule and shapes (plug-ins grow/settle instead), dock bell/envelope panels and unread counts (omitted, never invented), and hands-on verification. State: built (not deployed, not live-verified). Made-by: Muse.
+
 ### Nov 29, 2026
 
 - **Public business directory.** The official public API supplied 161 active, open venues. Of those, 155 retained their sandbox identity. Six additions and one removal reconcile the older 156-record public export. Ninety retained venues had different upstream numeric IDs, so production IDs are tracked separately to keep existing saves, follows and claims attached to the right venue. Verified original marks cover 153 venues, including all 22 social groups. State: built.

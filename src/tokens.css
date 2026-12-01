@@ -40,6 +40,27 @@
      label color on production's glass pills and dock tabs (#AEB7C4). */
   --prod-chrome: #aeb7c4;
   --ink-border-strong: #333333;
+  /* Wheel tokens (Phase 3 port, Dec 1, 2026 — docs/wheel-spec.md is the
+     spec of record; values measured from the demo's WORLDS table).
+     Wheel colour is not always page colour: Gigz's wheel colour is its
+     acid, its violet is page-primary only. */
+  --w-hub: #ffffff;
+  --w-placez: #ffffff;
+  --w-afterz: #ffdd00;
+  --w-outzide: #ff7b00;
+  --w-zaydark: #ff0000;
+  --w-mizzed: #ff00ff;
+  --w-ridez: #8a3dff;
+  --w-houz: #00ffff;
+  --w-needz: #a6ff3e;
+  --w-gigz: #8a3dff;
+  --w-gigz-acid: #d4ff00;
+  --w-glitz: #ffce3d;
+  --w-scenez: #2e5bff;
+  --w-heart: #ff3355;
+  --w-tire-cyan: #00ffff;
+  --w-tire-white: #ffffff;
+  --w-smoke-pink: #ffc7e3;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Barlow", "Helvetica Neue", sans-serif;
