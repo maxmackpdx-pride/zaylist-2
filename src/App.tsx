@@ -498,7 +498,7 @@ export default function App() {
           showHero={screen !== "home"}
         >
           {screen === "home" ? (
-            <p className="home-sheet-note">The worlds wait on the slider below.</p>
+            <></>
           ) : (
             <>
               <div style={{ display: screen === "placez" ? "block" : "none" }}>

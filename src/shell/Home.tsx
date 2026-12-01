@@ -11,10 +11,7 @@ import { PortlandMetroGlobe } from "../components/PortlandMetroGlobe";
 // the approved composition around it — the stage is sized so the sphere
 // runs full-bleed like production's phone home (see .globe-wrap and
 // --home-header-height in shell.css): BETA above the mark, the long
-// spectrum seam, the "Not your daddies Craigslist" tagline, a dismissible
-// glass welcome pop-up floating centered over the home (a pop-up, not a
-// drawer), and the Explore pills peeking out from behind the pop-up's
-// bottom edge — they settle at the pop-up's center once it is dismissed.
+// spectrum seam, and the "Not your daddies Craigslist" tagline.
 // Below the tagline sits production's counter bar (Nov 29, 2026): real
 // snapshot counts in production's stat-strip style; the globe stage gave
 // up ~70px of height to fund it, so the sphere's center rides higher
@@ -58,14 +55,9 @@ export default function Home({
 }: {
   nav: Nav;
   // True once the user engages the Home sheet (raises it, or opens the
-  // Notifications / You views): engaging the sheet dismisses the welcome
-  // pop-up so it never floats over the sheet's own content.
+  // Notifications / You views).
   sheetEngaged?: boolean;
 }) {
-  const [welcome, setWelcome] = useState(true);
-  useEffect(() => {
-    if (sheetEngaged) setWelcome(false);
-  }, [sheetEngaged]);
   const [counts,setCounts] = useState<{events:number;placez:number}|null>(null);
   const [signups,setSignups] = useState<number|null>(null);
   useEffect(() => {
@@ -151,31 +143,6 @@ export default function Home({
         </div>
       )}
 
-      <div className="home-welcome">
-        {welcome && (
-          <div
-            className="home-popup glass"
-            style={{ "--glass-edge": "var(--cyan)" } as CSSProperties}
-            role="dialog"
-            aria-label="Welcome"
-          >
-            <button
-              type="button"
-              className="home-popup-x"
-              onClick={() => setWelcome(false)}
-              aria-label="Dismiss welcome"
-            >
-              ✕
-            </button>
-            <p className="eyebrow">Same home · New name</p>
-            <h1 className="display home-popup-title">Welcome to Zaylist</h1>
-            <p className="home-popup-body">
-              {"Same home, new name — year-round for Portland's LGBTQ+ community. Places, events, scenes, rides and resources, all behind one front door: this page. The worlds wait on the slider below."}
-            </p>
-          </div>
-        )}
-
-      </div>
     </div>
   );
 }
