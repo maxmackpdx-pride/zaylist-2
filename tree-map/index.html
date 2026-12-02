@@ -244,14 +244,14 @@ var TREE = {
           "note": "Removed on Tucker’s orders. Dead copy: it is recorded here as removed, not as an open question, and it does not come back."
         },
         {
-          "name": "Home — Tonight rail",
+          "name": "Home — Tonight",
           "status": "sandbox",
-          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+          "note": "Public Portland events, venues and outdoor picks share a compact vertical grid."
         },
         {
-          "name": "Home — Worlds rail",
+          "name": "Home — Worlds",
           "status": "sandbox",
-          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+          "note": "The room directory reaches all twelve wheel stops."
         },
         {
           "name": "Rainbow worldmark, pinned",
@@ -269,7 +269,7 @@ var TREE = {
         {
           "name": "The lip",
           "status": "sandbox",
-          "note": "The drawer’s top edge is just the lip: grip with the DRAG hint dead center. Top-left is empty so the grip stays exactly centered.",
+          "note": "The 48 px lip centers the grip between an empty left side and the information and profile controls. The 56 px gel slider and 44 px dock actions fit within a closed height of 154 px plus the device’s bottom safe area.",
           "children": [
             {
               "name": "Grip + DRAG hint, dead center",
@@ -381,9 +381,14 @@ var TREE = {
               "note": "Hearted places, surfaced here."
             },
             {
-              "name": "ALL view — interleaved by date (decided)",
+              "name": "Flyer Wall — events and gigs",
               "status": "sandbox",
-              "note": "Up next combines places and events in date order. A place with an upcoming event takes its next event date."
+              "note": "Three columns continue down the wall. Event posters, work listings and open slots for Post your event and Post a gig share the board. Filters narrow dates and event types."
+            },
+            {
+              "name": "All — places and their next events",
+              "status": "sandbox",
+              "note": "On the calendar links a venue and its next performance. Each side opens independently. The place directory follows in compact rows."
             },
             {
               "name": "RIDEZ (category)",
@@ -786,7 +791,7 @@ var TREE = {
             {
               "name": "Guided sort to the right solution",
               "status": "sandbox",
-              "note": "The wheel-stop Needz directs people to the right solutions; the Placez-category Needz is ‘where things are.’"
+              "note": "Needz opens at the 75% stop. Pick a situation or search by name, service or phone. Coverage filters narrow the list. Open a provider for its first step, contacts, programs and locations."
             },
             {
               "name": "Immediate Help — drop-down",
@@ -980,14 +985,14 @@ var TREE = {
           "note": "Eventz and Outzide FRONTS arrive like playing cards, dealt in — but they still OPEN by grow. The deal is an arrival, not an entrance."
         },
         {
-          "name": "ONE CARD AT A TIME — the stack is removed",
+          "name": "One visible card at a time",
           "status": "sandbox",
-          "note": "Tucker removed the stack himself. There is no multi-card state: one card is open at a time, it opens by one continuous grow, and it closes by shrinking back to its exact slot. No stack, no tabs, no minimize. The card law stands alone — grow is the law, drop-down and float are decided per card."
+          "note": "The standard card grows from its slot. Venue cards enter from above and outdoor destinations rise from below. Event cards enter from the right and exit left. Closing a detail restores the opening control and scroll position."
         },
         {
-          "name": "Links between rooms — close to slot first (decided)",
+          "name": "Links between rooms",
           "status": "sandbox",
-          "note": "When a card links to another room, the card closes back to its exact slot first; then the wheel turns to the linked room and the linked card or form opens there. The context carries across: a place’s “Get a ride here” opens the ride form in Ridez with that place already filled in."
+          "note": "A cross-room action closes the current detail and opens the destination room with its context. A place’s ride action carries the venue into the Ridez form."
         },
         {
           "name": "Event card — tabs & the locked area",
@@ -1378,7 +1383,7 @@ var TREE = {
         {
           "name": "Needz directory — catalogue, programs and locations",
           "status": "sandbox",
-          "note": "Both Placez and Needz open the ported catalogue."
+          "note": "The Needz room and the Placez resource category share the resource catalogue. State coverage, six starting points and an urgent contact panel help a visitor reach the right service."
         },
         {
           "name": "Outzide artwork — 385 places",
@@ -1390,9 +1395,9 @@ var TREE = {
           "note": "Already moved — ported straight from production, where they were fully built. Pick a flag and the drawer avatar, menu and big avatar all change, surviving reload."
         },
         {
-          "name": "Home rails — Tonight & Worlds",
+          "name": "Home — Tonight & Worlds",
           "status": "sandbox",
-          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+          "note": "Raise the sheet on the signed-out globe to browse Tonight and the twelve-room directory."
         },
         {
           "name": "Place detail pages",
@@ -1454,14 +1459,14 @@ var TREE = {
     },
     {
       "name": "The Maps — Their Own Repo",
-      "status": "port",
+      "status": "sandbox",
       "accent": "#3ddc84",
       "note": "Mapz / Outzide map sources are a separate repository from the main Zaylist repo. Every handoff touching maps names both repos: main repo for data and API, maps repo for style and sources. The living map is the core — the drawer worlds sit on it.",
       "children": [
         {
           "name": "Mapz — the living map",
-          "status": "port",
-          "note": "The drawer worlds currently sit on a bare background map in the sandbox."
+          "status": "sandbox",
+          "note": "The demo mounts the shared zaylist-maps renderer from commit 363fb5f. The host supplies visible locations and opens the selected venue, event, outdoor destination or listing in its drawer."
         },
         {
           "name": "Outzide map sources",
@@ -1471,7 +1476,7 @@ var TREE = {
         {
           "name": "BoardZ map mode — RETIRED, replaced by the Our Haüz housing map",
           "status": "sandbox",
-          "note": "Boardz is retired as a surface — not a wheel stop, not a map. What remains are the plain BOARD pages inside Placez, Outzide, Afterz and Mizzed, as features of those worlds — not a Boardz system. A board map remains possible later, because boards connect everything, but it lives nowhere now: not in production, not in the 2.0 build, and not in the maps repo — the BoardZ mode was the only board map, and the Our Haüz housing map replaced it (zaylist-maps, main at 363fb5f; built, not live)."
+          "note": "Our Haüz uses the housing surface from zaylist-maps. The internal compatibility key is boardz. The public product has twelve rooms and no BoardZ wheel stop."
         },
         {
           "name": "Two repos, named in every handoff",
