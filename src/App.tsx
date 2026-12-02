@@ -279,7 +279,7 @@ function AppShell() {
     <div ref={phoneRef} className="phone" data-world={wheelStop}>
       {/* Map behind everything on world screens; home hides it behind the globe. */}
       {!globeHome && hub==="glitz" && <div className="map-wrap market-map-idle" role="img" aria-label="Portland map">
-        <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">© CARTO</a></small>
+        <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a></small>
       </div>}
       {!globeHome && hub!=="glitz" && (
         <div className="map-wrap">

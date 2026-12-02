@@ -22,7 +22,7 @@
 .market-front {aspect-ratio:5/3;min-height:0;}
 .glitz-detail .glitz-photo {width:100%;object-fit:contain;background:var(--z-oled);border-radius:12px;}
 .glitz-detail .glitz-facts {color:var(--w-glitz);font:700 16px/1.4 var(--font-body);}
-.market-map-idle {background:linear-gradient(160deg,rgba(0,0,0,.16),rgba(0,0,0,.64)),url("/maps/portland-streets.webp") 50% 32% / cover;}
+.market-map-idle {background:linear-gradient(160deg,rgba(0,0,0,.16),rgba(0,0,0,.64)),url("/maps/portland-streets.webp?rev=2") 50% 32% / cover;}
 .market-map-idle small {position:absolute;top:65px;left:10px;color:var(--ink-dim);font:10px var(--font-body);}
 .market-map-idle small a {color:inherit;}
 .glitz-meetup-map {position:relative;isolation:isolate;min-height:200px;margin:8px 0;}

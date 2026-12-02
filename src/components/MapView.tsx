@@ -11,8 +11,8 @@ const providers = [
   "https://tiles.openfreemap.org/styles/dark",
 ];
 // A bundled, unlabelled city base keeps the Portland map legible if the style providers are unreachable.
-// Cartography © CARTO, map data © OpenStreetMap contributors. XYZ z13, columns 1302–1307, rows 2927–2933.
-const cityBase = import.meta.env.BASE_URL + "maps/portland-streets.webp";
+// Rendered from OpenFreeMap / OpenMapTiles vectors, © OpenStreetMap contributors. XYZ z13, columns 1302–1307, rows 2927–2933.
+const cityBase = import.meta.env.BASE_URL + "maps/portland-streets.webp?rev=2";
 function localStyle(): StyleSpecification {
   return {
     version:8,
@@ -102,7 +102,7 @@ export default function MapView({
       if (abort.signal.aborted) return;
       try {
         map=new renderer.Map({container,style:null,center:initial.current.center,zoom:initial.current.zoom,interactive:initial.current.interactive,attributionControl:false,fadeDuration:0,renderWorldCopies:!housing});
-        map.addControl(new renderer.AttributionControl({compact:true}),initial.current.attribution);
+        map.addControl(new renderer.AttributionControl({compact:true,customAttribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>'}),initial.current.attribution);
         map.on("style.load",()=>{
           if(!announced){announced=true;ready.current?.(map, renderer);}
           // Ported markers and the camera can be operated as soon as the style
@@ -135,6 +135,6 @@ export default function MapView({
   },[attempt,labels,housing]);
   return <>
     <div ref={ref} className={className} style={{position:"absolute",inset:0,background:`var(--z-black) url("${cityBase}") center / cover no-repeat`}}/>
-    {failure && <div className="map-status" role="status"><span>{failure} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">© CARTO</a></span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}
+    {failure && <div className="map-status" role="status"><span>{failure} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}
   </>;
 }
