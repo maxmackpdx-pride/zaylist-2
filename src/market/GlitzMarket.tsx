@@ -1,6 +1,6 @@
 import DrawerCollection from "../components/DrawerCollection";
 import {useDropIns} from "../components/dropins/DropIns";
-import {useEffect,useState} from "react";
+import {useEffect,useId,useState} from "react";
 import {api} from "../api";
 import {useAccount,openAccount} from "../you/account";
 import {useResource,request,reasonText,staticPreview} from "../community/client";
@@ -12,6 +12,8 @@ import {takeMarketFocus,changed,previewMarket,money,type Listing,type Family,typ
 import "./market.css";
 
 export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingMarket?:MarketTarget|null;clearPendingMarket?:()=>void}){
+  const tabId = useId();
+  const families = ["artitz", "giftz", "sellz"] as const;
   const [family,setFamily]=useState<Family>(pendingMarket?.family || "artitz"),[selected,setSelected]=useState<string|null>(null),[compose,setCompose]=useState(false);
   const [intent,setIntent]=useState(""),[view,setView]=useState("browse"),[category,setCategory]=useState(""),[condition,setCondition]=useState(""),[max,setMax]=useState("");
   const [artist,setArtist]=useState("");
@@ -39,7 +41,7 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
   },[]);
   useEffect(()=>{if(!pendingMarket)return;setCompose(false);setFamily(pendingMarket.family);setSelected(String(pendingMarket.id));clearPendingMarket?.();},[pendingMarket,clearPendingMarket]);
   useEffect(()=>{window.addEventListener("zaylist:market-changed",refresh);return()=>window.removeEventListener("zaylist:market-changed",refresh);},[refresh]);
-  function switchFamily(f:Family){setFamily(f);setSelected(null);setCompose(false);setIntent("");setArtist("");setCategory("");setCondition("");setMax("");setView("browse");}
+  function switchFamily(f:Family){if (f===family) return; setFamily(f);setSelected(null);setCompose(false);setIntent("");setArtist("");setCategory("");setCondition("");setMax("");setView("browse");}
   const filtered=(list||[]).filter(l=>{
     return (!artist || l.artistHandle===artist) && (!intent || l.type===intent) && (!category || l.category===category) && (!condition || l.condition===condition) && (!max || l.cents!=null && l.cents<=Number(max)*100) &&
       (view==="saved"?l.saved:view==="mine"?l.mine:view==="archive"?["sold","found","gifted","expired"].includes(l.status):!["sold","found","gifted","expired"].includes(l.status));
@@ -51,37 +53,63 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
     if(!selected || (staticPreview && list===null))return;
     const id="market:"+family+":"+selected;
     const item=list?.find(row=>row.id===selected);
-    open({id,title:item?.title || "Listing",accent:"var(--w-glitz)",content:
+    open({id,remember:true,title:item?.title || "Listing",accent:"var(--w-glitz)",content:
       <ListingDetail family={family} id={selected} preview={item}
         onArtist={handle=>{setArtist(handle);setIntent("");setCategory("");setView("browse");close(id);}}
         onBack={()=>{close(id);changed();}}/>});
     setSelected(null);
   },[selected,family,list,open,close]);
 
-  return <div className="glitz-market">
-    <div className="glitz-tabs" aria-label="Glitz sections" role="tablist">{(["artitz","giftz","sellz"] as const).map(f=><button key={f} type="button" role="tab" aria-selected={family===f} className={"glitz-tab display"+(family===f?" on":"")} onClick={()=>switchFamily(f)}>{f==="artitz"?"Artitz":f==="giftz"?"Giftz":"Sellz"}</button>)}</div>
+  const filterCount = [artist, intent, category, condition, max, view === "browse" ? "" : view].filter(Boolean).length;
+  const galleryTitle = family === "artitz" ? "Artist gallery" : family === "giftz" ? "Community gifts" : "For sale";
+  const showComposer = staticPreview || family !== "giftz" || settings.data?.giftsOpen;
+  return <div className="glitz-market" data-family={family}>
+    <div className="room-switch" aria-label="Glitz sections" role="tablist">
+      {families.map((f, index)=>
+        <button key={f} type="button" role="tab" id={tabId + f} aria-controls={tabId + "panel"}
+          aria-selected={family===f} tabIndex={family===f ? 0 : -1} onClick={()=>switchFamily(f)}
+          onKeyDown={e=>{
+            const keys: Record<string, number> = {ArrowLeft:(index+2)%3, ArrowRight:(index+1)%3, Home:0, End:2};
+            const nextIndex = keys[e.key];
+            if(nextIndex===undefined) return;
+            e.preventDefault();
+            const next = families[nextIndex];
+            document.getElementById(tabId + next)?.focus();
+            switchFamily(next);
+          }}>
+          {f==="artitz"?"Artitz":f==="giftz"?"Giftz":"Sellz"}
+        </button>)}
+    </div>
+    <section className="market-family-panel" role="tabpanel" id={tabId + "panel"} aria-labelledby={tabId + family}>
     {account && compose && <ListingEditor family={family} onClose={()=>setCompose(false)} onSaved={l=>{setCompose(false);setSelected(l.id);refresh();}}/>}
-    {<div className="community-actions">{(staticPreview || family!=="giftz" || settings.data?.giftsOpen) && <button className="btn-word" onClick={()=>account?setCompose(true):openAccount()}>{family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}</button>}
-        {family==="giftz" && settings.data && !settings.data.giftsOpen && <p>New Giftz posts are paused. Existing pickups stay open.</p>}
-        {staticPreview && account && <button className="btn-word" aria-pressed={demoFollow(family)} onClick={()=>demoFollow(family,!demoFollow(family))}>{demoFollow(family)?"Following":"Follow"} {family}</button>}
-        {follow.data && <button className="btn-word" aria-pressed={follow.data.following} onClick={async()=>{try{await request("/api/market/"+family+"/follow","PUT",{following:!follow.data.following});follow.refresh();}catch(e){setGateError(reasonText(e));}}}>{follow.data.following?"Following "+family:"Follow "+family}</button>}
-        {settings.data?.manage && <button className="btn-word" onClick={toggleGate}>{settings.data.giftsOpen?"Pause new Giftz posts":"Open Giftz posting"}</button>}
-        {gateError && <p role="alert">{gateError}</p>}
-      </div>}
-    {(list?.length||0)>0 && <div className="community-form">
-      {family==="artitz" && <label>Artist gallery<select value={artist} onChange={e=>setArtist(e.target.value)}><option value="">All artists</option>{Array.from(new Map((list||[]).filter(l=>l.artistHandle).map(l=>[l.artistHandle,l.artist])).entries()).map(([handle,name])=><option key={handle} value={handle}>{name} (@{handle})</option>)}</select></label>}
-      {family==="giftz" && <div className="world-section-rail" role="group" aria-label="Gift intent">
-        {[["","All gifts"],["GIFT","Giving"],["ISO","Looking for"]].map(([value,label])=><button key={value} className="chip" aria-pressed={intent===value} onClick={()=>setIntent(value)}>{label}</button>)}
-      </div>}
-      <details><summary>Filters</summary><div className="glitz-filter-fields">
-        {<label>Show<select value={view} onChange={e=>setView(e.target.value)}><option value="browse">Browse</option>{account && <><option value="mine">My posts</option><option value="saved">Saved</option></>}{family!=="artitz" && <option value="archive">Archive</option>}</select></label>}
+    <header className="market-gallery-heading">
+      <h2>{galleryTitle}</h2>
+      {showComposer && <button className="btn-word" onClick={()=>account?setCompose(true):openAccount()}>
+        {family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}
+      </button>}
+    </header>
+    {family==="giftz" && settings.data && !settings.data.giftsOpen && <p>New Giftz posts are paused. Existing pickups stay open.</p>}
+    {account && <div className="community-actions market-management">
+      {staticPreview && <button className="btn-word" aria-pressed={demoFollow(family)} onClick={()=>demoFollow(family,!demoFollow(family))}>{demoFollow(family)?"Following":"Follow"} {family}</button>}
+      {follow.data && <button className="btn-word" aria-pressed={follow.data.following} onClick={async()=>{try{await request("/api/market/"+family+"/follow","PUT",{following:!follow.data.following});follow.refresh();}catch(e){setGateError(reasonText(e));}}}>{follow.data.following?"Following "+family:"Follow "+family}</button>}
+      {settings.data?.manage && <button className="btn-word" onClick={toggleGate}>{settings.data.giftsOpen?"Pause new Giftz posts":"Open Giftz posting"}</button>}
+    </div>}
+    {gateError && <p role="alert">{gateError}</p>}
+    {(list?.length||0)>0 && <details key={family} className="market-filters">
+      <summary>Filters{filterCount>0 && <span className="market-filter-count">{filterCount}</span>}</summary>
+      <div className="community-form glitz-filter-fields">
+        {family==="artitz" && <label>Artist gallery<select value={artist} onChange={e=>setArtist(e.target.value)}><option value="">All artists</option>{Array.from(new Map((list||[]).filter(l=>l.artistHandle).map(l=>[l.artistHandle,l.artist])).entries()).map(([handle,name])=><option key={handle} value={handle}>{name} (@{handle})</option>)}</select></label>}
+        {family==="giftz" && <label>Gift intent<select value={intent} onChange={e=>setIntent(e.target.value)}>
+          <option value="">All gifts</option><option value="GIFT">Giving</option><option value="ISO">Looking for</option>
+        </select></label>}
+        <label>Show<select value={view} onChange={e=>setView(e.target.value)}><option value="browse">Browse</option>{account && <><option value="mine">My posts</option><option value="saved">Saved</option></>}{family!=="artitz" && <option value="archive">Archive</option>}</select></label>
         <label>{family==="artitz"?"Medium":"Category"}<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All</option>{[...new Set(list?.map(l=>l.category).filter(Boolean))].map(c=><option key={c}>{c}</option>)}</select></label>
         {family==="sellz" && <><label>Condition<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="">Any</option>{[...new Set(list?.map(l=>l.condition).filter(Boolean))].map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Maximum price in dollars<input type="number" min="0" step=".01" value={max} onChange={e=>setMax(e.target.value)}/></label></>}
-      </div></details>
-    </div>}
+      </div>
+    </details>}
     {error || bakeError ? <AccessMessage error={error||new Error("Snapshot listings could not be loaded.")} retry={staticPreview?()=>setBakeAttempt(n=>n+1):refresh}/> : !list ? <p role="status">Loading…</p> : !filtered.length ? <p>{list.length?"No matches for these filters.":family==="artitz"?"No artwork published yet.":family==="giftz"?"No gifts or requests yet.":"No items listed yet."}</p> :
-      <DrawerCollection title={family==="giftz"?"Community gifts":family==="artitz"?"Artist gallery":"For sale"} rows={filtered}
+      <DrawerCollection title={galleryTitle} showHeading={false} rows={filtered}
         key={[family,view,artist,category,condition,max,intent].join("|")} render={item=>
           <button type="button" key={item.id} className="market-front" onClick={()=>setSelected(item.id)}>
             {item.photos[0] ? <img className="market-photo" src={item.photos[0]} alt="" loading="lazy"/> :
@@ -89,9 +117,10 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
             <span className="market-caption">
               <small>{[item.category,item.type==="ISO"?"Looking for":item.type==="GIFT"?"Giving":item.type].filter(Boolean).join(" · ")}</small>
               <strong>{item.title}</strong>
-              <span>{[item.cents!=null?money(item.cents):"",item.neighborhood].filter(Boolean).join(" · ")}</span>
+              <span>{[family==="artitz"?item.artist:"",item.cents!=null?money(item.cents):"",item.neighborhood].filter(Boolean).join(" · ")}</span>
             </span>
           </button>}/>}
+    </section>
   </div>;
 }
 

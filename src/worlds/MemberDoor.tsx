@@ -10,9 +10,12 @@ const entries = {
 export function RoomEntry({room, label}: {room: keyof typeof entries; label: string}) {
   const entry = entries[room];
   return <section className="room-entry" data-room={room}>
-    <p className="eyebrow">{entry.rule}</p>
-    <h2>{entry.title}</h2><p>{entry.detail}</p>
-    <button className="btn-word" onClick={openAccount}>{label}<span aria-hidden="true">↗</span></button>
+    <div className="room-entry-copy">
+      <p className="room-entry-rule">{entry.rule}</p>
+      <h2>{entry.title}</h2>
+      <p className="room-entry-detail">{entry.detail}</p>
+      <button type="button" className="btn-word" onClick={openAccount}>{label}<span aria-hidden="true">↗</span></button>
+    </div>
   </section>;
 }
 

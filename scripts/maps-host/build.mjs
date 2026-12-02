@@ -8,6 +8,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,"../..");
 const version="1.0.40",commit="363fb5fd1219fc841125f27647420b4cff74ec57",repository="https://github.com/maxmackpdx-pride/zaylist-maps.git";
+const expectedSurfaceSha256="3339ca29c4d855c0972f0b2b09d0dc6d102e0adb09c1b834dd33d475f9b4e1c0";
 const temp=await mkdtemp(path.join(tmpdir(),"zaylist-maps-source-")),src=path.join(temp,"repo");
 try{
   await mkdir(src);
@@ -15,6 +16,8 @@ try{
   run("git",["fetch","--quiet","--depth=1",process.argv[2]||repository,commit],{cwd:src});
   run("git",["checkout","--quiet","--detach","FETCH_HEAD"],{cwd:src});
   if(run("git",["rev-parse","HEAD"],{cwd:src,encoding:"utf8"}).trim()!==commit)throw Error("Unexpected maps revision");
+  const upstreamSurfaceSha256=createHash("sha256").update(await readFile(path.join(src,"src/map/MapSurface.tsx"))).digest("hex");
+  if(upstreamSurfaceSha256!==expectedSurfaceSha256)throw Error("Unexpected upstream MapSurface digest");
   run("npm",["ci","--no-audit","--no-fund"],{cwd:src,stdio:"inherit"});
   const replace=async(file,before,after)=>{const name=path.join(src,file),text=await readFile(name,"utf8");if(!text.includes(before))throw Error("Map source changed: "+file);await writeFile(name,text.replace(before,after));};
   await cp(path.join(here,"PlatformScreen.tsx"),path.join(src,"src/PlatformScreen.tsx"));
@@ -22,6 +25,10 @@ try{
   // screen is replaced so the host can own its existing drawer and member session.
   await replace("src/mount.tsx","import App from './App';","import App from './PlatformScreen';");
   await replace("src/map/MapSurface.tsx","useState<any>(carto)","useState<any>(provider?.style ?? carto)");
+  // A quick room or identity change can detach the map before a queued native
+  // load event runs. Ignore the stale generation before touching its instance.
+  await replace("src/map/MapSurface.tsx","const onLoad=useCallback(()=>{const map=mapRef.current!.getMap();",
+    "const onLoad=useCallback(()=>{const map=mapRef.current?.getMap();if(!map)return;");
   // Private rooms draw only account-authorized host overlays. Never initialize
   // the map studio's local social session, sample people or invitation fixtures.
   await replace("src/map/MapSurface.tsx","import {getSocialOverlay,useSocialState} from '../social';","");
@@ -56,6 +63,6 @@ try{
   await writeFile(path.join(out,"THIRD-PARTY-NOTICES.txt"),notices.join("\n\n"));
 
   const digest=createHash("sha256").update(await readFile(path.join(out,"map.js"))).digest("hex");
-  await writeFile(path.join(out,"release.json"),JSON.stringify({repository,commit,version,hostContract:"zaylist-map-host/v1",apiContract:"zaylist-map-api/v1",renderer:"MapLibre GL JS 6.16.0",mapSha256:digest},null,2)+"\n");
+  await writeFile(path.join(out,"release.json"),JSON.stringify({repository,commit,upstreamSurfaceSha256,version,hostContract:"zaylist-map-host/v1",apiContract:"zaylist-map-api/v1",renderer:"MapLibre GL JS 6.16.0",mapSha256:digest},null,2)+"\n");
   const target=path.join(root,"public/map-assets","v"+version+"-"+commit.slice(0,7));await mkdir(path.dirname(target),{recursive:true});await rm(target,{recursive:true,force:true});await rename(out,target);
 }finally{await rm(temp,{recursive:true,force:true});}

@@ -5,13 +5,15 @@
   --paper-dim: #e9e1c9;
   --ink-on-paper: #1a1a1a;
   position: relative;
-  padding: 16px 16px 32px;
+  padding: 9px clamp(12px, 3.6vw, 20px) 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 6px;
   min-height: 100%;
 }
-.mz-top { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.mz-top { display: flex; flex-wrap: wrap; gap: 5px 10px; justify-content: space-between; align-items: center; }
+.mz-top h2 { margin: 0; font: 700 clamp(28px,7.8vw,38px)/1.04 var(--font-display); letter-spacing: -.025em; }
+.mz-top .btn-word { padding-inline: 12px; font-size: 14px; letter-spacing: .04em; }
 .mz-post-btn { color: var(--magenta); }
 .mz-composer { padding: 14px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
 .mz-field { display: flex; flex-direction: column; gap: 6px; }
@@ -27,7 +29,7 @@
   width: 100%;
 }
 .mz-field textarea, .mz-reply-box textarea { resize: vertical; }
-.mz-sample-note { margin: 0; }
+.mz-sample-note { margin: 0; color: var(--ink-dim); font: 400 13px/1.4 var(--font-body); }
 .mz-empty { color: var(--ink-dim); font-size: 14px; }
 
 .mz-board { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; }
@@ -130,3 +132,18 @@
 .mz-board-grid {display:grid;grid-template-columns:repeat(auto-fit,136px);justify-content:space-evenly;gap:20px 8px;padding:20px 0;}
 .mz-board-grid .mz-note-face {height:170px;width:136px;min-width:0;margin:0;}
 .mz-board-grid .expired {filter:grayscale(1);opacity:.74;}
+
+.mz .room-switch { column-gap: clamp(8px, 2.4vw, 16px); }
+.mz .room-switch button { font-size: 14px; }
+.mz-board-grid { justify-content: space-around; }
+.mz-board-grid .mz-note-face {
+  display: grid; grid-template-rows: 19px minmax(0,1fr) auto auto;
+  align-items: start; align-content: start; justify-content: initial; gap: 4px;
+  text-align: left; padding: 11px 9px 9px;
+}
+.mz-board-grid .mz-note-face > img { width: 52px; height: 19px; object-fit: contain; object-position: left; }
+.mz-board-grid .mz-note-face strong {
+  align-self: center; font: 600 16px/1.14 var(--font-body);
+  text-transform: none; letter-spacing: -.014em; -webkit-line-clamp: 4;
+}
+.mz-board-grid .mz-note-face > span:not(.ab-pin), .mz-board-grid .mz-note-face > small { font: 400 11px/1.2 var(--font-body); }

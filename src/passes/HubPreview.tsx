@@ -1,4 +1,5 @@
-import { openAccount, useAccount } from "../you/account";
+import GuestPassEntry from "./GuestPassEntry";
+import { useAccount } from "../you/account";
 import { useState, type FormEvent } from "react";
 import qr from "qrcode-generator";
 import { useDropIns } from "../components/dropins/DropIns";
@@ -183,16 +184,7 @@ export default function HubPreview() {
   const { open } = useDropIns(),
     [role, setRole] = useState<Role | null>(null);
   const account = useAccount();
-  if (!account)
-    return (
-      <section className="hub-workspace">
-        <h2 className="eyebrow">Personal</h2>
-        <p>Your passes and invitations live here.</p>
-        <button className="btn-word" onClick={openAccount}>
-          Enter demo profile
-        </button>
-      </section>
-    );
+  if (!account) return <GuestPassEntry demo />;
   return (
     <section className="hub-workspace">
       {role ? (

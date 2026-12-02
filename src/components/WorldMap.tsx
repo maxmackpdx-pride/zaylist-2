@@ -19,6 +19,7 @@ import "../mapz/port/hologram.css";
 
 type Point = {lat:number; lng:number; standOut:boolean};
 type Layer = MapLayer;
+export interface RoomMapPosition {camera?:CameraOptions;layers?:Layer[];terrain?:boolean;}
 const CITY_CAMERA:CameraOptions={center:[-122.6757,45.5241],zoom:14.5,pitch:45,bearing:-12};
 const PUBLIC_LAYERS:Layer[]=["Places","Events","Resources","Mizzed","Gigz","Giftz","Sellz"];
 
@@ -46,8 +47,8 @@ function useDots(active:boolean) {
   return active ? points : [];
 }
 
-export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFilter}:{
-  world:WorldKey;room?:string; nav:Nav; housingFilter?:string; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
+export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFilter,memory}:{
+  world:WorldKey;room?:string; memory:Map<string,RoomMapPosition>; nav:Nav; housingFilter?:string; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
 }) {
   const [map,setMap]=useState<LibreMap|null>(null);
   const [fallback,setFallback]=useState(false);
@@ -57,10 +58,14 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
   const [revision,refresh]=useState(0);
   const [clock,setClock]=useState(()=>new Date().toISOString());
   const [filterOpen,setFilterOpen]=useState(false);
-  const [layers,setLayers]=useState<Layer[]>(PUBLIC_LAYERS);
+  const layers=memory.get(room)?.layers??PUBLIC_LAYERS;
   const [picker,setPicker]=useState<Entity[]|null>(null);
   const [moving,setMoving]=useState(false);
-  const [terrain,setTerrain]=useState(false);
+  const terrain=memory.get(room)?.terrain??false;
+  function remember(options:Partial<RoomMapPosition>){
+    memory.set(room,{...memory.get(room),...options});
+    refresh(n=>n+1);
+  }
   const [terrainError,setTerrainError]=useState(false);
   const [locationStatus,setLocationStatus]=useState("");
   const geolocationAttempt=useRef(0);
@@ -78,7 +83,6 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
       {enableHighAccuracy:false,timeout:8000,maximumAge:60000});
   }
   const stage=useRef<HTMLDivElement>(null);
-  const cameras=useRef(new Map<WorldKey,CameraOptions>());
   const acknowledged=useAdultChatAck();
   const dots=useDots(world==="zaydark" && acknowledged);
   const ready=useCallback((m:LibreMap)=>{setMap(m);onReady?.(m);},[onReady]);
@@ -116,10 +120,12 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
     };
     updatePadding();
     const housingCamera:CameraOptions={center:[-122.64,45.53],zoom:7.8,pitch:0,bearing:0};
-    map.jumpTo(cameras.current.get(world) ?? (world==="houz"?housingCamera:world==="ridez"?{center:[-122.676,45.527],zoom:12.8,pitch:28,bearing:0}:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
+    map.jumpTo(memory.get(room)?.camera ?? (world==="houz"?housingCamera:world==="ridez"?{center:[-122.676,45.527],zoom:12.8,pitch:28,bearing:0}:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
     function settle(){
       setMoving(false); refresh(n=>n+1);
-      if(world!=="zaydark") cameras.current.set(world,{center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()});
+      memory.set(room,{...memory.get(room),camera:{
+        center:map.getCenter().toArray() as [number,number],zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()
+      }});
     }
     function projectMoving(){
       for(const node of stage.current?.querySelectorAll<HTMLElement>("[data-anchor]") || []){
@@ -133,7 +139,7 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
     if(drawer) observer.observe(drawer);
     refresh(n=>n+1);
     return ()=>{observer.disconnect();map.off("movestart",start);map.off("move",projectMoving);map.off("moveend",settle);};
-  },[map,world,fallback]);
+  },[map,world,room,memory,fallback]);
   useEffect(()=>{
     const timer=window.setInterval(()=>setClock(new Date().toISOString()),60000);
     const stop=onPosterAspect(()=>refresh(n=>n+1));
@@ -144,7 +150,7 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
     if(map && world==="outzide") return installPublicTrails(map);
   },[map,world]);
   useEffect(()=>{
-    if(fallback && map && world==="outzide" && terrain) return enableElevation(map,()=>{setTerrain(false);setTerrainError(true);});
+    if(fallback && map && world==="outzide" && terrain) return enableElevation(map,()=>{remember({terrain:false});setTerrainError(true);});
   },[map,world,terrain,fallback]);
 
   const boardRoom=room==="gigz" || room==="mizzed";
@@ -243,14 +249,14 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
       {room==="placez" && <button type="button" aria-label="Map layers" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg>
       </button>}
-      {world==="outzide" && <button type="button" aria-label="3D terrain" aria-pressed={terrain} onClick={()=>{setTerrainError(false);setTerrain(!terrain);}}>3D</button>}
+      {world==="outzide" && <button type="button" aria-label="3D terrain" aria-pressed={terrain} onClick={()=>{setTerrainError(false);remember({terrain:!terrain});}}>3D</button>}
     </nav>}
     {locationStatus && <p className="map-tool-message" role="status">{locationStatus}</p>}
     {terrainError && <p className="map-tool-message" role="status">Elevation unavailable</p>}
     {map && room==="placez" && filterOpen && <fieldset className="map-layer-menu glass" aria-label="Visible map layers">
       <legend>Map layers</legend>
       {PUBLIC_LAYERS.map(layer=><label key={layer}><input type="checkbox" checked={layers.includes(layer)}
-        onChange={()=>setLayers(old=>old.includes(layer)?old.filter(i=>i!==layer):[...old,layer])}/>{layer}</label>)}
+        onChange={()=>remember({layers:layers.includes(layer)?layers.filter(i=>i!==layer):[...layers,layer]})}/>{layer}</label>)}
       <button className="btn-word" onClick={()=>setFilterOpen(false)}>Done</button>
     </fieldset>}
     {picker && <div className="map-picker" role="group" aria-label="Locations at this point">

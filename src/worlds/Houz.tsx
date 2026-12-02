@@ -82,7 +82,7 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
     window.addEventListener("listing-changed",load);
     return ()=>{alive=false;window.removeEventListener("listing-changed",load);};
   },[active,attempt]);
-  const openListing=useCallback((row:any)=>open({id:"houz:"+row.id,title:listingTitle(row),accent:"var(--w-houz)",content:<HousingDetail initial={row}/>}),[open]);
+  const openListing=useCallback((row:any)=>open({id:"houz:"+row.id,remember:true,title:listingTitle(row),accent:"var(--w-houz)",content:<HousingDetail initial={row}/>}),[open]);
   useEffect(()=>{
     if(!active || pendingHouzId==null || !loaded)return;
     const row=(preview?[...local,...rows]:rows).find(r=>r.id===pendingHouzId);
@@ -110,7 +110,7 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
     {failed && <p role="alert">Couldn’t load housing. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
     {!loaded && <p role="status">Loading listings…</p>}
     {loaded && !failed && !visible.length && <p className="wz-empty">No listings in this category.</p>}
-    <DrawerCollection key={filter} title={filter?intents[filter]:"Housing listings"} rows={visible} render={r=>{
+    <DrawerCollection key={filter} layout="list" title={filter?intents[filter]:"Housing listings"} rows={visible} render={r=>{
       const cover=coverFor(r);
       return <WorldCard key={r.id} title={listingTitle(r)} kind={intents[r.type]||"Housing"} meta={lines(r).slice(0,2).map(l=>l.value).join(" · ")}
         art={cover?<img src={cover} alt="" loading="lazy"/>:null} onOpen={()=>openListing(r)}/>;

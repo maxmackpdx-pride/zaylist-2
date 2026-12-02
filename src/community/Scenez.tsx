@@ -368,6 +368,7 @@ export default function Scenez({ nav }: { nav: Nav }) {
   const show = (club: BusinessRow) =>
     open({
       id: "club:" + club.id,
+      remember: true,
       title: club.name,
       accent: "var(--w-scenez)",
       content: <Club club={club} nav={nav} />,
@@ -390,9 +391,9 @@ export default function Scenez({ nav }: { nav: Nav }) {
   const suggestClubs = tab === "Following" && !!feed.data && rows.length === 0;
   return (
     <section className="scene-room" style={worldInk("var(--w-scenez)")}>
-      <nav className="hub-view-rail" aria-label="Scenez views">
+      <nav className="room-switch" aria-label="Scenez views">
         {["Following", "Discover"].map((t) => (
-          <button key={t} className="chip" aria-pressed={t === tab} onClick={() => setTab(t)}>
+          <button key={t} type="button" aria-pressed={t === tab} onClick={() => setTab(t)}>
             {t}
           </button>
         ))}
@@ -417,9 +418,6 @@ export default function Scenez({ nav }: { nav: Nav }) {
             <div className="scene-empty">
               <h2>Find your people.</h2>
               <p>Follow a club to see its news here.</p>
-              <button className="btn-word" onClick={() => setTab("Discover")}>
-                Discover clubs
-              </button>
             </div>
           )}
           {feed.data.news.map((n) => {
@@ -436,6 +434,7 @@ export default function Scenez({ nav }: { nav: Nav }) {
         </>
       )}
       <DrawerCollection
+        layout="list"
         title={suggestClubs ? "Clubs to follow" : tab === "Following" ? "Your clubs" : "Clubs & groups"}
         rows={suggestClubs ? (groups.data || []).slice(0, 4) : rows}
         render={(club) => (

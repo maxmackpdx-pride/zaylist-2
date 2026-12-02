@@ -100,6 +100,7 @@ export function covers(r: Resource, area: Area) {
 export const starts = [
   {
     id: "home",
+    accent: "var(--w-houz)",
     title: "Housing & shelter",
     hint: "Rent, a place to stay",
     cats: ["safety"],
@@ -112,6 +113,7 @@ export const starts = [
   },
   {
     id: "food",
+    accent: "var(--orange)",
     title: "Food & groceries",
     hint: "Pantries, meals, SNAP",
     cats: ["food"],
@@ -124,6 +126,7 @@ export const starts = [
   },
   {
     id: "health",
+    accent: "var(--w-heart)",
     title: "Health & care",
     hint: "Clinics, testing, coverage",
     cats: ["health", "mental-health", "harm-reduction"],
@@ -136,6 +139,7 @@ export const starts = [
   },
   {
     id: "work",
+    accent: "var(--w-gigz)",
     title: "Work & money",
     hint: "Jobs, bills, money help",
     cats: ["money", "legal"],
@@ -148,6 +152,7 @@ export const starts = [
   },
   {
     id: "people",
+    accent: "var(--w-scenez)",
     title: "Find your people",
     hint: "Groups and community",
     cats: ["community", "family", "youth", "arts"],
@@ -160,6 +165,7 @@ export const starts = [
   },
   {
     id: "unsure",
+    accent: "var(--afterz-yellow)",
     title: "I’m not sure",
     hint: "Help me find a start",
     cats: [],

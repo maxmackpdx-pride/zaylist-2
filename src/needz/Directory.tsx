@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState, type CSSProperties } from "react";
+import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Nav } from "../store";
 import { useDropIns } from "../components/dropins/DropIns";
 import { CRISIS_LINES, isCrisisQuery } from "./crisisSearch";
@@ -14,6 +14,7 @@ import {
   type Start,
   type Resource,
 } from "./resources";
+// The catalog logo atlas includes the white mark published on https://sunshinedivision.org/appointments/.
 import marks from "./provider-marks.json";
 import providerAtlas from "./providers.webp";
 import "./needz.css";
@@ -35,6 +36,10 @@ const paths: Record<string, string> = {
   search: "M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM15 15l6 6",
   area: "M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
   talk: "M3 5h18v12H9l-5 4v-4H3z M7 10h2l1-2 2 5 2-4 1 1h2",
+  chevron: "m9 5 7 7-7 7",
+  down: "m6 9 6 6 6-6",
+  clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l3 2",
+  email: "M3 5h18v14H3z m0 1 9 7 9-7",
   phone: "m7 3 3 4-2 3c1 3 3 5 6 6l3-2 4 3-1 4C12 23 1 12 3 4z",
 };
 function Icon({ type }: { type: string }) {
@@ -85,7 +90,7 @@ function Lookup({
         type="search"
         autoComplete="off"
         aria-label={"Search " + scope}
-        placeholder="Search services, names or phone"
+        placeholder="Search name, service or phone"
         value={value}
         onChange={(e) => set(e.target.value)}
       />
@@ -111,23 +116,30 @@ function Call({ value, label }: { value: string; label?: string }) {
 }
 function Talk({ urgent }: { urgent: boolean }) {
   const [expanded, setExpanded] = useState(urgent);
+  const panel = useRef<HTMLElement>(null);
   useEffect(() => {
     if (urgent) setExpanded(true);
   }, [urgent]);
   const id = useId(),
     line = CRISIS_LINES[0];
   return (
-    <section className={"nz-talk" + (expanded ? " is-open" : "")}>
+    <section ref={panel} className={"nz-talk" + (expanded ? " is-open" : "")}>
       <button
         type="button"
         className="nz-talk-trigger"
         aria-expanded={expanded}
         aria-controls={id}
-        onClick={() => setExpanded((v) => !v)}
+        onClick={() => {
+          setExpanded(!expanded);
+          if (!expanded)
+            requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "nearest" }));
+        }}
       >
         <Icon type="talk" />
         <span>I need someone to talk to</span>
-        <b aria-hidden="true">{expanded ? "−" : "+"}</b>
+        <span className="nz-disclosure">
+          <Icon type="down" />
+        </span>
       </button>
       {expanded && (
         <div id={id} className="nz-talk-body">
@@ -191,11 +203,20 @@ function ResourceRows({ rows, show }: { rows: Resource[]; show: (r: Resource) =>
             >
               <span className="nz-id">
                 <Mark r={r} />
-                <span aria-hidden="true">↗</span>
+                <span className="nz-profile-arrow">
+                  <Icon type="chevron" />
+                </span>
               </span>
-              <strong>{r.name}</strong>
-              <small>{r.sub || r.serviceTags?.slice(0, 2).join(" · ") || r.scope}</small>
-              {r.hours && <small className="nz-row-hours">{r.hours}</small>}
+              <span className="nz-provider-copy">
+                <strong>{r.name}</strong>
+                <small>{r.sub || r.serviceTags?.slice(0, 2).join(" · ") || r.scope}</small>
+                {r.hours && (
+                  <span className="nz-row-hours">
+                    <Icon type="clock" />
+                    <span>{r.hours}</span>
+                  </span>
+                )}
+              </span>
             </button>
             {r.phone && (
               <a
@@ -218,12 +239,14 @@ function ResourceRows({ rows, show }: { rows: Resource[]; show: (r: Resource) =>
     </section>
   );
 }
-function ResourceDetails({ r }: { r: Resource }) {
+function ResourceDetails({ r, category }: { r: Resource; category?: Start }) {
   const info = r.howToStart || r.desc;
   return (
-    <article className="nz-details">
+    <article className="nz-details" data-category={category?.id}>
       <header className="nz-provider-head">
-        <Mark r={r} />
+        <span className="nz-logo-field">
+          <Mark r={r} />
+        </span>
         <p>{r.sub || r.scope}</p>
       </header>
       {info && (
@@ -241,41 +264,48 @@ function ResourceDetails({ r }: { r: Resource }) {
         )}
         {r.email && (
           <a className="nz-contact" href={"mailto:" + r.email}>
-            Email
+            <Icon type="email" /> Email
           </a>
         )}
-        {r.alt?.startsWith("tel:") && (!r.phone || readableNumber(r.alt) !== readableNumber(r.phone)) && (
-          <Call value={r.alt} label={r.altLabel} />
-        )}
+        {r.alt?.startsWith("tel:") &&
+          (!r.phone || readableNumber(r.alt) !== readableNumber(r.phone)) && (
+            <Call value={r.alt} label={r.altLabel} />
+          )}
         {r.alt?.startsWith("mailto:") && !r.email && (
           <a className="nz-contact" href={r.alt}>
-            Email
+            <Icon type="email" /> Email
           </a>
         )}
       </div>
-      {r.hours && (
-        <div className="nz-fact">
-          <strong>Hours</strong>
-          <span>{r.hours}</span>
-        </div>
-      )}
-      {r.addr && (
-        <div className="nz-fact">
-          <strong>Location</strong>
-          <a
-            href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.addr)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {r.addr} ↗
-          </a>
-        </div>
-      )}
-      {r.sub && r.scope && (
-        <div className="nz-fact">
-          <strong>Coverage</strong>
-          <span>{r.scope}</span>
-        </div>
+      {(r.hours || r.addr || (r.sub && r.scope)) && (
+        <dl className="nz-facts">
+          {r.hours && (
+            <div>
+              <dt>Hours</dt>
+              <dd>{r.hours}</dd>
+            </div>
+          )}
+          {r.addr && (
+            <div>
+              <dt>Location</dt>
+              <dd>
+                <a
+                  href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.addr)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {r.addr} ↗
+                </a>
+              </dd>
+            </div>
+          )}
+          {r.sub && r.scope && (
+            <div>
+              <dt>Coverage</dt>
+              <dd>{r.scope}</dd>
+            </div>
+          )}
+        </dl>
       )}
       {r.howToStart && r.desc !== info && <p>{r.desc}</p>}
       {!!r.programs?.length && (
@@ -356,12 +386,16 @@ function Category({
     query,
   );
   return (
-    <section className="nz-category">
+    <section className="nz-category" data-category={start.id}>
       <section className="nz-first-step">
         <h4>How to start</h4>
         <p>{start.guide}</p>
       </section>
-      <div className="nz-options">
+      <Lookup value={query} set={search} scope={start.title} />
+      <div className="nz-options" role="group" aria-label="Filter services">
+        <button type="button" aria-pressed={!filter} onClick={() => select("")}>
+          All
+        </button>
         {start.filters
           .filter(([, q]) => candidates.some((r) => searchable(r).includes(q)))
           .map(([label, q]) => (
@@ -378,7 +412,9 @@ function Category({
       {start.id === "home" && nav && (
         <div className="nz-links">
           <button onClick={() => nav.goWorld("houz")}>Our Haüz listings ↗</button>
-          <button onClick={() => depart(() => nav.setDetent("closed"))}>Services on the Placez map ↗</button>
+          <button onClick={() => depart(() => nav.setDetent("closed"))}>
+            Services on the Placez map ↗
+          </button>
         </div>
       )}
       {start.id === "unsure" && candidates.some((r) => r.id === "211info") && (
@@ -386,7 +422,6 @@ function Category({
           Start with 211info ↗
         </button>
       )}
-      <Lookup value={query} set={search} scope={start.title} />
       {isCrisisQuery(query) && <Talk urgent />}
       <div id="needz-start-results">
         <ResourceRows rows={rows} show={show} key={filter} />
@@ -402,25 +437,23 @@ export default function NeedzDirectory({ nav }: { nav?: Nav }) {
     [attempt, retry] = useState(0);
   const { open } = useDropIns();
   const openResource = useCallback(
-    (r: Resource) =>
+    (r: Resource, category?: Start) =>
       open({
         id: "needz:" + r.id,
+        remember: true,
         title: r.name,
-        accent: "var(--w-needz)",
-        content: <ResourceDetails r={r} />,
+        accent: category?.accent ?? "var(--w-needz)",
+        content: <ResourceDetails r={r} category={category} />,
       }),
     [open],
   );
   useEffect(() => {
-    nav?.setDetent("tall");
-  }, [nav]);
-  useEffect(() => {
-    landing = { query: "", id: "" };
     const receive = () => {
       setFocus(landing);
       setArea("ALL");
       landing = { query: "", id: "" };
     };
+    if (landing.query || landing.id) receive();
     window.addEventListener("needz-focus", receive);
     return () => window.removeEventListener("needz-focus", receive);
   }, []);
@@ -448,23 +481,30 @@ export default function NeedzDirectory({ nav }: { nav?: Nav }) {
     query = focus.query.trim(),
     urgent = isCrisisQuery(query);
   return (
-    <section
-      className="nz-directory"
-      aria-label="Needz resource directory"
-      style={{ "--glass-edge": "var(--w-needz)" } as CSSProperties}
-    >
+    <section className="nz-directory" aria-label="Needz resource directory">
       <header className="nz-heading">
         <div className="nz-region">
           <Icon type="area" />
-          <select value={area} aria-label="Service area" onChange={(e) => setArea(e.target.value as Area)}>
+          <select
+            value={area}
+            aria-label="Service area"
+            onChange={(e) => setArea(e.target.value as Area)}
+          >
             <option value="OR">Oregon</option>
             <option value="WA">Washington</option>
             <option value="ALL">All areas</option>
           </select>
+          <Icon type="down" />
         </div>
-        {data && <span>{records.length} organizations</span>}
+        {data && (
+          <span>
+            <b>{records.length}</b> organizations
+          </span>
+        )}
       </header>
-      <h2 className="display">What do you need?</h2>
+      <h2 className="display">
+        What do you <em>need?</em>
+      </h2>
       <Lookup value={focus.query} set={(q) => setFocus({ id: "", query: q })} />
       {!query && (
         <div className="nz-starts">
@@ -472,13 +512,15 @@ export default function NeedzDirectory({ nav }: { nav?: Nav }) {
             <button
               type="button"
               key={s.id}
+              style={{ "--nz": s.accent } as CSSProperties}
               onClick={() => {
                 if (data)
                   open({
                     id: "needz:start:" + s.id,
+                    remember: true,
                     title: s.title,
-                    accent: "var(--w-needz)",
-                    content: <Category start={s} records={records} nav={nav} show={openResource} />,
+                    accent: s.accent,
+                    content: <Category start={s} records={records} nav={nav} show={r => openResource(r, s)} />,
                   });
               }}
               disabled={!data}

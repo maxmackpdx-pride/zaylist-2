@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Activity, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Detent } from "../store";
 import { YouButton } from "./Drawer";
 import { WHEEL_WORLDS, NW, wrapIdx, circDelta, worldIndex } from "../wheel/worlds";
@@ -117,6 +117,11 @@ const GLYPH = {
   ),
 };
 
+function shadeHero(hero:HTMLElement,top:number) {
+  const progress=hero.offsetHeight?Math.max(0,Math.min(1,(top/hero.offsetHeight-.25)/.75)):0;
+  hero.style.filter=progress?`blur(${progress*9}px) brightness(${1-progress*.45})`:"";
+}
+
 export interface WheelDockProps {
   /** The wheel stop the shell is showing (App-owned; wheel landings and
       external navigation both flow through it). */
@@ -141,6 +146,8 @@ export interface WheelDockProps {
   /** A full-screen overlay/hub/You page covers the dock: pause FX. */
   overlayOpen: boolean;
   scrollResize: boolean;
+  scrollView: string;
+  scrollMemory: Map<string,number>;
   /** World screens carry the landed world's hero at the reveal's head;
       the home screen's reveal carries its note instead. */
   showHero: boolean;
@@ -150,7 +157,7 @@ export interface WheelDockProps {
 export default function WheelDock({
   stop, onLand, onHome, onSearch, search, onAbout,
   detent, onDetent, tab, badge, mailBadge, onNotifications, onMail,
-  onYou, youMenu, overlayOpen, scrollResize, showHero, children,
+  onYou, youMenu, overlayOpen, scrollResize, scrollView, scrollMemory, showHero, children,
 }: WheelDockProps) {
   const reduced = useReducedMotion();
   const startIdx = Math.max(0, worldIndex(stop));
@@ -414,8 +421,6 @@ export default function WheelDock({
     });
   }, [onDetent, cancelLocationSequence]);
 
-  /* The reveal locks its scroll while tucked (peek/apps); the scroller
-     resets when the view or world changes (the old drawer's rules). */
   const open = detent !== "closed";
   useEffect(() => {
     const reveal = revealRef.current;
@@ -423,10 +428,33 @@ export default function WheelDock({
     if (open) reveal.removeAttribute("inert");
     else reveal.setAttribute("inert", "");
   }, [open, tab]);
-  useEffect(() => {
-    const sc = scrollRef.current;
-    if (sc) sc.scrollTop = 0;
-  }, [tab, current.key]);
+  const restoreObserver=useRef<ResizeObserver|null>(null);
+  function releaseScroll(){
+    restoreObserver.current?.disconnect();
+    restoreObserver.current=null;
+  }
+  useLayoutEffect(() => {
+    const scroller=scrollRef.current;
+    if(!scroller)return;
+    const target=scrollMemory.get(scrollView)??0;
+    function restore(){
+      if(!scroller)return;
+      scroller.scrollTop=target;
+      const hero=scroller.querySelector<HTMLElement>(".wheel-hero-header");
+      if(hero)shadeHero(hero,scroller.scrollTop);
+    }
+    restore();
+    // The sheet and its content can finish resizing after the navigation
+    // commit. Restoring only on the first layout loses offsets on shorter
+    // intermediate frames (a closed lip, or a list refreshing its rows).
+    const observer=new ResizeObserver(restore);
+    restoreObserver.current=observer;
+    observer.observe(scroller);
+    if(scroller.lastElementChild)observer.observe(scroller.lastElementChild);
+    const hero=scroller.querySelector(".wheel-hero-header");
+    if(hero)observer.observe(hero);
+    return ()=>observer.disconnect();
+  },[scrollView,scrollMemory]);
 
   /* Wheel drag (clone startWheelDrag/moveWheelDrag/endWheelDrag):
      the finger drags the fluid itself — the TARGET moves directly
@@ -564,25 +592,33 @@ export default function WheelDock({
         <div className="mdock-reveal" ref={revealRef}>
           <div
             className="drawer-scroll"
+            style={{overflowAnchor:"none"}}
+            data-scroll-view={scrollView}
             ref={scrollRef}
+            onPointerDownCapture={releaseScroll}
+            onKeyDownCapture={releaseScroll}
             onScroll={(e) => {
               /* Engaging the content at the apps slice raises the
                  drawer to rest (the demo's scroll-up raise, mapped to
                  the shell's ladder). */
               const scroll = e.currentTarget;
               const hero = scroll.querySelector<HTMLElement>(".wheel-hero-header");
-              if (hero) {
-                const progress = Math.max(0, Math.min(1, (scroll.scrollTop / hero.offsetHeight - .25) / .75));
-                hero.style.filter = progress ? `blur(${progress * 9}px) brightness(${1 - progress * .45})` : "";
-              }
+              if(hero)shadeHero(hero,scroll.scrollTop);
+              // Layout and browser anchoring can emit scroll events while a
+              // detached drawer reconnects. Only a real scrolling gesture
+              // can replace the remembered position or raise the sheet.
+              if(restoreObserver.current)return;
+              scrollMemory.set(scrollView,scroll.scrollTop);
               if (scrollResize && scroll.getClientRects().length && detentRef.current === "rest" && scroll.scrollTop > 6) onDetent("tall");
             }}
             onWheel={(e) => {
+              releaseScroll();
               if (performance.now() - lastWheelAt.current > 200) overpull.current = 0;
               lastWheelAt.current = performance.now();
               scrollPastTop(e.currentTarget, e.deltaY);
             }}
             onTouchStart={e => {
+              releaseScroll();
               touchY.current = e.touches.length === 1 ? e.touches[0].clientY : null;
               overpull.current = 0;
             }}
@@ -600,7 +636,8 @@ export default function WheelDock({
               </header>
             )}
             <div className="drawer-content">
-              {tab === "world" ? children : youMenu}
+              <Activity mode={tab==="world"?"visible":"hidden"}>{children}</Activity>
+              {tab==="you" && youMenu}
             </div>
           </div>
         </div>

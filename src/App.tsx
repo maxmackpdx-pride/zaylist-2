@@ -1,8 +1,9 @@
 import HomeRails from "./shell/HomeRails";
+import RoomDrawers from "./shell/RoomDrawers";
 import { useOverlayFocus } from "./shell/useOverlayFocus";
 import { DropInProvider, DropInHost, useDropIns } from "./components/dropins/DropIns";
-import { useEffect, useMemo, useRef, useState } from "react";
-import WorldMap from "./components/WorldMap";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import WorldMap, {type RoomMapPosition} from "./components/WorldMap";
 import MemberProfileOverlay from "./you/MemberProfileOverlay";
 import AccountDialog from "./you/AccountDialog";
 import { DockInbox, useInbox, type DockChannel } from "./inbox/Inbox";
@@ -60,6 +61,17 @@ function AppShell() {
   // The account drives the home rule: signed out → the globe page,
   // signed in → the Hub. undefined while the session resolves.
   const account = useAccount();
+  const [sessionGeneration,setSessionGeneration]=useState(0);
+  const identity=JSON.stringify([account?.id??null,account?.role??null,sessionGeneration]);
+  const memory=useMemo(()=>({
+    detents:new Map<string,Detent>(), scroll:new Map<string,number>(), maps:new Map<string,RoomMapPosition>()
+  }),[identity]);
+  const positions=useRef(memory);positions.current=memory;
+  const currentRoom=hub || screen!=="home"?wheelStop:null;
+  const closedWheelOrigin = useRef<string | null>(null);
+  const locationRef=useRef({room:currentRoom,detent});
+  locationRef.current={room:currentRoom,detent};
+  const [auxDetent,setAuxDetent]=useState<Detent>("tall");
   const accountRef = useRef(account);
   accountRef.current = account;
   const [pendingDest, setPendingDest] = useState<string | null>(null);
@@ -86,65 +98,85 @@ function AppShell() {
     return ()=>window.removeEventListener("zaylist:inbox-thread",thread);
   },[]);
   useEffect(() => {
-    function reset() { setDockChannel(null); setMailThread(null); }
+    function reset() {
+      setSessionGeneration(n=>n+1);
+      setDockChannel(null); setMailThread(null); setInboxThreadOpen(false);
+      setHousingFilter(""); setPendingDest(null); setPendingBizId(null); setPendingEventId(null);
+      setPendingMizzedId(null); setPendingRideOfferId(null); setPendingHouzId(null);
+      setPendingAfterzId(null); setPendingPassId(null); setPendingMarket(null); setPendingGigId(null);
+      setYouPage(null); setOverlay(null); setDrawerTab("world");
+    }
     window.addEventListener("account-changed", reset);
     return () => window.removeEventListener("account-changed", reset);
   },[]);
 
+  function rememberDetent(outgoing?: Detent) {
+    const {room,detent}=locationRef.current;
+    if(room) {
+      positions.current.detents.set(room,outgoing ?? detent);
+      const scroll=phoneRef.current?.querySelector<HTMLElement>(".drawer-scroll");
+      if(scroll?.dataset.scrollView===room && scroll.clientHeight>0)positions.current.scroll.set(room,scroll.scrollTop);
+    }
+  }
+  function enterRoom(key:string,first:Detent,outgoing?:Detent) {
+    rememberDetent(outgoing);
+    const saved=positions.current.detents.get(key);
+    setDetentState(saved ?? (key==="mizzed"?"full":key==="needz"?"tall":first));
+    setWheelStop(key); setDrawerTab("world"); setOverlay(null); setYouPage(null);
+    if(["hub","scenez","glitz","needz","mizzed"].includes(key)) {
+      setHub(key as HubName); setScreen("placez");
+    } else {
+      setHub(null); setScreen(key==="gigz"?"placez":key as WorldKey);
+    }
+  }
   const nav: Nav = useMemo(() => {
     const depart = (next: () => void) => dropRef.current.depart(() => {setDockChannel(null);setInboxThreadOpen(false);next();});
+    const leave = (next: () => void) => dropRef.current.leaveRoom(() => {setDockChannel(null);setInboxThreadOpen(false);next();});
     function world(key: WorldKey | HubName | "gigz") {
-      const isHub = ["hub", "scenez", "glitz", "needz", "mizzed"].includes(key);
-      setHub(isHub ? key as HubName : null);
-      setScreen(isHub || key === "gigz" ? "placez" : key as WorldKey);
-      setWheelStop(key);
-      setDetentState(key === "mizzed" ? "full" : "rest");
-      setDrawerTab("world");
-      setOverlay(null);
-      setYouPage(null);
+      enterRoom(key,"rest");
     }
     return {
-      goHome: () => depart(() => {
+      goHome: () => leave(() => {
         if (accountRef.current) { world("hub"); return; }
-        world("placez"); setScreen("home"); setDetentState("closed");
+        rememberDetent(); setHub(null); setWheelStop("placez"); setScreen("home");
+        setOverlay(null); setYouPage(null); setDrawerTab("world"); setDetentState("closed");
       }),
-      goWorld: key => depart(() => world(key)),
-      openGigz: () => depart(() => world("gigz")),
-      openHub: key => depart(() => world(key)),
-      closeHub: () => depart(() => world("placez")),
+      goWorld: key => leave(() => world(key)),
+      openGigz: () => leave(() => world("gigz")),
+      openHub: key => leave(() => world(key)),
+      closeHub: () => leave(() => world("placez")),
       openFlyerWall: () => {
         setOverlay(null);
-        dropRef.current.open({id:"flyer-wall", title:"Events · Flyer Wall", presentation:"panel", content:<FlyerWall nav={nav}/>});
+        dropRef.current.open({id:"flyer-wall", remember:true, title:"Events · Flyer Wall", presentation:"panel", content:<FlyerWall nav={nav}/>});
       },
       closeFlyerWall: () => dropRef.current.close("flyer-wall"),
-      openSearch: () => depart(() => setOverlay("search")),
+      openSearch: () => leave(() => setOverlay("search")),
       closeSearch: () => setOverlay(o => o === "search" ? null : o),
-      openAbout: () => depart(() => { setDrawerTab("world"); setDetentState("tall"); setOverlay(o => o === "about" ? null : "about"); }),
+      openAbout: () => leave(() => { setDrawerTab("world"); setAuxDetent("tall"); setOverlay(o => o === "about" ? null : "about"); }),
       closeAbout: () => setOverlay(o => o === "about" ? null : o),
       openDestination: id => depart(() => { world("outzide"); setPendingDest(id); }),
       openPlace: id => depart(() => { world("placez"); setPendingBizId(id); }),
       openPass: id => depart(() => { world("hub"); setPendingPassId(String(id)); }),
       openEvent: id => depart(() => { world("placez"); setPendingEventId(id); }),
-      openYou: page => depart(() => { setOverlay(null); setYouPage(page); }),
+      openYou: page => leave(() => { setOverlay(null); setYouPage(page); }),
       closeYou: () => setYouPage(null),
       setDetent: d => setDetentState(d),
     };
   }, []);
 
   // All twelve rooms share the same dock and sheet.
-  const landStop = (key: string) => dropRef.current.depart(() => {
-    setDockChannel(null);setInboxThreadOpen(false);
-    setOverlay(null);
-    setWheelStop(key);
-    setDrawerTab("world");
-    setDetentState(d => key === "mizzed" ? "full" : d === "closed" ? "rest" : d);
-    if (["hub", "scenez", "needz", "glitz", "mizzed"].includes(key)) {
-      setHub(key as HubName);
-    } else {
-      setHub(null);
-      setScreen(key === "gigz" ? "placez" : key as WorldKey);
-    }
-  });
+  const landStop = (key: string) => {
+    const {room,detent} = locationRef.current;
+    const origin = closedWheelOrigin.current;
+    closedWheelOrigin.current = null;
+    if (room === key && dropRef.current.activeId) return;
+    dropRef.current.leaveRoom(() => {
+      setDockChannel(null);
+      setInboxThreadOpen(false);
+      enterRoom(key, detent === "closed" ? "rest" : detent, origin === room && key !== room ? "closed" : undefined);
+      if (room === key && detent === "closed") setDetentState("rest");
+    });
+  };
 
   // Initial landing, once the session resolves: signed in → home is
   // the Hub; signed out stays on the globe.
@@ -154,7 +186,10 @@ function AppShell() {
     if(account===undefined)return;
     const id=account?.id??null, previous=lastSession.current;
     lastSession.current=id;
-    if(previous!==undefined && previous!==id && !location.hash.startsWith("#invite="))nav.goHome();
+    if(previous!==undefined && previous!==id && !location.hash.startsWith("#invite=")){
+      setHub(account?"hub":null); setScreen(account?"placez":"home"); setWheelStop(account?"hub":"placez");
+      setDrawerTab("world"); setOverlay(null); setYouPage(null); setDetentState(account?"rest":"closed");
+    }
   },[account,nav]);
   useEffect(() => {
     if (homeInitRef.current || account === undefined) return;
@@ -256,11 +291,11 @@ function AppShell() {
 
 
   function selectDockChannel(channel: DockChannel) {
-    dropRef.current.depart(() => { nav.closeSearch(); setInboxThreadOpen(false); setDockChannel(channel); });
+    dropRef.current.leaveRoom(() => { nav.closeSearch(); setInboxThreadOpen(false); setDockChannel(channel); });
   }
   // The avatar tap, in any sheet: raise to rest on the YOU view.
   const openYouView = () => {
-    dropRef.current.depart(() => { setDockChannel(null); setOverlay(null); setDrawerTab(t => t === "you" ? "world" : "you"); setDetentState("rest"); });
+    dropRef.current.leaveRoom(() => { setDockChannel(null); setOverlay(null); setDrawerTab(t => t === "you" ? "world" : "you"); setAuxDetent("rest"); });
   };
 
   useEffect(()=>{
@@ -274,14 +309,45 @@ function AppShell() {
     return ()=>document.removeEventListener("keydown",escape);
   },[nav,youPage,overlay,hub]);
   const youMenu = <YouMenu nav={nav} />;
+  const auxiliary=drawerTab==="you" || overlay==="about";
+  const cardRoom = auxiliary || overlay || dockChannel || youPage ? null : currentRoom;
+  useLayoutEffect(() => {
+    drop.restoreRoom(cardRoom, account === undefined ? null : identity);
+  }, [cardRoom, identity, account === undefined, drop.restoreRoom]);
+  const resize=auxiliary?setAuxDetent:setDetentState;
+  function roomDrawer(key:string) {
+    switch(key) {
+      case "placez": return <Placez nav={nav} active pendingBizId={pendingBizId} pendingEventId={pendingEventId}
+        pendingGigId={null} clearPendingBiz={clearPendingBiz} clearPendingEvent={clearPendingEvent} clearPendingGig={clearPendingGig}/>;
+      case "outzide": return <Outzide nav={nav} active pendingDest={pendingDest} clearPendingDest={clearPendingDest}/>;
+      case "afterz": return <Afterz nav={nav} active pendingRoomId={pendingAfterzId} clearPendingRoom={()=>setPendingAfterzId(null)}/>;
+      case "ridez": return <Ridez nav={nav} active pendingOfferId={pendingRideOfferId} clearPendingOffer={clearPendingRideOffer}/>;
+      case "houz": return <Houz nav={nav} active filter={housingFilter} onFilter={setHousingFilter}
+        pendingHouzId={pendingHouzId} clearPendingHouz={clearPendingHouz}/>;
+      case "zaydark": return <ZayDark nav={nav} active/>;
+      case "mizzed": return <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed}/>;
+      case "gigz": return <Gigz nav={nav} active pendingGigId={pendingGigId} clearPendingGig={clearPendingGig}/>;
+      case "hub": case "scenez": case "needz": case "glitz":
+        return <HubContent nav={nav} hub={key} pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
+          pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}/>;
+      default: return null;
+    }
+  }
 
   return (
-    <div ref={phoneRef} className="phone" data-world={wheelStop}>
+    <div ref={phoneRef} className="phone" data-world={wheelStop}
+      onPointerDownCapture={event => {
+        // Save the departing room before the existing wheel gesture lifts a closed dock.
+        const onWheel = event.target instanceof Element && event.target.closest(".wheel-zone,.wheel-top-strip");
+        closedWheelOrigin.current = event.isPrimary && onWheel && detent === "closed" ? currentRoom : null;
+      }}
+      onPointerCancelCapture={() => { closedWheelOrigin.current = null; }}
+      onKeyDownCapture={() => { closedWheelOrigin.current = null; }}>
       {/* Map behind everything on world screens; home hides it behind the globe. */}
       {!globeHome && (
         <div className="map-wrap">
-          <WorldMap key={String(account?.id??"guest")+":"+(mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public")}
-            world={mapWorld} room={wheelStop} nav={nav} housingFilter={housingFilter}
+          <WorldMap key={identity+":"+(mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public")}
+            world={mapWorld} room={wheelStop} memory={memory.maps} nav={nav} housingFilter={housingFilter}
             onBoard={(kind,refId)=>{
               if(kind==="house"){setPendingHouzId(Number(refId));nav.goWorld("houz");}
               else openNotifTarget({kind,refId});
@@ -311,8 +377,8 @@ function AppShell() {
           onSearch={overlay === "search" ? nav.closeSearch : nav.openSearch}
           search={overlay === "search" ? <Search nav={nav} /> : null}
           onAbout={nav.openAbout}
-          detent={drop.expanded || dockChannel && inboxThreadOpen ? "full" : dockChannel ? "tall" : detent}
-          onDetent={drop.activeId ? d => drop.depart(() => setDetentState(d)) : setDetentState}
+          detent={drop.expanded || dockChannel && inboxThreadOpen ? "full" : dockChannel ? "tall" : auxiliary ? auxDetent : detent}
+          onDetent={drop.activeId ? d => drop.depart(() => resize(d)) : resize}
           tab={drawerTab}
           badge={badge}
           mailBadge={inbox.mailUnread}
@@ -322,64 +388,13 @@ function AppShell() {
           youMenu={youMenu}
           overlayOpen={overlay === "search" || youPage !== null}
           scrollResize={!overlayOpen}
+          scrollMemory={memory.scroll}
+          scrollView={drawerTab==="you"?"you":overlay==="about"?"about":currentRoom??"globe"}
           showHero={!globeHome && overlay !== "about"}
         >
-          {overlay === "about" ? <AboutOverlay nav={nav}/> : hub === "mizzed" ? (
-            <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
-          ) : hub ? (
-            <HubContent nav={nav} hub={hub} pendingMarket={pendingMarket} clearPendingMarket={() => setPendingMarket(null)}
-              pendingPassId={pendingPassId} clearPendingPass={() => setPendingPassId(null)} />
-          ) : wheelStop === "gigz" ? (
-            <Gigz nav={nav} active pendingGigId={pendingGigId} clearPendingGig={clearPendingGig}/>
-          ) : globeHome ? (
-            detent === "closed" ? null : <HomeRails nav={nav} openWorld={landStop}/>
-          ) : (
-            <>
-              <div style={{ display: screen === "placez" ? "block" : "none" }}>
-                <Placez
-                  nav={nav}
-                  active={screen === "placez"}
-                  pendingBizId={pendingBizId}
-                  pendingEventId={pendingEventId}
-                  pendingGigId={null}
-                  clearPendingBiz={clearPendingBiz}
-                  clearPendingEvent={clearPendingEvent}
-                  clearPendingGig={clearPendingGig}
-                />
-              </div>
-              <div style={{ display: screen === "afterz" ? "block" : "none" }}>
-                <Afterz nav={nav} active={screen === "afterz"} pendingRoomId={pendingAfterzId} clearPendingRoom={()=>setPendingAfterzId(null)} />
-              </div>
-              <div style={{ display: screen === "outzide" ? "block" : "none" }}>
-                <Outzide
-                  nav={nav}
-                  active={screen === "outzide"}
-                  pendingDest={pendingDest}
-                  clearPendingDest={clearPendingDest}
-                />
-              </div>
-              <div style={{ display: screen === "ridez" ? "block" : "none" }}>
-                <Ridez
-                  nav={nav}
-                  active={screen === "ridez"}
-                  pendingOfferId={pendingRideOfferId}
-                  clearPendingOffer={clearPendingRideOffer}
-                />
-              </div>
-              <div style={{ display: screen === "houz" ? "block" : "none" }}>
-                <Houz
-                  nav={nav}
-                  active={screen === "houz"}
-                  filter={housingFilter} onFilter={setHousingFilter}
-                  pendingHouzId={pendingHouzId}
-                  clearPendingHouz={clearPendingHouz}
-                />
-              </div>
-              <div style={{ display: screen === "zaydark" ? "block" : "none" }}>
-                <ZayDark nav={nav} active={screen === "zaydark"} />
-              </div>
-            </>
-          )}
+          <RoomDrawers key={identity} room={overlay==="about"?null:currentRoom} render={roomDrawer}/>
+          {overlay==="about" && <AboutOverlay nav={nav}/>}
+          {globeHome && overlay!=="about" && detent!=="closed" && <HomeRails nav={nav} openWorld={landStop}/>}
         </WheelDock>
 
       <DropInHost />

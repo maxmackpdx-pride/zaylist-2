@@ -4,10 +4,10 @@ import type {EventRow} from "../api";
 import type {Nav} from "../store";
 
 const actions = [
-  {key:"ridez", label:"Ridez", glyph:"🚕"},
-  {key:"afterz", label:"Afterz", glyph:"🌙"},
-  {key:"transport", label:"Transport", glyph:"⌖"},
-  {key:"website", label:"Website", glyph:"◎"},
+  {key:"ridez", label:"Ridez", glyph:"🚕", path:"M4 15V9l2-5h12l2 5v6M4 10h16M6 15v3m12-3v3M7 13h2m6 0h2"},
+  {key:"afterz", label:"Afterz", glyph:"🌙", path:"M19.8 13.2A8 8 0 0 1 10.9 3a8.1 8.1 0 1 0 8.9 10.2Z"},
+  {key:"transport", label:"Transport", glyph:"⌖", path:"m3 10 17-7-7 17-2.4-8.6L3 10Z"},
+  {key:"website", label:"Website", glyph:"◎", path:"M12 3a9 9 0 1 0 .01 0ZM3.5 9h17m-17 6h17M12 3c5 4.9 5 13.1 0 18-5-4.9-5-13.1 0-18Z"},
 ] as const;
 
 export default function EventActionRail({event,nav,collapse,openMap,share}:{
@@ -21,7 +21,7 @@ export default function EventActionRail({event,nav,collapse,openMap,share}:{
     <div className="event-shortcut-row" aria-label="Event actions">
       {actions.map(action=><button key={action.key} type="button" data-kind={action.key} aria-expanded={active===action.key}
         onClick={()=>setActive(current=>current===action.key ? null : action.key)}>
-        <span aria-hidden="true">{action.glyph}</span><small>{action.label}</small></button>)}
+        <span aria-hidden="true">{event.cardDetails ? action.glyph : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={action.path}/></svg>}</span><small>{action.label}</small></button>)}
     </div>
     {active && <div className="event-shortcut-panel" aria-label={active+" options"}>
       {active==="ridez" && <button onClick={()=>{collapse();rideTo(nav,event.venue_name || event.title);}}>Request or offer a ride</button>}

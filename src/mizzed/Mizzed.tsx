@@ -28,7 +28,11 @@ type PostLinks = { bizId?: number | null; destId?: string | null };
 
 const WORLDS = ["PLACEZ", "AFTERZ", "OUTZIDE", "RIDEZ", "HOUZ", "SCENEZ", "ZAYDARK"] as const;
 
-const worldName=(w:string)=>["HOUZ","HOÜZ","OUR HAÜZ"].includes(w?.toUpperCase())?"Our Haüz":w;
+const worldLabels: Record<string, string> = {
+  ALL: "All worlds", PLACEZ: "Placez", AFTERZ: "Afterz", OUTZIDE: "Outzide", RIDEZ: "Ridez",
+  HOUZ: "Our Haüz", "HOÜZ": "Our Haüz", "OUR HAÜZ": "Our Haüz", SCENEZ: "Scenez", ZAYDARK: "ZayDark",
+};
+const worldName = (world: string) => worldLabels[world?.toUpperCase()] || world;
 export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   nav: Nav;
   /* Deep link (e.g. from an inbox row): open this post once the board has
@@ -72,11 +76,10 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   }, [pendingPostId, loaded, posts, clearPendingPost]);
 
   function openNote(post:MizzedPost) {
-    open({id:"mizzed:"+post.id,presentation:"flip",title:post.spotted || "Mizzed connection",accent:"var(--magenta)",
+    open({id:"mizzed:"+post.id,remember:true,presentation:"flip",title:post.spotted || "Mizzed connection",accent:"var(--magenta)",
       content:<NoteDetails post={post} onOrigin={()=>stampTap(post)}
         onReply={n=>setReplyCounts(previous=>({...previous,[String(post.id)]:n}))}/>});
   }
-  const hasSample = posts.some((p) => p.sample);
 
   const stampTap = (p: MizzedPost) => {
     const up = (p.world || "").toUpperCase();
@@ -116,13 +119,13 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   return (
     <div className="mz boardz-punk-scope fx">
       <div className="mz-top">
-        <p className="eyebrow">Mizzed Connections</p>
+        <h2>Did someone see me?</h2>
         <button
           className="btn-word mz-post-btn"
           style={{ "--btn-edge": "var(--magenta)" } as CSSProperties}
           onClick={() => account?setComposing(true):openAccount()}
         >
-          Post a Mizzed Connection
+          Post a Mizzed
         </button>
       </div>
 
@@ -151,27 +154,22 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
         </div></FormCard>
       )}
 
-      {hasSample && (
-        <p className="stub-note mz-sample-note">
-          Sample connections
-        </p>
-      )}
-
       {boardError && <p role="alert">The board could not be loaded. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
       {!loaded && !boardError && <p className="mz-empty">Loading the board…</p>}
       {loaded && posts.length === 0 && <p className="mz-empty">No posts yet. Yours could be the first.</p>}
 
-      {posts.length>0 && <nav className="world-section-rail" aria-label="Originating world">
-        {["ALL",...new Set(posts.map(p=>p.world).filter(Boolean))].map(w=><button key={w} className="chip" aria-pressed={filter===w} onClick={()=>setFilter(w)}>{worldName(w)}</button>)}
+      {posts.length>0 && <nav className="room-switch" aria-label="Originating world">
+        {["ALL",...new Set(posts.map(p=>p.world).filter(Boolean))].map(w=><button key={w} type="button" aria-pressed={filter===w} onClick={()=>setFilter(w)}>{worldName(w)}</button>)}
       </nav>}
       <section className="mz-board-grid" aria-label="Missed connections">{posts.filter(p=>filter==="ALL" || p.world===filter).map(p=>(
         <button className={"mz-note-face"+(p.expired?" expired":"")} key={p.id} onClick={()=>openNote(p)}>
           <BoardPushPin postKey={`mz-${p.id}`}/>
           <img src={import.meta.env.BASE_URL+"brand/family/mizzed-connection.svg"} alt="" loading="lazy"/>
-          <strong>{p.body}</strong>
+          <strong>{p.title || p.body}</strong>
           <span>{p.spotted} · {worldName(p.world)}</span>
-          <small>{p.dayLabel} · {replyCounts[String(p.id)] ?? p.replies} replies{p.expired?" · Expired":""}</small>
+          <small>{p.dayLabel} · {replyCounts[String(p.id)] ?? p.replies} {(replyCounts[String(p.id)] ?? p.replies) === 1 ? "reply" : "replies"}{p.expired?" · Expired":""}</small>
         </button>))}</section>
+      {posts.some(p => p.sample && (filter === "ALL" || p.world === filter)) && <p className="mz-sample-note">Includes sample connections.</p>}
     </div>
   );
 }

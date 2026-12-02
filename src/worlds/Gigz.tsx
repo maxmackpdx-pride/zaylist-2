@@ -66,18 +66,28 @@ export default function Gigz({active,pendingGigId,clearPendingGig}:{nav:Nav;acti
     const load=()=>{setError(false);api.gigs().then(r=>{if(alive)setRows(r);}).catch(()=>{if(alive)setError(true);});};
     load();window.addEventListener("listing-changed",load);return()=>{alive=false;window.removeEventListener("listing-changed",load);};
   },[active,attempt]);
-  const show=useCallback((gig:Gig)=>open({id:"gig:"+gig.id,title:gig.title,accent:gigInk,content:<GigDetail gig={gig}/>}),[open]);
+  const show=useCallback((gig:Gig)=>open({id:"gig:"+gig.id,remember:true,title:gig.title,accent:gigInk,content:<GigDetail gig={gig}/>}),[open]);
   useEffect(()=>{if(!active||pendingGigId==null||!rows)return;
     const gig=[...mine,...rows].find(g=>g.id===pendingGigId);
     if(gig)show(gig);else toast("This gig is unavailable.");clearPendingGig?.();
   },[active,pendingGigId,rows,mine,clearPendingGig,show,toast]);
   const list=[...mine,...(rows||[])].filter(g=>!tab||g.type===tab);
   return <section className="wz gz" style={worldInk(gigInk)}>
-    <div className="world-action-rail" role="group" aria-label="Gigz board">{[["","All work"],["POSTING_GIG","Posting gigs"],["LOOKING_FOR_WORK","Looking for work"]].map(([v,label])=><button key={v} type="button" className="chip wz-cat-chip" aria-pressed={tab===v} onClick={()=>setTab(v)}>{label}</button>)}</div>
+    <header className="gigz-heading">
+      <h2>Work board</h2>
+      {preview ? <MemberDoor label="Sign in to post work">
+        <button className="btn-word" onClick={()=>open({id:"gig:post",title:"Post to Gigz",accent:gigInk,presentation:"form",content:<PreviewPost onSave={()=>{setTab("");close("gig:post");}}/>})}>Post to Gigz</button>
+      </MemberDoor> : <ListingComposer kind="gig" onSaved={()=>retry(n=>n+1)}/>}
+    </header>
+    <div className="room-switch" role="group" aria-label="Gigz board">
+      {([["","All work"],["POSTING_GIG","Posting gigs"],["LOOKING_FOR_WORK","Looking for work"]] as const).map(([v,label])=>
+        <button key={v} type="button" aria-pressed={tab===v} onClick={()=>setTab(v)}>{label}</button>)}
+    </div>
     {error && <p role="alert">Gigz is unavailable. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
     {!rows&&!error && <p role="status">Loading work…</p>}
     {rows&&!list.length && <p>No posts on this side of the board yet.</p>}
-    <DrawerCollection title="Work board" rows={list} render={g=><WorldCard key={g.id} kind={typeLabel(g)} title={g.title} meta={[g.pay||g.compensation,g.gig_date,g.location].filter(Boolean).join(" · ")} onOpen={()=>show(g)}/>}/>
-    {preview?<MemberDoor label="Sign in to post work"><button className="btn-word" onClick={()=>open({id:"gig:post",title:"Post to Gigz",accent:gigInk,presentation:"form",content:<PreviewPost onSave={()=>{setTab("");close("gig:post");}}/>})}>Post to Gigz</button></MemberDoor>:<ListingComposer kind="gig" onSaved={()=>retry(n=>n+1)}/>}
+    <DrawerCollection title="Work listings" showHeading={false} layout="list" rows={list} render={g=>
+      <WorldCard key={g.id} kind={typeLabel(g)} title={g.title}
+        meta={[g.pay||g.compensation,g.gig_date,g.location].filter(Boolean).join(" · ")} onOpen={()=>show(g)}/>}/>
   </section>;
 }

@@ -14,6 +14,10 @@ Order: Hub, Placez, Afterz, Outzide, ZayDark, Mizzed, Ridez, Our Haüz, Needz,
 Gigz, Glitz, Scenez. The wheel loops — after the last world it wraps to the
 first, no ends. Jumps take the short way around.
 
+Returning to a visited world in the same session restores its drawer height,
+scroll position, selected section, filters and expanded lists. About and You
+have their own scroll positions. A change of account clears room memory.
+
 Colours: Hub white · Placez white · Afterz yellow · Outzide orange ·
 ZayDark red · Mizzed magenta · Ridez violet · Our Haüz cyan · Needz green ·
 Gigz page primary violet #7B00FF with acid #D4FF00 as a flat accent only ·

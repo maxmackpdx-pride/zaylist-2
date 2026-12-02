@@ -2,7 +2,7 @@ import {useCallback,useEffect,useMemo,useState,type CSSProperties} from "react";
 import {api,type EventRow,type BusinessRow} from "../api";
 import {useStore,type Nav} from "../store";
 import {useDropIns} from "../components/dropins/DropIns";
-import {Hardware,dayColorVar} from "../components/board/EventFlyerFront";
+import {dayColorVar} from "../components/board/EventFlyerFront";
 import {EventArtwork} from "../components/EventArtwork";
 import {eventDate} from "../shared/pacific";
 import {useEventClock} from "../shared/eventCountdown";
@@ -63,7 +63,7 @@ function WallFlyer({event,index,open}:{event:EventRow;index:number;open:(e:Event
   const start=eventDate(event.date_start),withArt=!!event.poster_image_url;
   const accent=dayColorVar(event.date_start.slice(0,10));
   const {hearts,toggleHeart}=useStore(),heart=hearts.has("event:"+event.id);
-  return <article className={"cell wall-flyer"+(withArt?" has-art":" type-flyer")} style={{"--flyer-edge":accent,"--flyer-angle":[-.9,.7,-.35,1.15,-.5,.4][index%6]+"deg"} as CSSProperties}>
+  return <article className={"cell wall-flyer"+(withArt?" has-art":" type-flyer")} style={{"--flyer-edge":accent} as CSSProperties}>
     <button className="wall-flyer-open" type="button" aria-label={"Open "+event.title} onClick={ev=>open(event,ev.currentTarget)}>
       <span className="wall-flyer-art">
         <EventArtwork event={event} small loading={index<6?"eager":"lazy"}/>
@@ -71,12 +71,11 @@ function WallFlyer({event,index,open}:{event:EventRow;index:number;open:(e:Event
       </span>
       <span className="wall-flyer-caption">
         {withArt&&!event.poster_carries_title&&<strong>{event.title}</strong>}
-        <time dateTime={event.date_start}>{posterDay.format(start)} · {posterTime.format(start)}</time>
+        <time dateTime={event.date_start}>{posterDay.format(start)}<span> · {posterTime.format(start)}</span></time>
         <span className="wall-flyer-venue">{event.venue_name}</span>
       </span>
     </button>
     <button type="button" className="wall-save" aria-label={(heart?"Remove interest in ":"Mark interest in ")+event.title} aria-pressed={heart} onClick={()=>toggleHeart("event",event.id)}><span aria-hidden="true">{heart?"♥":"♡"}</span></button>
-    <Hardware dayColor={accent} pinned={index%3===0} seedKey={"wall-"+event.id} rot={0}/>
   </article>;
 }
 
@@ -117,14 +116,13 @@ export default function FlyerWall({nav,onPoster}:{nav:Nav;onPoster?:(row:EventRo
   const jobs=tag?[]:[...localGigs,...gigs].filter(g=>matchDates(eventDate(g.gig_date).getTime()));
   function gigCell(g:Gig){
     return <button type="button" key={"g"+g.id} className="wall-gig-cell" aria-label={"Open gig: "+g.title}
-      onClick={()=>open({id:"gig:"+g.id,title:g.title,accent:"var(--w-gigz)",presentation:"grow",content:<GigDetail gig={g}/>})}>
+      onClick={()=>open({id:"gig:"+g.id,remember:true,title:g.title,accent:"var(--w-gigz)",presentation:"grow",content:<GigDetail gig={g}/>})}>
       <span className="wall-gig-mark"><img src={import.meta.env.BASE_URL+"brand/family/gigz.svg"} alt="Gigz"/></span>
       <strong>{g.title}</strong><small>{g.pay||g.compensation||g.location}</small>
     </button>;
   }
   return <div className="fw fbx bulletin-board mixed-flyer-wall">
-    <div className="bulletin-roof" aria-hidden="true"><i/></div>
-    <header className="wall-masthead"><img src={import.meta.env.BASE_URL+"brand/headliners/boardz.webp"} alt="Boardz"/><details>
+    <header className="wall-masthead"><div className="wall-edition">{!loading && !error && <span><strong>{visible.length}</strong> {visible.length===1?"event":"events"} · <strong>{jobs.length}</strong> {jobs.length===1?"gig":"gigs"}</span>}</div><details>
       <summary>Filters{filter!=="All dates"||tag?" •":""}</summary><div className="wall-filter-pop">
       <div className="world-action-rail" role="group" aria-label="Flyer dates">{filters.map(f=><button type="button" key={f} className="chip" aria-pressed={f===filter} onClick={()=>setFilter(f)}>{f}</button>)}</div>
       <label>Event type<select value={tag} onChange={e=>setTag(e.target.value)}><option value="">All types</option>{tags.map(t=><option key={t}>{t}</option>)}</select></label></div></details></header>

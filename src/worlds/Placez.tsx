@@ -4,6 +4,7 @@ import {PlaceRoom} from "../inbox/RoomChat";
 import { useDropIns, type DropIn } from "../components/dropins/DropIns";
 import DrawerCollection from "../components/DrawerCollection";
 import {GrowingGrid,venueIndex} from "./PlacezGrid";
+import venuePhotos from "./venue-photos.json";
 import "./placez-grid.css";
 import "./flyer-board.css";
 import EventPassLink from "../passes/EventPassLink";
@@ -103,10 +104,8 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
     : end.getTime()>at ? ["Ends in",formatCardCountdown(end.getTime()-at)] : ["Event date", Number.isFinite(start.valueOf()) ? start.toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}) : "See listing"];
   const time = (d:Date) => d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
   const facts = details?.glance ?? [
-    Number.isFinite(start.getTime()) && ["Starts",time(start)],
     Number.isFinite(end.getTime()) && ["Ends",time(end)],
-    e.admission && ["Admission",admissionDisplayLabel(e.admission)],
-    e.age_requirement && e.age_requirement !== "UNKNOWN" && ["Age",e.age_requirement.replace("_PLUS","+").replaceAll("_"," ")]
+    e.address && ["Address", e.address]
   ].filter((entry): entry is string[] => Array.isArray(entry));
 
   const nearby = useMemo(() => pool
@@ -152,7 +151,7 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
   };
 
   return (
-    <article className="wz-ev-open">
+    <article className={"wz-ev-open"+(details?" reference-event":" listed-event")}>
       <div className="event-sheet-scroll">
       <EventBlendHeader key={e.id} event={e} when={fmtDayTime(e.date_start)} onVenue={onVenue}/>
       <EventActionRail event={e} nav={nav} collapse={collapse} openMap={()=>setTab("MAPS")} share={share}/>
@@ -172,27 +171,28 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
         </div>}
         {tab === "INFO" && (
           <div role="tabpanel" className="wz-ev-panel">
-            <div className="event-inset event-attendance"><strong>{rsvped ? "Going" : "Attendance"}{e.is_public ? " · Public" : ""}</strong>
-              <small>{rsvped ? "On your schedule." : "Add this event to your schedule."}</small></div>
-            <h3 className="event-section-label">Event details</h3>
+            {details && <div className="event-inset event-attendance"><strong>{rsvped ? "Going" : "Attendance"}{e.is_public ? " · Public" : ""}</strong>
+              <small>{rsvped ? "On your schedule." : "Add this event to your schedule."}</small></div>}
+            {details ? <><h3 className="event-section-label">Event details</h3>
             <div className="event-countdown event-inset">
               <span>{details?.venueMark || e.venue_name?.charAt(0)}<small>{details?.venueLabel || e.venue_name}</small></span>
               <span><small>{relative[0]}</small><b>{relative[1]}</b></span>
               <strong>{details?.eventMark || e.title}</strong>
             </div>
-            {facts.length>0 && <><h3 className="event-section-label">Night at a glance</h3>
+            </> : <p className="event-time-left"><span>{relative[0]}</span><strong>{relative[1]}</strong></p>}
+            {facts.length>0 && <>{details && <h3 className="event-section-label">Night at a glance</h3>}
               <dl className="event-glance event-inset">{facts.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></>}
             {e.description && <><h3 className="event-section-label">About this night</h3><p className="wz-ev-desc">{e.description}</p></>}
             {details?.prices && <section className="event-inset"><h3 className="event-section-label">Tickets</h3>{details.prices.map(([name,price])=><p key={name}>{name} · {price}</p>)}</section>}
             <EventCalendar event={e} />
             <EventPassLink eventId={e.id} openPass={id=>{collapse(); nav.openPass(id);}} />
-            {!e.ticket_url && e.admission && (
+            {details && !e.ticket_url && e.admission && (
               <p className="wz-ev-line">Admission: {admissionDisplayLabel(e.admission)}</p>
             )}
             {e.ticket_url && (
               <section className="wz-ev-tickets" aria-label="Tickets">
                 <p className="eyebrow">Tickets</p>
-                {e.admission && <p className="wz-ev-line">{admissionDisplayLabel(e.admission)}</p>}
+                {details && e.admission && <p className="wz-ev-line">{admissionDisplayLabel(e.admission)}</p>}
                 <a className="btn-word wz-ev-ticket-btn" href={e.ticket_url} target="_blank" rel="noreferrer">
                   {admissionEventLinkLabel(e.admission)}
                 </a>
@@ -288,18 +288,43 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
   );
 }
 
-function VenueArtwork({place, compact = false}: {place: BusinessRow; compact?: boolean}) {
+type VenuePhoto = {file:string; street:string; caption?:string; year:string; author:string; source:string; license:string; licenseUrl:string};
+const photoByName:Record<string,VenuePhoto> = venuePhotos;
+function venueVisual(place:BusinessRow) {
+  const photo = photoByName[place.name];
+  const street = place.address?.split(",")[0].trim().toLowerCase();
+  if (photo && street === photo.street.toLowerCase()) return {file:photo.file,photo};
+  if (place.name === "Hawks PDX" && street === "335 se 99th ave") return {file:"hawks-pdx.webp",photo:null};
+  return null;
+}
+
+function VenueArtwork({place, compact = false, lead = false}: {place: BusinessRow; compact?: boolean; lead?: boolean}) {
   const [index, setIndex] = useState(0);
-  const packagedHero = place.venueHero?.match(/\/placez-six\/([\w-]+-hero-720\.webp)$/)?.[1];
-  const sources = [...new Set([
-    packagedHero ? import.meta.env.BASE_URL + "placez-six/" + packagedHero : place.venueHero,
-    place.image_url, place.logoSvg
-  ].filter((url): url is string => Boolean(url)))];
-  const src = sources[index];
-  if (!src) return null;
-  return <img src={src} alt="" loading="lazy" decoding="async"
-    className={src === place.logoSvg ? compact ? "place-mark" : "scenez-featured-logo" : "place-venue-hero"}
+  const visual = venueVisual(place);
+  const photoUrl = visual && import.meta.env.BASE_URL+"placez-photos/"+visual.file;
+  const hero = place.venueHero?.match(/\/placez-six\/([\w-]+-hero-720\.webp)$/)?.[1];
+  const sources = [
+    photoUrl && {url:photoUrl,mark:false},
+    place.venueHero && {url:hero ? import.meta.env.BASE_URL+"placez-six/"+hero : place.venueHero,mark:false},
+    place.logoSvg && {url:place.logoSvg,mark:true},
+    place.image_url && {url:place.image_url,mark:/logo/i.test(place.image_url)}
+  ].filter((item):item is {url:string;mark:boolean}=>!!item);
+  const source = sources[index];
+  if (!source) return compact ? <span className="venue-initial" aria-hidden="true">{place.name.trim()[0]}</span> : null;
+  const url = compact && !lead && source.url===photoUrl ? source.url.replace(".webp","-thumb.webp") : source.url;
+  return <img src={url} alt="" loading={lead?"eager":"lazy"} decoding="async"
+    className={source.mark ? compact ? "place-mark" : "scenez-featured-logo" : "place-venue-hero"}
     onError={() => setIndex(i => i + 1)}/>;
+}
+
+function VenueCredit({place}:{place:BusinessRow}) {
+  const visual = venueVisual(place);
+  if (!visual) return null;
+  const photo = visual.photo;
+  return <details className="place-image-credit"><summary>{photo ? "Photo credit" : "Artwork credit"}</summary>
+    {photo ? <p>{photo.caption ? photo.caption+" · " : ""}{photo.year} · <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>. Resized for display.</p>
+    : <p>Exterior illustration based on the <a href="https://hawkspdx.com/our-new-location" target="_blank" rel="noreferrer">Hawks PDX location photograph</a>.</p>}
+  </details>;
 }
 
 function OpenPlace({ initial, events, onEvent, nav }: {
@@ -336,6 +361,7 @@ function OpenPlace({ initial, events, onEvent, nav }: {
           {place.website && /^https?:\/\//i.test(place.website) && <a className="btn-word" href={place.website} target="_blank" rel="noreferrer">Website</a>}
           {place.instagram && /^https?:\/\//i.test(place.instagram) && <a className="btn-word" href={place.instagram} target="_blank" rel="noreferrer">Instagram</a>}
         </div>
+        <VenueCredit place={place}/>
       </>}
       {tab === "events" && (atVenue.length ? <DrawerCollection title="Events here" rows={atVenue} layout="list" render={e=><button key={e.id} className="world-front" onClick={()=>onEvent(e)}><strong>{e.title}</strong><small>{fmtDayTime(e.date_start)}</small></button>}/> : <p>No upcoming events listed here.</p>)}
       {tab === "manage" && <PlaceClaimActions key={place.id} place={place}/>}
@@ -360,19 +386,19 @@ export function useOpenEventCard(nav:Nav,places:BusinessRow[],upcoming:EventRow[
 
 const whenDate=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"});
 const whenTime=new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
-function VenueProgram({place,shows,now,seePlace,seeEvent}:{place:BusinessRow;shows:EventRow[];now:number;seePlace:()=>void;seeEvent:(e:EventRow)=>void}){
+function VenueProgram({place,shows,lead,now,seePlace,seeEvent}:{place:BusinessRow;shows:EventRow[];lead:boolean;now:number;seePlace:()=>void;seeEvent:(e:EventRow)=>void}){
   const soonest=shows[0],featured=shows.find(e=>e.poster_image_url && e.date_start.slice(0,10)===soonest.date_start.slice(0,10))||soonest;
-  const start=eventDate(featured.date_start);
-  return <article className="place-program">
-    <button type="button" className="program-venue" onClick={seePlace} aria-label={"Open venue: "+place.name}>
-      <span className="program-identity"><VenueArtwork place={place} compact/></span>
-      <span className="program-venue-name">{place.name}</span>
-      <span className="program-location">{place.neighborhood || place.type}</span>
-    </button>
+  const start=eventDate(featured.date_start), hasScene=!!(venueVisual(place)||place.venueHero);
+  return <article className={"place-program"+(lead?" is-lead":"")}>
     <button type="button" className="program-event" aria-label={"Open event: "+featured.title} onClick={()=>seeEvent(featured)}>
-      <EventArtwork event={featured} small loading="lazy" className="program-art"/>
-      <span className="program-event-copy"><small>{start.getTime()<=now?"On now":whenDate.format(start)+" · "+whenTime.format(start)}</small>
+      <span className="program-media" aria-hidden="true">{lead && hasScene
+        ? <VenueArtwork place={place} compact lead/>
+        : <EventArtwork event={featured} small loading={lead?"eager":"lazy"}/>}</span>
+      <span className="program-event-copy"><time dateTime={featured.date_start}>{start.getTime()<=now?"On now":whenDate.format(start)+" · "+whenTime.format(start)}</time>
         <strong>{featured.title}</strong></span>
+    </button>
+    <button type="button" className="program-venue" onClick={seePlace} aria-label={"Open venue: "+place.name}>
+      <span>{place.name}</span><span className="program-location">{place.neighborhood}</span><span className="venue-arrow" aria-hidden="true">↗</span>
     </button>
   </article>;
 }
@@ -407,7 +433,7 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
   const directory=useMemo(()=>[...businesses].sort((a,b)=>{
     const first=programme.shows.get(a.id)?.[0],second=programme.shows.get(b.id)?.[0];
     if(first && second)return eventDate(first.date_start).getTime()-eventDate(second.date_start).getTime();
-    return Number(Boolean(second))-Number(Boolean(first)) || Number(Boolean(b.venueHero))-Number(Boolean(a.venueHero)) || a.name.localeCompare(b.name);
+    return Number(Boolean(second))-Number(Boolean(first)) || Number(!!venueVisual(b))-Number(!!venueVisual(a)) || Number(Boolean(b.venueHero))-Number(Boolean(a.venueHero)) || a.name.localeCompare(b.name);
   }),[businesses,programme]);
   const unlisted=useMemo(()=>upcoming.filter(e=>!programme.venues.has(e.id)).slice(0,3),[upcoming,programme]);
   const openEventCard=useOpenEventCard(nav,businesses,upcoming);
@@ -550,8 +576,9 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
         <button className="wz-event-head" onClick={() => openEventCard(e)}>
           <EventArtwork event={e} small className="wz-event-thumb" loading="lazy"/>
           <span className="wz-event-head-main">
+            <time className="placez-list-date" dateTime={e.date_start}>{fmtDayTime(e.date_start)}</time>
             <span className="wz-row-title">{e.title}</span>
-            <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
+            <span className="wz-row-sub">{e.venue_name}</span>
           </span>
         </button>
         <div className="wz-event-actions">
@@ -575,7 +602,7 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
     {!import.meta.env.VITE_PREVIEW && <ListingComposer kind="gig" onSaved={()=>{}}/>}
   </>;
   const wallLink=<button type="button" className="placez-wall-link" aria-label="Events · Open Flyer Wall" onClick={nav.openFlyerWall}>
-    <img src={import.meta.env.BASE_URL+"brand/headliners/eventz.webp"} alt=""/><span>Flyer Wall ↗</span></button>;
+    <span>Flyer Wall</span><span aria-hidden="true">↗</span></button>;
   if (gigz) return <div className="wz">{!loaded && <p role="status">Loading gigs…</p>}
     {loadError && <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry listings</button>}
     {gigRail}</div>;
@@ -586,18 +613,18 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
       <div className="placez-nav" onKeyDown={e=>{if(e.key==="Escape")setMoreOpen(false);}}>
         <div className="placez-nav-primary" role="tablist" aria-label="Placez categories">
           {CATEGORIES.slice(0,3).map(c=><button key={c} type="button" role="tab" aria-selected={cat===c}
-            className="chip" onClick={()=>{setCat(c);setMoreOpen(false);}}>{c}</button>)}
+            className="chip" onClick={()=>{setCat(c);setMoreOpen(false);}} aria-label={c}>{c.charAt(0)+c.slice(1).toLowerCase()}</button>)}
           <button type="button" className="chip placez-more-toggle" aria-expanded={moreOpen} aria-controls="placez-more-pages"
             onClick={()=>setMoreOpen(v=>!v)}>{CATEGORIES.slice(3).some(c=>cat===c)?cat==="SERVICES AND SHOPS"?"Services":cat:"More"} <span aria-hidden="true">{moreOpen?"⌃":"⌄"}</span></button>
         </div>
         {moreOpen&&<div className="placez-nav-more" id="placez-more-pages" role="group" aria-label="More Placez pages">
-          {CATEGORIES.slice(3).map(c=><button key={c} type="button" aria-pressed={cat===c} onClick={()=>{setCat(c);setMoreOpen(false);}}>{c}</button>)}
+          {CATEGORIES.slice(3).map(c=><button key={c} type="button" aria-pressed={cat===c} onClick={()=>{setCat(c);setMoreOpen(false);}} aria-label={c}>{c.charAt(0)+c.slice(1).toLowerCase()}</button>)}
         </div>}
       </div>
       {cat==="ALL"&&<div className="placez-feed-head"><h2 className="placez-section-title">On the calendar</h2>{wallLink}</div>}
-      {cat!=="ALL"&&cat!=="PLACES"&&wallLink}
+      {cat!=="ALL"&&cat!=="PLACES"&&cat!=="EVENTS"&&wallLink}
       {cat==="ALL"&&(hosting.length>0||unlisted.length>0)&&<section aria-label="Venues and upcoming events" className="place-programmes">
-        {hosting.slice(0,3).map(p=><VenueProgram key={p.id} place={p} shows={programme.shows.get(p.id)!} now={now} seePlace={()=>openPlace(p)} seeEvent={openEventCard}/>)}
+        {hosting.slice(0,3).map((p,i)=><VenueProgram key={p.id} lead={i===0} place={p} shows={programme.shows.get(p.id)!} now={now} seePlace={()=>openPlace(p)} seeEvent={openEventCard}/>)}
         {unlisted.map(e=><button type="button" key={e.id} className="placez-unlisted-event" onClick={()=>openEventCard(e)}>
           <EventArtwork event={e} small loading="lazy"/><span><small>{e.venue_name} · {fmtDayTime(e.date_start)}</small><strong>{e.title}</strong></span></button>)}
       </section>}
@@ -607,7 +634,7 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
           {cat==="ALL"&&<button type="button" className="directory-more" onClick={()=>setCat("PLACES")}>All places ↗</button>}</header>
         <GrowingGrid key={cat+String(hostingOnly)} items={cat==="ALL"?directory.filter(p=>!programme.shows.has(p.id)).slice(0,9):hostingOnly?hosting:directory} label="Places" className="placez-venue-grid" render={p=><article key={p.id} className="placez-tile">
           <button type="button" className="placez-venue-link" onClick={()=>openPlace(p)} aria-label={"Open venue: "+p.name}>
-            <span className="placez-venue-art"><VenueArtwork place={p} compact/>{!p.venueHero&&!p.image_url&&!p.logoSvg&&<span aria-hidden="true">{p.name.trim().slice(0,1)}</span>}</span>
+            <span className="placez-venue-art"><VenueArtwork place={p} compact/></span>
             <strong>{p.name}</strong><small>{p.neighborhood||p.type}</small>
           </button>
           {programme.shows.has(p.id)&&<button type="button" className="placez-venue-next" onClick={()=>openEventCard(programme.shows.get(p.id)![0])} aria-label={"Open next event: "+programme.shows.get(p.id)![0].title}><span>Next ↗</span>{programme.shows.get(p.id)![0].title}</button>}
@@ -619,7 +646,8 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
 
       <section className="wz-cat-body">
         {cat === "EVENTS" && <>
-      <DrawerCollection title="Upcoming events" rows={upcoming} size={6} layout="list" render={eventCard}/>
+          <header className="placez-feed-head"><h2 className="placez-section-title">Upcoming events</h2>{wallLink}</header>
+          <DrawerCollection title="Upcoming events" showHeading={false} rows={upcoming} size={6} layout="list" render={eventCard}/>
       {!upcoming.length && !loadError && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
         </>}
         {cat === "FAVORITES" && (

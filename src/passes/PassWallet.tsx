@@ -5,6 +5,7 @@ import {RoomChat, useRoomRows} from "../inbox/RoomChat";
 import PassNameEditor from "./PassNameEditor";
 import EventUpdate from "./EventUpdate";
 import HubPreview from "./HubPreview";
+import GuestPassEntry from "./GuestPassEntry";
 import qr from "qrcode-generator";
 import AdminDesk from "../admin/AdminDesk";
 import { AccessMessage } from "../community/Controls";
@@ -631,6 +632,7 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
     if (spot) open({id:"pass-"+spot.id,title:spot.title,content:<PassDetail id={spot.id}/>});
   },[pendingPassId, clearPendingPass, wallet.data, open]);
   if (staticPreview) return <HubPreview/>;
+  if (!wallet.data && wallet.error?.status === 401) return <GuestPassEntry claim={!!claim} />;
   if (!wallet.data)
     return (
       <section>

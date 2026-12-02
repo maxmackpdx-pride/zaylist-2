@@ -20,11 +20,6 @@
 .oz-silver-print.art-screenprint::before,.oz-silver-print.art-screenprint::after { content:none; }
 .oz-silver-print.art-screenprint .art-sky-img,.oz-silver-print.art-screenprint > .art-img { filter:none; }
 .world-record-art .oz-art { height:100%; }
-/* A listing photo fills its footprint. The rent and area stay on its face. */
-.hz .collection-grid .world-record-card { align-items:flex-end; isolation:isolate; background:var(--surface-2); }
-.hz .collection-grid .world-record-art { position:absolute; inset:0; z-index:-1; }
-.hz .collection-grid .world-record-art img { inset:0; }
-.hz .collection-grid .world-record-card:has(img) .world-record-copy {background:linear-gradient(0deg,rgb(0 0 0 / .94),rgb(0 0 0 / .64) 70%,transparent);}
 .az .collection-grid .world-record-card { flex-direction:row-reverse; align-items:stretch; }
 .az .collection-grid .world-record-card .world-record-arrow { display:none; }
 .az .collection-grid .world-record-copy { align-content:center; }
@@ -63,20 +58,45 @@
 .collection-list .world-record-copy {gap:3px; padding:8px 0;}
 .collection-list .world-record-copy strong {font-size:21px;}
 .mdock .drawer-content :is(.wz,.oz-scroll,.glitz-market,.scene-room,.hub-workspace) {--room-gutter:0px;}
-.drawer-content > div > div > .wz, .drawer-content > .wz {gap:10px; padding:4px 12px 10px;}
+.drawer-content > [data-room-drawer] > .wz {gap:10px; padding:4px 12px 10px;}
 .drawer-content .world-action-rail {flex-wrap:wrap; overflow:visible;}
 .drawer-content :is(.world-action-rail,.world-section-rail) > .chip {font-size:12px; padding:4px 11px;}
 .drawer-content .world-action-rail > [aria-pressed="true"] {color:var(--world-edge,var(--wheel-accent)); border-color:currentColor; background:var(--surface);}
-.gz .collection-grid .world-record-card {align-items:flex-start; background:var(--surface); border-color:var(--line); border-top:2px solid var(--w-gigz);}
-.gz .world-record-copy .eyebrow {color:var(--w-gigz-acid);}
+.gz .gigz-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: 8px; }
+.gigz-heading h2 { margin: 0; font: 700 clamp(32px, 9vw, 44px)/1.02 var(--font-display); letter-spacing: -.025em; }
+.gigz-heading .btn-word { font-size: 14px; letter-spacing: .045em; padding-inline: 12px; }
+.gz .world-collection { margin-block: 0 8px; }
+.gz .collection-list { gap: 0; }
+.gz .collection-list .world-record-card { padding-block: 11px; gap: 8px; }
+.gz .world-record-copy { padding: 2px 0; gap: 5px; }
+.gz .world-record-copy strong { font: 600 clamp(22px, 6vw, 28px)/1.04 var(--font-body); letter-spacing: -.03em; text-transform: none; }
+.gz .world-record-copy .eyebrow { color: var(--ink-dim); font: 600 12px/1.2 var(--font-body); letter-spacing: 0; text-transform: none; }
+.gz .world-record-copy .eyebrow::before { content: ""; display: inline-block; width: 14px; height: 3px; margin: 0 6px 3px 0; background: var(--w-gigz); }
+.gz .world-record-arrow { color: var(--ink-dim); padding-right: 3px; }
 .az .world-room-spots b {font-size:26px;}
-.room-entry {margin:4px 12px 12px;padding:12px 14px;position:relative;border:1px solid var(--line);border-inline-start:3px solid var(--wheel-accent);border-radius:0 14px 14px 0;background:var(--surface);}
-.room-entry h2 {margin:4px 0;font:750 clamp(27px,7vw,38px)/.98 var(--font-display);}
-.room-entry p {margin:0;font:400 14px/1.4 var(--font-body);color:var(--ink-dim);}
-.room-entry .eyebrow {color:var(--wheel-accent);font:600 10px/1.3 var(--font-mono);letter-spacing:.10em;}
-.room-entry .btn-word {display:flex;width:100%;justify-content:space-between;margin-top:10px;--btn-edge:var(--wheel-accent);}
-.room-entry[data-room="afterz"] {border-inline-start-style:dashed;}
-.room-entry[data-room="zaydark"] {border-inline-start-color:var(--w-zaydark);}
+.room-entry-copy { padding: 12px clamp(14px, 4vw, 24px) 18px; }
+.room-entry-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-dim);
+  margin: 0 0 6px;
+  font: 600 12px/1.3 var(--font-body);
+}
+.room-entry-rule::before { content: ""; width: 18px; height: 2px; background: var(--wheel-accent); }
+.room-entry h2 {
+  margin: 0;
+  max-width: 16ch;
+  color: var(--ink);
+  font: 700 clamp(34px, 10.5vw, 52px)/.98 var(--font-display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.room-entry-detail { margin: 8px 0 12px; max-width: 38ch; font: 400 15px/1.4 var(--font-body); color: var(--ink-dim); }
+.room-entry .btn-word { --btn-edge: var(--wheel-accent); gap: 14px; }
+.mdock[data-detent="rest"] .room-entry-copy { padding-block: 5px; }
+.mdock[data-detent="rest"] .room-entry h2 { max-width: none; font-size: clamp(28px, 8vw, 36px); }
+.mdock[data-detent="rest"] .room-entry-detail { max-width: none; margin-block: 5px 8px; }
 .housing-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;}
 .housing-intent {display:grid;align-content:center;padding-inline:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
 .housing-intent span {padding-top:4px;color:var(--ink-dim);font:600 10px/1.1 var(--font-mono);}
@@ -84,4 +104,15 @@
 .housing-filters summary {display:grid;align-items:center;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--w-houz);cursor:pointer;}
 .housing-search:has(details[open]) {grid-template-columns:minmax(0,1fr);}
 .housing-filters[open] summary {margin-bottom:8px;}
-.hz .collection-grid .world-record-copy {width:100%;background:linear-gradient(0deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.82) 68%,transparent);}
+
+.hz .collection-list { gap: 0; }
+.hz .collection-list .world-record-card { gap: 12px; padding-block: 9px; }
+.hz .collection-list .world-record-art {
+  flex: 0 0 clamp(64px, 18vw, 82px); align-self: center; aspect-ratio: 136/170;
+  border-radius: 10px; overflow: hidden; background: var(--surface);
+}
+.hz .collection-list .world-record-art img { inset: 0; }
+.hz .collection-list .world-record-copy { padding: 0; gap: 4px; }
+.hz .collection-list .world-record-copy .eyebrow { color: var(--w-houz); font: 600 11px/1.2 var(--font-body); letter-spacing: .01em; text-transform: none; }
+.hz .collection-list .world-record-copy strong { font: 600 clamp(17px, 4.7vw, 22px)/1.1 var(--font-body); text-transform: none; letter-spacing: -.015em; }
+.hz .collection-list .world-record-arrow { display: none; }
