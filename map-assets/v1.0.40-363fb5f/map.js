@@ -21762,7 +21762,8 @@ function Ya({ mode: e, outdoorTerrain: t = !0, nightPoints: n = [], onNightSelec
 	let Ke = (0, h.useRef)(d);
 	Ke.current = d;
 	let qe = (0, h.useCallback)(() => {
-		let e = te.current.getMap();
+		let e = te.current?.getMap();
+		if (!e) return;
 		Ga.has(e) || (Ga.add(e), Ka++), E(!0), O(""), Ke.current(e);
 		let t = {
 			kind: "ready",
