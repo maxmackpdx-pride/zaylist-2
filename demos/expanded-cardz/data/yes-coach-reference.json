@@ -1,0 +1,99 @@
+{
+  "id": -311,
+  "title": "Yes Coach: 3-Year Anniversary",
+  "description": "YES COACH celebrates three years of Fantasy Fetish Parties at Sanctuary Club. Three years of hard work, sweaty bodies, questionable plays, and one hell of a team. Rookies, veterans, starters, benchwarmers, there is room for you on this team.",
+  "venue_name": "Sanctuary Club",
+  "address": "33 NW 9th Ave, Portland, OR",
+  "neighborhood": "Portland",
+  "lat": null,
+  "lng": null,
+  "date_start": "2026-11-29T18:00",
+  "date_end": "",
+  "day_of_week": "SUN",
+  "age_requirement": "21_PLUS",
+  "event_types": "[\"Anniversary night\"]",
+  "admission": "TICKETED",
+  "is_public": 1,
+  "is_sex_positive": 1,
+  "going": 0,
+  "ticket_url": null,
+  "poster_image_url": null,
+  "cardDetails": {
+    "claimed": true,
+    "asOf": "2026-11-22T15:00",
+    "website": "https://www.pdxsanctuary.com/",
+    "venueMark": "S",
+    "venueLabel": "Sanctuary",
+    "eventMark": "Yes Coach",
+    "glance": [
+      [
+        "Music",
+        "DJ Bro Hoe"
+      ],
+      [
+        "Doors",
+        "6:00 PM"
+      ],
+      [
+        "Runs",
+        "To close"
+      ],
+      [
+        "Dress",
+        "Be coached"
+      ]
+    ],
+    "feed": [
+      [
+        "Yes Coach pre-game",
+        "The standing chat stays open after the party and rolls forward to the next Yes Coach event."
+      ],
+      [
+        "DJ Bro Hoe posted",
+        "Warm-up set is locked. Bring the gear that makes you feel hot."
+      ]
+    ],
+    "people": [
+      [
+        "Yes Coach Productions",
+        "Host"
+      ],
+      [
+        "Sanctuary Club",
+        "Venue · Portland, Oregon"
+      ],
+      [
+        "DJ Bro Hoe",
+        "Music · Anniversary night"
+      ]
+    ],
+    "prices": [
+      [
+        "Presale · online",
+        "$15"
+      ],
+      [
+        "Door · Sanctuary Club",
+        "$25"
+      ]
+    ],
+    "nearby": [
+      [
+        "The Eagle PDX",
+        "Bar · 8 minutes away"
+      ],
+      [
+        "CC Slaughters",
+        "Nightlife · 11 minutes away"
+      ],
+      [
+        "Steam Portland",
+        "Bathhouse · 14 minutes away"
+      ]
+    ],
+    "titleLines": [
+      "Yes Coach: 3-Year",
+      "Anniversary"
+    ]
+  }
+}
