@@ -1,9 +1,9 @@
 .phone .dropin-host {
-  position:absolute; z-index:46; inset:var(--expanded-lip) 0 calc(var(--dock-row) + 64px);
+  position:absolute; z-index:46; inset:var(--expanded-lip) 0 calc(var(--dock-row) + var(--wheel-space));
   display:flex; flex-direction:column; min-height:0; overflow:hidden; isolation:isolate;
   transform-origin:0 0; background:var(--z-oled); color:var(--ink);
 }
-.phone:has(.dropin-host) .drawer-scroll { visibility:hidden; }
+.phone:has(.dropin-host:not([role="dialog"])) .drawer-scroll { visibility:hidden; }
 .phone .dropin-host[data-presentation="float"] {
   margin:auto 16px; height:fit-content; max-height:calc(100% - var(--closed-height));
   border-radius:22px; border:1px solid color-mix(in srgb,var(--card-edge) 50%,var(--line));
@@ -19,3 +19,22 @@
 .dropin-body {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:16px;}
 .dropin-body .wz-open-state {margin:0;}
 .dropin-host[data-presentation="form"] { touch-action:pan-y; }
+
+.dropin-stored[hidden] { display: none; }
+.detail-scrim {
+  position:absolute; inset:0; z-index:47;
+  background:rgb(0 0 0 / .36);
+}
+.phone .dropin-host:is([data-presentation="event"],[data-presentation="place"],[data-presentation="destination"]) {
+  z-index:48; inset:10% 5%; border-radius:20px;
+  border:1px solid color-mix(in srgb,var(--card-edge) 34%,var(--line));
+  box-shadow:0 18px 55px rgb(0 0 0 / .7), inset 0 1px rgb(255 255 255 / .12);
+}
+.phone .dropin-host[data-presentation="event"] {
+  /* The back of the jacket runs beyond the right edge. Its face and
+     interactive controls occupy 90% of the phone, centered. */
+  right:-3%; padding-right:8%; touch-action:pan-y;
+  border-right:none; border-radius:20px 0 0 20px;
+  background:var(--surface);
+}
+.phone .event-sheet .dropin-body--event {border:0; border-radius:19px 0 0 19px;}

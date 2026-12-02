@@ -73,12 +73,13 @@ function Form({kind,id,entry,managed,onSaved,onClose}:{kind:Kind;managed?:boolea
     <WorldFeedback error={error}/><div className="wz-btn-row"><button className="btn-word" disabled={busy||reading||needsPhoto&&!photo}>{entry?"Save changes":"Publish"}</button></div>
   </form></FormCard>;
 }
-export function ListingComposer({kind,onSaved}:{kind:Kind;onSaved:()=>void}){
+export function ListingComposer({kind,onSaved,trigger}:{kind:Kind;onSaved:()=>void;trigger?:(begin:()=>void)=>React.ReactNode}){
   const user=useAccount(),[open,setOpen]=useState(false),[managed,setManaged]=useState(false);
   if(preview)return null;
   const label=kind==="housing"?"Post housing":"Post to Gigz";
-  if(open && user)return <Form managed={managed} kind={kind} onSaved={()=>{setOpen(false);onSaved();}} onClose={()=>setOpen(false)}/>;
-  return <><button className="btn-word" disabled={user===undefined} onClick={()=>{setManaged(false);user?setOpen(true):openAccount();}}>{label}</button>
+  const begin=()=>{setManaged(false);user?setOpen(true):openAccount();};
+  return <>{trigger?trigger(begin):<button className="btn-word" disabled={user===undefined} onClick={begin}>{label}</button>}
+    {open && user && <Form managed={managed} kind={kind} onSaved={()=>{setOpen(false);onSaved();}} onClose={()=>setOpen(false)}/>}
     {kind==="housing" && <PropertyManagerEntry onPublish={()=>{setManaged(true);setOpen(true);}}/>}</>;
 }
 function Actions({kind,id,onArchived}:{kind:Kind;id:number;onArchived?:()=>void}){

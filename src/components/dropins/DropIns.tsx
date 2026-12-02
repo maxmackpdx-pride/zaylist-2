@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./dropins.css";
 
-type Presentation = "grow" | "form" | "float" | "panel" | "flip";
+type Presentation = "grow" | "form" | "float" | "panel" | "flip" | "event" | "place" | "destination";
+const directional = (mode: Presentation | undefined) => mode === "event" || mode === "place" || mode === "destination";
 export type DropIn = { id: string; title: string; accent?: string; chrome?: "on-art"; content: ReactNode; presentation?: Presentation };
 type Entry = DropIn & { opener: HTMLElement | null; slot: DOMRect | null; returnTo: Entry | null };
 type API = {
@@ -60,10 +61,16 @@ export function DropInProvider({children}: {children: ReactNode}) {
     const target = trigger.current ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
     const parent = entry.current;
     const nested = !!parent && !!target?.closest(".dropin-host");
-    const opener = nested ? parent.opener : target;
+    // Moving between events or nearby destinations replaces a sibling card.
+    // Moving into a venue, a flyer or a form preserves its originating surface.
+    const sibling = nested && directional(options.presentation) && options.presentation === parent.presentation;
+    const opener = sibling ? parent.opener : target;
+    for (let ancestor = nested ? parent.returnTo : null; ancestor; ancestor = ancestor.returnTo) {
+      if (ancestor.id === options.id) { install(ancestor); return; }
+    }
     const rect = opener?.getBoundingClientRect();
-    install({...options, opener, slot: nested ? parent.slot : rect?.width && rect.height ? rect : null,
-      returnTo: nested && options.presentation && options.presentation !== "grow" ? parent : null});
+    install({...options, opener, slot: sibling ? parent.slot : rect?.width && rect.height ? rect : null,
+      returnTo: nested ? (sibling ? parent.returnTo : parent) : null});
   }, [install]);
   const depart = useCallback((action: () => void) => {
     if (!entry.current) { action(); return; }
@@ -74,7 +81,15 @@ export function DropInProvider({children}: {children: ReactNode}) {
   const close = useCallback((id: string) => {
     const current = entry.current;
     if (current?.id !== id || next.current) return;
-    next.current = () => install(current.returnTo);
+    next.current = () => {
+      install(current.returnTo);
+      // React reveals the retained parent and clears its inert state on commit.
+      requestAnimationFrame(() => {
+        const opener = current.opener;
+        if (entry.current === current.returnTo && opener?.isConnected && !opener.closest("[inert],[hidden]"))
+          opener.focus({preventScroll:true});
+      });
+    };
     setLeaving(true);
   }, [install]);
   const dismiss = useCallback(() => {
@@ -84,17 +99,22 @@ export function DropInProvider({children}: {children: ReactNode}) {
   const finish = useCallback(() => {
     const after = next.current;
     if (!after) return;
-    const opener = entry.current?.opener;
     clear();
     after();
-    if (!entry.current && opener?.isConnected && !opener.closest("[inert]")) opener.focus({preventScroll:true});
+
   }, [clear]);
-  const api = useMemo(() => ({activeId:card?.id ?? null, expanded:!!card && !leaving, open, close, collapse, clear, depart}), [card,leaving,open,close,collapse,clear,depart]);
+  let sheetCard = card;
+  while (sheetCard && directional(sheetCard.presentation)) sheetCard = sheetCard.returnTo;
+  const expanded = !!sheetCard && (!leaving || sheetCard !== card);
+  const api = useMemo(() => ({activeId:card?.id ?? null, expanded, open, close, collapse, clear, depart}), [card,expanded,open,close,collapse,clear,depart]);
   return <Controls.Provider value={api}><Display.Provider value={{card,leaving,dismiss,finish,dirty:()=>{modified.current=true;}}}>{children}</Display.Provider></Controls.Provider>;
 }
 
 function entrance(card: Entry, frame: DOMRect): Keyframe {
   switch (card.presentation) {
+    case "event": return {transform:"translateX(106%)"};
+    case "place": return {transform:"translateY(-120%)"};
+    case "destination": return {transform:"translateY(120%)"};
     case "form": return {transform:"translateX(-106%)"};
     case "float": return {transform:"translateY(16px) scale(.96)",opacity:0};
     case "panel": return {transform:"translateY(-8%)",clipPath:"inset(0 0 100% 0)"};
@@ -107,13 +127,23 @@ function entrance(card: Entry, frame: DOMRect): Keyframe {
 
 export function DropInHost() {
   const {card,leaving,dismiss,finish,dirty} = useContext(Display)!;
+  const stack: Entry[] = [];
+  for (let entry = card; entry; entry = entry.returnTo) stack.unshift(entry);
+  return <>
+    {card && directional(card.presentation) && <div className="detail-scrim" aria-hidden="true" onClick={dismiss}/>}
+    {stack.map(entry => <DropInFrame key={entry.id} card={entry} active={entry === card}
+      leaving={entry === card && leaving} dismiss={dismiss} finish={finish} dirty={dirty}/>)}
+  </>;
+}
+
+function DropInFrame({card,active,leaving,dismiss,finish,dirty}: Omit<Surface, "card"> & {card:Entry; active:boolean}) {
   const host = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const drag = useRef<{x:number;y:number;t:number} | null>(null);
   const headingId = useId();
   useLayoutEffect(() => {
     const el = host.current;
-    if (!card || !el) return;
+    if (!active || !el) return;
     const rect = el.getBoundingClientRect();
     if (!leaving) title.current?.focus({preventScroll:true});
     if (!el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm-mode")) {
@@ -122,29 +152,30 @@ export function DropInHost() {
     }
     const from = entrance(card, rect);
     const to: Keyframe = {transform:"none",opacity:1,clipPath:"inset(0)"};
-    const anim = el.animate(leaving ? [to,from] : [from,to], {
+    const anim = el.animate(leaving ? [to,card.presentation === "event" ? {transform:"translateX(-112%)"} : from] : [from,to], {
       duration:leaving ? 260 : 360, easing:leaving ? "cubic-bezier(.4,0,.6,1)" : "cubic-bezier(.2,.8,.25,1)",fill:"backwards",
     });
     if (leaving) anim.onfinish = finish;
     return () => anim.cancel();
-  }, [card,leaving,finish]);
+  }, [card,active,leaving,finish]);
   useEffect(() => {
-    if (!card) return;
+    if (!active) return;
     function escape(e: KeyboardEvent) {
       if (e.key !== "Escape" || document.querySelector("dialog:modal, .overlay[role=dialog], .mz-flip[role=dialog]")) return;
       e.preventDefault(); e.stopImmediatePropagation(); dismiss();
     }
     document.addEventListener("keydown",escape,true);
     return () => document.removeEventListener("keydown",escape,true);
-  }, [card,dismiss]);
-  if (!card) return null;
+  }, [active,dismiss]);
+
   const mode = card.presentation ?? "grow";
-  return <aside key={card.id} ref={host} className={"dropin-host" + (card.chrome === "on-art" ? " event-sheet" : "")}
+  return <aside key={card.id} ref={host} hidden={!active} role={active && directional(card.presentation) ? "dialog" : undefined}
+    className={(active ? "dropin-host" : "dropin-stored") + (card.chrome === "on-art" ? " event-sheet" : "")}
     data-presentation={mode} aria-label={card.title} style={{"--card-edge":card.accent ?? "var(--ink)"} as CSSProperties}
     onInputCapture={e => { if (mode === "form" && e.target instanceof Element && e.target.matches("input,select,textarea,[contenteditable]")) dirty(); }}
     onChangeCapture={() => { if (mode === "form") dirty(); }}
     onTouchStart={e => {
-      if (mode !== "form" || e.touches.length !== 1 || (e.target as Element).closest('input,textarea,select,[contenteditable], [data-no-swipe]')) {drag.current=null;return;}
+      if ((mode !== "form" && mode !== "event") || e.touches.length !== 1 || (e.target as Element).closest('input,textarea,select,[contenteditable], [data-no-swipe]')) {drag.current=null;return;}
       drag.current={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now()};
     }}
     onTouchCancel={() => {drag.current=null;}}

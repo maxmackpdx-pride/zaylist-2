@@ -1,4 +1,4 @@
-.world-action-rail { display:flex; gap:10px; overflow-x:auto; padding:4px 2px 10px; scroll-snap-type:x proximity; overscroll-behavior-x:contain; scrollbar-width:thin; }
+.world-action-rail { display:flex; flex-wrap:wrap; gap:5px; padding:2px 0 4px; }
 .world-record-card { width:100%; position:relative; display:flex; align-items:center; text-align:start; padding:0; min-height:94px; overflow:hidden; border-radius:14px; color:var(--ink); }
 .world-record-card:focus-visible,.world-action-rail button:focus-visible { outline:2px solid var(--world-edge,var(--ink)); outline-offset:-2px; }
 .world-record-copy { display:grid; gap:5px; padding:12px; flex:1; min-width:0; }
@@ -20,12 +20,14 @@
 .oz-silver-print.art-screenprint::before,.oz-silver-print.art-screenprint::after { content:none; }
 .oz-silver-print.art-screenprint .art-sky-img,.oz-silver-print.art-screenprint > .art-img { filter:none; }
 .world-record-art .oz-art { height:100%; }
-.hz .collection-rail .world-record-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start; align-items:center; }
-.hz .collection-rail .world-record-art { grid-column:1/-1; display:block; width:100%; aspect-ratio:2.1; }
-.hz .collection-rail .world-record-art img { inset:0; }
-.az .collection-rail .world-record-card { flex-direction:row-reverse; align-items:stretch; }
-.az .collection-rail .world-record-card .world-record-arrow { display:none; }
-.az .collection-rail .world-record-copy { align-content:center; }
+/* A listing photo fills its footprint. The rent and area stay on its face. */
+.hz .collection-grid .world-record-card { align-items:flex-end; isolation:isolate; background:var(--surface-2); }
+.hz .collection-grid .world-record-art { position:absolute; inset:0; z-index:-1; }
+.hz .collection-grid .world-record-art img { inset:0; }
+.hz .collection-grid .world-record-card:has(img) .world-record-copy {background:linear-gradient(0deg,rgb(0 0 0 / .94),rgb(0 0 0 / .64) 70%,transparent);}
+.az .collection-grid .world-record-card { flex-direction:row-reverse; align-items:stretch; }
+.az .collection-grid .world-record-card .world-record-arrow { display:none; }
+.az .collection-grid .world-record-copy { align-content:center; }
 .az .world-record-art { flex-basis:27%; display:grid; place-items:center; border-left:1px dashed color-mix(in srgb,var(--afterz-yellow) 50%,transparent); background:color-mix(in srgb,var(--afterz-yellow) 8%,var(--z-black)); }
 .az .world-room-spots { display:grid; text-align:center; gap:2px; color:var(--afterz-yellow); }
 .az .world-room-spots b { font:700 34px/.95 var(--font-display); }
@@ -46,3 +48,40 @@
 .room-where-to span { color:var(--w-ridez); }
 .ride-safety { border-inline-start:2px solid var(--w-ridez); padding:4px 12px; }
 .ride-safety p { margin:.45em 0; }
+
+/* Two landscape cards span the same width as one full-size family card. */
+.collection-grid .world-record-card {border-radius:12px;}
+.collection-grid .world-record-copy {padding:8px 9px; gap:4px; min-width:0;}
+.collection-grid .world-record-copy .eyebrow {font-size:9px; letter-spacing:.075em; line-height:1.2;}
+.collection-grid .world-record-copy strong,.collection-grid .world-record-meta {
+  display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; -webkit-line-clamp:2;
+}
+.collection-grid .world-record-copy strong {font-size:clamp(17px,4.6vw,23px); line-height:1;}
+.collection-grid .world-record-meta {font-size:12px; line-height:1.2;}
+.collection-grid .world-record-arrow {display:none;}
+.collection-list .world-record-card {min-height:48px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; backdrop-filter:none;}
+.collection-list .world-record-copy {gap:3px; padding:8px 0;}
+.collection-list .world-record-copy strong {font-size:21px;}
+.mdock .drawer-content :is(.wz,.oz-scroll,.glitz-market,.scene-room,.hub-workspace) {--room-gutter:0px;}
+.drawer-content > div > div > .wz, .drawer-content > .wz {gap:10px; padding:4px 12px 10px;}
+.drawer-content .world-action-rail {flex-wrap:wrap; overflow:visible;}
+.drawer-content :is(.world-action-rail,.world-section-rail) > .chip {font-size:12px; padding:4px 11px;}
+.drawer-content .world-action-rail > [aria-pressed="true"] {color:var(--world-edge,var(--wheel-accent)); border-color:currentColor; background:var(--surface);}
+.gz .collection-grid .world-record-card {align-items:flex-start; background:var(--surface); border-color:var(--line); border-top:2px solid var(--w-gigz);}
+.gz .world-record-copy .eyebrow {color:var(--w-gigz-acid);}
+.az .world-room-spots b {font-size:26px;}
+.room-entry {margin:4px 12px 12px;padding:12px 14px;position:relative;border:1px solid var(--line);border-inline-start:3px solid var(--wheel-accent);border-radius:0 14px 14px 0;background:var(--surface);}
+.room-entry h2 {margin:4px 0;font:750 clamp(27px,7vw,38px)/.98 var(--font-display);}
+.room-entry p {margin:0;font:400 14px/1.4 var(--font-body);color:var(--ink-dim);}
+.room-entry .eyebrow {color:var(--wheel-accent);font:600 10px/1.3 var(--font-mono);letter-spacing:.10em;}
+.room-entry .btn-word {display:flex;width:100%;justify-content:space-between;margin-top:10px;--btn-edge:var(--wheel-accent);}
+.room-entry[data-room="afterz"] {border-inline-start-style:dashed;}
+.room-entry[data-room="zaydark"] {border-inline-start-color:var(--w-zaydark);}
+.housing-search {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;}
+.housing-intent {display:grid;align-content:center;padding-inline:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+.housing-intent span {padding-top:4px;color:var(--ink-dim);font:600 10px/1.1 var(--font-mono);}
+.housing-intent select {width:100%;min-height:32px;padding:0 0 3px;border:0;background:var(--surface);color:var(--ink);font:700 18px/1.1 var(--font-display);}
+.housing-filters summary {display:grid;align-items:center;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--w-houz);cursor:pointer;}
+.housing-search:has(details[open]) {grid-template-columns:minmax(0,1fr);}
+.housing-filters[open] summary {margin-bottom:8px;}
+.hz .collection-grid .world-record-copy {width:100%;background:linear-gradient(0deg,rgba(0,0,0,.98) 0%,rgba(0,0,0,.82) 68%,transparent);}

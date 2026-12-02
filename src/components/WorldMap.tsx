@@ -13,7 +13,8 @@ import {useAdultChatAck} from "../worlds/AdultContentGate";
 import BoardPushPin from "../mizzed/BoardPushPin";
 import {focusResource} from "../needz/Directory";
 import {enableElevation,installPublicTrails} from "../mapz/terrain";
-import MapView from "./MapView";
+import {FallbackMap} from "./MapView";
+import NativeMap from "../mapz/NativeMap";
 import "../mapz/port/hologram.css";
 
 type Point = {lat:number; lng:number; standOut:boolean};
@@ -45,10 +46,11 @@ function useDots(active:boolean) {
   return active ? points : [];
 }
 
-export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
-  world:WorldKey; nav:Nav; housingFilter?:string; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
+export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFilter}:{
+  world:WorldKey;room?:string; nav:Nav; housingFilter?:string; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
 }) {
   const [map,setMap]=useState<LibreMap|null>(null);
+  const [fallback,setFallback]=useState(false);
   const [catalog,setCatalog]=useState<{world:WorldKey; entities:Entity[]}|null>(null);
   const [failure,setFailure]=useState("");
   const [attempt,reload]=useState(0);
@@ -92,22 +94,24 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
   useEffect(()=>{
     let active=true;
     setPicker(null);setFilterOpen(false);setFailure("");
-    mapCatalog(world).then(({entities,unavailable})=>{if(active){setCatalog({world,entities});setFailure(unavailable.length?unavailable.join(", ")+" unavailable.":"");}})
+    const request=room==="glitz"?Promise.resolve({entities:[],unavailable:[]}):mapCatalog(world);
+    request.then(({entities,unavailable})=>{if(active){setCatalog({world,entities});setFailure(unavailable.length?unavailable.join(", ")+" unavailable.":"");}})
       .catch(()=>{if(active) setFailure("Map locations couldn’t load.");});
     return ()=>{active=false;};
-  },[world,attempt]);
+  },[world,room,attempt]);
 
   useEffect(()=>{
     if(!map) return;
     const width=map.getContainer().clientWidth;
     const outdoor:CameraOptions={center:[-122.42,45.54],zoom:Math.max(8.1,Math.min(9.6,8.4+Math.log2(Math.max(320,width)/390))),pitch:35,bearing:0};
-    const drawer=map.getContainer().closest(".phone")?.querySelector<HTMLElement>(".mdock");
+    const drawer=stage.current?.closest(".phone")?.querySelector<HTMLElement>(".mdock");
     const updatePadding=()=>{
       const h=map.getContainer().clientHeight;
       const sheetHeight=drawer?.getBoundingClientRect().height || h*.5;
       stage.current?.parentElement?.style.setProperty("--map-sheet-height",sheetHeight+"px");
       const bottom=Math.min(h*.64,sheetHeight+14);
-      map.setPadding({top:88,bottom,left:0,right:0});
+      map.setPadding({top:Math.min(88,h*.24),bottom:fallback?bottom:Math.min(18,h*.04),left:0,right:0});
+      if(!fallback)map.resize();
       refresh(n=>n+1);
     };
     updatePadding();
@@ -129,7 +133,7 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
     if(drawer) observer.observe(drawer);
     refresh(n=>n+1);
     return ()=>{observer.disconnect();map.off("movestart",start);map.off("move",projectMoving);map.off("moveend",settle);};
-  },[map,world]);
+  },[map,world,fallback]);
   useEffect(()=>{
     const timer=window.setInterval(()=>setClock(new Date().toISOString()),60000);
     const stop=onPosterAspect(()=>refresh(n=>n+1));
@@ -140,15 +144,33 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
     if(map && world==="outzide") return installPublicTrails(map);
   },[map,world]);
   useEffect(()=>{
-    if(map && world==="outzide" && terrain) return enableElevation(map,()=>{setTerrain(false);setTerrainError(true);});
-  },[map,world,terrain]);
+    if(fallback && map && world==="outzide" && terrain) return enableElevation(map,()=>{setTerrain(false);setTerrainError(true);});
+  },[map,world,terrain,fallback]);
 
+  const boardRoom=room==="gigz" || room==="mizzed";
+  const nativeRows=useMemo(()=>{
+    if(room==="glitz" || catalog?.world!==world)return [];
+    return catalog.entities.filter(e=>{
+      if(boardRoom)return false;
+      if(world==="houz")return Boolean(e.seeker)&&(!housingFilter||housingFilter==="LOOKING");
+      if(room==="needz")return e.layer==="Resources";
+      if(room==="scenez")return e.category==="group";
+      if(world==="outzide")return true;
+      if(world!=="placez" || ["mizzed","gigz","sellz","giftz"].includes(e.category))return false;
+      if(e.layer)return layers.includes(e.layer);
+      return Boolean(e.events.length && layers.includes("Events") || e.category!=="eventz" && layers.includes("Places"));
+    });
+  },[catalog,world,room,boardRoom,layers,housingFilter]);
+  const nativeIds=useMemo(()=>new Set(nativeRows.map(r=>r.id)),[nativeRows]);
   const view=useMemo(()=>{
-    if(!map || catalog?.world!==world) return null;
+    if(!map || room==="glitz" || catalog?.world!==world) return null;
     const container=map.getContainer(), width=container.clientWidth;
-    const drawer=container.closest(".phone")?.querySelector(".mdock");
+    const drawer=stage.current?.closest(".phone")?.querySelector(".mdock");
     const height=Math.max(0,Math.min(container.clientHeight,(drawer?.getBoundingClientRect().top??Infinity)-container.getBoundingClientRect().top));
     const candidates=catalog.entities.filter(entity=>{
+      if(boardRoom)return entity.category===room;
+      if(room==="needz")return entity.layer==="Resources";
+      if(room==="scenez")return entity.category==="group";
       if(world==="houz") return !housingFilter || housingFilter==="LOOKING";
       if(world!=="placez") return true;
       if(entity.layer) return layers.includes(entity.layer);
@@ -156,15 +178,15 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
       if(entity.category==="eventz") return false;
       return layers.includes("Places");
     });
-    const groups=clusterOutdoorPlaces(candidates,c=>map.project(c),map.getZoom(),null,width<700,{width,height})
+    const groups=clusterOutdoorPlaces(fallback?candidates:candidates.filter(e=>!nativeIds.has(e.id)),c=>map.project(c),map.getZoom(),null,width<700,{width,height})
       .filter(group=>group.x>=0 && group.y>=44 && group.x<=width && group.y<=height);
-    const holos=world==="placez" && layers.includes("Events") ? candidates.filter(entity=>entity.events.length)
+    const holos=fallback && !boardRoom && world==="placez" && layers.includes("Events") ? candidates.filter(entity=>entity.events.length)
       .map(entity=>({entity,...map.project(entity.coordinates)})) : [];
     const aspects=new Map<string,number>();
     for(const {entity} of holos) for(const event of entity.events){const ratio=posterAspect(event.poster);if(ratio && event.poster) aspects.set(event.poster,ratio);}
     const placements=solveMapzHolograms(holos,{width,height,zoom:map.getZoom(),demoTime:clock,topInset:120,posterAspects:aspects});
     return {groups,placements,byId:new Map(candidates.map(entity=>[entity.id,entity]))};
-  },[map,world,catalog,layers,clock,revision,housingFilter]);
+  },[map,world,catalog,layers,clock,revision,housingFilter,nativeIds,fallback,room,boardRoom]);
 
   const select=(entity:Entity, event?:string)=>{
     setPicker(null);
@@ -176,7 +198,7 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
     if(["house","gig","mizzed","sellz","giftz"].includes(entity.target.kind)) onBoard?.(entity.target.kind as BoardFamily,entity.target.id);
   };
   return <>
-    <MapView housing={world==="houz"} labels={world!=="zaydark"} attribution="top-left" onReady={ready} onDispose={dispose}/>
+    {fallback?<FallbackMap housing={world==="houz"} labels={world!=="zaydark"} attribution="top-left" onReady={ready} onDispose={dispose}/>:<NativeMap key={world==="zaydark"?String(acknowledged):"map"} world={world} rows={nativeRows} terrain={terrain} onSelect={(id,event)=>{const e=nativeRows.find(r=>r.id===id);if(e)select(e,event);}} onReady={ready} onDispose={dispose} onFallback={()=>setFallback(true)}/>}
     <div className="map-stage" ref={stage} aria-label="Map locations">
       {map&&world==="ridez"&&<RidePins map={map} nav={nav}/>}
       {view?.groups.map(group=>{
@@ -218,14 +240,14 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
       </button>
       {world==="ridez" && <button type="button" aria-label="Filter rides" onClick={rideFilters}>☷</button>}
-      {world==="placez" && <button type="button" aria-label="Map layers" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}>
+      {room==="placez" && <button type="button" aria-label="Map layers" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg>
       </button>}
       {world==="outzide" && <button type="button" aria-label="3D terrain" aria-pressed={terrain} onClick={()=>{setTerrainError(false);setTerrain(!terrain);}}>3D</button>}
     </nav>}
     {locationStatus && <p className="map-tool-message" role="status">{locationStatus}</p>}
     {terrainError && <p className="map-tool-message" role="status">Elevation unavailable</p>}
-    {map && world==="placez" && filterOpen && <fieldset className="map-layer-menu glass" aria-label="Visible map layers">
+    {map && room==="placez" && filterOpen && <fieldset className="map-layer-menu glass" aria-label="Visible map layers">
       <legend>Map layers</legend>
       {PUBLIC_LAYERS.map(layer=><label key={layer}><input type="checkbox" checked={layers.includes(layer)}
         onChange={()=>setLayers(old=>old.includes(layer)?old.filter(i=>i!==layer):[...old,layer])}/>{layer}</label>)}

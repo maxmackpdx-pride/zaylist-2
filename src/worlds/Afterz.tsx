@@ -1,5 +1,5 @@
 import {AfterzModeration,ManageInvites,InviteDecision} from "./AfterzInvites";
-import {MemberDoor} from "./MemberDoor";
+import {MemberDoor, RoomEntry} from "./MemberDoor";
 import {RoomChat} from "../inbox/RoomChat";
 import {AfterzHost,RoomFacts,audiences,type RoomSpec,type NightEvent} from "./AfterzHost";
 import {takeAfterEvent} from "./worldHandoffs";
@@ -13,7 +13,7 @@ import {useEffect,useState} from "react";
 import type { Nav } from "../store";
 import AfterzBoard from "./AfterzBoard";
 import Demo from "./preview/Afterz";
-import {preview,SignIn,worldRequest,useWorldData,WorldFeedback} from "./worldService";
+import {preview,worldRequest,useWorldData,WorldFeedback} from "./worldService";
 import "./worlds.css";
 
 const yellow=worldInk("var(--afterz-yellow)");
@@ -92,7 +92,7 @@ function LiveAfterz({nav,active,pendingRoomId,clearPendingRoom,panel}:Props & {p
     {active&&new URLSearchParams(location.search).has("afterzInvite")&&<SharedInvitation token={new URLSearchParams(location.search).get("afterzInvite")!} discovery={!!data?.discovery} opened={async id=>{await read();open({id:"afterz:"+id,title:"Afterz invitation",accent:"var(--afterz-yellow)",content:<LiveAfterz nav={nav} active panel={{type:"room",id}}/>});}}/>}
     {missing && <p className="wz-row-sub">That room has closed.</p>}
     {!data && !error && <p role="status">Loading Afterz…</p>}
-    {data && !data.discovery && (data.signedIn?<div className="az-room glass"><p className="wz-row-sub">Afterz discovery is for members 18 and older.</p><button className="btn-word" disabled={busy} onClick={()=>change("/discovery",{confirmed18:true})}>I’m 18+ · Discover Afterz</button></div>:<SignIn text="Sign in for Afterz"/>)}
+    {data && !data.discovery && (data.signedIn?<div className="az-room glass"><p className="wz-row-sub">Afterz discovery is for members 18 and older.</p><button className="btn-word" disabled={busy} onClick={()=>change("/discovery",{confirmed18:true})}>I’m 18+ · Discover Afterz</button></div>:<RoomEntry room="afterz" label="Sign in for Afterz"/>)}
     {page==="rooms" && data?.discovery && <>
       {data.rooms.length===0 && <p className="wz-empty">No rooms posted for tonight.</p>}
       <details className="world-form-stack"><summary>My party audiences</summary>{audiences.slice(1).map(a=><label key={a}><input type="checkbox" checked={data.audiences.includes(a)} disabled={busy} onChange={e=>change("/audiences",{picks:e.target.checked?[...data.audiences,a]:data.audiences.filter(x=>x!==a)})}/> {a}</label>)}</details>
@@ -105,4 +105,4 @@ function LiveAfterz({nav,active,pendingRoomId,clearPendingRoom,panel}:Props & {p
     {page==="board" && data?.discovery && <AfterzBoard signedIn={data.signedIn}/>}
   </div>;
 }
-export default function Afterz(props:Props) {return preview?<MemberDoor label="Sign in for Afterz"><Demo {...props}/></MemberDoor>:<LiveAfterz {...props}/>;}
+export default function Afterz(props:Props) {return preview?<MemberDoor room="afterz" label="Sign in for Afterz"><Demo {...props}/></MemberDoor>:<LiveAfterz {...props}/>;}

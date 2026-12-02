@@ -61,9 +61,9 @@ other world.
 
 ## Top color bar
 
-- Pure gradient line, NO dots on it. Split 15/70/15: center 70% active world
-  color, 15% gradients into prev/next colors at the corners only. Colors pass
-  by as you swipe.
+- The lens-masked light pipe rests at 13/74/13. The center carries the active
+  world color. The two ends blend into the neighboring worlds as you swipe.
+  The light pipe has no dots.
 - LEAVE IT ALONE (Dec 1, 2026): "It was really perfect, so there's really
   nothing to change unless it drifted." Restore only if drifted; no dark-state
   or other animation treatments on it.
@@ -106,6 +106,19 @@ other world.
   buttons (Hub, Scenez, Z, Glitz, Mizzed) are OUT of the dock.
 - Phase 3 addendum: in the 2.0 port, the apps at the bottom become MAP
   CONTROLS.
+
+### Compact phone measurements
+
+The lip is 48 px. The slider keeps its 56 px interaction zone with 2 px
+of clearance above. The bottom icon row uses 48 px plus the device safe
+area and keeps 44 px tap targets. The closed stop totals 154 px plus that
+safe area. The other three stops keep their 50%, 75% and 100% heights.
+
+Event details enter from the right and dismiss to the left. Their face is
+90% of the phone width with 5% at the left and 10% above and below. The
+backing continues 3% beyond the right edge. Place details enter from the
+top and Outzide destinations rise from the bottom. These detail views
+preserve the originating listing, selected filters and scroll position.
 
 ## Effect modes (growth vs appearance)
 

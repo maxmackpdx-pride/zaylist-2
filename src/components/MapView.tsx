@@ -4,6 +4,8 @@ import type maplibregl from "maplibre-gl";
 export type MapRenderer = typeof maplibregl;
 import "../mapz/map.css";
 import {housingStyle} from "../mapz/housing";
+import NativeMap from "../mapz/NativeMap";
+import type {Entity} from "../mapz/types";
 
 // Providers and fallback order from zaylist-maps/src/data/providers.ts (80a3886).
 const providers = [
@@ -20,15 +22,27 @@ function localStyle(): StyleSpecification {
     layers:[{id:"ground",type:"background",paint:{"background-color":"#0d1013"}},{id:"streets",type:"raster",source:"city"}],
   };
 }
-export default function MapView({
-  center = [-122.6784,45.5152], zoom = 11, labels = true, interactive = true,
-  className, onReady, onDispose, attribution = "bottom-right", housing = false,
-}: {
+interface MapProps {
   center?: [number,number]; zoom?:number; labels?:boolean; interactive?:boolean;
   className?:string; onReady?:(map:LibreMap, renderer:MapRenderer)=>void; onDispose?:()=>void;
-  housing?:boolean;
+  housing?:boolean; localOnly?:boolean; outdoor?:boolean;
   attribution?:"top-left"|"bottom-right";
-}) {
+}
+const emptyEntities:Entity[]=[];
+export default function MapView(props:MapProps) {
+  const [fallback,setFallback]=useState(false);
+  if(fallback)return <FallbackMap {...props}/>;
+  return <NativeMap inline world={props.outdoor?"outzide":"placez"} rows={emptyEntities} terrain={false}
+    className={props.className} localOnly={props.localOnly} onSelect={()=>{}}
+    onReady={(map,renderer)=>{
+      map.jumpTo({center:props.center??[-122.6784,45.5152],zoom:props.zoom??11,pitch:0,bearing:0});
+      props.onReady?.(map,renderer);
+    }} onDispose={()=>props.onDispose?.()} onFallback={()=>setFallback(true)}/>;
+}
+export function FallbackMap({
+  center = [-122.6784,45.5152], zoom = 11, labels = true, interactive = true,
+  className, onReady, onDispose, attribution = "bottom-right", housing = false,localOnly=false,
+}:MapProps) {
   const ref=useRef<HTMLDivElement>(null);
   const ready=useRef(onReady); ready.current=onReady;
   const disposed=useRef(onDispose); disposed.current=onDispose;
@@ -52,7 +66,7 @@ export default function MapView({
     const nextStyle=()=>{
       if(abort.signal.aborted) return;
       clearTimeout(stallTimer);
-      if(styleIndex>=providers.length) {
+      if(localOnly || styleIndex>=providers.length) {
         offline=true;
         map.setStyle(applyWorld(localStyle()),{diff:false});
         setFailure("Using the saved Portland map.");
@@ -132,7 +146,7 @@ export default function MapView({
       abort.abort(); clearTimeout(stallTimer); observer?.disconnect();
       disposed.current?.(); map?.remove();
     };
-  },[attempt,labels,housing]);
+  },[attempt,labels,housing,localOnly]);
   return <>
     <div ref={ref} className={className} style={{position:"absolute",inset:0,background:`var(--z-black) url("${cityBase}") center / cover no-repeat`}}/>
     {failure && <div className="map-status" role="status"><span>{failure} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}

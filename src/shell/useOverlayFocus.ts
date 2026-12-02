@@ -1,6 +1,6 @@
 import { useLayoutEffect, type RefObject } from "react";
 
-const scopeSelector = ".overlay[role=dialog], .mz-flip[role=dialog]";
+const scopeSelector = ".dropin-host[role=dialog], .overlay[role=dialog], .mz-flip[role=dialog]";
 const controls = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]';
 const usable = (node: HTMLElement) => node.tabIndex >= 0 && !node.closest('[inert],[hidden]') && node.getClientRects().length > 0;
 
@@ -44,7 +44,7 @@ export function useOverlayFocus(rootRef: RefObject<HTMLDivElement | null>) {
         // accessibility behavior. The browser isolates a showModal() dialog.
         for (let node = active; node !== root; node = node.parentElement!) {
           for (const sibling of node.parentElement!.children) {
-            if (!(sibling instanceof HTMLElement) || sibling === node || sibling.inert || sibling.matches('dialog,.shell-toast,.sandbox-chip')) continue;
+            if (!(sibling instanceof HTMLElement) || sibling === node || sibling.inert || sibling.matches('dialog,.shell-toast,.sandbox-chip,.detail-scrim')) continue;
             sibling.inert = true;
             managed.add(sibling);
           }
@@ -75,11 +75,11 @@ export function useOverlayFocus(rootRef: RefObject<HTMLDivElement | null>) {
       }
     };
     const observer = new MutationObserver(records => {
-      if (records.some(record => [...record.addedNodes, ...record.removedNodes].some(
+      if (records.some(record => record.type === "attributes" || [...record.addedNodes, ...record.removedNodes].some(
         node => node instanceof Element && (node.matches(scopeSelector) || node.querySelector(scopeSelector))
       ))) update();
     });
-    observer.observe(root, { childList: true, subtree: true });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["role","hidden"] });
     root.addEventListener("click", rememberTrigger, true);
     root.addEventListener("keydown", cycle);
     update();

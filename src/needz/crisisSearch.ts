@@ -15,7 +15,7 @@ export const CRISIS_LINES: CrisisLine[] = [
 /** Terms that signal crisis/urgent-help intent. Matched on word boundaries, case-insensitive. */
 export const CRISIS_TERMS = [
   "crisis", "suicide", "suicidal", "kill myself", "end my life", "want to die", "self harm", "self-harm", "hurt myself",
-  "hotline", "helpline", "lifeline", "988", "emergency", "help now", "need help now", "urgent", "in danger", "unsafe",
+  "hotline", "helpline", "lifeline", "988", "911", "emergency", "help now", "need help now", "urgent", "in danger", "unsafe",
   "not safe", "overdose", "abuse", "abused", "talk to someone", "someone to talk to",
 ];
 

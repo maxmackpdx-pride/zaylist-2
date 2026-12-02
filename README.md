@@ -35,6 +35,8 @@ The static preview of this build is published from the
 
 The preview opens on Placez. The wheel reaches twelve rooms and the sheet has four stops. Home opens the globe for visitors and Hub for a signed-in member. The preview account button opens a device-local demo profile. Shared conversations, roles and delivery run on the Express server.
 
+The map renderer ships with the preview, pinned to [zaylist-maps at 363fb5f](https://github.com/maxmackpdx-pride/zaylist-maps/tree/363fb5fd1219fc841125f27647420b4cff74ec57). Rebuild its checked-in assets with `node scripts/maps-host/build.mjs`. The host supplies the session’s permitted map records. Outzide’s 140 phone photographs are optimized copies of the [product catalogue’s v3 source artwork](https://github.com/maxmackpdx-pride/pdx-pride-guide/tree/810927c6348e512f64b2971441224b36389e3ac6/client/public/outzide-map/assets/photos/v3).
+
 [Browse the current product tree](https://maxmackpdx-pride.github.io/zaylist-2/tree-map/) or [open the machine-readable member interface](https://maxmackpdx-pride.github.io/zaylist-2/member-interface.json). Signed-in browser agents operate the same controls and confirmations as members. In the connected build, `GET /api/member/actions` describes the current session.
 
 `npm run build:preview` creates the Pages export in `preview-dist/`. `npm test` exercises the connected app with isolated accounts and data.
@@ -68,7 +70,7 @@ The [path inventory](docs/path-verification.md) accounts for the 107 paths in th
   drawer with detents and the in-sheet Notifications and You tabs, full-screen
   hubs, search, the ported About overlay.
 - `src/worlds/` — Placez+Events hybrid, Outzide (the flagship), Flyer Wall,
-  Afterz, Ridez, Hoüz, ZayDark.
+  Afterz, Ridez, Our Haüz, ZayDark.
 - `src/mizzed/` — Mizzed Connections board (BoardPushPin is the production
   React glitch pin, ported verbatim).
 - `src/you/` — the You system pages (Edit Profile, Settings, Schedule, Hearts,

@@ -1,10 +1,11 @@
 /* Drawer and wheel measurements from the supplied prototype. The bottom
    safe area replaces the clearance reserved for Muse's preview toolbar. */
 .phone {
-  --expanded-lip: 68px;
-  --closed-height: calc(var(--expanded-lip) + 64px + var(--dock-row));
+  --expanded-lip: 48px;
+  --wheel-space: 58px;
+  --closed-height: calc(var(--expanded-lip) + var(--wheel-space) + var(--dock-row));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --dock-row: calc(78.4px + var(--safe-bottom));
+  --dock-row: calc(48px + var(--safe-bottom));
 }
 .phone .mdock {
   --lens-mask: url("./lens-edge.svg");
@@ -71,7 +72,7 @@
    label; the right side carries ⓘ + the avatar, the left stays empty
    (spec §lip/dock). Overrides the shell lip's fixed 44px centre. */
 .mdock .wdock-lip { grid-template-columns: 1fr auto 1fr; position: relative; z-index: 7; pointer-events: none;
-  height: var(--expanded-lip); padding: 12px 16px 16px; }
+  height: var(--expanded-lip); padding: 2px 12px; }
 .mdock .wdock-lip button { pointer-events: auto; }
 .wdock-lip-side { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .wdock-lip-right { justify-content: flex-end; }
@@ -152,7 +153,7 @@
 }
 /* Expanded drawers trade banner height for a second row of useful content. */
 .mdock:is([data-detent="tall"], [data-detent="full"]) .wheel-hero {
-  height: clamp(100px, 15dvh, 136px);
+  height: clamp(76px, 10dvh, 100px);
 }
 /* The clone's shared vignette (.hero-media::after): every header's
    edges taper into OLED black on ALL sides — solid black at the
@@ -166,9 +167,9 @@
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(90deg, var(--z-oled) 0%, transparent 14%, transparent 86%, var(--z-oled) 100%),
-    linear-gradient(180deg, var(--z-oled) 0%, transparent 15%, transparent 78%, var(--z-oled) 100%),
-    radial-gradient(118% 92% at 50% 46%, transparent 60%, rgba(0,0,0,.52) 100%);
+    linear-gradient(90deg, var(--z-oled) 0%, transparent 8%, transparent 92%, var(--z-oled) 100%),
+    linear-gradient(180deg, var(--z-oled) 0%, transparent 6%, transparent 90%, var(--z-oled) 100%),
+    radial-gradient(118% 92% at 50% 46%, transparent 60%, rgba(0,0,0,.22) 100%);
 }
 /* The clone's .hero .banner-img: contain fit on the shared buffer
    line (object-position 50% 28.6% — top buffer halved, bottom
@@ -191,7 +192,7 @@
   position: relative;
   flex: none;
   height: 56px;
-  margin: 8px 18px 0;
+  margin: calc(var(--wheel-space) - 56px) 18px 0;
   touch-action: none;
   cursor: grab;
 }
@@ -205,12 +206,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6.4px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 0 18px calc(4px + var(--safe-bottom));
 }
 .wdock-btn {
   position: relative;
   flex: 1;
-  height: 58px;
+  height: 44px;
   border-radius: 12px;
   color: var(--wheel-accent);
   display: inline-flex; align-items: center; justify-content: center;
@@ -248,20 +249,20 @@
 .wdock-lip .mdock-lip-btn svg { width: 19px; height: 19px; }
 .mdock .wdock-lip .glow-avatar { width: 22px; height: 22px; }
 .mdock .wdock-lip::after {
-  background: linear-gradient(to bottom, var(--z-oled), transparent);
+  height: 12px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / .30), transparent);
 }
 .wheel-overlay.wheel-fx { z-index: 35; }
 .wheel-overlay.wheel-key { z-index: 36; }
 .wheel-hero-header {
   position: sticky; top: 0; transform-origin: 50% 0;
-  padding-top: 7px; pointer-events: none;
+  padding-top: 0; pointer-events: none;
   background: var(--z-oled);
   transform: translateX(var(--hero-drift, 0px)) scale(var(--hero-scale, 1));
   margin-bottom: var(--hero-overlap, 0px);
 }
 .wheel-hero-header + .drawer-content { position: relative; background: var(--z-oled); }
 @media (max-width:400px) {
-  .phone { --expanded-lip: 64px; }
   .mdock .wdock-lip .mdock-lip-btn { width: 36px; height: 36px; }
   .wheel-pull-lines i { width: 26px; }
 }
@@ -307,12 +308,12 @@
 @media(prefers-reduced-motion:reduce) {.about-panel {animation:none;}}
 
 /* Keep the room's first action in view alongside its sign at the resting stop. */
-.mdock[data-detent="rest"] .wheel-hero { height:clamp(62px,calc(50dvh - var(--closed-height) - 120px),160px); }
-.mdock[data-detent="rest"] .wheel-hero-img {object-fit:cover;object-position:50% 48%;}
-.mdock .drawer-content { padding:0 0 16px; }
-.mdock .drawer-content :is(.world-collection > header,.world-action-rail,.world-section-rail) {padding-inline:16px;}
-.mdock .drawer-content .collection-rail {padding-inline:16px;scroll-padding-inline:16px;}
-.mdock .drawer-content .collection-list {padding-inline:16px;}
+.mdock[data-detent="rest"] .wheel-hero { height:clamp(64px,11dvh,104px); }
+.mdock .wheel-hero-img {object-fit:cover;object-position:50% 48%;}
+.mdock .drawer-content { padding:0 0 6px; }
+.mdock .drawer-content .world-collection > header {padding-inline:var(--room-gutter,12px);}
+.mdock .drawer-content .collection-grid {padding-inline:var(--room-gutter,12px);}
+.mdock .drawer-content .collection-list {padding-inline:var(--room-gutter,12px);}
 .mdock .wdock-lip .mdock-lip-btn, .mdock .wdock-lip .glow-avatar, .mdock .wdock-handle { min-width:44px; min-height:44px; }
 
 /* Preserve the illuminated roof, flag and chrome Z from the approved plate.
@@ -345,6 +346,6 @@
 }
 .phone:has(.mdock[data-detent="full"]) > .sandbox-chip {
   top:auto;bottom:max(3px,env(safe-area-inset-bottom,0px));right:50%;
-  transform:translateX(50%);padding:0 5px;border:0;
+  transform:translateX(50%);max-width:none;padding:0 5px;border:0;
   font-size:8px;line-height:1.2;white-space:nowrap;
 }

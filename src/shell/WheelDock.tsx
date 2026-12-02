@@ -140,6 +140,7 @@ export interface WheelDockProps {
 
   /** A full-screen overlay/hub/You page covers the dock: pause FX. */
   overlayOpen: boolean;
+  scrollResize: boolean;
   /** World screens carry the landed world's hero at the reveal's head;
       the home screen's reveal carries its note instead. */
   showHero: boolean;
@@ -149,7 +150,7 @@ export interface WheelDockProps {
 export default function WheelDock({
   stop, onLand, onHome, onSearch, search, onAbout,
   detent, onDetent, tab, badge, mailBadge, onNotifications, onMail,
-  onYou, youMenu, overlayOpen, showHero, children,
+  onYou, youMenu, overlayOpen, scrollResize, showHero, children,
 }: WheelDockProps) {
   const reduced = useReducedMotion();
   const startIdx = Math.max(0, worldIndex(stop));
@@ -186,7 +187,7 @@ export default function WheelDock({
   const lastWheelAt = useRef(0);
   const touchY = useRef<number | null>(null);
   function scrollPastTop(scroll: HTMLDivElement, delta: number) {
-    if (scroll.scrollTop > 1 || detentRef.current !== "tall" || delta >= 0) {
+    if (!scrollResize || scroll.scrollTop > 1 || detentRef.current !== "tall" || delta >= 0) {
       overpull.current = 0;
       return;
     }
@@ -574,7 +575,7 @@ export default function WheelDock({
                 const progress = Math.max(0, Math.min(1, (scroll.scrollTop / hero.offsetHeight - .25) / .75));
                 hero.style.filter = progress ? `blur(${progress * 9}px) brightness(${1 - progress * .45})` : "";
               }
-              if (scroll.getClientRects().length && detentRef.current === "rest" && scroll.scrollTop > 6) onDetent("tall");
+              if (scrollResize && scroll.getClientRects().length && detentRef.current === "rest" && scroll.scrollTop > 6) onDetent("tall");
             }}
             onWheel={(e) => {
               if (performance.now() - lastWheelAt.current > 200) overpull.current = 0;

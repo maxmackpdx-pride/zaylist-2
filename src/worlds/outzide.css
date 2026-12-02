@@ -625,3 +625,16 @@
   margin: -14px -14px -28px;
 }
 .boardz-punk-scope .oz-tip-pin .ab-pin { top: 0; left: 0; }
+
+.drawer-content .oz-scroll {height:auto;overflow:visible;padding:4px 12px 10px;}
+.drawer-content .oz-chips {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;position:static;padding:0;border-bottom:1px solid var(--line);}
+.drawer-content .oz-chips .oz-chip-btn {white-space:normal;padding:3px 2px;min-width:0;border:none;border-radius:0;letter-spacing:.015em;font-size:14px;background:transparent;}
+.drawer-content .oz-chips .oz-chip-btn.on {color:var(--w-outzide);}
+.collection-grid .oz-card {position:relative;border-color:var(--line);border-radius:12px;}
+.oz-postcard {display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;position:relative;width:100%;height:100%;padding:0;aspect-ratio:136/170;text-align:left;}
+.oz-postcard .oz-card-art {position:absolute;inset:0;z-index:-1;height:auto;}
+.oz-postcard .oz-card-block {display:grid;gap:4px;width:100%;padding:25px 9px 10px;border:0;background:linear-gradient(transparent,rgb(0 0 0 / .85) 33%,var(--z-black));}
+.oz-postcard .oz-card-region {color:var(--w-outzide);font:600 10px/1.1 var(--font-mono);text-transform:uppercase;}
+.oz-postcard .oz-card-name {font:700 clamp(20px,5.3vw,26px)/1 var(--font-display);}
+.oz-postcard .oz-card-data {margin:0;font:500 12px/1.2 var(--font-body);}
+.collection-grid .oz-card > button:last-child:not(.oz-postcard) {position:absolute;top:2px;right:2px;margin:0;background:rgb(0 0 0 / .64);border-color:transparent;}

@@ -1,3 +1,5 @@
+import {useAccount,openAccount} from "../you/account";
+import FormCard from "../components/dropins/FormCard";
 import {MemberDoor} from "./MemberDoor";
 import {useCallback,useEffect,useState} from "react";
 import {api} from "../api";
@@ -9,8 +11,8 @@ import {ListingComposer,GigActions} from "./ListingActions";
 import {preview} from "./worldService";
 import {demoState} from "./preview/demoState";
 
-type Gig={id:number;type:string;title:string;description:string;location:string;compensation:string;pay?:string;gig_date:string;gig_time?:string;mine?:boolean};
-const samplePosts=demoState<Gig[]>("gigz.posts",[]);
+export type Gig={id:number;type:string;title:string;description:string;location:string;compensation:string;pay?:string;gig_date:string;gig_time?:string;mine?:boolean};
+export const samplePosts=demoState<Gig[]>("gigz.posts",[]);
 const responses=demoState<Record<number,string>>("gigz.responses",{});
 const gigInk="var(--w-gigz)";
 const typeLabel=(gig:Gig)=>gig.type==="LOOKING_FOR_WORK"?"Looking for work":"Posting a gig";
@@ -31,7 +33,7 @@ function PreviewPost({onSave}:{onSave:()=>void}){
     <p className="wz-row-sub">This post stays in this demo session.</p><button className="btn-word">Publish gig</button>
   </form>;
 }
-function GigDetail({gig}:{gig:Gig}){
+export function GigDetail({gig}:{gig:Gig}){
   const {open,close}=useDropIns(), notes=responses.useValue();
   const sent=notes[gig.id];
   const respond=()=>{
@@ -49,6 +51,13 @@ function GigDetail({gig}:{gig:Gig}){
     {preview ? gig.mine ? <button className="btn-word" onClick={()=>{samplePosts.update(rows=>rows.filter(g=>g.id!==gig.id));close("gig:"+gig.id);}}>Close posting</button>
       :sent?<><p role="status">Your demo response is pending.</p><button className="btn-word" onClick={()=>responses.update(({[gig.id]:_,...rest})=>rest)}>Withdraw response</button></>:<MemberDoor label="Sign in to respond"><button className="btn-word" onClick={respond}>Respond to this post</button></MemberDoor> : <GigActions id={gig.id}/>}
   </article>;
+}
+export function WallGigPost({onSaved}:{onSaved:()=>void}){
+  const account=useAccount(),[writing,setWriting]=useState(false);
+  const cell=(begin:()=>void)=><button type="button" className="mixed-wall-post is-gig" aria-label="Post a gig" onClick={begin}><span className="wall-placard-plus" aria-hidden="true">+</span><strong>Post a gig</strong></button>;
+  if(!preview)return <ListingComposer kind="gig" onSaved={onSaved} trigger={cell}/>;
+  return <>{cell(()=>account?setWriting(true):openAccount())}
+    {account&&writing&&<FormCard title="Post a gig" initiallyOpen onClose={()=>setWriting(false)}><PreviewPost onSave={()=>{setWriting(false);onSaved();}}/></FormCard>}</>;
 }
 export default function Gigz({active,pendingGigId,clearPendingGig}:{nav:Nav;active:boolean;pendingGigId?:number|null;clearPendingGig?:()=>void}){
   const [rows,setRows]=useState<Gig[]|null>(null),[error,setError]=useState(false),[attempt,retry]=useState(0),[tab,setTab]=useState("");

@@ -87,3 +87,7 @@
 .map-layer-menu input {accent-color:var(--cyan);}
 .map-tool-message {font:500 13px/1.35 var(--font-body);}
 @media(max-height:750px){.map-tools{flex-direction:row;}.map-tools button + button {border-top:0;border-left:1px solid var(--line);}}
+
+.native-map-frame{position:absolute;inset:0;display:block;width:100%;height:max(2px,calc(100% - var(--map-sheet-height,50%)));border:0;background:transparent}
+
+.native-map-frame--inline{height:100%}

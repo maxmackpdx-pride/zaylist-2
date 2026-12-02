@@ -1,4 +1,4 @@
-import {MemberDoor} from "./MemberDoor";
+import {MemberDoor, RoomEntry} from "./MemberDoor";
 import {takeRideDestination} from "./worldHandoffs";
 import {TipForm,RideSafety} from "./RideControls";
 import {RoomChat} from "../inbox/RoomChat";
@@ -8,7 +8,7 @@ import {WorldCard,worldInk} from "./WorldCard";
 import {useEffect,useState} from "react";
 import type {Nav} from "../store";
 import Demo,{DemoRideComposer} from "./preview/Ridez";
-import {edge,preview,SignIn,useWorldData,WorldFeedback} from "./worldService";
+import {edge,preview,useWorldData,WorldFeedback} from "./worldService";
 import "./worlds.css";
 import "./ride-hologram.css";
 
@@ -100,7 +100,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
 
   const frame=worldInk("var(--w-ridez)");
   if(!data)return <div className="wz" style={frame}>{error?<WorldFeedback error={error}/>:<p role="status">Loading rides…</p>}</div>;
-  if(!data.signedIn)return <div className="wz" style={frame}><SignIn text="Sign in for Ridez"/></div>;
+  if(!data.signedIn)return <div className="wz" style={frame}><RoomEntry room="ridez" label="Sign in for Ridez"/></div>;
   if(panel?.type==="route"){
     const row=data.trips.find(t=>String(t.id)===panel.id);
     return <section className="wz rz" style={frame}><WorldFeedback error={error}/>{row?card(row):<p>This ride is no longer available.</p>}</section>;
@@ -166,5 +166,5 @@ export default function Ridez(props:Props){
     const receive=()=>{const destination=takeRideDestination();if(destination!==null)open({id:"ridez:destination",title:"Where to?",accent:"var(--w-ridez)",presentation:"form",content:<RideComposer nav={props.nav} destination={destination}/>});};
     receive();window.addEventListener("ridez-destination",receive);return()=>window.removeEventListener("ridez-destination",receive);
   },[props.active,props.nav,open]);
-  return preview?<MemberDoor label="Sign in for Ridez"><Demo {...props}/></MemberDoor>:<LiveRidez {...props}/>;
+  return preview?<MemberDoor room="ridez" label="Sign in for Ridez"><Demo {...props}/></MemberDoor>:<LiveRidez {...props}/>;
 }

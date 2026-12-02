@@ -21,7 +21,7 @@ A) NO WHITE LINES, AT REST — the banner files:
 
 B) NO WHITE LINES, ON CHANGES — the React change path:
    4. .wheel-hero is backed in pure black (var(--z-oled)).
-   5. The shared black vignette (.wheel-hero-vignette) is in place.
+   5. The shared black vignette (.wheel-hero::after) is in place.
    6. The crossfade is decode-gated: HeroHeader preloads + decodes
       every banner up front and waits on decode before fading.
    7. Every world on the wheel has both banner renditions.
@@ -133,10 +133,11 @@ def check_page(order):
     m = re.search(r"\.wheel-hero\s*\{([^}]*)\}", css)
     checks.append((".wheel-hero backed in pure black (var(--z-oled))",
                    bool(m) and "background: var(--z-oled)" in m.group(1)))
-    checks.append(("shared black vignette (.wheel-hero-vignette) present",
-                   ".wheel-hero-vignette" in css and 'className="wheel-hero-vignette"' in tsx))
+    vignette = re.search(r"\.wheel-hero::after\s*\{([^}]*)\}", css)
+    checks.append(("shared black vignette (.wheel-hero::after) present",
+                   bool(vignette) and "linear-gradient(90deg, var(--z-oled)" in vignette.group(1) and "linear-gradient(180deg, var(--z-oled)" in vignette.group(1)))
     checks.append(("crossfade decode-gated (fade waits on img.decode)",
-                   ".decode" in tsx and "setFading(worldKey)" in tsx))
+                   "img.decode().then(loaded)" in tsx and "if (entry.decoded) begin()" in tsx and "if (ready) begin()" in tsx))
     checks.append(("every banner preloaded + decoded up front",
                    "for (const w of WHEEL_WORLDS)" in tsx and "img.decode" in tsx))
     missing = [n for n in order

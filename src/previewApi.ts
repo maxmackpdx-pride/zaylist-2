@@ -28,15 +28,11 @@ function load<T>(name: string): Promise<T> {
   return cache.get(name) as Promise<T>;
 }
 
-// Asset URLs in the baked data are root-relative to the sandbox server
-// ("/dest/…", "/directory-logos/…", "/event-posters/…"). The Pages payload
-// is text-only (the GitHub connector rejects binaries), so binary assets
-// load from production instead — zaylist.com serves byte-identical files:
-// destination photos are its Outzide v3 photos, event posters its own
-// /event-posters/ files. Text assets that ship in the payload (the SVG
-// directory logos) keep the Pages base prefix. Only known asset fields
-// are touched; already-absolute URLs (external poster hosts) pass through.
+// Static destination photos are packaged with the demo. The optional full-size
+// vector overlays and place motifs use the same pinned public artwork release.
 const PROD = "https://www.zaylist.com";
+const outdoorPath = PROD + "/outzide-map/assets/";
+const outdoorArchive = "https://cdn.jsdelivr.net/gh/maxmackpdx-pride/pdx-pride-guide@810927c6348e512f64b2971441224b36389e3ac6/client/public/outzide-map/assets/";
 function rewriteAsset(val: string): string {
   const dest = val.match(/^\/dest\/(.+)\.webp$/);
   if (dest) return `${PROD}/outzide-map/assets/photos/v3/${dest[1]}.webp`;
@@ -49,7 +45,11 @@ function fixAssets(v: any): any {
   if (v && typeof v === "object") {
     for (const k of Object.keys(v)) {
       const val = v[k];
-      if (typeof val === "string" && ASSET_KEYS.has(k) && val.startsWith("/") && !val.startsWith("//")) {
+      if (typeof val === "string" && val.startsWith(outdoorPath)) {
+        const asset = val.slice(outdoorPath.length);
+        const photo = /^photos\/v3\/([\w-]+?)(?:-640|-1280)?\.webp$/.exec(asset);
+        v[k] = photo ? BASE + "outzide-art/catalog/" + photo[1] + "-640.webp" : outdoorArchive + asset;
+      } else if (typeof val === "string" && ASSET_KEYS.has(k) && val.startsWith("/") && !val.startsWith("//")) {
         v[k] = rewriteAsset(val);
       } else {
         fixAssets(val);

@@ -95,14 +95,18 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
     return (!filter||r.type===filter)&&(!ceiling||!!amount&&Number(amount[0])<=Number(ceiling))&&(!area||String(r.areas||"").toLowerCase().includes(area.trim().toLowerCase()))&&(!openings||Number(r.seeking)>=Number(openings));
   });
   return <div className="wz hz" style={worldInk("var(--w-houz)")}>
-    <div className="world-action-rail" aria-label="Housing types">
-      {[["","All listings"],...Object.entries(intents)].map(([key,label])=>
-        <button type="button" key={key} className={"chip wz-cat-chip"+(key===filter?" is-on":"")} aria-pressed={key===filter} onClick={()=>onFilter(key)}>{label}</button>)}
+    <div className="housing-search">
+      <label className="housing-intent"><span>Housing type</span>
+        <select value={filter} onChange={e=>onFilter(e.target.value)}>
+          <option value="">All listings</option>{Object.entries(intents).map(([key,label])=><option value={key} key={key}>{label}</option>)}
+        </select>
+      </label>
+      <details className="housing-filters"><summary>Filters{(ceiling || area || openings) && " •"}</summary><div className="world-form-stack">
+        <label>Monthly rent or budget ceiling<input type="number" min={0} className="wz-input" value={ceiling} onChange={e=>setCeiling(e.target.value)}/></label>
+        <label>Area<input className="wz-input" value={area} onChange={e=>setArea(e.target.value)}/></label>
+        <label>Minimum openings<input type="number" className="wz-input" min={0} max={12} value={openings} onChange={e=>setOpenings(e.target.value)}/></label>
+        </div></details>
     </div>
-    <details className="housing-filters"><summary>Filter listings</summary><div className="world-form-stack">
-      <label>Monthly rent or budget ceiling<input type="number" min={0} className="wz-input" value={ceiling} onChange={e=>setCeiling(e.target.value)}/></label>
-      <label>Area<input className="wz-input" value={area} onChange={e=>setArea(e.target.value)}/></label>
-      <label>Minimum openings<input type="number" className="wz-input" min={0} max={12} value={openings} onChange={e=>setOpenings(e.target.value)}/></label></div></details>
     {failed && <p role="alert">Couldn’t load housing. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
     {!loaded && <p role="status">Loading listings…</p>}
     {loaded && !failed && !visible.length && <p className="wz-empty">No listings in this category.</p>}

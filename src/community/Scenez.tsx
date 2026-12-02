@@ -387,6 +387,7 @@ export default function Scenez({ nav }: { nav: Nav }) {
   const rows = (groups.data || []).filter(
     (club) => tab === "Discover" || feed.data?.follows.some((f) => f.club === club.id),
   );
+  const suggestClubs = tab === "Following" && !!feed.data && rows.length === 0;
   return (
     <section className="scene-room" style={worldInk("var(--w-scenez)")}>
       <nav className="hub-view-rail" aria-label="Scenez views">
@@ -435,8 +436,8 @@ export default function Scenez({ nav }: { nav: Nav }) {
         </>
       )}
       <DrawerCollection
-        title={tab === "Following" ? "Your clubs" : "Clubs & groups"}
-        rows={rows}
+        title={suggestClubs ? "Clubs to follow" : tab === "Following" ? "Your clubs" : "Clubs & groups"}
+        rows={suggestClubs ? (groups.data || []).slice(0, 4) : rows}
         render={(club) => (
           <button type="button" className="world-front club-front" onClick={() => show(club)} key={club.id}>
             <img

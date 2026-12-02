@@ -32,7 +32,7 @@ import { WHEEL_WORLDS, worldIndex } from "./worlds";
 interface HeroEntry {
   img: HTMLImageElement;
   decoded: boolean;
-  when: Promise<void>;
+  when: Promise<boolean>;
 }
 
 /** The clone's heroSrcset: the two renditions of the same master. */
@@ -62,22 +62,17 @@ export default function HeroHeader({ worldKey }: { worldKey: string }) {
     if (hit) return hit;
     const w = WHEEL_WORLDS[worldIndex(key)];
     const img = new Image();
-    const entry: HeroEntry = { img, decoded: false, when: Promise.resolve() };
-    entry.when = new Promise<void>((done) => {
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        entry.decoded = true;
-        done();
+    const entry: HeroEntry = { img, decoded: false, when: Promise.resolve(false) };
+    entry.when = new Promise<boolean>((done) => {
+      const loaded = () => { entry.decoded = true; done(true); };
+      img.onload = () => {
+        if (img.decode) img.decode().then(loaded).catch(() => done(false));
+        else loaded();
       };
-      img.onload = finish;
-      img.onerror = finish;
+      img.onerror = () => done(false);
       img.sizes = "100vw";
       img.srcset = heroSrcset(key);
       img.src = w.hero;
-      if (img.decode) img.decode().then(finish, finish);
-      window.setTimeout(finish, 900);
     });
     cache.set(key, entry);
     return entry;
@@ -96,14 +91,15 @@ export default function HeroHeader({ worldKey }: { worldKey: string }) {
       bannerImg.style.transform = "scale(1)";
       return;
     }
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       bannerImg.srcset = heroSrcset(name);
       bannerImg.src = w.hero;
+      bannerImg.style.opacity = "1";
       shownRef.current = name;
       return;
     }
     const begin = () => {
-      if (seq !== seqRef.current || !aliveRef.current) return; /* a newer world already won */
+      if (seq !== seqRef.current || !aliveRef.current) return;
       bannerImg.style.opacity = "0";
       bannerImg.style.transform = "scale(1.04)";
       if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -119,7 +115,7 @@ export default function HeroHeader({ worldKey }: { worldKey: string }) {
     };
     const entry = heroPreload(name);
     if (entry.decoded) begin();
-    else entry.when.then(begin);
+    else entry.when.then(ready => { if (ready) begin(); });
   };
   const fadeRef = useRef(heroFadeTo);
   fadeRef.current = heroFadeTo;

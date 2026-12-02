@@ -111,12 +111,12 @@
 }
 
 .hub-workspace {--btn-edge:var(--ink);padding:4px 0 16px;}
-.hub-view-rail {display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;}
+.hub-view-rail {display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 6px;}
 .hub-view-rail .chip {white-space:nowrap;min-height:44px;padding:6px 16px;}
 .hub-view-rail [aria-pressed="true"] {background:var(--ink);color:var(--z-black);}
 .hub-role-label {display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:var(--font-display);font-weight:700;}
 .hub-role-label select,.pass-team>label select {font:inherit;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);padding:6px 12px;}
-.hub-tool-rail {display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 1px 12px;overscroll-behavior-inline:contain;}
+.hub-tool-rail {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:2px 0 6px;}
 .hub-tool-card {flex:0 0 min(76%,240px);display:grid;align-content:start;gap:8px;padding:14px;min-height:112px;scroll-snap-align:start;text-align:left;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:16px;}
 .hub-tool-card strong,.hub-preview-detail h3 {font:700 24px/1.08 var(--font-display);}
 .hub-tool-card span:last-child,.hub-access-note {font:400 15px/1.4 var(--font-body);color:var(--ink-dim);}
@@ -134,3 +134,7 @@
 .hub-ticket-stub dd {margin:0;text-align:right;}
 .hub-ticket details,.hub-role-preview details {border-bottom:1px solid var(--line);padding:12px 0;}
 .hub-ticket summary,.hub-role-preview summary {cursor:pointer;font:700 18px/1.3 var(--font-display);}
+
+.hub-tool-rail .hub-tool-card {min-width:0;min-height:0;aspect-ratio:360/216;padding:9px;gap:4px;overflow:auto;}
+.hub-tool-rail .hub-tool-card strong {font-size:20px;}
+.hub-tool-rail .hub-tool-card span:last-child {font-size:12px;}

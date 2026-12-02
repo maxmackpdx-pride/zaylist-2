@@ -278,13 +278,10 @@ function AppShell() {
   return (
     <div ref={phoneRef} className="phone" data-world={wheelStop}>
       {/* Map behind everything on world screens; home hides it behind the globe. */}
-      {!globeHome && hub==="glitz" && <div className="map-wrap market-map-idle" role="img" aria-label="Portland map">
-        <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a> · <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a></small>
-      </div>}
-      {!globeHome && hub!=="glitz" && (
+      {!globeHome && (
         <div className="map-wrap">
-          <WorldMap key={mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public"}
-            world={mapWorld} nav={nav} housingFilter={housingFilter}
+          <WorldMap key={String(account?.id??"guest")+":"+(mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public")}
+            world={mapWorld} room={wheelStop} nav={nav} housingFilter={housingFilter}
             onBoard={(kind,refId)=>{
               if(kind==="house"){setPendingHouzId(Number(refId));nav.goWorld("houz");}
               else openNotifTarget({kind,refId});
@@ -324,6 +321,7 @@ function AppShell() {
           onYou={() => { nav.closeSearch(); openYouView(); }}
           youMenu={youMenu}
           overlayOpen={overlay === "search" || youPage !== null}
+          scrollResize={!overlayOpen}
           showHero={!globeHome && overlay !== "about"}
         >
           {overlay === "about" ? <AboutOverlay nav={nav}/> : hub === "mizzed" ? (

@@ -12,7 +12,7 @@ import {RoomChat} from "../inbox/RoomChat";
 function Meetup({lat,lng,shared=false}:{lat:number;lng:number;shared?:boolean}){
   const [shown,setShown]=useState(false);
   return <section><button className="btn-word" aria-expanded={shown} onClick={()=>setShown(!shown)}>{shared?"Private pickup point":"Public meetup point"}</button>
-    {shown && <><div className="glitz-meetup-map"><MapView center={[lng,lat]} zoom={15} onReady={(map,renderer)=>{
+    {shown && <><div className="glitz-meetup-map"><MapView localOnly={shared} center={[lng,lat]} zoom={15} onReady={(map,renderer)=>{
         const mark=document.createElement("span");mark.className="glitz-meetup-dot";mark.setAttribute("aria-label",shared?"Private pickup point":"Public meetup point");
         new renderer.Marker({element:mark}).setLngLat([lng,lat]).addTo(map);
       }}/></div>

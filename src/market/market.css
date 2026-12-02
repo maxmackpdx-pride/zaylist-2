@@ -27,3 +27,8 @@
 .market-map-idle small a {color:inherit;}
 .glitz-meetup-map {position:relative;isolation:isolate;min-height:200px;margin:8px 0;}
 .glitz-meetup-dot {pointer-events:none;width:12px;height:12px;border-radius:50%;background:var(--w-glitz);box-shadow:0 0 0 5px color-mix(in srgb,var(--w-glitz) 24%,transparent);}
+
+.collection-grid .market-caption {padding:18px 8px 7px;gap:2px;}
+.collection-grid .market-caption strong {font-size:19px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.collection-grid .market-caption small,.collection-grid .market-caption span {font-size:10px;line-height:1.1;}
+.collection-grid .market-wordmark {height:36%;top:4px;}

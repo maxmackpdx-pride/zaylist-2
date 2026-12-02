@@ -159,8 +159,8 @@ function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean
           <img className="art-sky-img" src={src} alt="" loading="lazy" onError={()=>setFailed(src)} />
         </div>
         <img className="art-img art-fg" src={src} alt={card.photoAlt || card.name} loading="lazy" onError={()=>setFailed(src)} />
-        {card.overlay && <img className="oz-art-overlay" src={card.overlay} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
-        {card.glow && <img className="oz-art-overlay oz-art-glow" src={card.glow} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+        {full && card.overlay && <img className="oz-art-overlay" src={card.overlay} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+        {full && card.glow && <img className="oz-art-overlay oz-art-glow" src={card.glow} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
         <div className="art-mesh" />
         <DestinationBlend id={card.id}/>
       </div>
@@ -296,32 +296,15 @@ function DestFrontCard({
 }) {
   return (
     <article className="oz-card" data-dest-id={card.id}>
-      <div className="oz-card-art">
-        <Artwork card={card} />
-        <div className="oz-card-shield">
-          <Shield card={card} />
-        </div>
-      </div>
-      <div className="oz-card-block">
-        <p className="eyebrow oz-card-eyebrow">OUTZIDE · {card.region}</p>
-        <h3 className="display oz-card-name">{card.name}</h3>
-        <p className="mono oz-card-data">
-          {card.distMi ?? "—"} MI · {card.driveMin==null?"—":"~"+card.driveMin+" MIN DRIVE"} · GO-TIME {card.goTime}
-        </p>
-        <p className="oz-card-kind">{card.kindLabel}</p>
-        <p className="oz-card-hook">{card.hook}</p>
-        <div className="oz-card-actions">
-          <button
-            type="button"
-            className="btn-word oz-view-btn"
-            style={cssVar("--btn-edge", "var(--orange)")}
-            onClick={() => onOpen(card.id)}
-          >
-            View Details
-          </button>
-          <HeartBtn id={card.id} />
-        </div>
-      </div>
+      <button type="button" className="oz-postcard" onClick={() => onOpen(card.id)} aria-label={"Open " + card.name}>
+        <span className="oz-card-art"><Artwork card={card}/></span>
+        <span className="oz-card-block">
+          <span className="oz-card-region">{card.region || card.kindLabel}</span>
+          <strong className="oz-card-name">{card.name}</strong>
+          <span className="oz-card-data">{[card.distMi != null && card.distMi + " mi", card.driveMin != null && card.driveMin + " min drive"].filter(Boolean).join(" · ") || card.kindLabel}</span>
+        </span>
+      </button>
+      <HeartBtn id={card.id}/>
     </article>
   );
 }
@@ -366,7 +349,7 @@ function AreaMap({detail,onTip,onMapClick}: {
     map.on("click",click);
     return ()=>{map.off("click",click);};
   },[map,onMapClick]);
-  return <MapView center={[detail.lng,detail.lat]} zoom={13} onReady={(m,library)=>{renderer.current=library;setMap(m);}} onDispose={()=>setMap(null)} className="oz-map"/>;
+  return <MapView outdoor center={[detail.lng,detail.lat]} zoom={13} onReady={(m,library)=>{renderer.current=library;setMap(m);}} onDispose={()=>setMap(null)} className="oz-map"/>;
 }
 
 /* Paper trail-tip card body — the production glitch pin seated on the
@@ -415,7 +398,6 @@ function counterText(n: number): string {
 
 function OpenDestination({
   detail,
-  onClose,
   onRefresh,
   onGoPeople,
   onCarpool,
@@ -423,7 +405,6 @@ function OpenDestination({
   onOpenDest,
 }: {
   detail: DestinationDetail;
-  onClose: () => void;
   onRefresh: (d: DestinationDetail) => void;
   onGoPeople: () => void;
   onCarpool:()=>void;
@@ -536,7 +517,7 @@ function OpenDestination({
   };
 
   const {open:openDrop,close:closeDrop}=useDropIns();
-  const openBuddy=()=>openDrop({id:"outzide:buddy:"+detail.id,title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={detail.id} />});
+  const openBuddy=()=>openDrop({id:"outzide:buddy:"+detail.id,presentation:"destination",title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={detail.id} />});
   useEffect(()=>{
     const updated=(event:Event)=>{if((event as CustomEvent).detail===detail.id)void refreshDetail();};
     window.addEventListener("outzide-buddy",updated);
@@ -697,14 +678,6 @@ function OpenDestination({
             )}
           </>
         )}
-        <button
-          type="button"
-          className="oz-close oz-graphic-close"
-          aria-label="Close destination"
-          onClick={onClose}
-        >
-          ✕
-        </button>
         {hasCoordinates && <div className="oz-dots" role="tablist" aria-label="Graphic view">
           <button
             type="button"
@@ -958,7 +931,7 @@ function OpenDestination({
         >
           Save This Destination
         </button>
-        <HeartBtn id={detail.id} />
+
       </footer>
       </div>
     </article>
@@ -1024,7 +997,7 @@ function nearbyFor(d:DestinationDetail,cards:DestinationCard[]){
 
 function DestinationDetailCard({id,cards,nav}:{id:string;cards:DestinationCard[];nav:Nav}){
   const [detail,setDetail]=useState<DestinationDetail|null>(null),[failed,fail]=useState(false),[attempt,retry]=useState(0);
-  const {open,close}=useDropIns();
+  const {open}=useDropIns();
   useEffect(()=>{
     let live=true;fail(false);
     api.destination(id).then(row=>{if(live)setDetail(row);}).catch(()=>{if(live)fail(true);});
@@ -1032,10 +1005,10 @@ function DestinationDetailCard({id,cards,nav}:{id:string;cards:DestinationCard[]
   },[id,attempt]);
   if(failed)return <p role="alert">Couldn’t open this destination. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>;
   if(!detail)return <p role="status">Loading destination…</p>;
-  return <div className="oz-scroll oz-open-state"><OpenDestination detail={detail} onClose={()=>close("outzide:"+id)} onRefresh={setDetail}
+  return <div className="oz-scroll oz-open-state"><OpenDestination detail={detail} onRefresh={setDetail}
     onCarpool={()=>rideTo(nav,detail.name)}
-    onGoPeople={()=>open({id:"outzide:buddy:"+id,title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={id}/>})}
-    nearby={nearbyFor(detail,cards)} onOpenDest={next=>open({id:"outzide:"+next,title:cards.find(c=>c.id===next)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={next} cards={cards} nav={nav}/>})}/></div>;
+    onGoPeople={()=>open({id:"outzide:buddy:"+id,presentation:"destination",title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={id}/>})}
+    nearby={nearbyFor(detail,cards)} onOpenDest={next=>open({id:"outzide:"+next,presentation:"destination",title:cards.find(c=>c.id===next)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={next} cards={cards} nav={nav}/>})}/></div>;
 }
 
 export default function Outzide({nav,active,pendingDest,clearPendingDest}:{nav:Nav;active:boolean;pendingDest:string|null;clearPendingDest:()=>void}){
@@ -1051,7 +1024,7 @@ export default function Outzide({nav,active,pendingDest,clearPendingDest}:{nav:N
     return ()=>{live=false;};
   },[active,attempt]);
   const cards=useMemo(()=>Array.from(new Map([...featured,...directory].map(row=>[row.id,row])).values()),[featured,directory]);
-  const openDestination=useCallback((id:string)=>open({id:"outzide:"+id,title:cards.find(c=>c.id===id)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={id} cards={cards} nav={nav}/>}),[open,cards,nav]);
+  const openDestination=useCallback((id:string)=>open({id:"outzide:"+id,presentation:"destination",title:cards.find(c=>c.id===id)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={id} cards={cards} nav={nav}/>}),[open,cards,nav]);
   useEffect(()=>{if(active && pendingDest && state!=="loading"){openDestination(pendingDest);clearPendingDest();}},[pendingDest,active,state,clearPendingDest,openDestination]);
   const front=(row:DestinationCard)=><DestFrontCard key={row.id} card={row} onOpen={openDestination}/>;
   const boards:Record<string,[string,string,string]>={people:["outzide-people","people","Looking for a hiking buddy Saturday?"],rides:["outzide-rides","carpool","Where and when are you headed?"],board:["outzide","post","Trail conditions, lost gear, plans taking shape…"]};
@@ -1067,7 +1040,7 @@ export default function Outzide({nav,active,pendingDest,clearPendingDest}:{nav:N
       <DrawerCollection title="Destination directory" layout="list" rows={directory} render={c=><WorldCard key={c.id} kind={c.kindLabel} title={c.name} meta={c.region} onOpen={()=>openDestination(c.id)}/>}/>
     </>}
     {page==="people" && <DrawerCollection title="Find a hiking buddy" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="See buddy marks or add yours" art={<Artwork card={c}/>}
-      onOpen={()=>open({id:"outzide:buddy:"+c.id,title:"Buddy · "+c.name,accent:"var(--w-outzide)",content:<BuddyDetail id={c.id}/>})}/>}/>}
+      onOpen={()=>open({id:"outzide:buddy:"+c.id,presentation:"destination",title:"Buddy · "+c.name,accent:"var(--w-outzide)",content:<BuddyDetail id={c.id}/>})}/>}/>}
     {page==="rides" && <DrawerCollection title="Carpool to a destination" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="Request a seat or offer a ride" art={<Artwork card={c}/>}
       onOpen={()=>rideTo(nav,c.name)}/>}/>}
     {page==="people" && <OutdoorBoard places={cards}/>}

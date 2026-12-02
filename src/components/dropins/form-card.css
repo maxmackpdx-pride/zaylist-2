@@ -1,8 +1,8 @@
 .form-card {
   position: fixed;
-  inset: var(--expanded-lip, 68px) 0 calc(var(--dock-row, 78.4px) + 64px);
+  inset: var(--expanded-lip, 48px) 0 calc(var(--dock-row, 48px) + var(--wheel-space, 58px));
   width: min(100%, 480px);
-  height: calc(100dvh - var(--expanded-lip, 68px) - var(--dock-row, 78.4px) - 64px);
+  height: calc(100dvh - var(--expanded-lip, 48px) - var(--dock-row, 48px) - var(--wheel-space, 58px));
   max-width: none;
   max-height: none;
   margin: 0 auto;

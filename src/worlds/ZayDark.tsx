@@ -92,5 +92,5 @@ function DarkHome(props:Props){
 }
 export default function ZayDark(props:Props){
   if(!props.active)return null;
-  return <MemberDoor label="Sign in for ZayDark"><AdultContentGate onDecline={()=>props.nav.goWorld("placez")}><DarkLobby controls={<DarkHome {...props}/>}/></AdultContentGate></MemberDoor>;
+  return <MemberDoor room="zaydark" label="Sign in for ZayDark"><AdultContentGate onDecline={()=>props.nav.goWorld("placez")}><DarkLobby controls={<DarkHome {...props}/>}/></AdultContentGate></MemberDoor>;
 }

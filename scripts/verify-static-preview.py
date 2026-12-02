@@ -27,6 +27,13 @@ def serve():
         def log_message(self, *args):
             pass
 
+        def copyfile(self, source, output):
+            try:
+                super().copyfile(source, output)
+            except (BrokenPipeError, ConnectionResetError):
+                # Navigating to the next test can cancel an in-flight image.
+                pass
+
     with TemporaryDirectory() as directory:
         (Path(directory) / BASE.strip("/")).symlink_to(ARTIFACT, target_is_directory=True)
         handler = functools.partial(Pages, directory=directory)
@@ -90,15 +97,13 @@ def check_keyboard(page, base):
     print("Four drawer stops, wrapping twelve-room wheel, dock search and Jump passed.", flush=True)
 
     page.goto(base + "?open=events", wait_until="domcontentloaded")
-    page.get_by_text("Host an event", exact=True).press("Enter")
-    page.get_by_role("button", name="Sign in to participate").press("Enter")
+    page.get_by_role("button", name="Post your event", exact=True).press("Enter")
     account = page.get_by_role("dialog", name="Sign in")
     expect(account).to_be_visible()
     account.get_by_role("button", name="Enter demo profile").press("Enter")
     # Signing in uses the member landing; reopen the same public entry.
     page.goto(base + "?open=events", wait_until="domcontentloaded")
-    page.get_by_text("Host an event", exact=True).press("Enter")
-    opener = page.get_by_role("button", name="Submit an event", exact=True)
+    opener = page.get_by_role("button", name="Post your event", exact=True)
     opener.press("Enter")
     form = page.get_by_role("dialog", name="Submit an event", exact=True)
     expect(form).to_be_visible()
@@ -126,6 +131,41 @@ def check_keyboard(page, base):
     finally:
         page.remove_listener("dialog", discard)
     print("Guest entry, member form, modal keyboard navigation and unsaved draft protection passed.", flush=True)
+
+
+def check_drawer_layout(page, base):
+    page.goto(base + "?open=events", wait_until="domcontentloaded")
+    wall = page.locator(".mixed-wall-grid")
+    expect(wall.locator(".wall-gig-cell").first).to_be_visible()
+    columns = wall.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ')")
+    assert len(columns) == 3, columns
+    assert wall.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    thumb = wall.locator(".wall-flyer-open").nth(8)
+    thumb.scroll_into_view_if_needed()
+    before = page.locator(".dropin-host .dropin-body").evaluate("el => el.scrollTop")
+    thumb.click()
+    card = page.locator('.dropin-host[data-presentation="event"]')
+    expect(card).to_be_visible()
+    face = card.locator(".dropin-body")
+    rect = face.bounding_box()
+    w, h = page.viewport_size["width"], page.viewport_size["height"]
+    assert abs(rect["x"] - .05 * w) < 2 and abs(rect["width"] - .90 * w) < 3, rect
+    assert abs(rect["y"] - .10 * h) < 2 and abs(rect["height"] - .80 * h) < 3, rect
+    assert page.locator(".mdock").evaluate("el => el.inert")
+    page.keyboard.press("Escape")
+    expect(wall).to_be_visible()
+    expect(thumb).to_be_focused()
+    assert abs(before - page.locator(".dropin-host .dropin-body").evaluate("el => el.scrollTop")) < 2
+
+    for room, selector, mode in (("placez", ".placez-venue-link", "place"),
+                                 ("outzide", ".oz-postcard", "destination")):
+        page.goto(base + "?open=" + room, wait_until="domcontentloaded")
+        page.locator(selector).first.click()
+        opened = page.locator(f'.dropin-host[data-presentation="{mode}"]')
+        expect(opened).to_be_visible()
+        opened.get_by_role("button", name="Close", exact=False).first.click()
+        expect(opened).to_have_count(0)
+    print("Vertical three-column wall, directional card geometry, origin focus and scroll restoration passed.", flush=True)
 
 
 def check_device(browser, base):
@@ -177,6 +217,7 @@ def check_device(browser, base):
 
     page.goto(base, wait_until="domcontentloaded")
     check_keyboard(page, base)
+    check_drawer_layout(page, base)
 
     event = json.loads((ARTIFACT / "data/events.json").read_text())[0]
     event_url = base + "?event=" + str(event["id"])
