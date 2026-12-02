@@ -1,0 +1,23 @@
+{
+  "title": "Zaylist member interface",
+  "version": 1,
+  "interaction": "Operate the signed-in member's browser through the same links, buttons, native fields, dialogs and room controls as the member. Actions, confirmation steps and object visibility follow the current account and event assignment.",
+  "rooms": [
+    {"name":"Hub","href":"./?open=hub"},
+    {"name":"Placez","href":"./?open=placez"},
+    {"name":"Afterz","href":"./?open=afterz"},
+    {"name":"Outzide","href":"./?open=outzide"},
+    {"name":"ZayDark","href":"./?open=zaydark"},
+    {"name":"Mizzed","href":"./?open=mizzed"},
+    {"name":"Ridez","href":"./?open=ridez"},
+    {"name":"Our Haüz","href":"./?open=our-hauz"},
+    {"name":"Needz","href":"./?open=needz"},
+    {"name":"Gigz","href":"./?open=gigz"},
+    {"name":"Glitz","href":"./?open=glitz"},
+    {"name":"Scenez","href":"./?open=scenez"}
+  ],
+  "drawer": {"keyboard":["ArrowUp","ArrowDown"],"stops":["closed","rest","tall","full"]},
+  "wheel": {"role":"slider","keyboard":["ArrowLeft","ArrowRight"],"selection":"aria-valuetext"},
+  "account": {"connected":"./api/auth/me","connectedActions":"./api/member/actions","preview":"The Pages demo operates on device-local sample records."},
+  "tree":"./tree-map/"
+}

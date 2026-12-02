@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Zaylist 2.0 Tree Map v3</title>
+
+<style>
+@font-face{font-family:'barlow';src:url('fonts/barlow-latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'barlow';src:url('fonts/barlow-latin-700-normal.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:'barlow-condensed';src:url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:'jetbrains-mono';src:url('fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+h1,h2,h3{font-family:barlow-condensed,barlow,sans-serif}a.btn{color:var(--ink);display:inline-flex;align-items:center;text-decoration:none} @media(max-width:650px){.controls{position:relative!important;top:auto!important}.wrap{overflow-wrap:anywhere}}
+
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  :root{
+    --bg:#060607; --bg-raise:#0d0d10; --ink:#f4f4f2; --ink-2:#b9b9b4; --ink-3:#82827c;
+    --line:rgba(255,255,255,.14); --line-soft:rgba(255,255,255,.08);
+    --glass:rgba(255,255,255,.055); --glass-strong:rgba(18,18,22,.86); --glass-border:rgba(255,255,255,.16);
+    --afterz:#ffdd00; --outzide:#ff7b00; --haus:#00ffff; --zaydark:#ff2a1e;
+    --cyan:#00e5ff; --green:#3ddc84; --pink:#ff5da2; --violet:#9d7bff;
+    --dead:#ff453a; --missing:#ffb340; --submitted:#c39bff;
+    --shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  /* v1's dark theme is kept as THE theme in v2 — OLED black, per the brief. No light variant. */
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"barlow",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .mono{font-family:"jetbrains-mono",ui-monospace,monospace}
+  .backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .backdrop svg{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
+  .backdrop path{fill:none;stroke:var(--line-soft);stroke-width:1}
+  .wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 18px 72px}
+  header{padding:32px 0 4px}
+  .worldmark{font-weight:900;letter-spacing:.14em;font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .worldmark .wm-letters span:nth-child(1){color:#ff3b30}.worldmark .wm-letters span:nth-child(2){color:#ff7b00}
+  .worldmark .wm-letters span:nth-child(3){color:#ffdd00}.worldmark .wm-letters span:nth-child(4){color:#3ddc84}
+  .worldmark .wm-letters span:nth-child(5){color:#00e5ff}.worldmark .wm-letters span:nth-child(6){color:#4d7cff}
+  .worldmark .wm-letters span:nth-child(7){color:#9d7bff}
+  .worldmark .wm-note{color:var(--ink-3);font-weight:600;letter-spacing:.2em;font-size:11px}
+  .dateline{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  h1{margin:0;font-weight:900;text-transform:uppercase;font-size:clamp(38px,7vw,78px);line-height:.94;letter-spacing:-.01em}
+  h1 .thin{font-weight:500;color:var(--ink-2)}
+  .lede{margin:14px 0 0;max-width:700px;font-size:16.5px;line-height:1.55;color:var(--ink-2);font-weight:500}
+  .lede strong{color:var(--ink)}
+  .sources{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-3);font-weight:600;max-width:700px}
+  .sources code{font-family:"jetbrains-mono",monospace;font-size:11.5px;color:var(--ink-2)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0 0}
+  .stat{background:var(--glass);border:1px solid var(--glass-border);border-radius:14px;padding:13px 15px}
+  .stat b{display:block;font-size:28px;font-weight:900;line-height:1}
+  .stat span{display:block;margin-top:6px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);line-height:1.4}
+  .stat.flag-dead b{color:var(--dead)} .stat.flag-missing b{color:var(--missing)} .stat.flag-submitted b{color:var(--submitted)}
+  @media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .controls{position:sticky;top:10px;z-index:20;margin:24px 0 18px;background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .search{flex:1 1 210px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 14px;min-height:44px}
+  .search svg{flex:none;opacity:.6}
+  .search input{border:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;width:100%;outline:none;min-height:42px}
+  .search input::placeholder{color:var(--ink-3)}
+  .btn{appearance:none;border:1px solid var(--glass-border);cursor:pointer;background:var(--glass);color:var(--ink);font:inherit;font-weight:700;font-size:13px;letter-spacing:.04em;border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--ink-2)} .btn:active{transform:scale(.97)}
+  .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;width:100%;align-items:center}
+  .chips .group-label{font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-right:2px}
+  .chip{appearance:none;cursor:pointer;font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:999px;padding:0 13px;min-height:38px;border:1px solid var(--line);background:transparent;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#888);flex:none}
+  .chip[aria-pressed="true"]{color:var(--ink);border-color:var(--c,#888);background:var(--glass);box-shadow:inset 0 0 0 1px var(--c,#888)}
+  .st-sandbox{--c:var(--green)} .st-port{--c:var(--cyan)} .st-design{--c:var(--afterz)} .st-astra{--c:var(--pink)} .st-open{--c:var(--violet)}
+  .fl-dead{--c:var(--dead)} .fl-missing{--c:var(--missing)} .fl-submitted{--c:var(--submitted)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px}
+  .treebox{padding:10px 8px 16px;overflow:hidden}
+  .tree,.tree ul{list-style:none;margin:0;padding:0}
+  .tree ul{margin-left:22px;border-left:1px solid var(--line);padding-left:6px}
+  .node{position:relative}
+  .node::before{content:"";position:absolute;left:-6px;top:26px;width:6px;border-top:1px solid var(--line)}
+  .tree>.node::before{display:none}
+  .row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:7px 9px;min-height:46px;cursor:pointer;color:var(--ink);font:inherit}
+  .row:hover{background:var(--glass)}
+  .row.selected{background:var(--glass);border-color:var(--glass-border);box-shadow:inset 3px 0 0 var(--accent,var(--ink))}
+  .row.dim{opacity:.3}
+  .twisty{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink-2);font-size:13px;line-height:1;transition:transform .18s ease}
+  .node.closed>.row .twisty{transform:rotate(-90deg)}
+  .node.leaf .twisty{visibility:hidden}
+  .node.closed>ul{display:none}
+  .swatch{flex:none;width:10px;height:10px;border-radius:3px;background:var(--accent,var(--ink-3))}
+  .nname{font-weight:700;font-size:15px;line-height:1.25}
+  .nname mark{background:var(--afterz);color:#111;border-radius:3px;padding:0 2px}
+  .ncount{flex:none;font-size:11px;color:var(--ink-3);font-weight:600}
+  .flags-inline{display:inline-flex;gap:4px;flex:none}
+  .fdot{width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);flex:none}
+  .fdot.dead{background:var(--dead)} .fdot.missing{background:var(--missing)} .fdot.submitted{background:var(--submitted)}
+  .tag{flex:none;margin-left:auto;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--c,var(--ink-3));border:1px solid var(--c,var(--line));border-radius:999px;padding:4px 8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--ink-3))}
+  @media (max-width:560px){.tag{display:none}.nname{font-size:14px}.tree ul{margin-left:14px}}
+  .empty{padding:34px 20px;text-align:center;color:var(--ink-2);font-weight:600}
+  .branchmap{display:none;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .branchmap.on{display:grid}
+  .tile{text-align:left;cursor:pointer;color:var(--ink);font:inherit;width:100%;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;padding:16px;border-top:4px solid var(--accent,var(--ink-3))}
+  .tile:hover{border-color:var(--ink-2)}
+  .tile h3{margin:0;font-size:18px;font-weight:900;text-transform:uppercase;letter-spacing:.02em;line-height:1.12}
+  .tile .tcount{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:4px}
+  .tile ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .tile li{font-size:13px;font-weight:600;color:var(--ink-2);display:flex;gap:7px;align-items:baseline}
+  .tile li::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--accent,var(--ink-3));flex:none;transform:translateY(-1px)}
+  aside.panel{position:sticky;top:210px;padding:20px}
+  @media (max-width:920px){aside.panel{position:static}}
+  .d-crumb{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);line-height:1.7}
+  .d-name{margin:8px 0 0;font-size:26px;font-weight:900;line-height:1.06;text-transform:uppercase}
+  .d-tags{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+  .d-tags .tag{margin-left:0;font-size:11px;padding:6px 11px}
+  .flagpill{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px}
+  .flagpill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .d-note{margin:14px 0 0;font-size:15px;line-height:1.62;color:var(--ink-2);font-weight:500}
+  .d-kids{margin:18px 0 0}
+  .d-kids h4{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+  .d-kids ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .d-kids button{width:100%;text-align:left;background:transparent;border:1px solid var(--line-soft);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .d-kids button:hover{border-color:var(--ink-2)}
+  .d-kids button span{color:var(--ink-3);font-size:11px;font-weight:600;white-space:nowrap}
+  .d-improve{margin-top:18px;border:1px dashed var(--violet);border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.55;color:var(--ink-2);font-weight:500}
+  .d-improve b{color:var(--ink);display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+  .d-flagbox{margin-top:14px;border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.55;color:var(--ink-2);font-weight:500;border:1px solid var(--c)}
+  .d-flagbox b{color:var(--ink);display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:5px}
+  .legend{margin-top:20px;padding:20px}
+  .legend h2{margin:0 0 6px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+  .legend p{margin:0 0 14px;color:var(--ink-2);font-size:14px;line-height:1.6;font-weight:500;max-width:680px}
+  .legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .legend-item{border:1px solid var(--line-soft);border-radius:12px;padding:12px 13px;font-size:13px;line-height:1.5;color:var(--ink-2);font-weight:500}
+  .legend-item b{color:var(--ink);display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+  .legend-item b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+  footer{margin-top:26px;color:var(--ink-3);font-size:12.5px;font-weight:600;line-height:1.75;max-width:760px}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <svg preserveAspectRatio="none" viewBox="0 0 1200 800">
+    <path d="M-40,640 C240,560 380,700 640,620 C880,548 1040,660 1260,580"/>
+    <path d="M-40,560 C260,480 420,620 680,540 C920,468 1060,580 1260,500"/>
+    <path d="M-40,480 C280,404 460,540 720,462 C960,392 1080,500 1260,424"/>
+    <path d="M-40,180 C300,120 520,220 800,150 C1020,96 1140,170 1260,120"/>
+    <path d="M-40,110 C320,54 560,150 840,84 C1060,34 1160,100 1260,54"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <header>
+    <p class="worldmark">
+      <span class="wm-letters" aria-label="Zaylist"><span>Z</span><span>A</span><span>Y</span><span>L</span><span>I</span><span>S</span><span>T</span></span>
+      <span class="wm-note">2.0 · TREE MAP V3</span>
+    </p>
+    <p class="dateline">December 2, 2026 · Rev 16</p>
+    <h1>Zaylist 2.0<br />Tree Map <span class="thin">v3</span></h1>
+    <p class="lede"><strong>One platform, different rules.</strong> Explore the rooms, member journeys and build status. Select a room to open it in the demo.</p>
+    <p class="sources">Based on Tree Map v3, the 96-page Rev 16 wireframes, the 19-page design system, the solved chat map and the ruled dock specification. The Pages preview runs on this device. Accounts, delivery and shared records run in the connected app.</p><p><a class="btn" href="../">Open Zaylist</a></p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="controls" role="search">
+    <label class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="q" type="search" placeholder="Search the tree — try “staff chat”, “closed stop”, “Our Haüz”…" autocomplete="off" />
+    </label>
+    <button class="btn" id="expandAll" type="button">Expand all</button>
+    <button class="btn" id="collapseAll" type="button">Collapse</button>
+    <button class="btn" id="viewToggle" type="button" aria-pressed="false">Branch map</button>
+    <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+    <div class="chips" id="flagchips" role="group" aria-label="Filter by audit flag"></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel treebox" id="treebox">
+        <ul class="tree" id="tree"></ul>
+        <p class="empty" id="empty" hidden>Nothing on the tree matches that. Clear the search or a filter and it grows back.</p>
+      </div>
+      <div class="branchmap" id="branchmap"></div>
+
+      <section class="panel legend" aria-label="How to read the tags and flags">
+        <h2>How to read the tags — and the flags</h2>
+        <p>Every node carries one <strong>status tag</strong> — its honest state right now. On top of that, any node can carry <strong>audit flags</strong>. A node can have both, either, or neither flag beyond its status. Filter by status, by flag, or by both at once.</p>
+        <div class="legend-grid">
+          <div class="legend-item st-sandbox"><b>In sandbox</b>Built and working in the 2.0 sandbox build.</div>
+          <div class="legend-item st-port"><b>Port from live</b>Already built on the production site — it moves over, it doesn’t get rebuilt.</div>
+          <div class="legend-item st-design"><b>Design ready</b>Designed — in the wireframe set, the clone, or the spec — waiting to be built.</div>
+          <div class="legend-item st-astra"><b>Astra build</b>Real back-end work on Astra’s list.</div>
+          <div class="legend-item st-open"><b>Open question</b>Not decided, blocked, or parked. Read the note.</div>
+          <div class="legend-item fl-dead"><b>Dead end</b>A surface or flow that terminates with no next step, or exists but leads nowhere.</div>
+          <div class="legend-item fl-missing"><b>Missing form</b>An action the product promises with no form or composer anywhere to perform it.</div>
+          <div class="legend-item fl-submitted"><b>Member-submitted</b>A surface where members submit their own stuff — posts, listings, check-ins, requests.</div>
+        </div>
+      </section>
+
+      <footer>Zaylist 2.0 · Tree Map v3 · Rev 16</footer>
+    </div>
+
+    <aside class="panel" id="detail" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+var STATUSES = {
+  sandbox:{label:"In sandbox",cls:"st-sandbox"},
+  port:{label:"Port from live",cls:"st-port"},
+  design:{label:"Design ready",cls:"st-design"},
+  astra:{label:"Astra build",cls:"st-astra"},
+  open:{label:"Open question",cls:"st-open"}
+};
+var FLAGS = {
+  dead:{label:"Dead end",cls:"fl-dead",box:"This branch ends with nowhere to go. The fix is a next step, a connection, or a removal — not more decoration on the end of the line."},
+  missing:{label:"Missing form",cls:"fl-missing",box:"The product promises this action, but there is no form or composer to do it with. The page to design is the form itself."},
+  submitted:{label:"Member-submitted",cls:"fl-submitted",box:"Members put their own stuff here. Every such surface needs a create flow, an edit path, and a moderation story — even when only the listing is drawn."}
+};
+
+/* flags: dead | missing | submitted. status stays honest: wireframe/clone-only = design; 2.0-build-only is said in the note. */
+var TREE = {
+  "name": "Zaylist 2.0",
+  "status": "sandbox",
+  "accent": "#f4f4f2",
+  "note": "One platform, different rules. Each room shares the dock and sheet. Open a branch for its behaviour, delivery state and member entry points.",
+  "children": [
+    {
+      "name": "The Front Door & The Home Rule",
+      "status": "sandbox",
+      "accent": "#00e5ff",
+      "note": "First open and the Home button follow one rule, split by sign-in state. The old welcome copy is gone for good.",
+      "children": [
+        {
+          "name": "Home rule — logged out: the homepage globe",
+          "status": "sandbox",
+          "note": "Logged out, home is the Zaylist homepage globe with the rainbow worldmark — the front door, in front of the worlds."
+        },
+        {
+          "name": "Home rule — logged in: Hub",
+          "status": "sandbox",
+          "note": "Logged in, home is Hub. The Home button in the dock’s four-button row goes home by this rule."
+        },
+        {
+          "name": "Globe welcome pop-up copy — REMOVED",
+          "status": "sandbox",
+          "note": "Removed on Tucker’s orders. Dead copy: it is recorded here as removed, not as an open question, and it does not come back."
+        },
+        {
+          "name": "Home — Tonight rail",
+          "status": "sandbox",
+          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+        },
+        {
+          "name": "Home — Worlds rail",
+          "status": "sandbox",
+          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+        },
+        {
+          "name": "Rainbow worldmark, pinned",
+          "status": "sandbox",
+          "note": "Per-letter flat spectrum hues, never a gradient wash. One mark — hero, then pinned."
+        }
+      ]
+    },
+    {
+      "name": "The Dock — One Ruled Unit",
+      "status": "sandbox",
+      "accent": "#9d7bff",
+      "note": "Lip, color bar, wheel and four buttons are ONE unit — the ruled replacement for v1’s separate “Slider” and “Five Stops” branches and for the full-screen-hubs framing. Spec of record: wheel-spec.md. The old five-app shelf and the rung ladder do not exist in v2.",
+      "children": [
+        {
+          "name": "The lip",
+          "status": "sandbox",
+          "note": "The drawer’s top edge is just the lip: grip with the DRAG hint dead center. Top-left is empty so the grip stays exactly centered.",
+          "children": [
+            {
+              "name": "Grip + DRAG hint, dead center",
+              "status": "sandbox",
+              "note": "DRAG shows only as the landing hint — killed the moment any drag begins, invisible at rest. The center label sequence (world name 5s, then pull lines) lives in the same slot."
+            },
+            {
+              "name": "Avatar, top-right",
+              "status": "sandbox",
+              "note": "The glow avatar sits top-right on the lip. Tapping it opens the You panel as a drop-down into the drawer."
+            },
+            {
+              "name": "Info icon — immediately left of the avatar",
+              "status": "sandbox",
+              "note": "The ⓘ sits immediately to the avatar’s left. Tapping it opens the About panel as a drop-down into the drawer."
+            },
+            {
+              "name": "About panel (drop-down)",
+              "status": "sandbox",
+              "note": "Opens from the info icon, drops down into the drawer. A reveal inside the dock — drop-down entrance, per the card law. Decided today: the info panel’s Tab 2 is “More”, and Participate + utility controls move there."
+            },
+            {
+              "name": "You panel (drop-down)",
+              "status": "sandbox",
+              "note": "Opens from the avatar, drops down into the drawer: profile header, Edit Profile, My Schedule, My Hearts, My Posts, My Passes → Hub, Settings, About. Edit Profile and the destinations go full screen with their own title and close."
+            }
+          ]
+        },
+        {
+          "name": "Color bar — 36px, lens-masked",
+          "status": "sandbox",
+          "note": "A 36px lens-masked color bar forms the sheet’s top edge: a living gradient, resting stops 13 / 74 / 13, plus a near-white core filament. Pure gradient line, no dots on it. Ruled: leave it alone unless it drifted."
+        },
+        {
+          "name": "The fluid wheel",
+          "status": "sandbox",
+          "note": "The 12-stop looping wheel — see “The Wheel — 12 Worlds” for the stops themselves. Wheel and buttons are one dock unit; the wheel is not a separate chrome piece."
+        },
+        {
+          "name": "Four-button row — UNDER the wheel",
+          "status": "sandbox",
+          "note": "Home, Search, Bell, Envelope — in that row, under the wheel, with real unread counts on Bell and Envelope. Counts never include what the viewer cannot see.",
+          "children": [
+            {
+              "name": "Home",
+              "status": "sandbox",
+              "note": "Goes home by the home rule: globe logged out, Hub logged in."
+            },
+            {
+              "name": "Search",
+              "status": "sandbox"
+            },
+            {
+              "name": "Bell — notifications, real count",
+              "status": "sandbox",
+              "note": "Unread count must be real and labelled by universe, or the bar doesn’t ship."
+            },
+            {
+              "name": "Envelope — inbox, real count",
+              "status": "sandbox",
+              "note": "Every chat has an inbox row, so this count is the chat system’s count too — see the Chats branch."
+            }
+          ]
+        },
+        {
+          "name": "Drawer stops — closed / 50% / 75% / 100%",
+          "status": "sandbox",
+          "note": "Four stops, true shares of the screen, with a bellows bounce between stops (overshoot + squash-and-stretch settle). CLOSED is the fourth stop, below the 50% rest — Tucker’s ruling, already pushed into docs/wheel-spec.md (repo commit b7bf8675): the sheet collapses to just the lip and the dock, the map gets the full screen, and the map controls surface in this state. Closed is reached by dragging down from rest; the resting law is unchanged — the drawer rests at 50%, never at closed. At 50%, scrolling up raises the drawer to 75%; back at the content top it holds; only continued scrolling past the top returns it to 50%. At 100% the corners square flush to the top."
+        },
+        {
+          "name": "Drawer chrome",
+          "status": "sandbox",
+          "note": "Solid OLED black, 26px radius, shadow 0 −18px 50px rgba(0,0,0,.55), no border. Hero headers sit on the far back layer; effects render above heroes, always."
+        },
+        {
+          "name": "GONE — five-app shelf & rung ladder",
+          "status": "sandbox",
+          "note": "The old five app buttons (Hub / Scenez / Z / Glitz / Mizzed) are out of the dock, and the 90 / 142 / 460 / 772 rung ladder is deleted. Recorded here only so nobody redraws them."
+        }
+      ]
+    },
+    {
+      "name": "The Wheel — 12 Worlds",
+      "status": "sandbox",
+      "accent": "#ff7b00",
+      "note": "Twelve stops, in order, looping with no ends; jumps take the short way around. ALL 12 worlds live in the drawer as pages — no full-screen hubs, no shelf. Full fluid and signature detail lives in wheel-spec.md; this branch points there rather than expanding all of it.",
+      "children": [
+        {
+          "name": "Fluid rules — droplets in gel",
+          "status": "sandbox",
+          "note": "Dots are droplets in gel: lag, stretch along travel, neck thin between, swell and round up nearing center, jello settle — nothing snaps. Spacing from center is 45% / 85% quadratic. Landing capsule 68 × 15.2px. Center label shows the world name for 5s, then fades to the pull lines in the same slot. Signatures gate on reduced motion; overlay canvases pause when the drawer is closed."
+        },
+        {
+          "name": "Hub — white",
+          "status": "sandbox",
+          "accent": "#ffffff",
+          "note": "Token: white. The logged-in home. Landing signature: wheel turns grey under a glitch, 4–8 RGB comets stream in from the sides, the fluid box shapes into a house outline around the dot (dot as its door), the house sucks up the spectrum and turns RGB rainbow; bokeh circular lens flares on the highest layer; the white then stays lit — no dimming — and fades back on scroll away. Detail: wheel-spec.md.",
+          "demo": "hub"
+        },
+        {
+          "name": "Placez — #FFFFFF",
+          "status": "sandbox",
+          "accent": "#ffffff",
+          "note": "Token: White #FFFFFF. Places + events is the model world. Page set below; hero ground and cards under Cards.",
+          "children": [
+            {
+              "name": "FAVORITES",
+              "status": "sandbox",
+              "note": "Hearted places, surfaced here."
+            },
+            {
+              "name": "ALL view — interleaved by date (decided)",
+              "status": "sandbox",
+              "note": "Up next combines places and events in date order. A place with an upcoming event takes its next event date."
+            },
+            {
+              "name": "RIDEZ (category)",
+              "status": "sandbox",
+              "note": "Rides inside Placez — a category, distinct from the Ridez wheel stop."
+            },
+            {
+              "name": "RESTAURANTS",
+              "status": "sandbox"
+            },
+            {
+              "name": "NEEDZ (category)",
+              "status": "sandbox",
+              "note": "Needz is BOTH a wheel stop AND a Placez category. Here it is ‘where things are’; the wheel-stop Needz is the guided sort."
+            },
+            {
+              "name": "SERVICES AND SHOPS",
+              "status": "sandbox"
+            },
+            {
+              "name": "BOARD — page two",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Placez has a page-two bulletin board — places + events hybrid is the model. Board posts are member-submitted."
+            },
+            {
+              "name": "Place cards — storefront artwork",
+              "status": "sandbox",
+              "note": "Storefront artwork edge to edge, torn frame in the place’s accent, spectrum strip along the bottom curb. Business entries carry SVG logos in the logo slot — vector, not raster."
+            },
+            {
+              "name": "Place card → location chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The Location chat action opens the room for that place. Joining requires the appropriate check-in."
+            },
+            {
+              "name": "Place detail pages",
+              "status": "sandbox",
+              "note": "Live on the site; in the port sweep."
+            },
+            {
+              "name": "Place claims & submissions",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "The connected app accepts venue claims and member submissions. A reviewer approves catalogue changes."
+            },
+            {
+              "name": "Hero ground — downtown Portland skyline",
+              "status": "sandbox",
+              "note": "Futuristic downtown Portland: Willamette River, lit bridges, glass towers, Mt. Hood behind, spectrum circuit lines, black sky. All heroes share one header box and one vignette — see the Design System branch."
+            }
+          ],
+          "demo": "placez"
+        },
+        {
+          "name": "Afterz — #FFDD00",
+          "status": "sandbox",
+          "accent": "#ffdd00",
+          "note": "Token: #FFDD00. Landing signature: lights-off like ZayDark but dimmed to near-off, not full black; yellow +15% spread/bloom; the selector box fluid-shapes into a centered crescent moon; a subtle spotlight hunts, flickers, holds steady for a breath, then goes. Detail: wheel-spec.md.",
+          "children": [
+            {
+              "name": "BOARD — page two",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Afterz drawers have a page-two bulletin board. Board posts are member-submitted."
+            },
+            {
+              "name": "Host an Afterz — rooms",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Members host rooms — the Afterz Yellow button in the event card’s locked area opens this flow. Rooms are member-submitted."
+            },
+            {
+              "name": "Spot requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Guests request a spot in a room; acceptance opens the room chat and reveals the meeting point."
+            },
+            {
+              "name": "Afterz room chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Host and accepted guests share the room and its composer. Accepting a spot reveals the private meeting point."
+            },
+            {
+              "name": "Private invites and Always Invited",
+              "status": "sandbox",
+              "note": "Direct or standing invites reach eligible members privately. A standing invite bypasses the waitlist and full house when the guest accepts. Party rides remain visible only within the room."
+            },
+            {
+              "name": "Party art and extended handoffs",
+              "status": "design",
+              "note": "The interactive room, spot request, private meeting point and scoped ride offers are implemented. The extended party artwork workflow, separate door-pass treatment and expanded guest-to-guest ride matching remain in the build-out reference."
+            }
+          ],
+          "demo": "afterz"
+        },
+        {
+          "name": "Outzide — #FF7B00",
+          "status": "sandbox",
+          "accent": "#ff7b00",
+          "note": "Token: Safety Orange #FF7B00. Destinations over the living map. Landing signature: the fluid box becomes a compass with jello animation, needle swinging and landing NORTH. Detail: wheel-spec.md.",
+          "children": [
+            {
+              "name": "FAVORITES",
+              "status": "sandbox"
+            },
+            {
+              "name": "PEOPLE — Buddy lives here",
+              "status": "sandbox",
+              "note": "Buddy is under People — it is not its own category.",
+              "children": [
+                {
+                  "name": "Buddy marks",
+                  "status": "sandbox",
+                  "flags": [
+                    "submitted"
+                  ],
+                  "note": "Members mark buddies and outings. Member-submitted."
+                }
+              ]
+            },
+            {
+              "name": "RIDES",
+              "status": "sandbox"
+            },
+            {
+              "name": "Hosted outings — stay on the Outzide card (decided)",
+              "status": "sandbox",
+              "note": "Decided from the wireframe decisions page: hosted outings stay on the Outzide card — they are Outzide’s own thing. The capacity and waitlist mechanics are borrowed from Afterz; the surface does not move."
+            },
+            {
+              "name": "BOARD — page two",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Outzide has a page-two bulletin board. Board posts are member-submitted."
+            },
+            {
+              "name": "Check-ins",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Checking in at a place is a member submission — and it is the key that opens the location chat and the presence-gated DMs. Non-anonymous check-in is the opt-in; anonymous is invisible."
+            },
+            {
+              "name": "Trail tips on waypoints",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Members leave trail tips on waypoints. A tip shows only when you tap its waypoint — tips are not a list."
+            },
+            {
+              "name": "Destination cards",
+              "status": "design",
+              "note": "Front: name, distance / drive time, best go-time, one hook line. Fronts arrive dealt in, like playing cards — and still open by grow. Full artwork for all 385 places is in the port sweep."
+            },
+            {
+              "name": "Location chat — live",
+              "status": "sandbox",
+              "note": "One room per place; join by checking in. Full entry in the Chats branch."
+            }
+          ],
+          "demo": "outzide"
+        },
+        {
+          "name": "ZayDark — #FF0000",
+          "status": "sandbox",
+          "accent": "#ff0000",
+          "note": "Token: Red #FF0000. Landing signature: devil horns grow from the fluid of the red center dot, the wheel flickers and stays off with only the red lit, and a wall of steam rises across the whole wheel on the top layer. Detail: wheel-spec.md. ZayDark has NO board — an always-there text-only city chat instead.",
+          "children": [
+            {
+              "name": "Anonymous presence map",
+              "status": "sandbox",
+              "note": "An adult member chooses a duration and radius. The connected service stores only the approximate cell and removes expired check-ins."
+            },
+            {
+              "name": "City chat — text-only, always there",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "The city chat replaces the board in ZayDark: text-only, always present. Posts are member-submitted. Decided today: the city chat has 4 mod spots, under the same claim / impeach rules as elsewhere."
+            },
+            {
+              "name": "Age gate — date-of-birth entry (decided)",
+              "status": "sandbox",
+              "note": "Decided today: the ZayDark age gate gains a date-of-birth entry. The own-number warning is ZayDark only — it does not appear in Afterz."
+            },
+            {
+              "name": "ZayDark city and group chats",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The city room leads to group discovery and creation. Open and invite-only groups respect their membership rules."
+            },
+            {
+              "name": "ZayDark world entry",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The Zaylist 2.0 demo opens the room directly. The separate production website retains its own routing.",
+              "demo": "zaydark"
+            },
+            {
+              "name": "Profile photos and private albums",
+              "status": "sandbox",
+              "note": "The connected app checks first-photo approval, a looking-for choice and a tag before profile mode or deck discovery. A member can grant a match album access, revoke it or block them. The demo uses a bundled sample image."
+            },
+            {
+              "name": "Protection and human review",
+              "status": "sandbox",
+              "note": "Scoped blocks, member reports, temporary holds, human decisions and appeals use the connected member service. The initial sandbox settings protect accounts for 7 days, cap messages at 30 and hosted parties at 2 per rolling day, and hold content at 2 independent reports. Operators can configure those four values."
+            },
+            {
+              "name": "Automated screening and external escalation",
+              "status": "astra",
+              "note": "Photo uploads require a configured trusted image-review service. PDQ lists, classifier workers, local text detection, remote moderation and external escalation require deployment and end-to-end verification. A failed or unavailable photo check keeps the image out of the profile."
+            },
+            {
+              "name": "Public adult events and cohost invitations",
+              "status": "sandbox",
+              "note": "Public events have a separate listing and check-in. Private parties send cohost requests to specific members and wait for their acceptance."
+            }
+          ],
+          "demo": "zaydark"
+        },
+        {
+          "name": "Mizzed — magenta",
+          "status": "sandbox",
+          "accent": "#ff2fb3",
+          "note": "Token: magenta. Landing signature: the selector box fluid-shapes into a magnifying glass around the dot — ring and handle, no lens. Mizzed posts from every world gather into one continuous board.",
+          "children": [
+            {
+              "name": "One continuous board, all worlds",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Every Mizzed post from every world in one board. Posts are member-submitted."
+            },
+            {
+              "name": "Mizzed posts — create flow",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Posting a missed connection is a member submission; replies open the masked Mizzed DM — see Chats."
+            },
+            {
+              "name": "Posts expire at 30 days — one-tap renewal (decided)",
+              "status": "sandbox",
+              "note": "Decided today: Mizzed posts expire at 30 days, with a one-tap renewal."
+            },
+            {
+              "name": "Mizzed logo at 80% in the hero",
+              "status": "design",
+              "note": "The magenta board has its own artwork and opens at the full drawer stop."
+            }
+          ],
+          "demo": "mizzed"
+        },
+        {
+          "name": "Ridez — violet (slider token orange #FF7B00)",
+          "status": "sandbox",
+          "accent": "#8a3dff",
+          "note": "Page token: violet. Slider token: Safety Orange #FF7B00 — both are ruled; they are different slots, not a conflict. Landing signature: the box reshapes into a waypoint with its circle around the dot; the dot gains cyan-and-white tire markings, spins, and brakes into a jello stop, flinging liquid-born smoke. Detail: wheel-spec.md.",
+          "children": [
+            {
+              "name": "Request & match journey",
+              "status": "sandbox",
+              "note": "Request and match; matched / on the way / arrived. The offer side and its rules are drawn in the wireframe comparison board."
+            },
+            {
+              "name": "Ridez defaults — KEPT as drawn (decided)",
+              "status": "design",
+              "note": "All four defaults stand, decided from the wireframe decisions page: verified drivers; exact pickup and plate shared one hour before; free cancel until pickup; 18+. Tip handles are an open field."
+            },
+            {
+              "name": "Confirmed ride → group chat",
+              "status": "sandbox",
+              "note": "The driver and confirmed guests share one ride room. Its roster follows seat confirmations."
+            },
+            {
+              "name": "Confirmed ride → group chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The driver and confirmed guests share one ride room. Its roster follows seat confirmations."
+            },
+            {
+              "name": "Map coverage and prompt library",
+              "status": "design",
+              "note": "The implemented map covers curated neighborhood centers and matched public venues. Full face-stack coverage and the complete fifteen-prompt library still need verification."
+            }
+          ],
+          "demo": "ridez"
+        },
+        {
+          "name": "Our Haüz — #00FFFF",
+          "status": "sandbox",
+          "accent": "#00ffff",
+          "note": "The cyan housing room connects four kinds of listings, approximate Looking pins, private chat requests and household introductions.",
+          "children": [
+            {
+              "name": "Managed",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Card state 1 of 4. Managed listings are member-submitted posts."
+            },
+            {
+              "name": "Room",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Card state 2 of 4. Room listings are member-submitted posts."
+            },
+            {
+              "name": "Forming",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Card state 3 of 4. A forming household is not a reserving right — forming never reserves."
+            },
+            {
+              "name": "Looking",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Card state 4 of 4. Looking posts are member-submitted."
+            },
+            {
+              "name": "Housing never takes money on Zaylist",
+              "status": "sandbox",
+              "note": "Standing rule for the whole world: no money moves for housing on Zaylist."
+            },
+            {
+              "name": "Ask-to-chat requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Asking creates a pending thread immediately; accepting a JOIN on a forming household also makes the requester a member. Full entry in the Chats branch."
+            },
+            {
+              "name": "Our Haüz housing map — replaces the BoardZ map mode",
+              "status": "sandbox",
+              "note": "The housing world's own map, replacing the former BoardZ map mode (which showed posts from multiple boards). Cyan blueprint styling. Coverage: Portland, Salem, Glenwood and The Dalles — solid black beyond the coverage boundary. Only “Looking for housing” posts get approximate waypoints; each pin shows the seeker's photo and previews the blurb they wrote, and tapping it opens the full post. Source: zaylist-maps repo, main at commit 363fb5f. State: built, not live — the production website still uses the previous map release.",
+              "children": [
+                {
+                  "name": "Coverage — Portland, Salem, Glenwood, The Dalles",
+                  "status": "sandbox",
+                  "note": "Cyan blueprint inside the boundary; solid black beyond it."
+                },
+                {
+                  "name": "Pins — “Looking” posts only, approximate waypoints",
+                  "status": "sandbox",
+                  "flags": [
+                    "submitted"
+                  ],
+                  "note": "Each pin shows the seeker's photo and previews their blurb; tapping opens the full post. Managed / Room / Forming posts are not pinned. The pinned posts are member-submitted."
+                }
+              ]
+            },
+            {
+              "name": "Household introductions",
+              "note": "Two or three compatible seekers see their stated budgets and matching Managed units. The private introduction opens from an inbox notice. A Forming post or joint manager request requires every participant’s agreement.",
+              "status": "sandbox"
+            },
+            {
+              "name": "Private group decision → Forming",
+              "status": "sandbox",
+              "note": "Three-person sample in Pages; connected membership, proposals, private replies and unanimous decisions in the server-backed app."
+            }
+          ],
+          "demo": "our-hauz"
+        },
+        {
+          "name": "Needz — #2BFF00",
+          "status": "sandbox",
+          "accent": "#3ddc84",
+          "note": "Token: green. Landing signature: the ENTIRE wheel turns into a heartbeat (EKG) line — real P-Q-R-S-T morphology, bright writing head, phosphor fade — the center dot pulses on each spike, shrinks past 50% for the first two beats and stays small; after a few beats the line returns but the box keeps its heartbeat shape. Detail: wheel-spec.md. Needz is both a wheel stop AND a Placez category.",
+          "children": [
+            {
+              "name": "Guided sort to the right solution",
+              "status": "sandbox",
+              "note": "The wheel-stop Needz directs people to the right solutions; the Placez-category Needz is ‘where things are.’"
+            },
+            {
+              "name": "Immediate Help — drop-down",
+              "status": "sandbox",
+              "note": "Immediate Help expands inside the directory by drop-down — a reveal inside something else, per the card law."
+            },
+            {
+              "name": "Listings & help requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Needz listings and help requests are member-submitted."
+            },
+            {
+              "name": "Needz directory — 95 entries",
+              "status": "sandbox",
+              "note": "The directory contains 95 entries across 11 categories, with 74 programs and 42 locations. It includes all 93 distinct organization names in the production resource categories plus the two food-directory entries."
+            }
+          ],
+          "demo": "needz"
+        },
+        {
+          "name": "Gigz — violet #7B00FF, acid #D4FF00 accent",
+          "status": "sandbox",
+          "accent": "#7b00ff",
+          "note": "Page primary: violet #7B00FF — the canonical Gigz token, landed in code (commit 739e4e94); the earlier #8A3DFF is superseded. Acid #D4FF00 is a flat accent only — no acid animation anywhere, and at Gigz the wheel beam gradients Needz green → acid → Glitz gold with NO violet. Landing signature: coin flip — the center dot flips as fluid within the box, morphing dot → record → mic (tilted) → heel → lips → peach → music notes → camera → dot. Detail: wheel-spec.md.",
+          "children": [
+            {
+              "name": "Gigz posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Gig listings are member-submitted; messages to the poster are a DM family — see Chats."
+            },
+            {
+              "name": "Gigz responses",
+              "note": "Members post work and open a private conversation about a listing.",
+              "status": "sandbox"
+            }
+          ],
+          "demo": "gigz"
+        },
+        {
+          "name": "Glitz — gold #D4AF37 / white",
+          "status": "sandbox",
+          "accent": "#ffd76a",
+          "note": "One gold across Giftz, Sellz and Artitz. Members can post, edit, claim and contact the other party.",
+          "children": [
+            {
+              "name": "Artitz — the art area, Etsy twist",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Artitz has its own listing category, creation form, detail and member contact in the gold Glitz room."
+            },
+            {
+              "name": "Giftz — cap 3 active, 24-hour hold",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "One of Glitz’s three decided areas. Ruled tonight: a cap of 3 active listings, with a 24-hour claim hold. Listings and ISO offers are member-submitted."
+            },
+            {
+              "name": "Sellz — local buy/sell",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "One of Glitz’s three decided areas: straightforward local listings — browse, list, message the poster, meet, pay in person. Listings are member-submitted."
+            },
+            {
+              "name": "Dormant map → directions view",
+              "status": "sandbox",
+              "note": "Glitz opens on an idle map. A listing with a published meeting location offers directions."
+            }
+          ],
+          "demo": "glitz"
+        },
+        {
+          "name": "Scenez — royal blue #2E5BFF + white",
+          "status": "sandbox",
+          "accent": "#2e5bff",
+          "note": "Following opens the member’s club news. Discover opens the directory. Club membership controls roster and chat access.",
+          "children": [
+            {
+              "name": "Following and Discover",
+              "status": "sandbox",
+              "note": "The first view shows followed clubs and their news. Members can open Discover to find a club."
+            },
+            {
+              "name": "DIRECTORY — never labeled Feed",
+              "status": "sandbox",
+              "note": "The Discover directory opens a club’s feed, information, events and directions."
+            },
+            {
+              "name": "Feed — posts from your clubs (decided)",
+              "status": "sandbox",
+              "note": "Decided from the wireframe decisions page: the feed carries posts from your clubs — club posts and their members’ posts. Non-followers find a club’s posts on the club’s own page in the directory, not in their feed."
+            },
+            {
+              "name": "Community board",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Scenez has a board. Club posts and community posts are member-submitted."
+            },
+            {
+              "name": "Club posts & community posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Members post to clubs and to the community. In production these are threaded posts only — see the dead-end leaf below."
+            },
+            {
+              "name": "Club chat → inbox",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Joining a club opens its room. A message has an inbox row, a notice and an unread count for eligible members. Leaving removes access."
+            },
+            {
+              "name": "Club chat → inbox",
+              "status": "sandbox",
+              "note": "Joining a club opens its room. A message has an inbox row, a notice and an unread count for eligible members. Leaving removes access."
+            }
+          ],
+          "demo": "scenez"
+        }
+      ]
+    },
+    {
+      "name": "Cards — Measured Family & Entrance Law",
+      "status": "sandbox",
+      "accent": "#3ddc84",
+      "note": "The card family is measured from live captures — no invented sizes. The comparison board (every family: front / how it opens / what happens after the main tap) exists in the wireframe set. Behavior law below; entrances are decided per card inside that law — GROW is the law, drop-down the allowed exception, float for things that come to you.",
+      "children": [
+        {
+          "name": "Measured sizes",
+          "status": "sandbox",
+          "note": "Front tile 136 × 170 · wide front 360 × 216 · pinboard 182.7 × 228.1 · Ridez front 316 × 142.9 · Needz front 362 × 450.3 · expanded cards 312–402 × 698–760, by world. Plus the three named additions from the standing family: countdown card, short wide, mini. No other sizes get invented.",
+          "children": [
+            {
+              "name": "Front tile — 136 × 170",
+              "status": "sandbox"
+            },
+            {
+              "name": "Wide front — 360 × 216",
+              "status": "sandbox"
+            },
+            {
+              "name": "Pinboard — 182.7 × 228.1",
+              "status": "sandbox"
+            },
+            {
+              "name": "Ridez front — 316 × 142.9",
+              "status": "sandbox"
+            },
+            {
+              "name": "Needz front — 362 × 450.3",
+              "status": "sandbox"
+            },
+            {
+              "name": "Expanded — 312–402 × 698–760 by world",
+              "status": "design"
+            }
+          ]
+        },
+        {
+          "name": "GROW — the entrance law",
+          "status": "sandbox",
+          "note": "A card opens by ONE CONTINUOUS GROW, fills the drawer, and closes by shrinking back to its exact slot. Destinations grow: Eventz, Placez, Our Haüz listings, Outzide destinations, Gigz / Glitz / Sellz / Giftz, Mizzed notes, the Ridez card itself."
+        },
+        {
+          "name": "Panels and forms",
+          "status": "sandbox",
+          "note": "Panels reveal in the drawer. Forms enter from the left, close by X or a deliberate swipe, and prompt before discarding input. Sign Up floats."
+        },
+        {
+          "name": "FLOAT — things that come to you",
+          "status": "sandbox",
+          "note": "Invites, ride offers, and the pass on Show QR float: they arrive over everything and leave the same way."
+        },
+        {
+          "name": "Eventz & Outzide fronts — dealt in",
+          "status": "design",
+          "note": "Eventz and Outzide FRONTS arrive like playing cards, dealt in — but they still OPEN by grow. The deal is an arrival, not an entrance."
+        },
+        {
+          "name": "ONE CARD AT A TIME — the stack is removed",
+          "status": "sandbox",
+          "note": "Tucker removed the stack himself. There is no multi-card state: one card is open at a time, it opens by one continuous grow, and it closes by shrinking back to its exact slot. No stack, no tabs, no minimize. The card law stands alone — grow is the law, drop-down and float are decided per card."
+        },
+        {
+          "name": "Links between rooms — close to slot first (decided)",
+          "status": "sandbox",
+          "note": "When a card links to another room, the card closes back to its exact slot first; then the wheel turns to the linked room and the linked card or form opens there. The context carries across: a place’s “Get a ride here” opens the ride form in Ridez with that place already filled in."
+        },
+        {
+          "name": "Event card — tabs & the locked area",
+          "status": "design",
+          "note": "The expanded event card has three tabs: ‘I am interested’ (default — the chat lives inside it, behind ‘Open event chat’ once you’ve RSVPed; it also auto-opens for RSVPed viewers), ‘Interested’, and ‘Mizzed Connection’. The chat is not a numbered page — the Feed / Info / Maps / Events / People pager belongs to the Placez card. Locked-area buttons carry their accents in: tickets RED, Carpool / Ridez Safety Orange, ride share MAGENTA, Host an Afterz in Afterz Yellow, venue website VIOLET; Maps blurs the background with Google / Apple / Zaylist options. Buttons open the new card type — no flip; the button’s icon grows into the open card.",
+          "children": [
+            {
+              "name": "Interested → attendance",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The event card writes attendance to My Schedule. Returning to the card reads the same RSVP."
+            },
+            {
+              "name": "Section logos at the head of pulled-up sections",
+              "status": "design",
+              "note": "When a Mizzed, Gigz or Afterz section of the event card is pulled up, it carries its room’s logo at its head — readable, not oversized, in the room’s token color."
+            },
+            {
+              "name": "Nothing redundant",
+              "status": "design",
+              "note": "Every fact and action appears once per card: no duplicated countdowns, no second ticket button outside the ticket section, no venue or time restated across blocks."
+            }
+          ]
+        },
+        {
+          "name": "Comparison board — in the wireframe set",
+          "status": "design",
+          "note": "All families side by side: Our Haüz in all four states, Eventz, Placez, Needz, Carpool, Buddy, Outzide — front, how it opens, what happens after the main tap. Ridez has its full journey there too."
+        }
+      ]
+    },
+    {
+      "name": "Chats — Solved Map v2",
+      "status": "sandbox",
+      "accent": "#ff5da2",
+      "note": "A full branch from the solved chat map (your_files/zaylist-chats.md — ‘Chat map v2’ in the wireframe set). Statuses: Live = production, 2.0 = exists in the 2.0 build, To build = Tucker’s spec, not yet in code. Two systems underneath: group rooms and 1:1 DM threads.",
+      "children": [
+        {
+          "name": "STANDING RULE — every chat has an inbox row",
+          "status": "sandbox",
+          "note": "No exceptions. If it is a chat, it has an inbox row, and its messages count toward the inbox badges under the normal rules — counts never include what the viewer cannot see."
+        },
+        {
+          "name": "Presence rule",
+          "status": "sandbox",
+          "note": "You are only ever visible to people verifiably in the same place or event. Checking in non-anonymously is the opt-in. Anonymous check-ins are invisible — no room access, no DM listing, no history. Nobody’s presence is listed to anyone who wasn’t there."
+        },
+        {
+          "name": "Retention rule",
+          "status": "sandbox",
+          "note": "Event rooms (public and staff): messages deleted 7 days after the event closes — the rule production already runs. All other rooms: messages live while the room lives; leaving ends your access, not the room’s history. DM threads persist as the members’ own record; soft-delete removes only your own copy, never the other side’s."
+        },
+        {
+          "name": "Party chats — REPORT-ONLY (decided)",
+          "status": "sandbox",
+          "note": "Decided tonight (Rev 13 → Rev 16): party chats are report-only, like DMs. No bot watches them — an earlier ‘the bot watches it’ line was reversed, and Rev 16 is consistent on this."
+        },
+        {
+          "name": "Chat-delete band — 15 is the line (decided)",
+          "status": "sandbox",
+          "note": "Decided in today’s pass: a chat of 15 members or fewer can be deleted with a refund; over 15, the founder steps down instead of deleting."
+        },
+        {
+          "name": "Group rooms",
+          "status": "sandbox",
+          "children": [
+            {
+              "name": "Event chat (public) — LIVE",
+              "status": "sandbox",
+              "note": "One room per event: checked-in attendees and hosts together; posting can be anonymous (server-masked). Opens 48h before doors, closes 4h after the event ends, deleted 7 days after close. Hosts can pin a one-way broadcast at the top. Join: RSVP on the card (‘I am interested’ tab), then ‘Open event chat’ — auto-opens for RSVPed viewers. Inbox row: yes."
+            },
+            {
+              "name": "Event staff chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Event Mode opens the assigned team’s private room. Event attendees have a separate room."
+            },
+            {
+              "name": "Beach chat (River Brats) — LIVE",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "One room per nude beach. Join: check in at the beach, non-anonymous only — anonymous check-ins are locked out entirely. Lives on the beach page. Inbox row: yes. Beach check-ins and the check-in status line are member-submitted."
+            },
+            {
+              "name": "Outzide location chat — LIVE",
+              "status": "sandbox",
+              "note": "One room per place. Join: check in (non-anonymous); access runs until about 12h after your check-in day ends. New messages push the other checked-in members. Lives on the place page. Inbox row: yes."
+            },
+            {
+              "name": "Club chat → inbox",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Joining a club opens its room. A message has an inbox row, a notice and an unread count for eligible members. Leaving removes access."
+            },
+            {
+              "name": "ZayDark city and group chats",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The city room leads to group discovery and creation. Open and invite-only groups respect their membership rules."
+            },
+            {
+              "name": "Confirmed ride → group chat",
+              "status": "sandbox",
+              "note": "The driver and confirmed guests share one ride room. Its roster follows seat confirmations."
+            },
+            {
+              "name": "Afterz room chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Host and accepted guests share the room and its composer. Accepting a spot reveals the private meeting point."
+            }
+          ]
+        },
+        {
+          "name": "DM threads — all in the inbox",
+          "status": "sandbox",
+          "children": [
+            {
+              "name": "Plain DM — LIVE",
+              "status": "sandbox",
+              "note": "Message any member from their profile."
+            },
+            {
+              "name": "Mizzed reply — LIVE, masked",
+              "status": "sandbox",
+              "note": "Replying to a missed connection opens a thread, identities masked; both people must reveal before either identity shows."
+            },
+            {
+              "name": "Check-in DM — LIVE",
+              "status": "sandbox",
+              "note": "Message a fellow attendee from an event’s check-in list; both sides must be RSVPed. Presence rule applies."
+            },
+            {
+              "name": "Message the host — LIVE",
+              "status": "sandbox",
+              "note": "From the event drawer; to the host or venue owner."
+            },
+            {
+              "name": "Beach check-in DM — LIVE",
+              "status": "sandbox",
+              "note": "Someone checked in at the same beach, same day. Presence rule applies."
+            },
+            {
+              "name": "Carpool DM — LIVE, 1:1",
+              "status": "sandbox",
+              "note": "Members can contact one another privately. Once seats are confirmed, the driver and guests have a shared ride room."
+            },
+            {
+              "name": "Gigz message — LIVE",
+              "status": "sandbox",
+              "note": "Message a gig poster from the listing."
+            },
+            {
+              "name": "Giftz / Sellz messages — LIVE",
+              "status": "sandbox",
+              "note": "Interest, ISO offers, pickup and reservation messages to listing posters."
+            },
+            {
+              "name": "Our Haüz ask-to-chat — LIVE",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Asking creates the thread immediately (chat, join, or waitlist) but it stays pending until the recipient accepts. Accepting a JOIN on a forming household also adds the requester as a household member. The ask itself is a member submission."
+            },
+            {
+              "name": "System threads — LIVE",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Admin messages and automated notices arrive as inbox threads — including EVENT_CLAIM and SUBMISSION, the system side of member-submitted places and events."
+            }
+          ]
+        },
+        {
+          "name": "ZAYDARK IDENTITY RULE",
+          "status": "sandbox",
+          "note": "Its own leaf, because it governs every ZayDark surface. You appear as the mode you picked that night — anonymous, or your profile. Anonymity is PER PAIR: once two people have talked using their profiles, they are exposed to each other permanently and can never talk anonymously to each other again. An anonymous message to someone who already knows your profile does not open an anonymous thread — it routes back into the original, identified chat.",
+          "children": [
+            {
+              "name": "Warning pop-up — before anything is sent",
+              "status": "sandbox",
+              "note": "While anonymous, tapping someone you’ve already talked to as profiles brings up a small warning pop-up first: you are exposed to this person, and the conversation will continue in the original chat. Nothing is sent until you confirm."
+            },
+            {
+              "name": "Create a ZayDark group",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The group form takes a name and a membership choice. Members discover open rooms or join by invitation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hub — Roles, Event Mode & Push",
+      "status": "sandbox",
+      "accent": "#ffffff",
+      "note": "The working side of the Hub: who sees what, the desk owners run from, and the night itself. Permissions law first — everything else hangs off it.",
+      "children": [
+        {
+          "name": "Role matrix — six roles",
+          "status": "sandbox",
+          "note": "Owner / Full Access / Promoter / Staff / Talent / Guest, across the powers: view, scan, edit, assign, grant drinks, message, push — checked per role. Written in the system book (§03); the 2.0 docs point at it so every design lands on the same six roles.",
+          "children": [
+            {
+              "name": "Owner",
+              "status": "sandbox"
+            },
+            {
+              "name": "Full Access",
+              "status": "sandbox"
+            },
+            {
+              "name": "Promoter",
+              "status": "sandbox",
+              "note": "Promoter scoping is hard: their party, their notes, nothing else’s."
+            },
+            {
+              "name": "Staff",
+              "status": "sandbox"
+            },
+            {
+              "name": "Talent",
+              "status": "sandbox",
+              "note": "Talent wording — DECIDED: the role-matrix floor stands: view, scan, partial allocate, drinks when assigned. Where Rev 02’s wider wording gives Talent more (crew tools, notes), the matrix wins."
+            },
+            {
+              "name": "Guest",
+              "status": "sandbox"
+            }
+          ]
+        },
+        {
+          "name": "Permissions law — absent, not disabled",
+          "status": "sandbox",
+          "note": "A tool a role does not hold is ABSENT, not disabled — it does not render at all. Counts never include what the viewer cannot see."
+        },
+        {
+          "name": "Owner Desk — its own container",
+          "status": "sandbox",
+          "note": "The Owner Desk is its own container with an entry step — you step into it, you don’t drift into it from the Hub feed. ENDPOINT DECIDED, verified against production code: GET /api/admin/owner-desk (admin-gated; the code itself says the desk stays private to Tucker). /api/feedback also exists, but it is a separate thing — the member-facing intake that feeds the desk, a different layer. Wire the desk to owner-desk."
+        },
+        {
+          "name": "Event Mode — opens the staff chat",
+          "status": "sandbox",
+          "note": "Event Mode is the night itself. It opens the event staff chat — the staff chat IS the ‘night mode’ chat; there is no separate one. See Chats."
+        },
+        {
+          "name": "Push — limits SET, composer unblocked (decided)",
+          "status": "sandbox",
+          "note": "Event team members can review a permitted audience and send an update. The service enforces account-tier limits and excludes ineligible recipients."
+        },
+        {
+          "name": "“See it as” preview — PR #118",
+          "status": "sandbox",
+          "note": "A read-only six-role view shows which event tools each role holds."
+        },
+        {
+          "name": "Guest pass requests",
+          "status": "sandbox",
+          "flags": [
+            "submitted"
+          ],
+          "note": "Pass requests are member-submitted — a guest asks, a holder grants. The pass itself lives in Ticketing & Passes.",
+          "demo": "hub"
+        },
+        {
+          "name": "Member feedback and owner replies",
+          "note": "About → More opens Feedback, Contact and Sponsor. The connected app delivers replies through the member’s inbox.",
+          "status": "sandbox"
+        }
+      ],
+      "demo": "hub"
+    },
+    {
+      "name": "Ticketing & Passes",
+      "status": "sandbox",
+      "accent": "#ffdd00",
+      "note": "Designed new, honestly: production has no ticketing in its code — passes and scanning were never finished there. Built on the real parts: RSVP and ticket link-outs from the card, the pass in the Hub wallet, one state list the scanner, the pass and the desk all read.",
+      "children": [
+        {
+          "name": "Ticket in the card",
+          "status": "sandbox",
+          "note": "RSVP and ticket link-outs live in the event card’s ticket section — the first locked-area button, RED. No second ticket button anywhere."
+        },
+        {
+          "name": "Pass in the Hub wallet",
+          "status": "sandbox",
+          "note": "My Passes routes to the Hub; the wallet is where a pass lives. The pass floats on Show QR — see the card law."
+        },
+        {
+          "name": "One state list",
+          "status": "sandbox",
+          "note": "Scanner, pass and desk read the same state list — a pass can’t be valid in one place and spent in another."
+        },
+        {
+          "name": "Door scan",
+          "status": "sandbox"
+        },
+        {
+          "name": "Bar redemption",
+          "status": "sandbox",
+          "note": "Redemption at the bar as well as the door, on the same state list."
+        },
+        {
+          "name": "Comp rename — until first scan",
+          "status": "sandbox",
+          "note": "A comp can be renamed until its first scan; after that the name is locked to the scan record."
+        },
+        {
+          "name": "Always Invited — jumps waitlist AND full house (decided)",
+          "status": "sandbox",
+          "note": "Corrected in tonight’s fact check (Rev 13 → Rev 16): Always Invited has priority past BOTH — it jumps the waitlist and a full house. Rev 13 drew this as open; it is decided."
+        },
+        {
+          "name": "Event listings — host-submitted",
+          "status": "sandbox",
+          "flags": [
+            "submitted"
+          ],
+          "note": "The Flyer Wall opens Submit event and Suggest event. Event hosts can request edits and members can request a lineup spot. Approved records appear in the searchable catalogue.",
+          "demo": "placez"
+        }
+      ]
+    },
+    {
+      "name": "Venue Ops — Owners, Staff, Promoters",
+      "status": "sandbox",
+      "accent": "#ff7b00",
+      "note": "Owners run the room, staff work their list, promoters see their own night and nothing else. In the 2.0 build, party ops hold saved guest messages and SOP templates — stored copy, not a chat.",
+      "children": [
+        {
+          "name": "Owners assign tasks to employees",
+          "status": "sandbox"
+        },
+        {
+          "name": "Party templates — saved parties with SOPs",
+          "status": "sandbox",
+          "note": "A repeat party saves as a template: settings and standard operating procedures saved with it, by permission, so a monthly party starts from itself."
+        },
+        {
+          "name": "SOP templates — viewable by permission",
+          "status": "sandbox",
+          "note": "Saved SOPs are viewable by employees within their permissions — absent, not disabled, for roles that don’t hold them."
+        },
+        {
+          "name": "Saved guest messages",
+          "status": "sandbox",
+          "note": "2.0 party-ops screens hold saved guest messages — stored copy hosts reuse. Not a chat thread; the staff chat is the chat."
+        },
+        {
+          "name": "Promoter sees only their party",
+          "status": "sandbox",
+          "note": "Their party, their notes, nothing else’s."
+        },
+        {
+          "name": "Notes, where each role can reach them",
+          "status": "sandbox",
+          "note": "A note lives where the person who needs it can actually get to it."
+        }
+      ]
+    },
+    {
+      "name": "Port inventory",
+      "status": "port",
+      "accent": "#00e5ff",
+      "note": "Reference assets and services from the existing platform. Each leaf records its own state.",
+      "children": [
+        {
+          "name": "The real Mapz layers",
+          "status": "port",
+          "note": "The biggest item: the living map layers under the drawers."
+        },
+        {
+          "name": "Hologram cards",
+          "status": "port",
+          "note": "The hologram cards that sit under the drawers on the live map."
+        },
+        {
+          "name": "Section logos — 13 kits + logo registry",
+          "status": "port",
+          "note": "Thirteen section logo kits: hero, wordmark, lettermark, micro marks, each section’s motion shader. Every logo must be resolvable through the logo registry API by key — the registry is the single source of truth for where a logo lives, its token color, and its variants. (Registry wiring was skipped in the wheel port pass; the standing rule stands.)"
+        },
+        {
+          "name": "Needz directory — catalogue, programs and locations",
+          "status": "sandbox",
+          "note": "Both Placez and Needz open the ported catalogue."
+        },
+        {
+          "name": "Outzide artwork — 385 places",
+          "status": "port"
+        },
+        {
+          "name": "Flag rings, 22 avatars & the picker",
+          "status": "sandbox",
+          "note": "Already moved — ported straight from production, where they were fully built. Pick a flag and the drawer avatar, menu and big avatar all change, surviving reload."
+        },
+        {
+          "name": "Home rails — Tonight & Worlds",
+          "status": "sandbox",
+          "note": "Raise the sheet on the signed-out globe for Tonight and Worlds. Tonight uses Portland dates and public event, place and destination records. Worlds reaches all twelve stops."
+        },
+        {
+          "name": "Place detail pages",
+          "status": "sandbox"
+        },
+        {
+          "name": "Half-portable items — screen moves, back end stays",
+          "status": "port",
+          "note": "The screen moves over; the back end underneath stays on Astra’s build list."
+        }
+      ]
+    },
+    {
+      "name": "Accounts & The Real Back-End",
+      "status": "astra",
+      "accent": "#ff5da2",
+      "note": "Production gates everything on sign-in; the new build has none yet. Until this branch exists, hearts, RSVPs, posts and passes are pretend. Astra’s list — faking it in the sandbox would be throwaway.",
+      "children": [
+        {
+          "name": "Sign-in / accounts",
+          "status": "sandbox",
+          "note": "The connected app supports member accounts and session sign-in. GitHub Pages offers an explicit local demo profile."
+        },
+        {
+          "name": "Sign-up counting — 1,000 in a rolling 90 days",
+          "status": "sandbox",
+          "note": "The connected Owner Desk counts registered accounts within the rolling 90-day window. Device-local demo profiles do not add to the count."
+        },
+        {
+          "name": "Real messaging — the inbox delivers",
+          "status": "sandbox",
+          "note": "The inbox switches views today but delivers nothing until real messaging lands. The solved chat map is the spec it delivers against."
+        },
+        {
+          "name": "Hearts, RSVPs, posts, passes — made real",
+          "status": "sandbox",
+          "note": "The connected build stores account-owned activity in SQLite. The Pages demo stores supported sample interactions on the current device."
+        },
+        {
+          "name": "Communities & board economies",
+          "status": "astra"
+        },
+        {
+          "name": "Member agent access",
+          "note": "A signed-in agent uses the same labelled controls and member permissions. The service description identifies room links and session-scoped discovery.",
+          "status": "sandbox"
+        },
+        {
+          "name": "External delivery and provider configuration",
+          "note": "Physical delivery of recovery email, Web Push and device wallet passes depends on the configured provider and credentials in the connected deployment. GitHub Pages exercises local demo state.",
+          "status": "astra"
+        },
+        {
+          "name": "Two-member verification",
+          "note": "Connected integration tests exercise staff-room isolation, club access revocation, private thread deletion, pair-aware ZayDark identity and owner feedback replies.",
+          "status": "sandbox"
+        }
+      ]
+    },
+    {
+      "name": "The Maps — Their Own Repo",
+      "status": "port",
+      "accent": "#3ddc84",
+      "note": "Mapz / Outzide map sources are a separate repository from the main Zaylist repo. Every handoff touching maps names both repos: main repo for data and API, maps repo for style and sources. The living map is the core — the drawer worlds sit on it.",
+      "children": [
+        {
+          "name": "Mapz — the living map",
+          "status": "port",
+          "note": "The drawer worlds currently sit on a bare background map in the sandbox."
+        },
+        {
+          "name": "Outzide map sources",
+          "status": "port",
+          "note": "Orange mountain topo in the ad language; Afterz gets beams of light from the sky; Our Haüz is house blueprints; ZayDark is a red-and-black map with circle waypoints."
+        },
+        {
+          "name": "BoardZ map mode — RETIRED, replaced by the Our Haüz housing map",
+          "status": "sandbox",
+          "note": "Boardz is retired as a surface — not a wheel stop, not a map. What remains are the plain BOARD pages inside Placez, Outzide, Afterz and Mizzed, as features of those worlds — not a Boardz system. A board map remains possible later, because boards connect everything, but it lives nowhere now: not in production, not in the 2.0 build, and not in the maps repo — the BoardZ mode was the only board map, and the Our Haüz housing map replaced it (zaylist-maps, main at 363fb5f; built, not live)."
+        },
+        {
+          "name": "Two repos, named in every handoff",
+          "status": "sandbox",
+          "note": "A handoff that names only one repo is incomplete."
+        }
+      ]
+    },
+    {
+      "name": "The Design System & The Gate",
+      "status": "sandbox",
+      "accent": "#f4f4f2",
+      "note": "Loose phase, strict four: while the new design guide is pending, discipline is loose — except buttons, glass, token colors and fonts, which stay correct, always. The gate is in the repo as its own document: nothing gets built without running through the design principles first, and everything made runs through the compiler — a page missing the compiler is unfinished.",
+      "children": [
+        {
+          "name": "Buttons — strict",
+          "status": "sandbox"
+        },
+        {
+          "name": "Glass — strict",
+          "status": "sandbox"
+        },
+        {
+          "name": "Token colors — strict, LANDED IN CODE",
+          "status": "sandbox",
+          "note": "Hub white · Placez #FFFFFF · Afterz #FFDD00 · Outzide #FF7B00 · ZayDark #FF0000 · Mizzed magenta · Ridez violet (slider token orange #FF7B00) · Our Haüz #00FFFF · Needz acid green #2BFF00 · Gigz #7B00FF + acid #D4FF00 flat accent · Glitz gold #D4AF37 / white · Scenez #2E5BFF + white. LANDED: repo commit 739e4e94 — tokens.css, worlds.ts and the selectors now carry these decided wheel colors; the pre-decision drift the design system book flagged is fixed in the code. The one remaining #8a3dff in the build is the Hub house rainbow band — artwork, not a world token; do not flag it as drift. Kit artwork is never recolored. Token gates do not apply to gradients."
+        },
+        {
+          "name": "Corner radii — the verified set",
+          "status": "sandbox",
+          "note": "Verified against the build: 22 = glass + word buttons · 26 = the drawer sheet · 999 = chips · 12 and 16 = cards and panels. And 14px — used as heavily as any of them — belongs in the set; the design system page omits it."
+        },
+        {
+          "name": "Guide addition — VOICE (in flight)",
+          "status": "design",
+          "note": "A foundation addition in flight for the design guide: Tucker’s own voice as a guide section — two gears, discovering vs asking; his raw words are the reference. Distinct from the guide’s existing production copy-rules."
+        },
+        {
+          "name": "Guide addition — BUTTONS page (in flight)",
+          "status": "design",
+          "note": "A foundation addition in flight: buttons are one of the strict four but had no dedicated page — now they get one. It carries the locked-area button colors: tickets RED, Carpool / Ridez Safety Orange, ride share MAGENTA, Host an Afterz in Afterz Yellow, venue website VIOLET."
+        },
+        {
+          "name": "Guide addition — GLOW (in flight)",
+          "status": "design",
+          "note": "A foundation addition in flight, and the ruling is settled: Glow follows the adopted Glow Proposal, consistent across the wireframes and the design system book."
+        },
+        {
+          "name": "Fonts — strict",
+          "status": "sandbox"
+        },
+        {
+          "name": "Hero headers — one box, one vignette",
+          "status": "sandbox",
+          "note": "All heroes share the same dimensions and the same vignette, edges fading into OLED black — no white lines anywhere. Text height matched across heroes on a shared line slightly above center; two-line heroes center that line between their lines. Top buffer −50%, bottom buffer +25%. No image regeneration — framing and scaling of the existing images only. Heroes crossfade between swipes. Eventz hero is parked."
+        },
+        {
+          "name": "The design gate — in the repo",
+          "status": "sandbox",
+          "note": "Everything goes through at least the design principles. When the new guide lands, it becomes the gate’s filter."
+        },
+        {
+          "name": "Living design record",
+          "status": "sandbox",
+          "note": "Designs, what changed, where we’re at — the record the new guide gets made from."
+        },
+        {
+          "name": "The new design guide",
+          "status": "open",
+          "note": "Pending — being made from the living design record.",
+          "improve": "The guide is the filter the gate will use. Until it lands, the strict four carry the whole discipline."
+        }
+      ]
+    },
+    {
+      "name": "The Audit — resolved routes, forms and member submissions",
+      "status": "sandbox",
+      "accent": "#ff453a",
+      "note": "The original audit remains indexed below. Resolved items link back to their working room. Outstanding decisions retain an open tag.",
+      "children": [
+        {
+          "name": "Resolved routes",
+          "status": "sandbox",
+          "children": [
+            {
+              "name": "ZayDark world entry",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The Zaylist 2.0 demo opens the room directly. The separate production website retains its own routing.",
+              "demo": "zaydark"
+            },
+            {
+              "name": "Interested → attendance",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The event card writes attendance to My Schedule. Returning to the card reads the same RSVP."
+            },
+            {
+              "name": "Club chat → inbox",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Joining a club opens its room. A message has an inbox row, a notice and an unread count for eligible members. Leaving removes access.",
+              "demo": "scenez"
+            },
+            {
+              "name": "Club chat → inbox",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Joining a club opens its room. A message has an inbox row, a notice and an unread count for eligible members. Leaving removes access."
+            },
+            {
+              "name": "Confirmed ride → group chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The driver and confirmed guests share one ride room. Its roster follows seat confirmations.",
+              "demo": "ridez"
+            },
+            {
+              "name": "Place card → location chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The Location chat action opens the room for that place. Joining requires the appropriate check-in."
+            }
+          ],
+          "note": "Each former dead end below names the current entry point in the 2.0 build.",
+          "demo": "placez"
+        },
+        {
+          "name": "Delivered composers and automatic rooms",
+          "status": "sandbox",
+          "children": [
+            {
+              "name": "Create a ZayDark group",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The group form takes a name and a membership choice. Members discover open rooms or join by invitation.",
+              "demo": "zaydark"
+            },
+            {
+              "name": "ZayDark city and group chats",
+              "status": "sandbox",
+              "flags": [],
+              "note": "The city room leads to group discovery and creation. Open and invite-only groups respect their membership rules."
+            },
+            {
+              "name": "Event staff chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Event Mode opens the assigned team’s private room. Event attendees have a separate room."
+            },
+            {
+              "name": "Afterz room chat",
+              "status": "sandbox",
+              "flags": [],
+              "note": "Host and accepted guests share the room and its composer. Accepting a spot reveals the private meeting point.",
+              "demo": "afterz"
+            },
+            {
+              "name": "Confirmed ride → group chat",
+              "status": "sandbox",
+              "note": "The driver and confirmed guests share one ride room. Its roster follows seat confirmations."
+            }
+          ],
+          "note": "These branches record how members enter and compose. Staff and ride membership come from the underlying event or seat assignment."
+        },
+        {
+          "name": "MEMBER-SUBMITTED — every surface",
+          "status": "open",
+          "children": [
+            {
+              "name": "Event listings (host-submitted)",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: Ticketing & Passes."
+            },
+            {
+              "name": "Mizzed posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Mizzed."
+            },
+            {
+              "name": "Gigz posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Gigz."
+            },
+            {
+              "name": "Glitz listings — Artitz / Giftz / Sellz & ISO offers",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Glitz — the three decided areas."
+            },
+            {
+              "name": "Our Haüz posts — all four states + ask-to-chat",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Our Haüz; the ask-to-chat thread is in Chats › DM threads."
+            },
+            {
+              "name": "Needz listings & help requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Needz."
+            },
+            {
+              "name": "Afterz rooms (Host an Afterz) & spot requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Afterz."
+            },
+            {
+              "name": "Outzide check-ins, buddy marks & trail tips",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Outzide."
+            },
+            {
+              "name": "Beach check-ins & the check-in status line",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "A verified check-in governs beach room access. Anonymous check-ins are excluded from member presence."
+            },
+            {
+              "name": "Scenez club posts & community posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › Scenez."
+            },
+            {
+              "name": "Bulletin board posts — Placez / Outzide / Afterz boards",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Each room has its own board and a member composer."
+            },
+            {
+              "name": "ZayDark city chat posts",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: The Wheel › ZayDark › City chat."
+            },
+            {
+              "name": "Guest pass requests",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Home branch: Hub — Roles, Event Mode & Push."
+            },
+            {
+              "name": "Place claims & submissions (EVENT_CLAIM / SUBMISSION)",
+              "status": "sandbox",
+              "flags": [
+                "submitted"
+              ],
+              "note": "Connected venue and event forms retain the submitter, assigned reviewer and outcome."
+            }
+          ]
+        },
+        {
+          "name": "STILL OPEN — per Rev 16",
+          "status": "open",
+          "children": [
+            {
+              "name": "Design guide — pending",
+              "status": "open",
+              "note": "Home branch: The Design System & The Gate › The new design guide. Still open per Rev 16."
+            },
+            {
+              "name": "Copy approvals",
+              "status": "open",
+              "note": "Still open per Rev 16."
+            },
+            {
+              "name": "Ridez seat-range decision",
+              "status": "open",
+              "note": "The range is still flagged for Tucker in the supplied v3 tree. The implemented limits are enforced by the Ridez service."
+            },
+            {
+              "name": "Afterz items",
+              "status": "open",
+              "note": "Still open per Rev 16."
+            },
+            {
+              "name": "Push limits — SET, not open",
+              "status": "sandbox",
+              "note": "Event team members can review a permitted audience and send an update. The service enforces account-tier limits and excludes ineligible recipients."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+function leaves(n){ if(!n.children||!n.children.length) return 1; return n.children.reduce(function(s,c){return s+leaves(c)},0); }
+function allNodes(n,acc){ acc.push(n); (n.children||[]).forEach(function(c){allNodes(c,acc)}); return acc; }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function hasFlag(n,f){ return (n.flags||[]).indexOf(f)>-1; }
+
+var flat = allNodes(TREE,[]);
+var leafCounts={}; var flagLeafCounts={dead:0,missing:0,submitted:0};
+flat.forEach(function(n){
+  if(!n.children||!n.children.length){
+    leafCounts[n.status]=(leafCounts[n.status]||0)+1;
+    (n.flags||[]).forEach(function(f){ flagLeafCounts[f]++; });
+  }
+});
+/* Audit index leaves double-count flags by design; report unique flagged homes instead: count flags outside the Audit branch */
+var auditBranch = TREE.children[TREE.children.length-1];
+function countHomeFlags(){
+  var c={dead:0,missing:0,submitted:0};
+  function walk(n,underAudit){
+    var ua = underAudit || n===auditBranch;
+    if((!n.children||!n.children.length) && !ua){ (n.flags||[]).forEach(function(f){c[f]++}); }
+    (n.children||[]).forEach(function(ch){ walk(ch,ua); });
+  }
+  walk(TREE,false); return c;
+}
+var homeFlags = countHomeFlags();
+
+var statsEl=document.getElementById("stats");
+statsEl.innerHTML =
+  '<div class="stat"><b>'+TREE.children.length+'</b><span>Main branches</span></div>'+
+  '<div class="stat"><b>'+leaves(TREE)+'</b><span>Leaves on the tree</span></div>'+
+  '<div class="stat flag-dead"><b>'+homeFlags.dead+'</b><span>Dead ends flagged</span></div>'+
+  '<div class="stat flag-missing"><b>'+homeFlags.missing+'</b><span>Missing forms flagged</span></div>'+
+  '<div class="stat flag-submitted"><b>'+homeFlags.submitted+'</b><span>Member-submitted leaves</span></div>';
+
+var activeStatus=null, activeFlag=null;
+var chipsEl=document.getElementById("chips");
+var slabel=document.createElement("span"); slabel.className="group-label"; slabel.textContent="Status"; chipsEl.appendChild(slabel);
+Object.keys(STATUSES).forEach(function(key){
+  var b=document.createElement("button");
+  b.type="button"; b.className="chip "+STATUSES[key].cls; b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dot"></span>'+STATUSES[key].label+" · "+(leafCounts[key]||0);
+  b.addEventListener("click",function(){
+    activeStatus = (activeStatus===key)?null:key;
+    Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed","false")});
+    if(activeStatus) b.setAttribute("aria-pressed","true");
+    applyFilters();
+  });
+  chipsEl.appendChild(b);
+});
+var fchipsEl=document.getElementById("flagchips");
+var flabel=document.createElement("span"); flabel.className="group-label"; flabel.textContent="Audit flag"; fchipsEl.appendChild(flabel);
+Object.keys(FLAGS).forEach(function(key){
+  var b=document.createElement("button");
+  b.type="button"; b.className="chip "+FLAGS[key].cls; b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dot"></span>'+FLAGS[key].label+" · "+homeFlags[key];
+  b.addEventListener("click",function(){
+    activeFlag = (activeFlag===key)?null:key;
+    Array.prototype.forEach.call(fchipsEl.querySelectorAll(".chip"),function(c){c.setAttribute("aria-pressed","false")});
+    if(activeFlag) b.setAttribute("aria-pressed","true");
+    applyFilters();
+  });
+  fchipsEl.appendChild(b);
+});
+
+var treeEl=document.getElementById("tree");
+var nodeEls=new Map();
+function flagDots(n){
+  if(!n.flags||!n.flags.length) return "";
+  return '<span class="flags-inline" aria-hidden="true">'+n.flags.map(function(f){return '<span class="fdot '+f+'" title="'+FLAGS[f].label+'"></span>'}).join("")+"</span>";
+}
+function renderNode(node,parentPath){
+  var li=document.createElement("li");
+  li.className="node"+((node.children&&node.children.length)?"":" leaf");
+  var path=parentPath?parentPath+" › "+node.name:node.name;
+  node._path=parentPath;
+  var row=document.createElement("button");
+  row.type="button"; row.className="row";
+  if(node.accent) row.style.setProperty("--accent",node.accent);
+  var st=STATUSES[node.status];
+  var flagNames=(node.flags||[]).map(function(f){return FLAGS[f].label}).join(", ");
+  row.innerHTML='<span class="twisty" aria-hidden="true">▾</span>'+
+    (node.accent?'<span class="swatch" aria-hidden="true"></span>':'')+
+    '<span class="nname">'+esc(node.name)+'</span>'+ flagDots(node) +
+    ((node.children&&node.children.length)?'<span class="ncount mono">'+leaves(node)+'</span>':'')+
+    '<span class="tag '+st.cls+'">'+st.label+'</span>';
+  row.setAttribute("aria-label",node.name+" — "+st.label+(flagNames?". Flags: "+flagNames:""));
+  row.addEventListener("click",function(){ select(node); if(node.children&&node.children.length) li.classList.toggle("closed"); });
+  li.appendChild(row);
+  if(node.children&&node.children.length){
+    var ul=document.createElement("ul");
+    node.children.forEach(function(c){ ul.appendChild(renderNode(c,path)); });
+    li.appendChild(ul);
+  }
+  nodeEls.set(node,{li:li,row:row});
+  return li;
+}
+treeEl.appendChild(renderNode(TREE,""));
+flat.forEach(function(n){
+  var rec=nodeEls.get(n); if(!rec) return;
+  var depth=n._path?n._path.split(" › ").length:0;
+  if(n.children&&n.children.length&&depth>=1) rec.li.classList.add("closed");
+});
+
+var bmEl=document.getElementById("branchmap");
+TREE.children.forEach(function(branch){
+  var t=document.createElement("button");
+  t.type="button"; t.className="tile";
+  if(branch.accent) t.style.setProperty("--accent",branch.accent);
+  var kids=(branch.children||[]).slice(0,6).map(function(c){return "<li>"+esc(c.name)+"</li>"}).join("");
+  var more=(branch.children&&branch.children.length>6)?"<li>+ "+(branch.children.length-6)+" more…</li>":"";
+  t.innerHTML="<h3>"+esc(branch.name)+'</h3><div class="tcount mono">'+leaves(branch)+" leaves · "+STATUSES[branch.status].label+"</div><ul>"+kids+more+"</ul>";
+  t.addEventListener("click",function(){
+    setView(false); select(branch);
+    var rec=nodeEls.get(branch); if(rec) rec.row.scrollIntoView({block:"center",behavior:"smooth"});
+  });
+  bmEl.appendChild(t);
+});
+
+var detailEl=document.getElementById("detail");
+function select(node){
+  nodeEls.forEach(function(rec){ rec.row.classList.remove("selected"); });
+  var rec=nodeEls.get(node); if(rec) rec.row.classList.add("selected");
+  var st=STATUSES[node.status];
+  var tagsHtml='<span class="tag '+st.cls+'">'+st.label+'</span>'+
+    (node.flags||[]).map(function(f){return '<span class="flagpill '+FLAGS[f].cls+'">'+FLAGS[f].label+'</span>'}).join("");
+  var kidsHtml="";
+  if(node.children&&node.children.length){
+    kidsHtml='<div class="d-kids"><h4>Branches off this one — '+node.children.length+'</h4><ul>'+
+      node.children.map(function(c,i){
+        var fl=(c.flags&&c.flags.length)?" · "+c.flags.map(function(f){return FLAGS[f].label}).join(", "):"";
+        return '<li><button type="button" data-kid="'+i+'">'+esc(c.name)+'<span>'+STATUSES[c.status].label+fl+'</span></button></li>';
+      }).join("")+"</ul></div>";
+  }
+  var flagBoxes=(node.flags||[]).map(function(f){
+    return '<div class="d-flagbox '+FLAGS[f].cls+'"><b>'+FLAGS[f].label+'</b>'+FLAGS[f].box+'</div>';
+  }).join("");
+  detailEl.innerHTML=
+    '<div class="d-crumb">'+esc(node._path||"The trunk")+'</div>'+
+    '<h2 class="d-name">'+esc(node.name)+'</h2>'+
+    '<div class="d-tags">'+tagsHtml+'</div>'+
+    (node.note?'<p class="d-note">'+esc(node.note)+'</p>':'<p class="d-note">No note on this leaf yet — it stands as named.</p>')+
+    (node.demo?'<p><a class="btn" href="../?open='+encodeURIComponent(node.demo)+'">Open in demo</a></p>':'') + flagBoxes + kidsHtml +
+    (node.improve?'<div class=\"d-improve\"><b>Improve this branch</b>'+esc(node.improve)+'</div>':'');
+  Array.prototype.forEach.call(detailEl.querySelectorAll("[data-kid]"),function(btn){
+    btn.addEventListener("click",function(){
+      var child=node.children[Number(btn.getAttribute("data-kid"))];
+      var crec=nodeEls.get(child);
+      if(crec){
+        var p=crec.li.parentElement;
+        while(p&&p!==treeEl){ if(p.classList&&p.classList.contains("node")) p.classList.remove("closed"); p=p.parentElement; }
+        crec.row.scrollIntoView({block:"center",behavior:"smooth"});
+      }
+      select(child);
+    });
+  });
+}
+select(TREE);
+
+document.getElementById("expandAll").addEventListener("click",function(){ nodeEls.forEach(function(rec){ rec.li.classList.remove("closed"); }); });
+document.getElementById("collapseAll").addEventListener("click",function(){ nodeEls.forEach(function(rec){ if(rec.li!==treeEl.firstChild) rec.li.classList.add("closed"); }); });
+
+var viewBtn=document.getElementById("viewToggle");
+function setView(mapOn){
+  document.getElementById("treebox").style.display=mapOn?"none":"";
+  bmEl.classList.toggle("on",mapOn);
+  viewBtn.setAttribute("aria-pressed",mapOn?"true":"false");
+  viewBtn.textContent=mapOn?"Outline":"Branch map";
+}
+viewBtn.addEventListener("click",function(){ setView(!bmEl.classList.contains("on")); });
+
+var qEl=document.getElementById("q");
+qEl.addEventListener("input",applyFilters);
+function subtreeHas(node,pred){
+  if(pred(node)) return true;
+  return (node.children||[]).some(function(c){ return subtreeHas(c,pred); });
+}
+function applyFilters(){
+  var q=qEl.value.trim().toLowerCase();
+  var anyVisible=false;
+  flat.forEach(function(node){
+    var rec=nodeEls.get(node); if(!rec) return;
+    var visible=subtreeHas(node,function(d){
+      if(activeStatus&&d.status!==activeStatus) return false;
+      if(activeFlag&&!hasFlag(d,activeFlag)) return false;
+      if(q){
+        var inName=d.name.toLowerCase().indexOf(q)>-1;
+        var inNote=(d.note||"").toLowerCase().indexOf(q)>-1;
+        var inFlags=(d.flags||[]).some(function(f){return FLAGS[f].label.toLowerCase().indexOf(q)>-1});
+        if(!inName&&!inNote&&!inFlags) return false;
+      }
+      return true;
+    });
+    rec.li.style.display=visible?"":"none";
+    if(visible) anyVisible=true;
+    var selfMatch=(!activeStatus||node.status===activeStatus)&&(!activeFlag||hasFlag(node,activeFlag));
+    rec.row.classList.toggle("dim",(activeStatus||activeFlag)&&!selfMatch);
+    var nameEl=rec.row.querySelector(".nname");
+    if(q&&node.name.toLowerCase().indexOf(q)>-1){
+      var idx=node.name.toLowerCase().indexOf(q);
+      nameEl.innerHTML=esc(node.name.slice(0,idx))+"<mark>"+esc(node.name.slice(idx,idx+q.length))+"</mark>"+esc(node.name.slice(idx+q.length));
+    } else { nameEl.textContent=node.name; }
+    if(q||activeStatus||activeFlag) rec.li.classList.remove("closed");
+  });
+  document.getElementById("empty").hidden=anyVisible;
+}
+</script>
+</body>
+</html>
