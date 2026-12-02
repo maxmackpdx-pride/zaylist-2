@@ -39,6 +39,7 @@ export function mountPartyOperations(app, db, { team, mutation, active, ended, r
   function operation(req, ownerOnly = false) {
     const scope = team(req);
     active(scope.e);
+    if(scope.rights.role==="talent") fail("This operation is unavailable.",403);
     if (ownerOnly && scope.rights.role !== "owner") fail("This operation is unavailable.", 403);
     return scope;
   }
@@ -49,10 +50,11 @@ export function mountPartyOperations(app, db, { team, mutation, active, ended, r
       const role = req.params.role;
       if (!["full","promoter","staff","talent","guest"].includes(role)) fail("Choose a preview role.",400);
       const teamRole = role !== "guest";
-      const sections = teamRole ? ["Guest list","Door and bar","Event chat","My assigned tasks"] : [];
+      const sections = teamRole ? ["Guest list","Door and bar","Staff chat","Event update"] : [];
+      if(teamRole && role!=="talent") sections.push("My assigned tasks");
       if (role === "full" || role === "promoter") sections.push("Edit guest list","Guest messages");
-      if (role === "full") sections.push("Guest list settings","Team and allowances","Grant drink comps");
-      const visible = teamRole ? procedures.all(id).filter(p=>role === "full" || p.audience === "team" || p.audience === role) : [];
+      if (role === "full") sections.push("Owner Desk","Team and allowances","Grant drink comps");
+      const visible = teamRole && role!=="talent" ? procedures.all(id).filter(p=>role === "full" || p.audience === "team" || p.audience === role) : [];
       res.json({title:e.title,team:teamRole,sections,procedures:visible.map(({id,title,body})=>({id,title,body}))});
     } catch (err) {
       if (err.status) res.status(err.status).json({error:err.message}); else next(err);
@@ -61,6 +63,7 @@ export function mountPartyOperations(app, db, { team, mutation, active, ended, r
   app.get("/api/passes" + path, (req, res, next) => {
     try {
       const { id, e, rights } = team(req);
+      if(rights.role==="talent") fail("This operation is unavailable.",403);
       const owner = rights.role === "owner";
       const tasks = db
         .prepare(

@@ -1,7 +1,7 @@
 import {MemberVisibility} from "./MemberProfileOverlay";
 import PhotoCrop from "./PhotoCrop";
 import type { PhotoKind, SourceCrop } from "./profileCrop";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   EMPTY_PROFILE, getProfile, putProfile, type YouProfile,
 } from "./youApi";
@@ -20,6 +20,7 @@ const LINKS_MAX = 5;
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
+  const root=useRef<HTMLDivElement>(null);
   const [form, setForm] = useState<YouProfile>({ ...EMPTY_PROFILE });
   const [loaded, setLoaded] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -62,6 +63,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
     set("links", form.links.filter((_, j) => j !== i));
   };
 
+  useEffect(()=>{if(dirty)root.current?.dispatchEvent(new Event("input",{bubbles:true}));},[dirty]);
   const onSave = async () => {
     setSave("saving");
     setError("");
@@ -78,6 +80,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
       const saved = await putProfile(clean);
       setForm(saved);
       setDirty(false);
+      root.current?.dispatchEvent(new Event("form-saved",{bubbles:true}));
       setSave("saved");
       onSaved?.();
     } catch(e) {
@@ -87,7 +90,7 @@ export default function EditProfile({ onSaved }: { onSaved?: () => void }) {
   };
 
   return (
-    <div className="you-page">
+    <div className="you-page" ref={root}>
       <section className="you-card you-card-photo glass" style={{ "--glass-edge": "var(--violet)" } as CSSProperties}>
         <div className="you-avatar-edit">
           <AvatarFace profile={form} size={96} />

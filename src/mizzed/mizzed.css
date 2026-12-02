@@ -127,3 +127,6 @@
 .mz-expanded { display:grid; gap:12px; padding:18px; }
 .mz-expanded p { margin:0; }
 .mz-expanded .btn-word { min-height:44px; }
+.mz-board-grid {display:grid;grid-template-columns:repeat(auto-fit,136px);justify-content:space-evenly;gap:20px 8px;padding:20px 0;}
+.mz-board-grid .mz-note-face {height:170px;width:136px;min-width:0;margin:0;}
+.mz-board-grid .expired {filter:grayscale(1);opacity:.74;}

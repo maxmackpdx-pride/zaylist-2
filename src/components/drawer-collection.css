@@ -19,3 +19,9 @@
 .club-details > img { width:100%; height:100px; object-fit:contain; }
 
 .needz-hub .world-front small:last-child { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+/* Drawer footprints from the design book. A compact directory row remains a row. */
+.collection-rail:has(> .drawer-mini[data-card-size="small"]) { grid-auto-columns:min(136px,70%); }
+.collection-rail > .drawer-mini[data-card-size="small"] {width:100%;height:auto;aspect-ratio:136/170;}
+.collection-rail:has(> :is(.world-record-card,.world-front,.market-front)) {grid-auto-columns:min(360px,100%);}
+.collection-rail > :is(.world-record-card,.world-front,.market-front) {aspect-ratio:360/216;min-height:0;}
+.collection-rail > [data-card-size="tall"] {width:min(200px,100%);height:auto;aspect-ratio:200/403;}

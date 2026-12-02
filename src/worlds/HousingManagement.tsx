@@ -1,3 +1,4 @@
+import FormCard from "../components/dropins/FormCard";
 import {useEffect,useState,type FormEvent} from "react";
 import {accountRequest,openAccount,useAccount} from "../you/account";
 
@@ -26,7 +27,7 @@ export function PropertyManagerEntry({onPublish}:{onPublish:()=>void}){
       {info.manager.membership==="lapsed"?<p>Publishing is paused.</p>:<button className="btn-word" onClick={onPublish}>Post managed property</button>}</>}
     {info && !info.manager && <>
       {info.application && <p role="status">{info.application.company} · {info.application.status}{info.application.reviewNote && " · "+info.application.reviewNote}</p>}
-      {info.application?.status!=="pending" && <form onSubmit={apply}>
+      {info.application?.status!=="pending" && <FormCard title="Property manager application"><form onSubmit={apply}>
         <p>Apply to post whole units. The sandbox owner reviews the rental business details.</p>
         <label className="mz-field-like">Company<input className="wz-input" required maxLength={160} name="company"/></label>
         <label className="mz-field-like">Rental website<input className="wz-input" required type="url" maxLength={300} name="site"/></label>
@@ -34,7 +35,7 @@ export function PropertyManagerEntry({onPublish}:{onPublish:()=>void}){
         <label className="mz-field-like">Business license number (optional)<input className="wz-input" maxLength={200} name="license"/></label>
         <label className="mz-field-like">Note for reviewer (optional)<textarea className="wz-input" maxLength={1000} name="note"/></label>
         <button className="btn-word" disabled={busy}>Submit for review</button>
-      </form>}</>}
+      </form></FormCard>}</>}
   </details>;
 }
 
@@ -79,10 +80,10 @@ export function HouseholdRoster({members,lead,canReview,busy,send}:{members:Rost
       {m.kind==="MEMBER" && <button className="btn-word" disabled={busy} onClick={()=>send({id:m.id,action:m.role==="COLEAD"?"demote":"promote"})}>{m.role==="COLEAD"?"Make member":"Make co-lead"}</button>}
       <button className="btn-word" disabled={busy} onClick={()=>{if(confirm("Remove "+m.name+" from this household?"))void send({id:m.id,kind:m.kind,action:"remove"});}}>Remove {m.name}</button></div>}
     </li>)}</ul>
-    {canReview && <form onSubmit={async e=>{e.preventDefault();const f=e.currentTarget;
+    {canReview && <FormCard title="Add household entry"><form onSubmit={async e=>{e.preventDefault();const f=e.currentTarget;
       if(await send({...Object.fromEntries(new FormData(f)),action:"add"}))f.reset();}}>
       <label className="mz-field-like">Household entry<select className="wz-input" name="kind" aria-label="Household entry"><option value="OFFPLATFORM">Off-platform housemate</option><option value="PET">Pet</option></select></label>
       <label className="mz-field-like">Name<input className="wz-input" name="name" maxLength={60} required/></label>
-      <button className="btn-word" disabled={busy}>Add household entry</button></form>}
+      <button className="btn-word" disabled={busy}>Add household entry</button></form></FormCard>}
   </>;
 }

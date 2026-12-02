@@ -50,6 +50,7 @@ export interface DestinationDetail extends DestinationCard {
   hearted: boolean; checkedIn: boolean; buddyMarked: boolean;
 }
 export interface MizzedPost {
+  author?:string;
   id: number | string; title: string; body: string; world: string; spotted: string;
   dayLabel: string; sample: boolean; expired: boolean; createdAt: string; replies: number;
   destId?: string | null; bizId: number | null;
@@ -70,12 +71,17 @@ const serverApi = {
   state: () => j<{ hearts: { kind: string; ref_id: string }[]; rsvps: number[] }>(`/api/sandbox/state`),
   heart: (kind: string, refId: string | number) => post<{ hearted: boolean }>(`/api/sandbox/heart`, { kind, refId: String(refId) }),
   rsvp: (eventId: number) => post<{ rsvped: boolean }>(`/api/sandbox/rsvp`, { eventId }),
-  checkin: (destId: string) => post<{ counters: DestinationDetail["counters"] }>(`/api/sandbox/checkin`, { destId }),
+  checkin: async (destId: string, anonymous=false) => {
+    const point=await new Promise<GeolocationPosition>((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:12000}));
+    return post<{counters:DestinationDetail["counters"]}>("/api/sandbox/checkin",{destId,anonymous,lat:point.coords.latitude,lng:point.coords.longitude,accuracy:point.coords.accuracy});
+  },
   buddy: (destId: string) => post<{ buddyMarked: boolean; counters: DestinationDetail["counters"] }>(`/api/sandbox/buddy`, { destId }),
   waypoint: (w: { destId: string; lat: number; lng: number; tip: string; author?: string }) => post<Waypoint>(`/api/sandbox/waypoint`, w),
   rating: (destId: string, stars: number) => post<{ rating: { average: number | null; count: number; sample: boolean } }>(`/api/sandbox/rating`, { destId, stars }),
   postMizzed: (body: string, spotted: string, world: string) => post<any>(`/api/sandbox/mizzed`, { body, spotted, world }),
+  updateMizzed: (id:number|string,fields:{body?:string;renew?:boolean})=>j<{ok:boolean}>("/api/sandbox/mizzed/"+id,{method:"PUT",body:JSON.stringify(fields)}),
   replyMizzed: (id: number | string, body: string) => post<any>(`/api/sandbox/mizzed/${id}/reply`, { body }),
+  editBoard: (id:number,body:string)=>j<{ok:boolean}>("/api/sandbox/board/"+id,{method:"PUT",body:JSON.stringify({body})}),
   postBoard: (world: string, kind: string, body: string) => post<any>(`/api/sandbox/board`, { world, kind, body }),
 };
 

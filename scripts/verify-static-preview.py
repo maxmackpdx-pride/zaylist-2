@@ -53,81 +53,83 @@ def check_release_files():
     print("Release shell, Pages fallback and public demo seed passed.", flush=True)
 
 
-def check_keyboard(page):
-    def traverse(scope):
-        for key in (["Tab"] * 12 + ["Shift+Tab"] * 16):
-            page.keyboard.press(key)
-            assert scope.evaluate("scope => scope.contains(document.activeElement)"), key
+def check_keyboard(page, base):
+    sheet = page.locator(".mdock")
+    lip = page.get_by_role("button", name="Drag to resize the dock", exact=False)
+    slider = page.get_by_role("slider", name="World wheel")
+    for key, detent in (("ArrowDown", "closed"), ("ArrowUp", "rest"), ("ArrowUp", "tall"),
+                        ("ArrowUp", "full"), ("ArrowDown", "tall")):
+        lip.press(key)
+        expect(sheet).to_have_attribute("data-detent", detent)
+
+    stops = ("Hub", "Placez", "Afterz", "Outzide", "ZayDark", "Mizzed",
+             "Ridez", "Our Haüz", "Needz", "Gigz", "Glitz", "Scenez")
+    slider.press("Home")
+    for index, world in enumerate(stops):
+        if index:
+            slider.press("ArrowRight")
+        expect(slider).to_have_attribute("aria-valuetext", world)
+        expect(slider).to_have_attribute("aria-valuenow", str(index))
+    slider.press("ArrowRight")
+    expect(slider).to_have_attribute("aria-valuetext", stops[0])
+    slider.press("ArrowLeft")
+    expect(slider).to_have_attribute("aria-valuetext", stops[-1])
 
     search = page.get_by_role("button", name="Search", exact=True)
     search.press("Enter")
-    panel = page.get_by_role("dialog", name="Search", exact=True)
-    expect(panel).to_have_attribute("aria-modal", "true")
-    expect(panel.get_by_role("searchbox", name="Search Zaylist")).to_be_focused()
-    assert page.locator('[aria-label="Choose a world"]').evaluate("el => !!el.closest('[inert]')")
-    traverse(panel)
-    page.keyboard.press("Escape")
-    expect(search).to_be_focused()
+    field = page.get_by_role("searchbox", name="Search Zaylist")
+    expect(field).to_be_focused()
+    field.fill("Portland")
+    page.get_by_role("button", name="Close search").press("Enter")
+    expect(field).to_have_count(0)
+    page.get_by_role("button", name="About Zaylist", exact=True).press("Enter")
+    jump = page.get_by_role("navigation", name="Jump to a room")
+    expect(jump.get_by_role("button")).to_have_count(len(stops))
+    jump.get_by_role("button", name="Glitz", exact=True).press("Enter")
+    expect(slider).to_have_attribute("aria-valuetext", "Glitz")
+    print("Four drawer stops, wrapping twelve-room wheel, dock search and Jump passed.", flush=True)
 
-    mizzed = page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name="Mizzed")
-    mizzed.press("Enter")
-    board = page.get_by_role("dialog", name="Mizzed", exact=True)
-    expect(board.get_by_role("button", name="Close Mizzed")).to_be_focused()
-    post = board.locator(".mz-open-post").first
-    post.press("Enter")
-    paper = page.get_by_role("dialog", name="Mizzed post", exact=True)
-    expect(paper.get_by_role("button", name="Close post")).to_be_focused()
-    traverse(paper)
-    page.keyboard.press("Escape")
-    expect(paper).to_have_count(0)
-    expect(post).to_be_focused()
-    page.keyboard.press("Escape")
-    expect(mizzed).to_be_focused()
-
-    scenez = page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name="Scenez")
-    scenez.press("Enter")
-    hub = page.get_by_role("dialog", name="Scenez", exact=True)
-    hub.get_by_role("button", name="You", exact=False).press("Enter")
-    row = hub.get_by_role("button", name="Settings", exact=True)
-    row.press("Enter")
-    settings = page.get_by_role("dialog", name="Settings", exact=True)
-    expect(settings.get_by_role("button", name="Close", exact=True)).to_be_focused()
-    assert hub.evaluate("el => !!el.closest('[inert]')")
-    traverse(settings)
-    page.keyboard.press("Escape")
-    expect(row).to_be_focused()
-    about_row = hub.get_by_role("button", name="About", exact=True)
-    about_row.press("Enter")
-    about = page.get_by_role("dialog", name="About", exact=True)
-    close_about = about.get_by_role("button", name="Close About")
-    expect(close_about).to_be_focused()
-    # The source roadmap mounts asynchronously into its own shadow root.
-    page.wait_for_function("document.querySelector('.about-roadmap-host')?.shadowRoot?.querySelector('a,button')")
-    media = page.locator(".about-roadmap-host").evaluate(
-        "host => [...new Set([...host.shadowRoot.querySelectorAll('img')].map(img => img.src))]"
-    )
-    for src in media:
-        if urlsplit(src).netloc == urlsplit(page.url).netloc:
-            assert urlsplit(src).path.startswith(BASE), src
-            response = page.context.request.get(src)
-            assert response.ok and response.headers["content-type"].startswith("image/"), src
-    page.keyboard.press("Tab")
-    assert page.locator(".about-roadmap-host").evaluate("host => !!host.shadowRoot.activeElement")
-    page.keyboard.press("Shift+Tab")
-    expect(close_about).to_be_focused()
-    page.keyboard.press("Shift+Tab")
-    assert about.evaluate("el => el.contains(document.activeElement)")
-    page.keyboard.press("Tab")
-    expect(close_about).to_be_focused()
-    page.keyboard.press("Escape")
-    expect(about_row).to_be_focused()
-    page.keyboard.press("Escape")
-    expect(scenez).to_be_focused()
-    print("Mobile keyboard entry, bidirectional focus loops, nested Escape and opener restoration passed.", flush=True)
+    page.goto(base + "?open=events", wait_until="domcontentloaded")
+    page.get_by_text("Host an event", exact=True).press("Enter")
+    page.get_by_role("button", name="Sign in to participate").press("Enter")
+    account = page.get_by_role("dialog", name="Sign in")
+    expect(account).to_be_visible()
+    account.get_by_role("button", name="Enter demo profile").press("Enter")
+    # Signing in uses the member landing; reopen the same public entry.
+    page.goto(base + "?open=events", wait_until="domcontentloaded")
+    page.get_by_text("Host an event", exact=True).press("Enter")
+    opener = page.get_by_role("button", name="Submit an event", exact=True)
+    opener.press("Enter")
+    form = page.get_by_role("dialog", name="Submit an event", exact=True)
+    expect(form).to_be_visible()
+    assert form.evaluate("node => node.matches(':modal')")
+    for key in ("Tab", "Tab", "Shift+Tab", "Shift+Tab"):
+        page.keyboard.press(key)
+        assert form.evaluate("node => node.contains(document.activeElement)")
+    title = form.get_by_label("Event title", exact=True)
+    title.fill("Keep this draft")
+    warnings = []
+    def discard(dialog):
+        warnings.append(dialog.message)
+        if len(warnings) == 1:
+            dialog.dismiss()
+        else:
+            dialog.accept()
+    page.on("dialog", discard)
+    try:
+        page.keyboard.press("Escape")
+        expect(title).to_have_value("Keep this draft")
+        form.get_by_role("button", name="Close Submit an event").press("Enter")
+        expect(form).to_have_count(0)
+        expect(opener).to_be_focused()
+        assert len(warnings) == 2 and all("unsaved" in message for message in warnings)
+    finally:
+        page.remove_listener("dialog", discard)
+    print("Guest entry, member form, modal keyboard navigation and unsaved draft protection passed.", flush=True)
 
 
 def check_device(browser, base):
-    settings = dict(viewport={"width": 402, "height": 874}, is_mobile=True,
+    settings = dict(viewport={"width": 390, "height": 844}, is_mobile=True,
                     has_touch=True, reduced_motion="reduce", timezone_id="America/Los_Angeles")
     context = browser.new_context(**settings)
     errors, private_calls, broken_local = [], set(), set()
@@ -150,7 +152,7 @@ def check_device(browser, base):
     context.on("response", observe_response)
     page.goto(base, wait_until="domcontentloaded")
     expect(page.get_by_text("SANDBOX · PREVIEW", exact=True)).to_be_visible()
-    expect(page.get_by_role("slider", name="Choose a world")).to_be_visible()
+    expect(page.get_by_role("slider", name="World wheel")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
     manifest_url = page.locator('link[rel="manifest"]').evaluate("link => link.href")
@@ -168,27 +170,13 @@ def check_device(browser, base):
     for shortcut in manifest["shortcuts"]:
         page.goto(urljoin(manifest_url, shortcut["url"]), wait_until="domcontentloaded")
         if shortcut["name"] == "Inbox":
-            expect(page.get_by_role("tab", name="Notifications")).to_have_attribute("aria-selected", "true")
+            expect(page.get_by_role("dialog", name="Notifications")).to_be_visible()
         elif shortcut["name"] == "Events":
-            expect(page.get_by_role("dialog", name="Flyer Wall")).to_be_visible()
+            expect(page.get_by_role("heading", name="Events · Flyer Wall")).to_be_visible()
     print("Cold launch, five install icons, worker scope and both shortcuts passed.", flush=True)
 
     page.goto(base, wait_until="domcontentloaded")
-    check_keyboard(page)
-    for name, title in (("Scenez", "Scenez"), ("Mizzed", "Mizzed"),
-                        ("Hub", "The Hub"), ("Needz", "Needz"), ("Glitz", "Glitz")):
-        page.get_by_role("navigation", name="Zaylist apps").get_by_role("button", name=name, exact=True).click()
-        dialog = page.get_by_role("dialog", name=title, exact=True)
-        expect(dialog).to_be_visible()
-        dialog.get_by_role("button", name=f"Close {title}", exact=True).click()
-    slider = page.get_by_role("slider", name="Choose a world")
-    for idx, world in enumerate(("PLACEZ", "AFTERZ", "OUTZIDE", "RIDEZ", "HOÜZ", "ZAYDARK")):
-        if idx == 0:
-            slider.click(position={"x": 7, "y": 16})
-        else:
-            slider.press("ArrowRight")
-        expect(slider).to_have_attribute("aria-valuetext", world)
-    print("Five full-screen hubs, six world stops and return paths passed.", flush=True)
+    check_keyboard(page, base)
 
     event = json.loads((ARTIFACT / "data/events.json").read_text())[0]
     event_url = base + "?event=" + str(event["id"])

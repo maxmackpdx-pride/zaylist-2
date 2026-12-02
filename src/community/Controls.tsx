@@ -1,3 +1,4 @@
+import FormCard from "../components/dropins/FormCard";
 import { useRef, useState, type FormEvent } from "react";
 import { openAccount } from "../you/account";
 import { request, reasonText, staticPreview, useResource } from "./client";
@@ -10,7 +11,7 @@ export function AccessMessage({error,retry}:{error?:Error & {status?:number}; re
   return <p role="status">Loading…</p>;
 }
 
-export function ReportButton({kind,id}:{kind:"reply"|"mizzed"|"waypoint";id:number}) {
+export function ReportButton({kind,id}:{kind:"reply"|"mizzed"|"waypoint"|"board";id:number}) {
   const [open,setOpen]=useState(false),[reason,setReason]=useState("Privacy"),[done,setDone]=useState(false),[busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   if(staticPreview || !Number.isSafeInteger(id)) return null;
@@ -22,11 +23,11 @@ export function ReportButton({kind,id}:{kind:"reply"|"mizzed"|"waypoint";id:numb
     catch(e) {if((e as any).status===401) openAccount(); setError(reasonText(e));}
     finally {setBusy(false);}
   }
-  return open ? <form className="community-form" onSubmit={submit}>
+  return open ? <FormCard title="Report" initiallyOpen onClose={()=>setOpen(false)}><form className="community-form" onSubmit={submit}>
     <label>Report reason<select value={reason} onChange={e=>setReason(e.target.value)}>{["Privacy","Harassment","Unsafe information","Spam","Other"].map(r=><option key={r}>{r}</option>)}</select></label>
-    <div className="community-actions"><button className="btn-word" disabled={busy}>Send report</button><button type="button" className="btn-word" onClick={()=>setOpen(false)}>Cancel</button></div>
+    <div className="community-actions"><button className="btn-word" disabled={busy}>Send report</button></div>
     {error && <p role="alert">{error}</p>}
-  </form> : <button type="button" className="community-minor" onClick={()=>setOpen(true)}>Report {kind==="mizzed"?"post":kind==="waypoint"?"tip":"reply"}</button>;
+  </form></FormCard> : <button type="button" className="community-minor" onClick={()=>setOpen(true)}>Report {kind==="mizzed"?"post":kind==="waypoint"?"tip":"reply"}</button>;
 }
 
 type Msg = {id:number;body:string;sentAt:string;mine:number;name?:string};

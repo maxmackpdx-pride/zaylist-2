@@ -1,24 +1,22 @@
+import {mountOutdoorInvites} from "./outdoorInvites.js";
 import { addNotice } from "./inbox.js";
-import { parsePacificDateTime } from "../src/shared/pacificTime.js";
+import { checkinExpiresAt } from "../src/shared/pacificTime.js";
 
 const clean = (value, limit) => typeof value === "string" && value.trim().length <= limit ? value.trim() : "";
 const now = () => new Date().toISOString();
-const reportTables = { mizzed: "mizzed_posts", reply: "mizzed_replies", waypoint: "waypoints" };
+const reportTables = { mizzed: "mizzed_posts", reply: "mizzed_replies", waypoint: "waypoints", board: "board_posts" };
 const reportReasons = ["Privacy", "Harassment", "Unsafe information", "Spam", "Other"];
 const reportTable = kind => Object.hasOwn(reportTables, kind) ? reportTables[kind] : null;
 
 // Production's River Brats check-in window closes twelve hours after the
 // end of the selected Pacific day. Here check-in selects the current day.
-const pacificDay = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"});
 export function destinationCheckedIn(db, destId, accountId, clock=Date.now()) {
   if (!accountId) return false;
-  const row=db.prepare("SELECT created_at FROM checkins WHERE account_id=? AND dest_id=?").get(accountId,destId);
+  const row=db.prepare("SELECT * FROM checkins WHERE account_id=? AND dest_id=?").get(accountId,destId);
+  if(row?.verified===0)return false;
   const checked=Date.parse(row?.created_at);
   if (!Number.isFinite(checked)) return false;
-  const day=pacificDay.format(new Date(checked));
-  const nextDay=new Date(Date.parse(day+"T12:00:00Z")+86400000).toISOString().slice(0,10);
-  const closes=parsePacificDateTime(nextDay+"T00:00:00")+12*3600000;
-  return clock<closes;
+  return clock<checkinExpiresAt(checked);
 }
 
 export function communityEvents(db, places, { query = "", id, destId } = {}) {
@@ -38,6 +36,9 @@ export function communityEvents(db, places, { query = "", id, destId } = {}) {
 
 export function mountCommunity(app, db, { places, snapshot }) {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS conversation_reads(member INTEGER NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,through INTEGER NOT NULL,PRIMARY KEY(member,kind,ref));
+    CREATE TABLE IF NOT EXISTS conversation_hidden(member INTEGER NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,through INTEGER NOT NULL,PRIMARY KEY(member,kind,ref));
+    CREATE TABLE IF NOT EXISTS club_follows(member INTEGER NOT NULL, club INTEGER NOT NULL, notify INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(member,club));
     CREATE TABLE IF NOT EXISTS club_roster(club_id INTEGER NOT NULL, account_id INTEGER NOT NULL, title TEXT NOT NULL DEFAULT '', PRIMARY KEY(club_id,account_id));
     CREATE TABLE IF NOT EXISTS room_messages(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref TEXT NOT NULL, account_id INTEGER NOT NULL, body TEXT NOT NULL, sent_at TEXT NOT NULL, request_id TEXT NOT NULL, UNIQUE(account_id, request_id));
     CREATE INDEX IF NOT EXISTS room_records ON room_messages(kind,ref,id DESC);
@@ -72,12 +73,13 @@ export function mountCommunity(app, db, { places, snapshot }) {
     return req.account ? next() : res.status(401).json({error:"Sign in to participate."});
   };
   app.use(["/api/mizzed","/api/sandbox/mizzed","/api/community/mizzed"], (_req,_res,next) => {
-    // Production's standalone Mizzed posts accept new contacts for seven days.
-    const cutoff=new Date(Date.now()-7*86400000).toISOString();
-    db.prepare("UPDATE mizzed_posts SET expired=1 WHERE sample=0 AND expired=0 AND created_at<=?").run(cutoff);
+    // Re-evaluate older seven-day records as well as newly expired posts.
+    const cutoff=new Date(Date.now()-30*86400000).toISOString();
+    db.prepare("UPDATE mizzed_posts SET expired=(created_at<=@cutoff) WHERE sample=0 AND expired<>(created_at<=@cutoff)").run({cutoff});
     next();
   });
   app.use("/api/community", signedIn);
+  mountOutdoorInvites(app,db,places);
   const unavailable = res => res.status(404).json({ error: "This conversation is unavailable." });
   const requestId = body => typeof body?.requestId === "string" && /^[a-z0-9-]{16,64}$/i.test(body.requestId) ? body.requestId : null;
   const clubExists = id => snapshot.prepare("SELECT 1 FROM businesses WHERE id=? AND type='group' AND active=1").get(id);
@@ -92,6 +94,11 @@ export function mountCommunity(app, db, { places, snapshot }) {
   app.get("/api/community/rooms/:kind/:ref", (req, res) => {
     const {kind,ref} = req.params;
     if (!hasRoom(kind,ref,req.account.id)) return unavailable(res);
+    if(app.locals.roomChat && ["destination","club","buddy"].includes(kind)){
+      const family=kind==="destination" && ["rooster-rock","collins-beach","sauvie-island"].includes(ref)?"beach":kind;
+      try{const messages=app.locals.roomChat.read(family,ref,req.account.id);return res.json({messages,older:false});}
+      catch(e){if(e.status)return res.status(e.status).json({error:e.message});throw e;}
+    }
     const before = Number(req.query.before) || Number.MAX_SAFE_INTEGER;
     const messages = db.prepare(`SELECT m.id,m.body,m.sent_at AS sentAt,p.display_name AS name,m.account_id=? AS mine
       FROM room_messages m LEFT JOIN account_profiles p ON p.id=m.account_id WHERE m.kind=? AND m.ref=? AND m.id<? ORDER BY m.id DESC LIMIT 51`).all(req.account.id,kind,ref,before);
@@ -102,6 +109,11 @@ export function mountCommunity(app, db, { places, snapshot }) {
     if (!hasRoom(kind,ref,req.account.id)) return unavailable(res);
     const body = clean(req.body.body, 500), key = requestId(req.body);
     if (!body || !key) return res.status(400).json({error:"Write a message of up to 500 characters."});
+    if(app.locals.roomChat && ["destination","club","buddy"].includes(kind)){
+      const family=kind==="destination" && ["rooster-rock","collins-beach","sauvie-island"].includes(ref)?"beach":kind;
+      try{return res.json(app.locals.roomChat.send(family,ref,req.account.id,body,key));}
+      catch(e){if(e.status)return res.status(e.status).json({error:e.message});throw e;}
+    }
     const old = db.prepare("SELECT kind,ref,body FROM room_messages WHERE account_id=? AND request_id=?").get(req.account.id,key);
     if (old && (old.kind!==kind || old.ref!==ref || old.body!==body)) return res.status(409).json({error:"Start a new message and try again."});
     if (!old) db.prepare("INSERT INTO room_messages(kind,ref,account_id,body,sent_at,request_id) VALUES (?,?,?,?,?,?)").run(kind,ref,req.account.id,body,now(),key);
@@ -121,8 +133,14 @@ export function mountCommunity(app, db, { places, snapshot }) {
     const clubId=Number(req.params.id);
     if (!clubExists(clubId)) return res.status(404).json({error:"Club unavailable."});
     if (typeof req.body.joined!=="boolean") return res.status(400).json({error:"Choose join or leave."});
-    if (req.body.joined) db.prepare("INSERT OR IGNORE INTO club_roster(club_id,account_id) VALUES (?,?)").run(clubId,req.account.id);
-    else db.prepare("DELETE FROM club_roster WHERE club_id=? AND account_id=?").run(clubId,req.account.id);
+    const {joined, notify} = req.body;
+    if (notify!==undefined && typeof notify!=="boolean") return res.status(400).json({error:"Choose a notification preference."});
+    db.transaction(()=>{
+      if (joined) {
+        db.prepare("INSERT OR IGNORE INTO club_roster(club_id,account_id) VALUES (?,?)").run(clubId,req.account.id);
+        if (notify!==undefined) db.prepare("INSERT INTO club_follows(member,club,notify) VALUES(?,?,?) ON CONFLICT(member,club) DO UPDATE SET notify=excluded.notify").run(req.account.id,clubId,+notify);
+      } else db.prepare("DELETE FROM club_roster WHERE club_id=? AND account_id=?").run(clubId,req.account.id);
+    }).immediate();
     clubView(req,res);
   });
   app.put("/api/community/clubs/:id/title", (req,res) => {
@@ -172,14 +190,15 @@ export function mountCommunity(app, db, { places, snapshot }) {
   app.get("/api/community/mizzed/:post/threads", (req,res) => {
     const post=db.prepare("SELECT account_id,sample,expired FROM mizzed_posts WHERE id=?").get(req.params.post);
     if (!post) return res.status(404).json({error:"Post unavailable."});
-    const rows=db.prepare("SELECT * FROM mizzed_threads WHERE post_id=? AND (poster=? OR responder=?) ORDER BY id DESC").all(req.params.post,req.account.id,req.account.id);
+    const rows=db.prepare("SELECT * FROM mizzed_threads WHERE post_id=? AND (poster=? OR responder=?) AND NOT EXISTS(SELECT 1 FROM conversation_hidden h WHERE h.kind='mizzed' AND h.ref=CAST(mizzed_threads.id AS TEXT) AND h.member=? AND NOT EXISTS(SELECT 1 FROM mizzed_replies m WHERE m.thread_id=mizzed_threads.id AND m.id>h.through)) ORDER BY id DESC").all(req.params.post,req.account.id,req.account.id,req.account.id);
     res.json({canReply:!!post.account_id && post.account_id!==req.account.id && !post.expired, threads:rows.map(row=>threadShape(row,req.account.id))});
   });
   app.get("/api/community/mizzed/threads/:id/messages", (req,res) => {
     const t=visibleThread(req.params.id,req.account.id);
     if (!t) return unavailable(res);
     const before=Number(req.query.before) || Number.MAX_SAFE_INTEGER;
-    const rows=db.prepare("SELECT id,body,created_at AS sentAt,account_id=? AS mine FROM mizzed_replies WHERE thread_id=? AND id<? ORDER BY id DESC LIMIT 51").all(req.account.id,t.id,before);
+    const rows=db.prepare("SELECT id,body,created_at AS sentAt,account_id=? AS mine FROM mizzed_replies WHERE thread_id=? AND id<? AND id>coalesce((SELECT through FROM conversation_hidden WHERE kind='mizzed' AND ref=? AND member=?),0) ORDER BY id DESC LIMIT 51").all(req.account.id,t.id,before,String(t.id),req.account.id);
+    if(rows.length)db.prepare("INSERT INTO conversation_reads VALUES(?,'mizzed',?,?) ON CONFLICT(member,kind,ref) DO UPDATE SET through=max(through,excluded.through)").run(req.account.id,String(t.id),rows[0].id);
     res.json({thread:threadShape(t,req.account.id),messages:rows.slice(0,50).reverse(),older:rows.length>50});
   });
   app.post("/api/community/mizzed/threads/:id/reveal", (req,res) => {
@@ -209,9 +228,9 @@ export function mountCommunity(app, db, { places, snapshot }) {
       if(old && (old.thread_id!==t.id || old.body!==body)) return {conflict:true};
       if (!old) {
         db.prepare("INSERT INTO mizzed_replies(post_id,account_id,thread_id,body,created_at,request_id) VALUES (?,?,?,?,?,?)").run(t.post_id,actor,t.id,body,now(),key);
-        addNotice(db,t.poster===actor?t.responder:t.poster,"mizzed",t.post_id,"Mizzed reply","Open your private conversation");
+        addNotice(db,t.poster===actor?t.responder:t.poster,"mizzed",t.post_id,"Mizzed reply","Open your private conversation",actor);
       }
-      return {threadId:t.id,replies:db.prepare("SELECT count(*) AS n FROM mizzed_replies WHERE post_id=?").get(t.post_id).n};
+      return {threadId:t.id,replies:db.prepare("SELECT count(*) AS n FROM mizzed_replies m JOIN mizzed_threads t ON t.id=m.thread_id WHERE m.post_id=? AND (t.poster=? OR t.responder=?)").get(t.post_id,actor,actor).n};
     });
     const result=write();
     if (!result) return unavailable(res);

@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import FormCard from "../components/dropins/FormCard";
 import { request, reasonText } from "../community/client";
 import { openAccount } from "../you/account";
 export function ActionForm({
@@ -25,7 +26,8 @@ export function ActionForm({
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy || (confirm && !window.confirm(confirm))) return;
-    const fields = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fields = new FormData(form);
     requestId.current ??= crypto.randomUUID();
     setBusy(true);
     setMessage("");
@@ -35,6 +37,7 @@ export function ActionForm({
         ...build(fields),
         requestId: requestId.current,
       });
+      form.dispatchEvent(new Event("form-saved",{bubbles:true}));
       requestId.current = null;
       setMessage(result.awarded != null ? result.awarded + " spots awarded." : success || "Saved.");
       done();
@@ -45,7 +48,7 @@ export function ActionForm({
       setBusy(false);
     }
   };
-  return (
+  const fields = (
     <form
       className="pass-form"
       onSubmit={submit}
@@ -62,6 +65,7 @@ export function ActionForm({
       {error && <p role="alert">{error}</p>}
     </form>
   );
+  return children && !path.includes("/chat/") ? <FormCard title={button}>{fields}</FormCard> : fields;
 }
 export function Fold({ name, children }: { name: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);

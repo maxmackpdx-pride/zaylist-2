@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {useDropIns} from "../components/dropins/DropIns";
 import {EventRolePreview,RolePicker,type PreviewRole} from "./EventRolePreview";
+import {RoomChat, useRoomRows} from "../inbox/RoomChat";
+import PassNameEditor from "./PassNameEditor";
+import EventUpdate from "./EventUpdate";
 import HubPreview from "./HubPreview";
 import qr from "qrcode-generator";
 import AdminDesk from "../admin/AdminDesk";
@@ -20,6 +23,7 @@ type Spot = Listing & {
   state: string;
   token: string | null;
   drinks: number;
+  canGift:boolean;
   message: string;
   talentMessage: string;
 };
@@ -28,7 +32,7 @@ type Team = {
   event: Listing;
   ended: boolean;
   rights: Rights;
-  entries: { id: number; state: string; name: string; handle: string; drinks: number }[];
+  entries: { id: number; state: string; canRename:boolean; name: string; handle: string; drinks: number }[];
   contactDelivery: { email: boolean; phone: boolean };
   invites: Invite[];
   roster: { handle: string; role: string; allowance: number; drinks: number }[];
@@ -44,6 +48,8 @@ type Wallet = {
   teams: Listing[];
   canConfigure: boolean;
   canAdmin: boolean;
+  canDesk:boolean;
+  deskEvents:number[];
   wallet: { apple: boolean; google: boolean };
 };
 type Pending = { pendingPassId?: string | null; clearPendingPass?: () => void };
@@ -107,35 +113,10 @@ function PassCode({ value }: { value: string }) {
     </figure>
   );
 }
-function EventChat({ id }: { id: number }) {
-  const path = base + "/chat/" + id,
-    chat = useResource<{ id: number; handle: string; body: string; at: string }[]>(path, true);
-  const [draft, setDraft] = useState("");
-  if (!chat.data) return <AccessMessage error={chat.error} retry={chat.refresh} />;
-  return (
-    <section aria-label="Event chat">
-      {chat.data.map((m) => (
-        <p key={m.id}>
-          <b>@{m.handle}</b> {m.body}
-        </p>
-      ))}
-      {!chat.data.length && <p>No messages yet.</p>}
-      <ActionForm
-        path={path}
-        button="Send message"
-        build={() => ({ body: draft })}
-        done={() => {
-          setDraft("");
-          chat.refresh();
-        }}
-      >
-        <label>
-          Message
-          <input value={draft} maxLength={1500} required onChange={(e) => setDraft(e.target.value)} />
-        </label>
-      </ActionForm>
-    </section>
-  );
+function EventChat({id,staff=false}:{id:number;staff?:boolean}) {
+  const kind=staff?"staff":"event";
+  const row=useRoomRows().find(r=>r.kind===kind && r.refId===String(id));
+  return row?<RoomChat kind={kind} refId={id} title={row.title}/>:<p>Chat opens 48 hours before doors.</p>;
 }
 function GuestSpot({
   spot,
@@ -148,10 +129,10 @@ function GuestSpot({
   refresh: () => void;
   highlight: boolean;
 }) {
-  const path = base + "/spot/" + spot.id,
-    canChange = !spot.ended && ["pending", "accepted"].includes(spot.state);
+  const path = base + "/spot/" + spot.id, canChange=spot.canGift;
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDetailsElement>(null);
+  const drop=useDropIns();
   useEffect(() => {
     if (highlight) {
       setOpen(true);
@@ -179,7 +160,7 @@ function GuestSpot({
       {spot.talentMessage && <p>{spot.talentMessage}</p>}
       {spot.token && (
         <>
-          <PassCode value={spot.token} />
+          <button className="btn-word" onClick={()=>drop.open({id:"qr-"+spot.id,title:"Your pass",presentation:"float",content:<><h3>{spot.title}</h3><PassCode value={spot.token}/><button className="btn-word" onClick={()=>drop.close("qr-"+spot.id)}>Done</button></>})}>Show pass QR</button>
           <p>
             {spot.drinks} drink {spot.drinks === 1 ? "comp" : "comps"} remaining
           </p>
@@ -319,7 +300,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
         { token: code.trim(), action, requestId: key.current },
       );
       setInspected(code.trim());
-      setReport(result.name + " · " + result.message);
+      setReport(result.message);
       setRemaining(result.remaining);
       key.current = null;
       refresh();
@@ -377,6 +358,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
 function Hosting({ id }: { id: number }) {
   const path = base + "/team/" + id,
     team = useResource<Team>(path, true);
+  const [renameFeedback,setRenameFeedback]=useState("");
   const [preview,setPreview] = useState<PreviewRole|null>(null);
   if (!team.data) return <AccessMessage error={team.error} retry={team.refresh} />;
   const t = team.data,
@@ -392,8 +374,9 @@ function Hosting({ id }: { id: number }) {
       <p>{t.ended ? "Event ended" : t.remaining + " of " + t.capacity + " guest spots available"}</p>
       {!t.ended && (
         <>
-          <Fold name="Door and bar">
+          <Fold name="Event Mode · Door and bar">
             <Scanner id={id} refresh={team.refresh} />
+            <EventChat id={id} staff/>
           </Fold>
           {(r.allocate || r.allowance > 0) && (
             <Fold name="Invite a guest">
@@ -412,6 +395,7 @@ function Hosting({ id }: { id: number }) {
             <Fold name="Invite someone without an account">
               <ContactInvites
                 path={path}
+                reportRename={setRenameFeedback}
                 enabled={t.contactDelivery}
                 invites={t.invites}
                 canInvite={r.allocate || r.allowance > 0}
@@ -419,7 +403,7 @@ function Hosting({ id }: { id: number }) {
               />
             </Fold>
           )}
-          {r.allocate && (
+          {r.role==="owner" && (
             <Fold name="Guest list settings">
               <ActionForm
                 path={path + "/config"}
@@ -531,6 +515,7 @@ function Hosting({ id }: { id: number }) {
           )}
         </>
       )}
+      {renameFeedback && <p role="status">{renameFeedback}</p>}
       <Fold name={"Guest list (" + t.entries.length + ")"}>
         {t.entries.length === 0 && <p>No guest spots allocated yet.</p>}
         {t.entries.map((s) => (
@@ -539,6 +524,7 @@ function Hosting({ id }: { id: number }) {
             <p>
               {stateLabels[s.state]} · {s.drinks} drink comps granted
             </p>
+            <PassNameEditor path={path+"/entry"} spot={s.id} name={s.name} allowed={s.canRename} refresh={team.refresh} report={setRenameFeedback}/>
             {!t.ended && r.grantDrinks && (
               <ActionForm
                 path={path + "/entry"}
@@ -561,7 +547,8 @@ function Hosting({ id }: { id: number }) {
           </div>
         ))}
       </Fold>
-      <Fold name="Party operations"><PartyOperations id={id} onChanged={team.refresh}/></Fold>
+      {r.role!=="talent" && <Fold name="Party operations"><PartyOperations id={id} onChanged={team.refresh}/></Fold>}
+      {!t.ended && <EventUpdate id={id}/>}
       <Fold name="Event chat">
         <EventChat id={id} />
       </Fold>
@@ -632,6 +619,7 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
   }, []);
   const {open} = useDropIns();
   const [view,setView] = useState("Personal");
+  const [enteredDesk,setEnteredDesk] = useState(false);
   const [limit,setLimit] = useState(8);
   const [activeInvite,setActiveInvite] = useState<string|null>(null);
   useEffect(() => {
@@ -652,13 +640,13 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
       </section>
     );
   const w = wallet.data;
-  const sections = ["Personal", ...(w.teams.length || w.canConfigure ? ["Hosting"] : []), ...(w.canAdmin ? ["Owner Desk"] : [])];
+  const sections = ["Personal", ...(w.teams.length || w.canConfigure ? ["Hosting"] : []), ...(w.canDesk ? ["Owner Desk"] : [])];
   const selected = claim || !sections.includes(view) ? "Personal" : view;
   return (
     <div className="pass-wallet hub-workspace">
       <nav className="hub-view-rail" aria-label="Hub views">{sections.map(section=>
         <button key={section} type="button" className="chip" aria-pressed={section===selected}
-          onClick={()=>{setView(section);setLimit(8);}}>{section}</button>)}</nav>
+          onClick={()=>{setView(section);setLimit(8);setEnteredDesk(false);}}>{section}</button>)}</nav>
       {selected==="Personal" && <>
         <h2 className="hub-section-title eyebrow">Guest passes</h2>
         {claim && <ClaimInvite claim={claim} onClaim={spot=>{
@@ -687,7 +675,13 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
         {w.teams.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+8)}>More events</button>}
         {w.canConfigure && <Fold name="Set up a guest list"><Configure refresh={wallet.refresh}/></Fold>}
       </>}
-      {selected==="Owner Desk" && w.canAdmin && <AdminDesk/>}
+      {selected==="Owner Desk" && w.canDesk && (enteredDesk ? <>
+        <button className="btn-word" onClick={()=>{setEnteredDesk(false);setView("Personal");}}>Back to Hub</button>
+        {w.teams.filter(e=>w.deskEvents.includes(e.id)).map(e=><button key={e.id} className="hub-tool-card" onClick={()=>open({id:"desk-event-"+e.id,title:e.title,content:<Hosting id={e.id}/>})}><strong>{e.title}</strong><span>Team and allowances</span></button>)}
+        {w.canAdmin ? <AdminDesk/> : !w.deskEvents.length && <p>No assigned events to manage.</p>}
+      </> : <section><h2 className="display">Enter the Owner Desk</h2><p>Changes here affect your event team and their guest privileges.</p>
+        <button className="btn-word" onClick={()=>setEnteredDesk(true)}>Enter desk</button>
+        <button className="btn-word" onClick={()=>setView("Personal")}>Back to Hub</button></section>)}
     </div>
   );
 }

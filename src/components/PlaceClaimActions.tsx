@@ -1,3 +1,4 @@
+import FormCard from "./dropins/FormCard";
 import { useEffect, useState, type FormEvent } from "react";
 import type { BusinessRow } from "../api";
 import { accountRequest, openAccount, useAccount } from "../you/account";
@@ -152,6 +153,7 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    const form=e.currentTarget;
     setBusy(true);
     setStatus("");
     try {
@@ -166,6 +168,7 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
         setMatches(r.matches);
         return;
       }
+      form.dispatchEvent(new Event("form-saved",{bubbles:true}));
       setStatus("Submitted for sandbox review.");
       setData(draft());
       setNote("");
@@ -190,7 +193,7 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
         {open ? "Close place submission" : "Add a place"}
       </button>
       {open && user && (
-        <>
+        <FormCard title="Add a place" initiallyOpen onClose={()=>setOpen(false)}>
           <form onSubmit={submit}>
             <Fields data={data} set={change} />
             <label>
@@ -254,9 +257,10 @@ export function AddPlace({ onChoose }: { onChoose: (id: number) => void }) {
               ))}
             </div>
           )}
-        </>
+          {status && <p role="status">{status}</p>}
+        </FormCard>
       )}
-      {status && <p role="status">{status}</p>}
+      {!open && status && <p role="status">{status}</p>}
     </section>
   );
 }
@@ -356,6 +360,7 @@ export function PlaceClaimActions({ place }: { place: BusinessRow }) {
         </p>
       )}
       {mode && (
+        <FormCard title={mode==="edit"?"Edit place":"Claim this business"} initiallyOpen onClose={()=>setMode(null)}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -383,17 +388,11 @@ export function PlaceClaimActions({ place }: { place: BusinessRow }) {
             <button className="btn-word" disabled={busy}>
               {mode === "edit" ? "Save place" : "Submit claim"}
             </button>
-            <button
-              type="button"
-              className="btn-word"
-              onClick={() => setMode(null)}
-            >
-              Cancel
-            </button>
+
           </div>
-        </form>
+        </form>{msg && <p role="status">{msg}</p>}</FormCard>
       )}
-      {msg && <p role="status">{msg}</p>}
+      {!mode && msg && <p role="status">{msg}</p>}
     </section>
   );
 }

@@ -295,3 +295,16 @@ button.fw-row {width:100%;color:var(--ink);text-align:left;background:var(--z-bl
 }
 .fw-countdown { color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
 .fw-card-tags .fw-countdown { width: 100%; }
+
+.dark-photos h3 {font:700 22px/1 var(--font-display);}
+.dark-photo-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px;}
+.dark-photo-grid figure {margin:0;}
+.dark-photo-grid button {max-width:100%;margin:3px 0;white-space:normal;}
+.dark-photo-grid img,.dark-sample-photo {display:block;width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--w-zaydark);border-radius:12px;}
+.dark-sample-photo {max-width:160px;}
+.dark-photo-grid > :first-child img {filter:grayscale(1);border-radius:50%;}
+
+.dark-event-detail { align-content:start; }
+.dark-event-detail > header { padding:1.05rem; border:1px solid color-mix(in srgb,var(--world-edge) 37%,transparent); border-radius:var(--r-card,14px); background:linear-gradient(135deg,color-mix(in srgb,var(--world-edge) 17%,#080808),#080808 70%); }
+.dark-event-detail > header h3 { margin:.45rem 0 0; font-size:clamp(20px,5vw,26px); line-height:1.05; }
+.dark-event-detail > p { margin:.25rem 0; }

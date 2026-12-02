@@ -143,7 +143,11 @@ export default function HeroHeader({ worldKey }: { worldKey: string }) {
 
   const w = WHEEL_WORLDS[worldIndex(initialKey)] ?? WHEEL_WORLDS[0];
   return (
-    <div className="wheel-hero" aria-hidden="true">
+    <div className="wheel-hero" data-world={worldKey} aria-hidden="true">
+      {worldKey==="houz" && <div className="hauz-sign">
+        <div className="hauz-blueprint" style={{backgroundImage:`url("${WHEEL_WORLDS[worldIndex("houz")].hero}")`}}/>
+        <div className="hauz-lettering"><span>Our</span> Haü<i className="hauz-chrome-letter">z</i></div>
+      </div>}
       <img
         ref={imgRef}
         className="wheel-hero-img"

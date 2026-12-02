@@ -49,6 +49,10 @@ test("night worlds carry multi-account decisions, private meeting points, stream
   await api(decide+ga.id,4,{status:"accepted"},404);
   await api(decide+ga.id,1,{status:"accepted"});
   assert.equal((await api("afterz",2)).rooms[0].meeting,"Private door");
+  await api("afterz/"+room+"/rides",2,{kind:"Offer a ride",area:"Buckman",seats:2});
+  assert.equal((await api("afterz/"+room+"/rides",1))[0].area,"Buckman");
+  await api("afterz/"+room+"/rides",4,undefined,404);
+  assert.equal((await api("ridez",4)).trips.length,0);
   const waiting=(await api("afterz",3)).rooms[0];assert.equal(waiting.status,"waitlist");assert.ok(!("meeting" in waiting));
   await api(decide+gb.id,1,{status:"accepted"},409);
   await api("afterz/"+room+"/guest",3,{action:"second"});
@@ -81,8 +85,15 @@ test("night worlds carry multi-account decisions, private meeting points, stream
   await api("ridez/safety",3,{target:trip,action:"resolve"});
   assert.equal((await api("ridez",3)).checks[0].resolved,1);
 
+  await api("ridez/tip-profile",1,{cash:"My handle or https://example.org/profile",venmo:"",attach:true});
+  assert.ok(!("closingTips" in (await api("ridez",3)).trips[0]));
+  await api(tripPath+"/close",1,{});
+  assert.equal((await api("ridez",3)).trips[0].closingTips.cash,"My handle or https://example.org/profile");
+  assert.ok(!("closingTips" in (await api("ridez",4)).trips[0]));
   await api("zaydark/dots",null,undefined,401);await api("zaydark/dots",4,undefined,403);
-  await api("zaydark/consent",1,{adult:true});await api("zaydark/consent",2,{adult:true});
+  await api("zaydark/consent",1,{adult:true},400);
+  await api("zaydark/consent",1,{adult:true,birthDate:"2015-11-30"},400);
+  await api("zaydark/consent",1,{adult:true,birthDate:"1990-04-12"});await api("zaydark/consent",2,{adult:true,birthDate:"1991-09-03"});
   await api("zaydark/presence",1,{visible:true,lat:45.51234,lng:-122.67869,mode:"CHAT",duration:"30 MIN",standOut:true,radius:2});
   const [dot]=await api("zaydark/dots",2);
   assert.deepEqual(dot,{lat:45.5,lng:-122.7,standOut:1});

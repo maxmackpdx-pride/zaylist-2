@@ -1,3 +1,5 @@
+import {MemberDoor} from "./MemberDoor";
+import DarkLobby from "./DarkLobby";
 import {useDropIns} from "../components/dropins/DropIns";
 import DrawerCollection from "../components/DrawerCollection";
 import {WorldCard,worldInk} from "./WorldCard";
@@ -78,17 +80,17 @@ function LiveDark({active,section}:Props & {section:DarkSection}){
 const panels:{key:DarkSection;title:string;meta:string}[]=[
   {key:"presence",title:"Map presence",meta:"Visibility, radius and duration"},
   {key:"safety",title:"Safety check-in",meta:"Set a return time and mark yourself safe"},
-  {key:"chat",title:"City chat",meta:"Anonymous messages from the city"}
+
 ];
 function DarkHome(props:Props){
   const {open,close}=useDropIns();
   return <div className="wz zd" style={worldInk("var(--red)")}>
     <DrawerCollection title="After dark" rows={panels} render={p=><WorldCard key={p.key} kind="ZayDark" title={p.title} meta={p.meta}
-      onOpen={()=>{const id="zaydark:"+p.key;open({id,title:p.title,accent:"var(--red)",content:<AdultContentGate onDecline={()=>close(id)}>{preview?<Demo {...props} section={p.key}/>:<LiveDark {...props} section={p.key}/>}</AdultContentGate>});}}/>}/>
+      onOpen={()=>{const id="zaydark:"+p.key;open({id,title:p.title,accent:"var(--red)",content:preview?<Demo {...props} section={p.key}/>:<LiveDark {...props} section={p.key}/>});}}/>}/>
     <button className="btn-word" style={edge("var(--acid-green)")} onClick={()=>props.nav.openHub("needz")}>Open Needz</button>
   </div>;
 }
 export default function ZayDark(props:Props){
   if(!props.active)return null;
-  return <AdultContentGate onDecline={()=>props.nav.goWorld("placez")}><DarkHome {...props}/></AdultContentGate>;
+  return <MemberDoor label="Sign in for ZayDark"><AdultContentGate onDecline={()=>props.nav.goWorld("placez")}><DarkLobby controls={<DarkHome {...props}/>}/></AdultContentGate></MemberDoor>;
 }

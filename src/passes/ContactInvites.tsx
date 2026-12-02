@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
 import { request, reasonText } from "../community/client";
+import PassNameEditor from "./PassNameEditor";
 
-export type Invite = { id: number; recipient: string; delivery: string };
+export type Invite = { id: number; recipient: string; delivery: string; name: string | null; canRename: boolean };
 type Props = {
   path: string;
   enabled: { email: boolean; phone: boolean };
   invites: Invite[];
   canInvite: boolean;
   refresh: () => void;
+  reportRename: (message:string) => void;
 };
 
 export function ClaimInvite({ claim, onClaim }: { claim: string; onClaim: (spot: number) => void }) {
@@ -46,7 +48,7 @@ const deliveryLabels: Record<string, string> = {
   unavailable: "Delivery unavailable",
 };
 
-export function ContactInvites({ path, enabled, invites, canInvite, refresh }: Props) {
+export function ContactInvites({ path, enabled, invites, canInvite, refresh, reportRename }: Props) {
   const [kind, setKind] = useState<"email" | "phone">("email"),
     [busy, setBusy] = useState(false);
   const [link, setLink] = useState(""),
@@ -162,9 +164,12 @@ export function ContactInvites({ path, enabled, invites, canInvite, refresh }: P
       {failure && <p role="alert">{failure}</p>}
       {invites.map((inv) => (
         <div key={inv.id} className="pass-entry">
+          {inv.name && <b>{inv.name}</b>}
           <p>
             {inv.recipient} · {deliveryLabels[inv.delivery] || "Pending"}
           </p>
+          <PassNameEditor path={path + "/contact/" + inv.id} name={inv.name || ""}
+            allowed={inv.canRename} refresh={refresh} report={reportRename}/>
           <div className="pass-actions">
             <button className="btn-word" disabled={busy} onClick={() => change(inv, "link")}>
               Replace link

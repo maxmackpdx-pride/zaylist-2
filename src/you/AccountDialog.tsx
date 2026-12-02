@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 import qrCode from "qrcode-generator";
-import { accountRequest, sessionChanged, useAccount } from "./account";
+import { accountRequest, sessionChanged, setDemoMember, useAccount } from "./account";
 import "./you.css";
 
 type View = RecoveryView | "login" | "register" | "device" | "confirm" | "done";
@@ -226,10 +226,8 @@ export default function AccountDialog() {
           <hr className="seam you-seam" />
           <div className="account-panel">
             {import.meta.env.VITE_PREVIEW ? (
-              <p className="stub-note">
-                Accounts are available in the server-backed sandbox. This
-                preview stores demo activity on this device.
-              </p>
+              <><p>Explore the Hub with a sample member profile. Demo activity stays in this browser.</p>
+                <button className="btn-word" onClick={()=>{setDemoMember(!account);close();}}>{account?"Leave demo profile":"Enter demo profile"}</button></>
             ) : view === "forgot" ||
               view === "reset" ||
               view === "googleHandle" ? (

@@ -1,10 +1,11 @@
+import FormCard from "../components/dropins/FormCard";
 import {HouseholdRoster,PropertyManagerEntry,type RosterEntry} from "./HousingManagement";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {openAccount,useAccount} from "../you/account";
 import {edge,preview,WorldFeedback} from "./worldService";
 
 type Kind="housing"|"gig";
-type Entry={sourceUrl?:string;mapVenue?:number|null;type:string;title:string;body:string;area:string;price:string;date:string;openings:number;hasPhoto?:boolean};
+type Entry={householdSize?:number;sourceUrl?:string;mapVenue?:number|null;type:string;title:string;body:string;area:string;price:string;date:string;openings:number;hasPhoto?:boolean};
 type Ask={id:number;kind:string;status:string;note:string;name?:string;thread:number|null;createdAt?:number;nudged?:number};
 type Detail={local:boolean;signedIn:boolean;mine:boolean;canReview?:boolean;type:string;openings:number;ask:Ask|null;requests?:Ask[];member?:boolean;sourceUrl?:string;edit?:Entry;
   workspace?:{id:number;kind:string;title:string;detail:string}[];members?:RosterEntry[]};
@@ -47,9 +48,10 @@ function Form({kind,id,entry,managed,onSaved,onClose}:{kind:Kind;managed?:boolea
   }
   const selects=kind==="gig"?["POSTING_GIG","LOOKING_FOR_WORK"]:["OFFERING","LOOKING","FORMING"];
   const needsPhoto=kind==="housing" && ["LOOKING","OFFERING"].includes(form.type) && !entry?.hasPhoto;
-  return <form className="az-host-form glass" style={edge(kind==="housing"?"var(--cyan)":"var(--violet)")} onSubmit={submit}>
+  return <FormCard title={entry?"Edit listing":kind==="gig"?"Post to Gigz":"Post housing"} initiallyOpen onClose={onClose}><form className="az-host-form glass" style={edge(kind==="housing"?"var(--cyan)":"var(--violet)")} onSubmit={submit}>
     {!entry && !managed && <label className="mz-field-like">Post type<select aria-label="Post type" className="wz-input" value={form.type} onChange={e=>field("type",e.target.value)}>{selects.map(t=><option key={t} value={t}>{labels[t]}</option>)}</select></label>}
     <label className="mz-field-like">Headline<input className="wz-input" required maxLength={120} value={form.title} onChange={e=>field("title",e.target.value)}/></label>
+    {form.type==="LOOKING" && <label>Household size<select className="wz-input" value={form.householdSize||0} onChange={e=>field("householdSize",Number(e.target.value))}><option value={0}>Two or three people</option><option value={2}>Two people</option><option value={3}>Three people</option></select></label>}
     {form.type==="MANAGED" && <label className="mz-field-like">Rental listing URL<input className="wz-input" type="url" required maxLength={500} value={form.sourceUrl||""} onChange={e=>field("sourceUrl",e.target.value)}/></label>}
     <label className="mz-field-like">Description<textarea className="wz-input" required maxLength={4000} value={form.body} onChange={e=>field("body",e.target.value)}/></label>
     <label className="mz-field-like">Neighborhood or area<input className="wz-input" maxLength={80} value={form.area} onChange={e=>field("area",e.target.value)}/></label>
@@ -68,8 +70,8 @@ function Form({kind,id,entry,managed,onSaved,onClose}:{kind:Kind;managed?:boolea
     </label>}
     {venueError && <button type="button" className="btn-word" onClick={()=>setVenueAttempt(n=>n+1)}>Retry public meeting points</button>}
     {kind==="gig" && <label><input type="checkbox" required checked={rules} onChange={e=>setRules(e.target.checked)}/> Work and gigs only. PG-13. No personals.</label>}
-    <WorldFeedback error={error}/><div className="wz-btn-row"><button className="btn-word" disabled={busy||reading||needsPhoto&&!photo}>{entry?"Save changes":"Publish"}</button><button type="button" className="btn-word" onClick={onClose}>Cancel</button></div>
-  </form>;
+    <WorldFeedback error={error}/><div className="wz-btn-row"><button className="btn-word" disabled={busy||reading||needsPhoto&&!photo}>{entry?"Save changes":"Publish"}</button></div>
+  </form></FormCard>;
 }
 export function ListingComposer({kind,onSaved}:{kind:Kind;onSaved:()=>void}){
   const user=useAccount(),[open,setOpen]=useState(false),[managed,setManaged]=useState(false);
@@ -116,12 +118,12 @@ function Actions({kind,id,onArchived}:{kind:Kind;id:number;onArchived?:()=>void}
         {a.status==="PENDING" && <div className="wz-btn-row"><button className="btn-word" disabled={busy} onClick={()=>answer(a,"accept")}>Accept</button>
           <button className="btn-word" disabled={busy} onClick={()=>answer(a,"decline")}>Decline</button></div>}{a.thread && chatLink(a.thread)}</article>)}
     </div>}
-    {data.signedIn && data.type!=="MANAGED" && !data.mine && (kind==="gig" || !ask || ask.status==="WITHDRAWN") && <form onSubmit={async e=>{
+    {data.signedIn && data.type!=="MANAGED" && !data.mine && (kind==="gig" || !ask || ask.status==="WITHDRAWN") && <FormCard title={kind==="gig"?"Message poster":data.type==="FORMING"?(data.openings?"Ask to join":"Join waitlist"):"Request chat"}><form onSubmit={async e=>{
       e.preventDefault();key.current ||= crypto.randomUUID();
       if(await send("/request",{note,key:key.current,intent:data.type==="FORMING"?"JOIN":"CHAT"})){setNote("");key.current="";}
     }}><label className="mz-field-like">{kind==="housing"?"Request note":"Message the poster"}<textarea className="wz-input" required maxLength={1000} value={note} onChange={e=>{setNote(e.target.value);key.current="";}}/></label>
       <button className="btn-word" disabled={busy||!note.trim()}>{kind==="gig"?"Send message":data.type==="FORMING"?(data.openings?"Ask to join":"Join waitlist"):"Request chat"}</button>
-    </form>}
+    </form></FormCard>}
     {ask && <><p>{ask.kind} · {ask.status}</p>
       {(ask.status==="PENDING" || ask.status==="ACCEPTED" && ask.kind==="WAITLIST") && <button className="btn-word" disabled={busy} onClick={()=>answer(ask,"withdraw")}>Withdraw</button>}
       {ask.status==="PENDING" && !ask.nudged && Date.now()-(ask.createdAt||Date.now())>=2*86400000 && <button className="btn-word" disabled={busy} onClick={()=>answer(ask,"nudge")}>Nudge once</button>}</>}
@@ -129,12 +131,12 @@ function Actions({kind,id,onArchived}:{kind:Kind;id:number;onArchived?:()=>void}
     {data.workspace && <details><summary className="btn-word">Household workspace</summary>
       <HouseholdRoster members={data.members||[]} lead={data.mine} canReview={!!data.canReview} busy={busy} send={body=>send("/roster",body)}/>
       {data.workspace.map(w=><p key={w.id}>{w.title} · {w.detail}</p>)}
-      <form onSubmit={async e=>{e.preventDefault();if(await send("/workspace",{kind:workKind,title,detail})){setTitle("");setDetail("");}}}>
+      <FormCard title="Add to household workspace"><form onSubmit={async e=>{e.preventDefault();if(await send("/workspace",{kind:workKind,title,detail})){setTitle("");setDetail("");}}}>
         <label className="mz-field-like">Add to workspace<select className="wz-input" value={workKind} onChange={e=>{setWorkKind(e.target.value);setDetail("");}}><option value="place">Place</option><option value="date">Date</option></select></label>
         <label className="mz-field-like">Title<input className="wz-input" required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         <label className="mz-field-like">{workKind==="place"?"Place details":"Date"}<input className="wz-input" required type={workKind==="place"?"text":"date"} maxLength={120} value={detail} onChange={e=>setDetail(e.target.value)}/></label>
         <button className="btn-word" disabled={busy}>Add {workKind}</button>
-      </form></details>}
+      </form></FormCard></details>}
   </section>;
 }
 export function GigActions({id}:{id:number}){return <Actions kind="gig" id={id}/>;}

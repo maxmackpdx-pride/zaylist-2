@@ -1,7 +1,7 @@
 export type Family="artitz"|"giftz"|"sellz";
 export type MarketTarget={family:Family;id:number|string};
 export type Point={lat:number;lng:number};
-export type Listing={id:string;family:Family;source:"sandbox"|"snapshot";title:string;description:string;type:string;category:string;condition:string;cents:number|null;neighborhood:string;pickup?:string;photos:string[];status:string;mine:boolean;saved:boolean;createdAt:string;publicLocation:Point|null;artist?:string;artistHandle?:string;offerCount?:number;offered?:boolean;selected?:boolean;offers?:{id:number;name:string;note:string;cents:number|null;selected:boolean}[];handoff?:{id:number;mine:boolean;body:string;lat:number|null;lng:number|null}[]};
+export type Listing={id:string;family:Family;source:"sandbox"|"snapshot";title:string;description:string;type:string;category:string;condition:string;cents:number|null;neighborhood:string;pickup?:string;photos:string[];status:string;mine:boolean;saved:boolean;createdAt:string;publicLocation:Point|null;artist?:string;artistHandle?:string;offerCount?:number;expiresAt?:string|null;holdOfferId?:number|null;holdUntil?:string|null;holdsGift?:boolean;received?:boolean;queuePosition?:number|null;offered?:boolean;selected?:boolean;offers?:{id:number;name:string;note:string;cents:number|null;selected:boolean}[];handoff?:{id:number;mine:boolean;body:string;lat:number|null;lng:number|null}[]};
 export const money=(n:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
 export const changed=()=>{window.dispatchEvent(new Event("zaylist:market-changed"));window.dispatchEvent(new Event("inbox-changed"));};
 export function previewMarket(r:any):Listing{

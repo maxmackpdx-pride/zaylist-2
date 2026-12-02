@@ -14,7 +14,7 @@ interface BoardRow {
 const BOARD_WORLDS = ["placez", "afterz", "outzide", "ridez", "houz", "zaydark"];
 const WORLD_LABEL: Record<string, string> = {
   placez: "PLACEZ", afterz: "AFTERZ", outzide: "OUTZIDE",
-  ridez: "RIDEZ", houz: "HOÜZ", zaydark: "ZAYDARK",
+  ridez: "RIDEZ", houz: "Our Haüz", zaydark: "ZAYDARK",
 };
 const WORLD_EDGE: Record<string, string> = {
   placez: "var(--ink)", afterz: "var(--afterz-yellow)", outzide: "var(--orange)",

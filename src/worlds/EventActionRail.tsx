@@ -1,3 +1,4 @@
+import {rideTo,hostAfter} from "./worldHandoffs";
 import { useState } from "react";
 import type {EventRow} from "../api";
 import type {Nav} from "../store";
@@ -23,8 +24,8 @@ export default function EventActionRail({event,nav,collapse,openMap,share}:{
         <span aria-hidden="true">{action.glyph}</span><small>{action.label}</small></button>)}
     </div>
     {active && <div className="event-shortcut-panel" aria-label={active+" options"}>
-      {active==="ridez" && <button onClick={()=>{collapse();nav.goWorld("ridez");}}>Request or offer a ride</button>}
-      {active==="afterz" && <button onClick={()=>{collapse();nav.goWorld("afterz");}}>Explore Afterz rooms</button>}
+      {active==="ridez" && <button onClick={()=>{collapse();rideTo(nav,event.venue_name || event.title);}}>Request or offer a ride</button>}
+      {active==="afterz" && <><button onClick={()=>{collapse();hostAfter(nav,event);}}>Host an Afterz</button><button onClick={()=>{collapse();nav.goWorld("afterz");}}>Explore Afterz rooms</button></>}
       {active==="transport" && <>
         {event.lat!=null && event.lng!=null && <button onClick={()=>{openMap();setActive(null);}}>Event map</button>}
         {destination && <a href={directions} target="_blank" rel="noreferrer">Directions</a>}

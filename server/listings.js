@@ -1,3 +1,4 @@
+import {housingIntroductions} from "./housingIntroductions.js";
 import {mountHousingManagement} from "./housingManagement.js";
 import {initializeLocalMapPins,saveLocalMapPin} from "./mapPlacements.js";
 import {addNotice} from "./inbox.js";
@@ -33,6 +34,8 @@ export function mountListings(app,db,snap){
     }catch(e){if(e.listingStatus)res.status(e.listingStatus).json({error:e.message});else next(e);}});
   }
   const management=mountHousingManagement(db,route);
+  const intros=housingIntroductions(db,route,auth,reject,direct);
+  app.locals.housingIntroRows=intros.rows;
   function shape(row){
     const common={id:-row.id,type:row.type,created_at:row.created_at,sandbox:true};
     if(row.kind==="gig") return {...common,title:row.title,description:row.body,location:row.area,compensation:row.price,gig_date:row.move_date,status:"LIVE"};
@@ -82,6 +85,7 @@ export function mountListings(app,db,snap){
       kind,uid,b.type,f.title,f.body,f.area,f.price,f.date,f.openings,f.photo,new Date().toISOString()).lastInsertRowid;
     if(sourceUrl)run("UPDATE local_listings SET source_url=? WHERE id=?",sourceUrl,id);
     saveLocalMapPin(db,snap,id,b.mapVenue);
+    if(kind==="housing")intros.match(id,b.householdSize);
     return {id:-Number(id)};
   });
   // A photo is served only for the same visible record as its public card.
@@ -102,7 +106,7 @@ export function mountListings(app,db,snap){
     const data={local:true,signedIn:!!uid,mine,canReview,type:r.type,openings:r.openings,ask,member:member(r,uid)};
     if(r.type==="MANAGED")data.sourceUrl=r.source_url;
     if(mine) {
-      data.edit={sourceUrl:r.source_url||"",mapVenue:one("SELECT venue_id FROM listing_map_locations WHERE listing_id=? AND expires_at>?",r.id,Date.now())?.venue_id??null,title:r.title,body:r.body,type:r.type,area:r.area,price:r.price,date:r.move_date,openings:r.openings,hasPhoto:!!r.photo};
+      data.edit={householdSize:r.household_size,sourceUrl:r.source_url||"",mapVenue:one("SELECT venue_id FROM listing_map_locations WHERE listing_id=? AND expires_at>?",r.id,Date.now())?.venue_id??null,title:r.title,body:r.body,type:r.type,area:r.area,price:r.price,date:r.move_date,openings:r.openings,hasPhoto:!!r.photo};
     }
     if(canReview){
       data.requests=all("SELECT a.id,a.status,a.kind,a.note,a.thread,p.display_name AS name FROM listing_asks a JOIN account_profiles p ON p.id=a.sender WHERE a.listing=? AND a.status!='WITHDRAWN' ORDER BY a.id",r.id);
@@ -121,6 +125,7 @@ export function mountListings(app,db,snap){
     run("UPDATE local_listings SET title=?,body=?,area=?,price=?,move_date=?,openings=?,photo=? WHERE id=?",f.title,f.body,f.area,f.price,f.date,f.openings,f.photo,r.id);
     if(r.type==="MANAGED")run("UPDATE local_listings SET source_url=? WHERE id=?",management.sourceFor(r.owner,b.sourceUrl),r.id);
     saveLocalMapPin(db,snap,r.id,b.mapVenue);
+    if(r.kind==="housing")intros.match(r.id,b.householdSize);
     return {ok:true};
   });
   route("post","/api/listings/:kind/:id/archive",req=>{

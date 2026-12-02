@@ -1,3 +1,7 @@
+import {MemberDoor} from "./MemberDoor";
+import {housingDrafts,PreviewHouseForm,PreviewHouseActions} from "./preview/Housing";
+import HouseholdIntroductions from "./HouseholdIntroductions";
+import {preview} from "./worldService";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import {HousingActions,ListingComposer} from "./ListingActions";
@@ -47,15 +51,17 @@ function HousingDetail({initial}:{initial:any}){
     window.addEventListener("listing-changed",refresh);
     return ()=>{alive=false;window.removeEventListener("listing-changed",refresh);};
   },[initial.id,close]);
-  const cover=coverFor(row);
-  return <article className="wz hz hz-open" style={worldInk("var(--w-houz)")} data-open-listing={row.id}>
+  const draftRows=housingDrafts.useValue();
+  const current=preview?draftRows.find(r=>r.id===row.id)||row:row;
+  const cover=coverFor(current);
+  return <article className="wz hz hz-open" style={worldInk("var(--w-houz)")} data-open-listing={current.id}>
     {cover && <img className="world-housing-photo" src={cover} alt="" loading="lazy"/>}
-    <p className="eyebrow">{intents[row.type]||"Housing"}</p>
-    <h3 className="display hz-title">{listingTitle(row)}</h3>
-    {row.body && <p>{row.body}</p>}
-    {row.description && row.description!==row.body && <p>{row.description}</p>}
-    <dl className="hz-lines">{lines(row,true).map(l=><div className="hz-line" key={l.label}><dt className="mono">{l.label}</dt><dd>{l.value}</dd></div>)}</dl>
-    <HousingActions id={row.id} onArchived={()=>close("houz:"+row.id)}/>
+    <p className="eyebrow">{intents[current.type]||"Housing"}</p>
+
+    {current.body && <p>{current.body}</p>}
+    {current.description && current.description!==current.body && <p>{current.description}</p>}
+    <dl className="hz-lines">{lines(current,true).map(l=><div className="hz-line" key={l.label}><dt className="mono">{l.label}</dt><dd>{l.value}</dd></div>)}</dl>
+    {preview?<MemberDoor label="Sign in for household actions"><PreviewHouseActions row={current}/></MemberDoor>:<HousingActions id={current.id} onArchived={()=>close("houz:"+current.id)}/>}
   </article>;
 }
 
@@ -63,7 +69,8 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
   nav:Nav;active:boolean;filter:string;onFilter:(value:string)=>void;pendingHouzId?:number|null;clearPendingHouz?:()=>void;
 }) {
   const {toast}=useStore();
-  const {open}=useDropIns();
+  const {open,close}=useDropIns();
+  const local=housingDrafts.useValue(),[ceiling,setCeiling]=useState(""),[area,setArea]=useState(""),[openings,setOpenings]=useState("");
   const [failed,setFailed]=useState(false),[attempt,retry]=useState(0);
   const [rows,setRows]=useState<any[]>([]),[loaded,setLoaded]=useState(false);
   useEffect(()=>{
@@ -78,16 +85,24 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
   const openListing=useCallback((row:any)=>open({id:"houz:"+row.id,title:listingTitle(row),accent:"var(--w-houz)",content:<HousingDetail initial={row}/>}),[open]);
   useEffect(()=>{
     if(!active || pendingHouzId==null || !loaded)return;
-    const row=rows.find(r=>r.id===pendingHouzId);
+    const row=(preview?[...local,...rows]:rows).find(r=>r.id===pendingHouzId);
     if(row)openListing(row);else toast("This listing is unavailable.");
     clearPendingHouz?.();
-  },[active,loaded,pendingHouzId,rows,openListing,clearPendingHouz,toast]);
-  const visible=filter?rows.filter(r=>r.type===filter):rows;
+  },[active,loaded,pendingHouzId,rows,local,openListing,clearPendingHouz,toast]);
+  const combined=preview?[...local,...rows]:rows;
+  const visible=combined.filter(r=>{
+    const amount=String(r.rent||r.budget||"").replaceAll(",","").match(/\d+(?:\.\d+)?/);
+    return (!filter||r.type===filter)&&(!ceiling||!!amount&&Number(amount[0])<=Number(ceiling))&&(!area||String(r.areas||"").toLowerCase().includes(area.trim().toLowerCase()))&&(!openings||Number(r.seeking)>=Number(openings));
+  });
   return <div className="wz hz" style={worldInk("var(--w-houz)")}>
     <div className="world-action-rail" aria-label="Housing types">
       {[["","All listings"],...Object.entries(intents)].map(([key,label])=>
         <button type="button" key={key} className={"chip wz-cat-chip"+(key===filter?" is-on":"")} aria-pressed={key===filter} onClick={()=>onFilter(key)}>{label}</button>)}
     </div>
+    <details className="housing-filters"><summary>Filter listings</summary><div className="world-form-stack">
+      <label>Monthly rent or budget ceiling<input type="number" min={0} className="wz-input" value={ceiling} onChange={e=>setCeiling(e.target.value)}/></label>
+      <label>Area<input className="wz-input" value={area} onChange={e=>setArea(e.target.value)}/></label>
+      <label>Minimum openings<input type="number" className="wz-input" min={0} max={12} value={openings} onChange={e=>setOpenings(e.target.value)}/></label></div></details>
     {failed && <p role="alert">Couldn’t load housing. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
     {!loaded && <p role="status">Loading listings…</p>}
     {loaded && !failed && !visible.length && <p className="wz-empty">No listings in this category.</p>}
@@ -96,6 +111,7 @@ export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFil
       return <WorldCard key={r.id} title={listingTitle(r)} kind={intents[r.type]||"Housing"} meta={lines(r).slice(0,2).map(l=>l.value).join(" · ")}
         art={cover?<img src={cover} alt="" loading="lazy"/>:null} onOpen={()=>openListing(r)}/>;
     }}/>
-    <ListingComposer kind="housing" onSaved={()=>retry(n=>n+1)}/>
+    {preview?<MemberDoor label="Sign in to post housing"><button className="btn-word" onClick={()=>open({id:"houz:post",title:"Post housing",accent:"var(--w-houz)",presentation:"form",content:<PreviewHouseForm onSaved={()=>{onFilter("");setArea("");setOpenings("");setCeiling("");close("houz:post");}}/>})}>Post housing</button></MemberDoor>:<ListingComposer kind="housing" onSaved={()=>retry(n=>n+1)}/>}
+    <HouseholdIntroductions/>
   </div>;
 }

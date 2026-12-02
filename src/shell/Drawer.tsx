@@ -14,7 +14,7 @@ import { getMe, getProfile, type YouProfile } from "../you/youApi";
 /* A notification's typed target: the actual object the row concerns.
    App resolves the target into a navigation (pending-id deep link, the
    same pattern as event/business deep links) — no row is a dead end. */
-export type NotifKind = "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message";
+export type NotifKind = "feedback" | "room" | "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message" | "event" | "scenez";
 export interface NotifTarget {
   kind: NotifKind;
   refId: string | number;

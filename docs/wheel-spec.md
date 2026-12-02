@@ -10,14 +10,14 @@ Muse's Solve (Clone)"). The port matches the demo; it does not adapt it.
 
 ## Worlds on the wheel (12 stops, continuous loop)
 
-Order: Hub, Placez, Afterz, Outzide, ZayDark, Mizzed, Ridez, Hoüz, Needz,
+Order: Hub, Placez, Afterz, Outzide, ZayDark, Mizzed, Ridez, Our Haüz, Needz,
 Gigz, Glitz, Scenez. The wheel loops — after the last world it wraps to the
 first, no ends. Jumps take the short way around.
 
 Colours: Hub white · Placez white · Afterz yellow · Outzide orange ·
-ZayDark red · Mizzed magenta · Ridez violet · Hoüz cyan · Needz green ·
-Gigz page primary violet #8A3DFF with acid #D4FF00 as a flat accent only ·
-Glitz gold and white · Scenez royal blue (#2E5BFF) and white with hints of red.
+ZayDark red · Mizzed magenta · Ridez violet · Our Haüz cyan · Needz green ·
+Gigz page primary violet #7B00FF with acid #D4FF00 as a flat accent only ·
+Glitz gold (#D4AF37) and white · Scenez royal blue (#2E5BFF) and white with hints of red.
 
 Hub is the logged-in home (default page after log-in; Placez is default after
 first visit). Logged-out home is the Zaylist homepage globe. The home button
@@ -146,7 +146,7 @@ gradient seamlessly into the fluid (no hard seam).
   (60–114px) and transparency, organic uneven skyline, NOT a uniform curtain,
   peak alpha 0.30, slow rise, gone by ~5.2s, dimming/cooling to ash grey with
   the lights-off state.
-- Hoüz: keyhole opens in the center of the dot; a key grows from the selector
+- Our Haüz: keyhole opens in the center of the dot; a key grows from the selector
   box's bottom-right corner out of the box's liquid, on a small ring;
   key+ring gradient cyan-at-top → white-at-bottom. Gravity: ring+key fall
   with slight jello, ring rests ON the box, key hanging below swaying to a
@@ -156,7 +156,7 @@ gradient seamlessly into the fluid (no hard seam).
   Blueprint motif: thin pencil-sketch lines (0.6px, ghost pass, hand-drawn
   wobble), animated as if being drawn, sections at different times;
   self-writing pencil dimension numerals; dashed drafting centerlines through
-  the keyhole/dot. Blueprint fades ~4–5s; THE KEY STAYS while Hoüz is at
+  the keyhole/dot. Blueprint fades ~4–5s; THE KEY STAYS while Our Haüz is at
   center; on scroll away the key is absorbed back into the box.
 - Gigz: COIN FLIP. The selector box stays/returns as the normal box; the
   center dot flips like a coin WITHIN the box, as fluid (droplet thinning

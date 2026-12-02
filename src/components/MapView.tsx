@@ -10,6 +10,16 @@ const providers = [
   "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
   "https://tiles.openfreemap.org/styles/dark",
 ];
+// A bundled, unlabelled city base keeps the Portland map legible if the style providers are unreachable.
+// Cartography © CARTO, map data © OpenStreetMap contributors. XYZ z13, columns 1302–1307, rows 2927–2933.
+const cityBase = import.meta.env.BASE_URL + "maps/portland-streets.webp";
+function localStyle(): StyleSpecification {
+  return {
+    version:8,
+    sources:{city:{type:"image",url:cityBase,coordinates:[[-122.783203125,45.6140374],[-122.51953125,45.6140374],[-122.51953125,45.39845],[-122.783203125,45.39845]]}},
+    layers:[{id:"ground",type:"background",paint:{"background-color":"#0d1013"}},{id:"streets",type:"raster",source:"city"}],
+  };
+}
 export default function MapView({
   center = [-122.6784,45.5152], zoom = 11, labels = true, interactive = true,
   className, onReady, onDispose, attribution = "bottom-right", housing = false,
@@ -34,14 +44,19 @@ export default function MapView({
     let styleGeneration=0;
     let observer:ResizeObserver;
     let loaded=false;
+    let offline=false;
     let announced=false;
     let stallTimer:ReturnType<typeof setTimeout>;
     setFailure("");
+    const applyWorld=(style:StyleSpecification)=>housing ? housingStyle(style,getComputedStyle(container).getPropertyValue("--w-houz").trim() || "#00ffff") : style;
     const nextStyle=()=>{
       if(abort.signal.aborted) return;
       clearTimeout(stallTimer);
       if(styleIndex>=providers.length) {
-        setFailure("Basemap unavailable. You can still use the drawer.");
+        offline=true;
+        map.setStyle(applyWorld(localStyle()),{diff:false});
+        setFailure("Using the saved Portland map.");
+
         return;
       }
       const url=providers[styleIndex++];
@@ -56,12 +71,19 @@ export default function MapView({
           const style:StyleSpecification=await r.json();
           if(style.version!==8 || !style.sources || !Array.isArray(style.layers)) throw Error("Invalid basemap");
           if(!labels) style.layers=style.layers.filter(layer=>layer.type!=="symbol");
+          // Local streets paint while the vector tiles are arriving. Labels and fine lines remain live above them.
+          if(!housing){
+            const backup=localStyle();
+            style.sources["pdx-street-base"]=backup.sources.city;
+            const line=style.layers.findIndex(layer=>layer.type==="line" || layer.type==="symbol");
+            style.layers.splice(line<0?style.layers.length:line,0,{id:"pdx-street-base",type:"raster",source:"pdx-street-base"});
+          }
           if(abort.signal.aborted || revision!==styleGeneration) return;
           // The provider can return relative sprite or glyph URLs in a style document.
           if(typeof style.sprite==="string") style.sprite=new URL(style.sprite,url).href;
           if(style.glyphs && !/^https?:/.test(style.glyphs)) style.glyphs=new URL(style.glyphs,url).href.replaceAll("%7B","{").replaceAll("%7D","}");
           styleStarted=true;
-          map.setStyle(housing ? housingStyle(style,getComputedStyle(container).getPropertyValue("--w-houz").trim()) : style,{diff:false});
+          map.setStyle(applyWorld(style),{diff:false});
           stallTimer=setTimeout(()=>{if(!loaded && !announced) nextStyle(); else if(!loaded) setFailure("Map tiles are slow to load. Locations remain available.");},15000);
         } catch { if(!styleStarted && !abort.signal.aborted && revision===styleGeneration) nextStyle(); }
       })();
@@ -89,7 +111,7 @@ export default function MapView({
         map.once("load",()=>{
           loaded=true;
           clearTimeout(stallTimer);
-          setFailure("");
+          if (!offline) setFailure("");
           if(!announced){announced=true;ready.current?.(map, renderer);}
         });
         map.on("error",()=>{
@@ -112,7 +134,7 @@ export default function MapView({
     };
   },[attempt,labels,housing]);
   return <>
-    <div ref={ref} className={className} style={{position:"absolute",inset:0,background:"var(--z-black)"}}/>
-    {failure && <div className="map-status" role="status"><span>{failure}</span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}
+    <div ref={ref} className={className} style={{position:"absolute",inset:0,background:`var(--z-black) url("${cityBase}") center / cover no-repeat`}}/>
+    {failure && <div className="map-status" role="status"><span>{failure} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">© CARTO</a></span><button className="btn-word" type="button" onClick={()=>retry(n=>n+1)}>Retry map</button></div>}
   </>;
 }

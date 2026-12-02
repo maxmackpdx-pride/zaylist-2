@@ -1,3 +1,4 @@
+import {IntakeDesk} from "./MemberIntake";
 import {MarketReports} from "../market/GlitzMarket";
 import {useState} from "react";
 import {AccessMessage} from "./Controls";
@@ -12,9 +13,9 @@ export default function ReportQueue(){
     catch(e){setFailure(reasonText(e));} finally {setBusy(false);}
   };
   if(error?.status===403 || error?.status===401) return null;
-  return <section className="community-reports"><MarketReports/><h3>Reported content</h3>
+  return <section className="community-reports"><IntakeDesk/><MarketReports/><h3>Reported content</h3>
     {error || !data ? <AccessMessage error={error} retry={refresh}/> : !data.length ? <p>No open reports.</p> : data.map(r=><article key={r.id}>
-      <h4>{r.kind==="mizzed"?"Mizzed post":r.kind==="reply"?"Private reply":"Trail tip"} · {r.reason}</h4><p>{r.text}</p>
+      <h4>{r.kind==="mizzed"?"Mizzed post":r.kind==="reply"?"Private reply":r.kind==="board"?"Board post":"Trail tip"} · {r.reason}</h4><p>{r.text}</p>
       <div className="community-actions"><button className="btn-word" disabled={busy} onClick={()=>decide(r.id,"remove")}>Remove content</button>
         <button className="btn-word" disabled={busy} onClick={()=>decide(r.id,"dismiss")}>Dismiss report</button></div>
     </article>)}{failure && <p role="alert">{failure}</p>}</section>;

@@ -3,6 +3,7 @@ export function installMemberRelations(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS member_publications(member INTEGER PRIMARY KEY, published INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS member_follows(follower INTEGER NOT NULL, followed INTEGER NOT NULL,
       PRIMARY KEY(follower,followed), CHECK(follower<>followed));
+    CREATE TABLE IF NOT EXISTS private_block_sources(blocker INTEGER NOT NULL,blocked INTEGER NOT NULL,PRIMARY KEY(blocker,blocked));
     CREATE TABLE IF NOT EXISTS member_blocks(blocker INTEGER NOT NULL, blocked INTEGER NOT NULL,
       PRIMARY KEY(blocker,blocked), CHECK(blocker<>blocked));`);
 }
@@ -54,7 +55,7 @@ export function mountMembers(app, db, profileShape) {
   app.get("/api/members/me/people/:tab",requireAccount,(req,res)=>{
     const viewer=req.account.id;
     if(req.params.tab==="blocked")return res.json(db.prepare(`SELECT p.handle,p.display_name AS displayName FROM member_blocks b
-      JOIN account_profiles p ON p.id=b.blocked WHERE b.blocker=? ORDER BY p.handle`).all(viewer));
+      JOIN account_profiles p ON p.id=b.blocked WHERE b.blocker=? AND NOT EXISTS(SELECT 1 FROM private_block_sources s WHERE s.blocker=b.blocker AND s.blocked=b.blocked) ORDER BY p.handle`).all(viewer));
     const own=req.params.tab==="following"?"follower":req.params.tab==="followers"?"followed":null;
     if (!own) return res.status(400).json({error:"Choose Following or Followers."});
     const other=own==="follower"?"followed":"follower";

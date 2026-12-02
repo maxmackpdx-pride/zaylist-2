@@ -8,10 +8,7 @@ export type HubName = "scenez" | "mizzed" | "hub" | "needz" | "glitz";
    itself (youPage) lives in App; Nav carries only the verbs. */
 export type YouPage = "edit-profile" | "settings" | "schedule" | "hearts" | "posts";
 
-/* The unified dock's positions, low to high: peek = apps tucked,
-   apps = apps visible (the start state), rest = drawer open at the
-   brief's depth, full = drawer open tall (card-open). */
-export type Detent = "peek" | "apps" | "rest" | "tall" | "full";
+export type Detent = "closed" | "rest" | "tall" | "full";
 
 export interface Nav {
   goHome(): void;
@@ -52,6 +49,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const requests = useRef(new Set<string>());
+  const generation = useRef(0);
   useEffect(() => {
     let active=true, sequence=0;
     const refresh = () => {
@@ -62,8 +60,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setRsvps(new Set(s.rsvps));
       }).catch(()=>{});
     };
-    refresh(); window.addEventListener("account-changed",refresh);
-    return () => {active=false;window.removeEventListener("account-changed",refresh);};
+    const accountChanged=()=>{generation.current++;setHearts(new Set());setRsvps(new Set());refresh();};
+    refresh(); window.addEventListener("account-changed",accountChanged);
+    return () => {active=false;window.removeEventListener("account-changed",accountChanged);};
   }, []);
 
   const toast = useCallback((msg: string) => {
@@ -77,7 +76,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (requests.current.has(key) || (hearts.has(key) && !window.confirm("Remove this heart?"))) return;
     requests.current.add(key);
     try {
+      const current=generation.current;
       const {hearted} = await api.heart(kind,refId);
+      if(current!==generation.current)return;
       setHearts(prev=>{const next=new Set(prev); if(hearted) next.add(key); else next.delete(key); return next;});
     } catch(e) { toast((e as Error).message || "Couldn’t save this heart."); }
     finally {requests.current.delete(key);}
@@ -88,7 +89,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if(requests.current.has(key) || (rsvps.has(id) && !window.confirm("Cancel this RSVP?"))) return;
     requests.current.add(key);
     try {
+      const current=generation.current;
       const {rsvped}=await api.rsvp(id);
+      if(current!==generation.current)return;
       setRsvps(prev=>{const next=new Set(prev); if(rsvped) next.add(id); else next.delete(id); return next;});
     } catch(e) {toast((e as Error).message || "Couldn’t save this RSVP.");}
     finally {requests.current.delete(key);}

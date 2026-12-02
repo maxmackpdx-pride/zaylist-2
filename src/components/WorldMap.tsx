@@ -1,3 +1,4 @@
+import {RidePins,rideFilters} from "../worlds/RidePins";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import type {Map as LibreMap, CameraOptions} from "maplibre-gl";
 import type {Nav, WorldKey} from "../store";
@@ -59,6 +60,21 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
   const [moving,setMoving]=useState(false);
   const [terrain,setTerrain]=useState(false);
   const [terrainError,setTerrainError]=useState(false);
+  const [locationStatus,setLocationStatus]=useState("");
+  const geolocationAttempt=useRef(0);
+  useEffect(()=>{setLocationStatus("");return ()=>{geolocationAttempt.current++;};},[world,map]);
+  function locate() {
+    if (!map) return;
+    if (!navigator.geolocation) {setLocationStatus("Location is unavailable on this device.");return;}
+    const attempt=++geolocationAttempt.current;
+    setLocationStatus("Locating…");
+    navigator.geolocation.getCurrentPosition(position=>{
+      if (attempt!==geolocationAttempt.current) return;
+      setLocationStatus("");
+      map.easeTo({center:[position.coords.longitude,position.coords.latitude],zoom:Math.max(12,map.getZoom()),duration:300});
+    },()=>{if(attempt===geolocationAttempt.current) setLocationStatus("Location unavailable. Check your browser’s location permission.");},
+      {enableHighAccuracy:false,timeout:8000,maximumAge:60000});
+  }
   const stage=useRef<HTMLDivElement>(null);
   const cameras=useRef(new Map<WorldKey,CameraOptions>());
   const acknowledged=useAdultChatAck();
@@ -88,13 +104,15 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
     const drawer=map.getContainer().closest(".phone")?.querySelector<HTMLElement>(".mdock");
     const updatePadding=()=>{
       const h=map.getContainer().clientHeight;
-      const bottom=Math.min(h*.64,(drawer?.getBoundingClientRect().height || 145)+14);
+      const sheetHeight=drawer?.getBoundingClientRect().height || h*.5;
+      stage.current?.parentElement?.style.setProperty("--map-sheet-height",sheetHeight+"px");
+      const bottom=Math.min(h*.64,sheetHeight+14);
       map.setPadding({top:88,bottom,left:0,right:0});
       refresh(n=>n+1);
     };
     updatePadding();
     const housingCamera:CameraOptions={center:[-122.64,45.53],zoom:7.8,pitch:0,bearing:0};
-    map.jumpTo(cameras.current.get(world) ?? (world==="houz"?housingCamera:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
+    map.jumpTo(cameras.current.get(world) ?? (world==="houz"?housingCamera:world==="ridez"?{center:[-122.676,45.527],zoom:12.8,pitch:28,bearing:0}:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
     function settle(){
       setMoving(false); refresh(n=>n+1);
       if(world!=="zaydark") cameras.current.set(world,{center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()});
@@ -160,6 +178,7 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
   return <>
     <MapView housing={world==="houz"} labels={world!=="zaydark"} attribution="top-left" onReady={ready} onDispose={dispose}/>
     <div className="map-stage" ref={stage} aria-label="Map locations">
+      {map&&world==="ridez"&&<RidePins map={map} nav={nav}/>}
       {view?.groups.map(group=>{
         const first=group.members[0], multi=group.members.length>1;
         return <button key={first.id} type="button" className={first.seeker?"map-pin hauz-map-pin":"map-pin"} data-group={multi || undefined}
@@ -192,16 +211,26 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
       {map && dots.map((dot,i)=>{const p=map.project([dot.lng,dot.lat]);return <span key={i} className="zd-dot" aria-hidden="true"
         data-anchor="" data-lng={dot.lng} data-lat={dot.lat} style={{left:p.x,top:p.y,opacity:dot.standOut?1:0.75}}/>;})}
     </div>
-    {world==="outzide" && map && <div className="map-filter">
-      <button type="button" className="btn-word" aria-pressed={terrain} onClick={()=>{setTerrainError(false);setTerrain(!terrain);}}>3D terrain</button>
-      {terrainError && <span className="map-terrain-error" role="status">Elevation unavailable</span>}
-    </div>}
-    {world==="placez" && map && <div className="map-filter">
-      <button type="button" className="btn-word" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}>Layers</button>
-      {filterOpen && <fieldset className="glass" aria-label="Visible map layers">{PUBLIC_LAYERS.map(layer=><label key={layer}>
-        <input type="checkbox" checked={layers.includes(layer)} onChange={()=>setLayers(old=>old.includes(layer)?old.filter(i=>i!==layer):[...old,layer])}/>{layer}
-      </label>)}</fieldset>}
-    </div>}
+    {map && <nav className="map-tools" aria-label="Map controls">
+      <button type="button" aria-label="Zoom in" onClick={()=>map.zoomIn({duration:180})}>+</button>
+      <button type="button" aria-label="Zoom out" onClick={()=>map.zoomOut({duration:180})}>−</button>
+      <button type="button" aria-label="Find my location" onClick={locate}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+      </button>
+      {world==="ridez" && <button type="button" aria-label="Filter rides" onClick={rideFilters}>☷</button>}
+      {world==="placez" && <button type="button" aria-label="Map layers" aria-expanded={filterOpen} onClick={()=>setFilterOpen(!filterOpen)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg>
+      </button>}
+      {world==="outzide" && <button type="button" aria-label="3D terrain" aria-pressed={terrain} onClick={()=>{setTerrainError(false);setTerrain(!terrain);}}>3D</button>}
+    </nav>}
+    {locationStatus && <p className="map-tool-message" role="status">{locationStatus}</p>}
+    {terrainError && <p className="map-tool-message" role="status">Elevation unavailable</p>}
+    {map && world==="placez" && filterOpen && <fieldset className="map-layer-menu glass" aria-label="Visible map layers">
+      <legend>Map layers</legend>
+      {PUBLIC_LAYERS.map(layer=><label key={layer}><input type="checkbox" checked={layers.includes(layer)}
+        onChange={()=>setLayers(old=>old.includes(layer)?old.filter(i=>i!==layer):[...old,layer])}/>{layer}</label>)}
+      <button className="btn-word" onClick={()=>setFilterOpen(false)}>Done</button>
+    </fieldset>}
     {picker && <div className="map-picker" role="group" aria-label="Locations at this point">
       <button type="button" className="btn-word map-close" onClick={()=>setPicker(null)}>Close</button>
       {picker.map(entity=><button type="button" key={entity.id} className="map-pick" onClick={()=>select(entity)}>{entity.name}</button>)}

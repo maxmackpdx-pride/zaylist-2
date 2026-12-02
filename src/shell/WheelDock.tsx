@@ -11,7 +11,7 @@ import "../wheel/wheel.css";
 
 export type WheelDockTab = "world" | "you";
 
-const LADDER: Detent[] = ["peek", "apps", "rest", "tall", "full"];
+const LADDER: Detent[] = ["closed", "rest", "tall", "full"];
 
 
 function useReducedMotion(): boolean {
@@ -182,6 +182,20 @@ export default function WheelDock({
   const handleRef = useRef<HTMLButtonElement>(null);
   const revealRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const overpull = useRef(0);
+  const lastWheelAt = useRef(0);
+  const touchY = useRef<number | null>(null);
+  function scrollPastTop(scroll: HTMLDivElement, delta: number) {
+    if (scroll.scrollTop > 1 || detentRef.current !== "tall" || delta >= 0) {
+      overpull.current = 0;
+      return;
+    }
+    overpull.current -= delta;
+    if (overpull.current >= 48) {
+      overpull.current = 0;
+      onDetent("rest");
+    }
+  }
 
 
   const edgeLeanTimer = useRef<number | null>(null);
@@ -273,10 +287,7 @@ export default function WheelDock({
   const pulseHint = useCallback(() => {
     if (hintTimer.current) window.clearTimeout(hintTimer.current);
     const d = detentRef.current;
-    /* Clone directions: full → down only; every other detent → both
-       (the clone's up-only case is its `hidden` stage, which has no
-       port equivalent here). */
-    setHint({ dir: d === "full" ? "down" : "both", k: performance.now() });
+    setHint({ dir: d === "full" ? "down" : d === "closed" ? "up" : "both", k: performance.now() });
     /* While the hint pulses, the top edge breathes (the other layer
        writes its CSS against .wheel-topbar; the class rides the
        mdock section, as in the clone where it rides the body). */
@@ -354,15 +365,15 @@ export default function WheelDock({
     let startH = 0;
     const rungHeights = () => {
       const phoneH = shell.parentElement?.clientHeight ?? window.innerHeight;
-      const closed = getComputedStyle(shell);
-      const peek = parseFloat(closed.getPropertyValue("--tucked-height"));
-      const apps = 78.4 + (parseFloat(closed.getPropertyValue("--safe-bottom")) || 0) +
-        parseFloat(closed.getPropertyValue("--expanded-lip")) + 64;
-      return [peek, apps, Math.max(apps, phoneH * .5), phoneH * .75, phoneH];
+      const lip = handle.closest(".wdock-lip")!.getBoundingClientRect().height;
+      const row = shell.querySelector(".wdock-dockrow")!.getBoundingClientRect().height;
+      const wheel = shell.querySelector<HTMLElement>(".wheel-zone")!;
+      const closed = lip + row + wheel.offsetHeight + parseFloat(getComputedStyle(wheel).marginTop);
+      return [closed, Math.max(closed, phoneH * .5), Math.max(closed, phoneH * .75), phoneH];
     };
     const applyDragHeight = (dy: number) => {
       const hs = rungHeights();
-      const h = Math.max(hs[0] - 26, Math.min(hs[4] + 26, startH + dy));
+      const h = Math.max(hs[0] - 26, Math.min(hs[hs.length - 1] + 26, startH + dy));
       shell.style.height = `${h}px`;
       /* GelState.sheetVel is not fed from this dy stream — the
          follow watcher derives it from the rendered height. */
@@ -397,14 +408,14 @@ export default function WheelDock({
       onTap: () => {
         clearDrag();
         /* A tap (no drag movement): tuck to peek, or reopen to apps. */
-        onDetent(detentRef.current === "peek" || detentRef.current === "apps" ? "rest" : "apps");
+        onDetent(detentRef.current === "closed" ? "rest" : "closed");
       },
     });
   }, [onDetent, cancelLocationSequence]);
 
   /* The reveal locks its scroll while tucked (peek/apps); the scroller
      resets when the view or world changes (the old drawer's rules). */
-  const open = detent !== "peek" && detent !== "apps";
+  const open = detent !== "closed";
   useEffect(() => {
     const reveal = revealRef.current;
     if (!reveal) return;
@@ -457,7 +468,7 @@ export default function WheelDock({
       engine.press(fraction(e));
       setWheelDragging(true);
       e.currentTarget.setPointerCapture(e.pointerId);
-      if (detent === "apps" || detent === "peek") onDetent("rest");
+      if (detent === "closed") onDetent("rest");
     },
     onPointerMove(e: React.PointerEvent) {
       const drag = dragRef.current;
@@ -520,8 +531,15 @@ export default function WheelDock({
             type="button"
             ref={handleRef}
             onClick={e => {
-              if (e.detail === 0) onDetent(open ? "apps" : "rest");
+              if (e.detail === 0) onDetent(open ? "closed" : "rest");
             }}
+            onKeyDown={e => {
+              const step = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+              if (!step) return;
+              e.preventDefault();
+              onDetent(LADDER[Math.max(0, Math.min(LADDER.length - 1, LADDER.indexOf(detent) + step))]);
+            }}
+            aria-expanded={open}
             className="mdock-handle wdock-handle"
             aria-label={open ? "Drag to resize the dock, or tap to close it" : "Drag to resize the dock, or tap to open it"}
           >
@@ -556,12 +574,24 @@ export default function WheelDock({
                 const progress = Math.max(0, Math.min(1, (scroll.scrollTop / hero.offsetHeight - .25) / .75));
                 hero.style.filter = progress ? `blur(${progress * 9}px) brightness(${1 - progress * .45})` : "";
               }
-              if (detentRef.current === "rest" && scroll.scrollTop > 6) onDetent("tall");
+              if (scroll.getClientRects().length && detentRef.current === "rest" && scroll.scrollTop > 6) onDetent("tall");
             }}
             onWheel={(e) => {
-              /* Continued scroll past the content's top steps back down. */
-              if (e.deltaY < 0 && e.currentTarget.scrollTop <= 0 && detentRef.current === "tall") onDetent("rest");
+              if (performance.now() - lastWheelAt.current > 200) overpull.current = 0;
+              lastWheelAt.current = performance.now();
+              scrollPastTop(e.currentTarget, e.deltaY);
             }}
+            onTouchStart={e => {
+              touchY.current = e.touches.length === 1 ? e.touches[0].clientY : null;
+              overpull.current = 0;
+            }}
+            onTouchMove={e => {
+              if (touchY.current === null || e.touches.length !== 1) return;
+              const y = e.touches[0].clientY;
+              scrollPastTop(e.currentTarget, touchY.current - y);
+              touchY.current = y;
+            }}
+            onTouchEnd={() => { touchY.current = null; }}
           >
             {tab === "world" && showHero && (
               <header className="wheel-hero-header">

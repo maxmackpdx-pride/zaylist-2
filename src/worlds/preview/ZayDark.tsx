@@ -5,7 +5,7 @@ import {demoState} from "./demoState";
 
 const durations=["30 min","1 hr","2 hrs","Until 6 AM"];
 type Message={id:number;name:string;body:string};
-const sample=demoState({
+const sample=demoState("dark.presence",{
   presence:"",check:"",chat:[
     {id:1,name:"anon-fox",body:"River side is quiet tonight."},
     {id:2,name:"anon-owl",body:"Anyone near the bridges?"},

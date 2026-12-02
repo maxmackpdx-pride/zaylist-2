@@ -1,3 +1,4 @@
+import {demoListings} from "../market/previewMarket";
 import {focusMarket,previewMarket,type MarketHit} from "../market/data";
 import {staticPreview,request} from "../community/client";
 import { loadResources, matchResources, focusResource } from "../needz/Directory";
@@ -43,7 +44,8 @@ export default function Search({ nav }: { nav: Nav }) {
     let live = true;
     const t = setTimeout(() => {
       const listings=staticPreview
-        ? api.sellz().then(rows=>rows.map(previewMarket).filter(r=>[r.title,r.category,r.neighborhood].join(" ").toLowerCase().includes(query.toLowerCase())).slice(0,8))
+        ? api.sellz().then(rows=>[...demoListings("artitz"),...demoListings("giftz"),...demoListings("sellz",rows.map(previewMarket))]
+          .filter(r=>["open","reserved"].includes(r.status) && [r.title,r.category,r.neighborhood,r.artist].join(" ").toLowerCase().includes(query.toLowerCase())).slice(0,8))
         : request<MarketHit[]>("/api/market/search?q="+encodeURIComponent(query));
       listings.then(rows=>{if(live)setMarket(rows);}).catch(()=>{if(live)setError(true);});
       loadResources().then(d=>{if(live)setResources(matchResources(d.resources,query).slice(0,12));}).catch(()=>{if(live)setError(true);});

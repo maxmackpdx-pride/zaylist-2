@@ -1,3 +1,4 @@
+import {changePreviewMessage,setPreviewRoom} from "../inbox/previewRooms";
 import { useRef,useState } from "react";
 import type {MizzedPost} from "../api";
 import {api} from "../api";
@@ -14,11 +15,13 @@ export default function MizzedReplies({post,onCount}:{post:MizzedPost;onCount:(c
     setBusy(true);setFailure("");key.current ||= crypto.randomUUID();
     try {
       const result=staticPreview ? await api.replyMizzed(post.id,draft.trim()) : await request<{replies:number;threadId:number}>("/api/sandbox/mizzed/"+post.id+"/reply","POST",{body:draft.trim(),requestId:key.current});
+      if(staticPreview){setPreviewRoom("mizzed",post.id,post.title || post.spotted || "Mizzed reply",true);changePreviewMessage("mizzed",post.id,"send",draft.trim());}
       if(typeof result.replies==="number") onCount(result.replies);
       if(result.threadId) setOpen(result.threadId);
       setDraft("");key.current="";refresh();
     } catch(e){setFailure(reasonText(e));} finally {setBusy(false);}
   }
+  if(staticPreview && post.author==="you")return <p>Private replies to your post appear here.</p>;
   if(staticPreview && post.expired) return <p>This post has expired.</p>;
   if(!staticPreview && (error || !data)) return <AccessMessage error={error} retry={refresh}/>;
   return <div className="community-room">

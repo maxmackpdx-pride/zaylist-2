@@ -1,3 +1,6 @@
+import {IntakeForm} from "../community/MemberIntake";
+import FormCard from "../components/dropins/FormCard";
+import {request} from "../community/client";
 import {useEffect,useState,type FormEvent} from "react";
 import UserAvatar from "../components/UserAvatar";
 import {closeMember,currentMember,memberRequest,openMember} from "./memberNavigation";
@@ -97,6 +100,7 @@ function ProfileBody({handle}:{handle:string}){
       {profile.links.filter(url=>/^https?:\/\//i.test(url)).map((url,i)=><p key={i}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></p>)}
       <p>{profile.counts.followers} {profile.counts.followers===1?"follower":"followers"} · {profile.counts.following} following</p>
       {!profile.self&&<div className="member-actions"><button className="btn-word" disabled={busy} onClick={()=>action(false)}>{profile.isFollowing?"Unfollow":"Follow"}</button>
+        {user&&<><MessageMember handle={profile.handle}/><IntakeForm kind="Report account" subject={"@"+profile.handle}/></>}
         {user&&<button className="btn-word" disabled={busy} onClick={()=>setConfirm(!confirm)}>{confirm?"Cancel":"Block"}</button>}
         {confirm&&<button className="btn-word" disabled={busy} onClick={()=>action(true)}>Confirm block</button>}</div>}
     </section>
@@ -106,6 +110,17 @@ function ProfileBody({handle}:{handle:string}){
       </section>{tab&&<People tab={tab}/>}</>}
     </>}
   </div>;
+}
+
+function MessageMember({handle}:{handle:string}){
+  const [body,setBody]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
+  const [id,setId]=useState(()=>crypto.randomUUID());
+  return <FormCard title="Message"><form className="community-form" onSubmit={async e=>{
+    e.preventDefault();if(busy || !body.trim())return;const form=e.currentTarget;setBusy(true);
+    try{await request("/api/inbox/messages","POST",{handle,body,requestId:id});setBody("");setId(crypto.randomUUID());setStatus("Message sent.");form.dispatchEvent(new Event("form-saved",{bubbles:true}));window.dispatchEvent(new Event("inbox-changed"));}
+    catch(e){setStatus((e as Error).message);}finally{setBusy(false);}
+  }}><label>Message @{handle}<textarea required maxLength={2000} value={body} onChange={e=>{setBody(e.target.value);setId(crypto.randomUUID());}}/></label>
+    <button className="btn-word" disabled={busy||!body.trim()}>Send</button>{status&&<p role="status">{status}</p>}</form></FormCard>;
 }
 
 export default function MemberProfileOverlay(){

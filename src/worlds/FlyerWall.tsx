@@ -1,3 +1,4 @@
+import EventSubmissions from "../events/EventSubmissions";
 import DrawerCollection from "../components/DrawerCollection";
 import { useDropIns } from "../components/dropins/DropIns";
 import { PosterCell } from "../components/board/EventFlyerFront";
@@ -41,6 +42,7 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
   const [tag,setTag]=useState("");
   const [catalogState,setCatalogState]=useState("loading");
   const [attempt,retry]=useState(0);
+  useEffect(()=>{const reload=()=>retry(n=>n+1);window.addEventListener("event-catalogue-changed",reload);return()=>window.removeEventListener("event-catalogue-changed",reload);},[]);
   const { activeId, collapse } = useDropIns();
 
 
@@ -113,6 +115,7 @@ export default function FlyerWall({ nav, onPoster }: { nav: Nav; onPoster?: (row
       <DrawerCollection key={"near-"+filter+tag} title="Next 3 days" rows={nextThreeDays} render={(row,i)=>poster(row,i,true)}/>
       <DrawerCollection key={"weekend-"+filter+tag} title="This weekend" rows={weekend} render={(row,i)=>poster(row,i,true)}/>
       <DrawerCollection key={"later-"+filter+tag} title="Plan ahead" rows={planAhead} size={8} layout="list" render={(row,i)=>poster(row,i,false)}/>
+      <EventSubmissions nav={nav}/>
       <div className="fw-counters">
         <span className="chip" style={{ "--chip-edge": "var(--violet)" } as CSSProperties}>
           GIGZ · {gigCount ?? "—"}

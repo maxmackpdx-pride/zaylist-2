@@ -104,12 +104,12 @@ const MARKERS = PLACES.map(place => ({ ...place, point: placePoint(place) }));
 // Decorative product waypoints, not real listings or claimed venue locations.
 // One per longitude sector keeps the random anchors spread around the globe.
 const PRODUCT_WAYPOINTS: Venue[] = [
-  { id: "giftz", name: "GIFTZ", logo: "/brand/family/giftz.svg?v=20261013-texture", color: "#D4FF00" },
+  { id: "giftz", name: "GIFTZ", logo: "/brand/family/giftz.svg?v=20261013-texture", color: "#D4AF37" },
   { id: "mizzed", name: "MIZZED CONNECTION", logo: "/brand/family/mizzed-connection.svg?v=20261013-texture", color: "#FF1FA0" },
   { id: "gigz", name: "GIGZ", logo: "/brand/family/gigz.svg?v=20261013-texture", color: "#7B00FF" },
   { id: "outz", name: "OUTZide", logo: "/brand/outzide.png", color: "#FF7B00" },
-  { id: "sellz", name: "SELLZ", logo: "/brand/family/sellz.svg?v=20261013-texture", color: "#2BFF00" },
-  { id: "hauz", name: "My Hoüz", logo: "/brand/family/my-houz.svg", color: "#00ffff" },
+  { id: "sellz", name: "SELLZ", logo: "/brand/family/sellz.svg?v=20261013-texture", color: "#D4AF37" },
+  { id: "hauz", name: "Our Haüz", logo: "/brand/sections/houz.svg", color: "#00ffff" },
 ].map((waypoint, index) => ({
   ...waypoint, coordinates: [0, 0], logoMode: "alpha",
   point: sphere(warp(-1+(index+.2+Math.random()*.6)/3,-.15,5,true),

@@ -32,3 +32,17 @@
 .az .world-room-spots small { font:600 10px/1.15 var(--font-mono); }
 .dropin-body .oz-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .oz-board button.oz-paper,.az button.wz-post-wrap { text-align:start; }
+.room-question { margin:4px 0 14px; font-size:clamp(26px,7vw,38px); line-height:1.05; }
+.needz-starts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.needz-starts .world-front { text-align:left; display:grid; align-content:center; gap:4px; }
+.needz-starts strong { font-family:var(--font-display); font-size:21px; line-height:1; }
+.needz-starts small { color:var(--ink-dim); font-size:13px; }
+.needz-talk { margin:0 0 14px; }
+.needz-talk > div { margin-block:12px; }
+.needz-talk a { color:var(--w-needz); }
+.world-form-stack .world-check { display:flex; align-items:center; gap:8px; }
+.world-check input { width:auto; flex:none; }
+.room-where-to { display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between; text-align:start; padding:6px 16px; border:1px solid color-mix(in srgb,var(--w-ridez) 72%,transparent); border-radius:var(--r-pill,999px); background:linear-gradient(165deg,color-mix(in srgb,var(--w-ridez) 16%,black),black 75%); color:var(--ink); font:700 26px/1.1 var(--font-display); }
+.room-where-to span { color:var(--w-ridez); }
+.ride-safety { border-inline-start:2px solid var(--w-ridez); padding:4px 12px; }
+.ride-safety p { margin:.45em 0; }

@@ -8,7 +8,7 @@ export default function EventPassLink({eventId,openPass}:{eventId:number;openPas
   const [spot, setSpot] = useState<Spot|null>(null);
   useEffect(()=>{
     setSpot(null);
-    if (!account || eventId <= 0) return;
+    if (import.meta.env.VITE_PREVIEW || !account || eventId <= 0) return;
     let active = true;
     accountRequest<{spot:Spot|null}>(`/api/passes/events/${eventId}/mine`)
       .then(result=>{if(active)setSpot(result.spot);})

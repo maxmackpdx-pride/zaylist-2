@@ -1,107 +1,163 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./dropins.css";
 
-export type DropIn = { id: string; title: string; accent?: string; chrome?: "on-art"; content: ReactNode };
-type Entry = DropIn & { opener: HTMLElement | null };
-type Stack = { entries: Entry[]; activeId: string | null; limitReached: boolean };
-const EMPTY: Stack = { entries: [], activeId: null, limitReached: false };
-const MAX_CARDS = 5;
-type Action = { type: "open"; entry: Entry } | { type: "focus" | "close"; id: string } | { type: "clear" | "collapse" };
-function reduce(stack: Stack, action: Action): Stack {
-  switch (action.type) {
-    case "clear": return EMPTY;
-    case "collapse": return { ...stack, activeId: null, limitReached: false };
-    case "open": {
-      const remaining = stack.entries.filter(entry => entry.id !== action.entry.id);
-      if (remaining.length >= MAX_CARDS) return { ...stack, activeId: stack.entries.at(-1)!.id, limitReached: true };
-      return { entries: [...remaining, action.entry], activeId: action.entry.id, limitReached: false };
-    }
-    case "close": {
-      const entries = stack.entries.filter(entry => entry.id !== action.id);
-      return { entries, activeId: stack.activeId === action.id ? entries.at(-1)?.id ?? null : stack.activeId, limitReached: false };
-    }
-    case "focus": {
-      const entry = stack.entries.find(item => item.id === action.id);
-      if (!entry) return stack;
-      return { entries: [...stack.entries.filter(item => item !== entry), entry], activeId: entry.id, limitReached: false };
-    }
-  }
-}
+type Presentation = "grow" | "form" | "float" | "panel" | "flip";
+export type DropIn = { id: string; title: string; accent?: string; chrome?: "on-art"; content: ReactNode; presentation?: Presentation };
+type Entry = DropIn & { opener: HTMLElement | null; slot: DOMRect | null; returnTo: Entry | null };
 type API = {
   activeId: string | null;
+  expanded: boolean;
   open(card: DropIn): void;
   close(id: string): void;
   collapse(): void;
   clear(): void;
+  depart(next: () => void): void;
 };
 const Controls = createContext<API | null>(null);
-const Display = createContext<{ stack: Stack; focus(id: string): void } | null>(null);
+type Surface = {
+  card: Entry | null;
+  leaving: boolean;
+  dismiss(): void;
+  finish(): void;
+  dirty(): void;
+};
+const Display = createContext<Surface | null>(null);
 export function useDropIns(): API {
   const api = useContext(Controls);
   if (!api) throw new Error("DropInProvider is required.");
   return api;
 }
+
 export function DropInProvider({children}: {children: ReactNode}) {
-  const [stack, dispatch] = useReducer(reduce, EMPTY);
-  const open = useCallback((card: DropIn) => dispatch({ type: "open", entry: {
-    ...card, opener: document.activeElement instanceof HTMLElement ? document.activeElement : null
-  }}), []);
-  const close = useCallback((id: string) => dispatch({type:"close", id}), []);
-  const clear = useCallback(() => dispatch({type:"clear"}), []);
-  const collapse = useCallback(() => dispatch({type:"collapse"}), []);
-  const focus = useCallback((id: string) => dispatch({type:"focus", id}), []);
+  const [card, setCard] = useState<Entry | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const entry = useRef<Entry | null>(null);
+  const next = useRef<(() => void) | null>(null);
+  const modified = useRef(false);
+  const trigger = useRef<HTMLElement | null>(null);
+  const install = useCallback((value: Entry | null) => {
+    entry.current = value;
+    modified.current = false;
+    next.current = null;
+    setCard(value);
+    setLeaving(false);
+  }, []);
+  const clear = useCallback(() => install(null), [install]);
   useEffect(() => {
+    function capture(e: MouseEvent) {
+      trigger.current = e.composedPath().find(el => el instanceof HTMLElement && el.matches('button, a[href], [role="button"]')) as HTMLElement || null;
+      // Only an action taken by this click can claim its geometry.
+      const element = trigger.current;
+      setTimeout(() => { if (element === trigger.current) trigger.current = null; }, 0);
+    }
+    document.addEventListener("click", capture, true);
     window.addEventListener("account-changed", clear);
-    return () => window.removeEventListener("account-changed", clear);
+    return () => { document.removeEventListener("click", capture, true); window.removeEventListener("account-changed", clear); };
   }, [clear]);
-  const api = useMemo(() => ({ activeId: stack.activeId, open, close, collapse, clear }), [stack.activeId, open, close, collapse, clear]);
-  return <Controls.Provider value={api}><Display.Provider value={{stack,focus}}>{children}</Display.Provider></Controls.Provider>;
+  const canDiscard = () => !modified.current || window.confirm("Discard your unsaved changes?");
+  const open = useCallback((options: DropIn) => {
+    if (entry.current?.id === options.id || !canDiscard()) return;
+    const target = trigger.current ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
+    const parent = entry.current;
+    const nested = !!parent && !!target?.closest(".dropin-host");
+    const opener = nested ? parent.opener : target;
+    const rect = opener?.getBoundingClientRect();
+    install({...options, opener, slot: nested ? parent.slot : rect?.width && rect.height ? rect : null,
+      returnTo: nested && options.presentation && options.presentation !== "grow" ? parent : null});
+  }, [install]);
+  const depart = useCallback((action: () => void) => {
+    if (!entry.current) { action(); return; }
+    if (!next.current && !canDiscard()) return;
+    next.current = action;
+    setLeaving(true);
+  }, []);
+  const close = useCallback((id: string) => {
+    const current = entry.current;
+    if (current?.id !== id || next.current) return;
+    next.current = () => install(current.returnTo);
+    setLeaving(true);
+  }, [install]);
+  const dismiss = useCallback(() => {
+    if (entry.current && canDiscard()) close(entry.current.id);
+  }, [close]);
+  const collapse = useCallback(() => depart(() => {}), [depart]);
+  const finish = useCallback(() => {
+    const after = next.current;
+    if (!after) return;
+    const opener = entry.current?.opener;
+    clear();
+    after();
+    if (!entry.current && opener?.isConnected && !opener.closest("[inert]")) opener.focus({preventScroll:true});
+  }, [clear]);
+  const api = useMemo(() => ({activeId:card?.id ?? null, expanded:!!card && !leaving, open, close, collapse, clear, depart}), [card,leaving,open,close,collapse,clear,depart]);
+  return <Controls.Provider value={api}><Display.Provider value={{card,leaving,dismiss,finish,dirty:()=>{modified.current=true;}}}>{children}</Display.Provider></Controls.Provider>;
+}
+
+function entrance(card: Entry, frame: DOMRect): Keyframe {
+  switch (card.presentation) {
+    case "form": return {transform:"translateX(-106%)"};
+    case "float": return {transform:"translateY(16px) scale(.96)",opacity:0};
+    case "panel": return {transform:"translateY(-8%)",clipPath:"inset(0 0 100% 0)"};
+    case "flip": return {transform:"perspective(900px) rotateY(-90deg)"};
+  }
+  const slot = card.slot;
+  if (!slot || !frame.width || !frame.height) return {opacity:0};
+  return {transform:`translate(${slot.left-frame.left}px, ${slot.top-frame.top}px) scale(${slot.width/frame.width}, ${slot.height/frame.height})`};
 }
 
 export function DropInHost() {
-  const { stack, focus } = useContext(Display)!;
-  const { close, collapse } = useDropIns();
-  const shell = useRef<HTMLElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const lastActive = useRef<Entry | null>(null);
-  const lastTrigger = useRef<HTMLElement | null>(null);
+  const {card,leaving,dismiss,finish,dirty} = useContext(Display)!;
+  const host = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const drag = useRef<{x:number;y:number;t:number} | null>(null);
   const headingId = useId();
-  const {entries,activeId} = stack;
-  const active = entries.find(card => card.id === activeId);
   useLayoutEffect(() => {
-    if (active) {
-      if (active.opener?.isConnected && !shell.current?.contains(active.opener)) lastTrigger.current = active.opener;
-      if (lastActive.current?.id !== active.id) heading.current?.focus({preventScroll:true});
-    } else if (lastActive.current) {
-      const trigger = lastTrigger.current;
-      if (trigger?.isConnected && trigger.getClientRects().length && !trigger.closest("[inert]")) trigger.focus({preventScroll:true});
-      else document.querySelector<HTMLElement>(".wheel-zone")?.focus({preventScroll:true});
+    const el = host.current;
+    if (!card || !el) return;
+    const rect = el.getBoundingClientRect();
+    if (!leaving) title.current?.focus({preventScroll:true});
+    if (!el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("calm-mode")) {
+      if (leaving) finish();
+      return;
     }
-    lastActive.current = active ?? null;
-  }, [active]);
+    const from = entrance(card, rect);
+    const to: Keyframe = {transform:"none",opacity:1,clipPath:"inset(0)"};
+    const anim = el.animate(leaving ? [to,from] : [from,to], {
+      duration:leaving ? 260 : 360, easing:leaving ? "cubic-bezier(.4,0,.6,1)" : "cubic-bezier(.2,.8,.25,1)",fill:"backwards",
+    });
+    if (leaving) anim.onfinish = finish;
+    return () => anim.cancel();
+  }, [card,leaving,finish]);
   useEffect(() => {
-    if (!activeId) return;
-    function escape(event: KeyboardEvent) {
-      if (event.key !== "Escape" || document.querySelector("dialog:modal, .overlay[role=dialog], .mz-flip[role=dialog]")) return;
-      event.preventDefault(); event.stopImmediatePropagation(); close(activeId!);
+    if (!card) return;
+    function escape(e: KeyboardEvent) {
+      if (e.key !== "Escape" || document.querySelector("dialog:modal, .overlay[role=dialog], .mz-flip[role=dialog]")) return;
+      e.preventDefault(); e.stopImmediatePropagation(); dismiss();
     }
-    document.addEventListener("keydown", escape, true);
-    return () => document.removeEventListener("keydown", escape, true);
-  }, [activeId,close]);
-  if (!entries.length) return null;
-  return <aside ref={shell} className={'dropin-host' + (active?.chrome === 'on-art' ? ' event-sheet' : '') + (active ? '' : ' is-shelved')} aria-label="Open cards">
-    {entries.some(card => card.id !== activeId) && <nav className="dropin-fan" aria-label="Switch open card">
-      {entries.filter(card=>card.id !== activeId).map((card,i) => <button key={card.id} type="button"
-        style={{"--card-edge":card.accent ?? "var(--ink)", "--tilt":(i%2 ? 1.4 : -1.4)+"deg"} as CSSProperties}
-        onClick={()=>focus(card.id)} title={card.title} aria-label={'Switch to '+card.title}>{card.title}</button>)}
-    </nav>}
-    {stack.limitReached && <p className="dropin-limit" role="status">Five cards are open. Close one to open another.</p>}
-    {active && <header className={"dropin-head" + (active.chrome === "on-art" ? " dropin-head--on-art" : "")} style={{"--card-edge":active.accent ?? "var(--ink)"} as CSSProperties}>
-      <h2 id={headingId} tabIndex={-1} ref={heading}>{active.title}</h2>
-      {(active.chrome !== "on-art" || entries.length>1) && <button type="button" onClick={collapse} aria-label="Minimize open cards" title="Minimize cards">⌄</button>}
-      <button type="button" onClick={()=>close(active.id)} aria-label={'Close '+active.title} title="Close card">×</button>
-    </header>}
-    {entries.map(card=><section key={card.id} className={"dropin-body" + (card.chrome === "on-art" ? " dropin-body--event" : "")} hidden={card.id!==activeId}
-      aria-labelledby={card.id===activeId ? headingId : undefined} aria-label={card.id!==activeId ? card.title : undefined} style={{"--card-edge":card.accent ?? "var(--ink)"} as CSSProperties}>{card.content}</section>)}
+    document.addEventListener("keydown",escape,true);
+    return () => document.removeEventListener("keydown",escape,true);
+  }, [card,dismiss]);
+  if (!card) return null;
+  const mode = card.presentation ?? "grow";
+  return <aside key={card.id} ref={host} className={"dropin-host" + (card.chrome === "on-art" ? " event-sheet" : "")}
+    data-presentation={mode} aria-label={card.title} style={{"--card-edge":card.accent ?? "var(--ink)"} as CSSProperties}
+    onInputCapture={e => { if (mode === "form" && e.target instanceof Element && e.target.matches("input,select,textarea,[contenteditable]")) dirty(); }}
+    onChangeCapture={() => { if (mode === "form") dirty(); }}
+    onTouchStart={e => {
+      if (mode !== "form" || e.touches.length !== 1 || (e.target as Element).closest('input,textarea,select,[contenteditable], [data-no-swipe]')) {drag.current=null;return;}
+      drag.current={x:e.touches[0].clientX,y:e.touches[0].clientY,t:performance.now()};
+    }}
+    onTouchCancel={() => {drag.current=null;}}
+    onTouchEnd={e => {
+      const start=drag.current; drag.current=null;
+      if (!start || !e.changedTouches.length) return;
+      const dx=start.x-e.changedTouches[0].clientX, dy=Math.abs(start.y-e.changedTouches[0].clientY);
+      if (dx > dy*1.6 && (dx > Math.max(80,e.currentTarget.clientWidth*.3) || (dx > 48 && dx/(performance.now()-start.t) > .65))) dismiss();
+    }}>
+    <header className={"dropin-head" + (card.chrome === "on-art" ? " dropin-head--on-art" : "")}>
+      <h2 id={headingId} tabIndex={-1} ref={title}>{card.title}</h2>
+      <button type="button" onClick={dismiss} aria-label={"Close "+card.title} title="Close">×</button>
+    </header>
+    <section className={"dropin-body" + (card.chrome === "on-art" ? " dropin-body--event" : "")} aria-labelledby={headingId}>{card.content}</section>
   </aside>;
 }

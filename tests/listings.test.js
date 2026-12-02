@@ -54,4 +54,15 @@ test("Housing decisions, full-house waitlist, workspace visibility, Gigz DM retr
   await api(path+"/edit",1,{...post,title:"Lighting operator"});
   assert.equal((await api("gigs"))[0].title,"Lighting operator");
   await api(path+"/archive",1,{});assert.ok(!(await api("gigs")).find(r=>r.id===gig));
+  const seeker={type:"LOOKING",title:"Seeking a roommate",body:"January move",area:"Buckman",price:"$850/mo",date:"2027-01-05",photo:"data:image/jpeg;base64,/9j/AA=="};
+  await api("listings/housing",1,seeker);await api("listings/housing",3,{...seeker,price:"$975"});
+  const intro=(await api("housing/introductions",1)).rows[0];
+  assert.equal(intro.total,1825);assert.equal(intro.thread,null);
+  await api("housing/introductions/"+intro.id,4,{action:"accept"},404);
+  await api("housing/introductions/"+intro.id,1,{action:"accept"});
+  assert.equal((await api("housing/introductions",3)).rows[0].thread,null);
+  await api("housing/introductions/"+intro.id,3,{action:"accept"});
+  assert.ok((await api("housing/introductions",1)).rows[0].thread);
+  await api("housing/introductions/prefs",3,{enabled:false});assert.deepEqual((await api("housing/introductions",1)).rows,[]);
+
 });

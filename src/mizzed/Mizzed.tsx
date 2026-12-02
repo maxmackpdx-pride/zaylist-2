@@ -1,4 +1,5 @@
-import DrawerCollection from "../components/DrawerCollection";
+import {openAccount,useAccount} from "../you/account";
+import FormCard from "../components/dropins/FormCard";
 import {useDropIns} from "../components/dropins/DropIns";
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, type MizzedPost } from "../api";
@@ -27,6 +28,7 @@ type PostLinks = { bizId?: number | null; destId?: string | null };
 
 const WORLDS = ["PLACEZ", "AFTERZ", "OUTZIDE", "RIDEZ", "HOUZ", "SCENEZ", "ZAYDARK"] as const;
 
+const worldName=(w:string)=>["HOUZ","HOÜZ","OUR HAÜZ"].includes(w?.toUpperCase())?"Our Haüz":w;
 export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   nav: Nav;
   /* Deep link (e.g. from an inbox row): open this post once the board has
@@ -35,13 +37,15 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   clearPendingPost?: () => void;
 }) {
   const { toast } = useStore();
+  const account=useAccount();
   const [posts, setPosts] = useState<MizzedPost[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [composing, setComposing] = useState(false);
+  function discard(){setBody("");setSpotted("");setWorld("PLACEZ");setComposing(false);}
   const [body, setBody] = useState("");
   const [spotted, setSpotted] = useState("");
   const [world, setWorld] = useState<string>("PLACEZ");
-  const {open,collapse}=useDropIns();
+  const {open}=useDropIns();
   const [filter,setFilter]=useState("ALL");
   const [attempt,retry]=useState(0);
   const [boardError, setBoardError] = useState(false);
@@ -53,7 +57,7 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
     const reload=()=>api.mizzed().then(p=>{if(active){setPosts(p);setLoaded(true);setBoardError(false);}}).catch(()=>{if(active)setBoardError(true);});
     void reload(); window.addEventListener("community-moderated",reload);
     return ()=>{active=false;window.removeEventListener("community-moderated",reload);};
-  }, [attempt]);
+  }, [attempt,account]);
 
   // Pending deep link: once the board is loaded, open the target post's
   // flip view. Clear pending either way so a stale id can't reopen it.
@@ -68,8 +72,8 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   }, [pendingPostId, loaded, posts, clearPendingPost]);
 
   function openNote(post:MizzedPost) {
-    open({id:"mizzed:"+post.id,title:post.spotted || "Mizzed connection",accent:"var(--magenta)",
-      content:<NoteDetails post={post} onOrigin={()=>{collapse(); stampTap(post);}}
+    open({id:"mizzed:"+post.id,presentation:"flip",title:post.spotted || "Mizzed connection",accent:"var(--magenta)",
+      content:<NoteDetails post={post} onOrigin={()=>stampTap(post)}
         onReply={n=>setReplyCounts(previous=>({...previous,[String(post.id)]:n}))}/>});
   }
   const hasSample = posts.some((p) => p.sample);
@@ -90,12 +94,13 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
   };
 
   const submit = async () => {
+    if(!account){openAccount();return;}
     if (!body.trim() || saving) return;
     setSaving(true);
     try {
       const created: any = await api.postMizzed(body.trim(), spotted.trim() || "SOMEWHERE IN PORTLAND", world);
       if (created?.id == null) throw new Error("post not saved");
-      setBody(""); setSpotted(""); setComposing(false);
+      discard();
       const pinned:MizzedPost={id:created.id,title:created.title||"",body:created.body,world:created.world,spotted:created.spotted,
         dayLabel:created.day_label||created.dayLabel,sample:false,expired:false,createdAt:created.created_at||created.createdAt,replies:0,
         destId:created.destId??null,bizId:created.bizId??null};
@@ -115,14 +120,14 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
         <button
           className="btn-word mz-post-btn"
           style={{ "--btn-edge": "var(--magenta)" } as CSSProperties}
-          onClick={() => setComposing((c) => !c)}
+          onClick={() => account?setComposing(true):openAccount()}
         >
           Post a Mizzed Connection
         </button>
       </div>
 
       {composing && (
-        <div className="mz-composer glass" style={{ "--glass-edge": "var(--magenta)" } as CSSProperties}>
+        <FormCard initiallyOpen title="Post a Mizzed" onClose={discard}><div className="mz-composer glass" style={{ "--glass-edge": "var(--magenta)" } as CSSProperties}>
           <label className="mz-field">
             <span className="eyebrow">Your post</span>
             <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={400}
@@ -136,20 +141,19 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
           <label className="mz-field">
             <span className="eyebrow">World</span>
             <select value={world} onChange={(e) => setWorld(e.target.value)}>
-              {WORLDS.map((w) => <option key={w} value={w}>{w}</option>)}
+              {WORLDS.map((w) => <option key={w} value={w}>{worldName(w)}</option>)}
             </select>
           </label>
           <button className="btn-word" style={{ "--btn-edge": "var(--magenta)" } as CSSProperties}
             onClick={submit} disabled={!body.trim() || saving}>
             Pin it to the board
           </button>
-        </div>
+        </div></FormCard>
       )}
 
       {hasSample && (
         <p className="stub-note mz-sample-note">
-          <b>Sample posts</b>
-          Sample posts — the production snapshot carried no Mizzed posts.
+          Sample connections
         </p>
       )}
 
@@ -158,27 +162,40 @@ export default function Mizzed({ nav, pendingPostId, clearPendingPost }: {
       {loaded && posts.length === 0 && <p className="mz-empty">No posts yet. Yours could be the first.</p>}
 
       {posts.length>0 && <nav className="world-section-rail" aria-label="Originating world">
-        {["ALL",...new Set(posts.map(p=>p.world).filter(Boolean))].map(w=><button key={w} className="chip" aria-pressed={filter===w} onClick={()=>setFilter(w)}>{w}</button>)}
+        {["ALL",...new Set(posts.map(p=>p.world).filter(Boolean))].map(w=><button key={w} className="chip" aria-pressed={filter===w} onClick={()=>setFilter(w)}>{worldName(w)}</button>)}
       </nav>}
-      <DrawerCollection title="Missed connections" key={filter} rows={posts.filter(p=>filter==="ALL" || p.world===filter)} render={p=>(
-        <button className="mz-note-face" key={p.id} onClick={()=>openNote(p)}>
+      <section className="mz-board-grid" aria-label="Missed connections">{posts.filter(p=>filter==="ALL" || p.world===filter).map(p=>(
+        <button className={"mz-note-face"+(p.expired?" expired":"")} key={p.id} onClick={()=>openNote(p)}>
           <BoardPushPin postKey={`mz-${p.id}`}/>
           <img src={import.meta.env.BASE_URL+"brand/family/mizzed-connection.svg"} alt="" loading="lazy"/>
           <strong>{p.body}</strong>
-          <span>{p.spotted} · {p.world}</span>
+          <span>{p.spotted} · {worldName(p.world)}</span>
           <small>{p.dayLabel} · {replyCounts[String(p.id)] ?? p.replies} replies{p.expired?" · Expired":""}</small>
-        </button>)}/>
+        </button>))}</section>
     </div>
   );
 }
 
-function NoteDetails({post,onOrigin,onReply}:{post:MizzedPost;onOrigin:()=>void;onReply:(n:number)=>void}) {
-  const [count,setCount]=useState(post.replies);
+function NoteDetails({post:initial,onOrigin,onReply}:{post:MizzedPost;onOrigin:()=>void;onReply:(n:number)=>void}) {
+  const account=useAccount();
+  const [post,setPost]=useState(initial),[editing,setEditing]=useState(false),[error,setError]=useState("");
+  const [count,setCount]=useState(post.replies),[busy,setBusy]=useState(false);
+  async function update(fields:{body?:string;renew?:boolean}){
+    if(busy)return;setBusy(true);setError("");
+    try{await api.updateMizzed(post.id,fields);setPost(p=>({...p,...(fields.renew?{expired:false}:{body:fields.body})}));setEditing(false);window.dispatchEvent(new Event("community-moderated"));}
+    catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  }
   return <article className="mz-expanded boardz-punk-scope">
     <img className="mz-note-mark" src={import.meta.env.BASE_URL+"brand/family/mizzed-connection.svg"} alt="Mizzed Connections"/>
     <p className="mz-letter">{post.body}</p>
     <p>{post.dayLabel} · {count} {count===1?"reply":"replies"}{post.expired?" · Expired":""}</p>
-    <button className="btn-word" onClick={onOrigin}>{post.spotted} · {post.world}</button>
+    <button className="btn-word" onClick={onOrigin}>{post.spotted} · {worldName(post.world)}</button>
+    {account && post.author==="you" && <><button className="btn-word" onClick={()=>setEditing(true)}>Edit my post</button>
+      {post.expired && <button className="btn-word" disabled={busy} onClick={()=>update({renew:true})}>Renew for 30 days</button>}
+      {editing && <FormCard title="Edit my post" initiallyOpen onClose={()=>setEditing(false)}><form className="community-form" onSubmit={e=>{
+        e.preventDefault();void update({body:String(new FormData(e.currentTarget).get("body")).trim()});}}>
+        <label>Your post<textarea name="body" maxLength={400} required defaultValue={post.body}/></label><button className="btn-word" disabled={busy}>Save changes</button>{error && <p role="alert">{error}</p>}
+      </form></FormCard>}</>}
     <MizzedReplies post={post} onCount={n=>{setCount(n);onReply(n);}}/>
     <ReportButton kind="mizzed" id={Number(post.id)}/>
   </article>;

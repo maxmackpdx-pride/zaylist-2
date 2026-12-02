@@ -2,6 +2,7 @@
 // Only public event metadata crosses from the snapshot. Identity, authority, spots,
 // tokens, drinks and scan receipts are created in this database.
 import { randomBytes } from "node:crypto";
+import { mountEventPush } from "./eventPush.js";
 import { mountPartyOperations } from "./partyOperations.js";
 import { contactInviteStore } from "./passInvites.js";
 import { addNotice } from "./inbox.js";
@@ -16,6 +17,12 @@ const fail = (message, status = 409) => {
   throw Object.assign(new Error(message), { status });
 };
 const token = () => randomBytes(24).toString("base64url");
+function compName(value) {
+  const result = typeof value === "string" ? value.trim() : "";
+  if (!result || Array.from(result).length > 80 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(result))
+    fail("Enter a name between 1 and 80 characters on one line.", 400);
+  return result;
+}
 export function countPasses(db, id, snap) {
   const counts = db
     .prepare(`SELECT event,count(*) AS n FROM pass_spots WHERE member=? AND state IN ${live} GROUP BY event`)
@@ -40,6 +47,23 @@ export function mountPasses(app, db, snap) {
     CREATE TABLE IF NOT EXISTS pass_chat(id INTEGER PRIMARY KEY,event INTEGER NOT NULL REFERENCES pass_lists(event),actor INTEGER NOT NULL REFERENCES accounts(id),body TEXT NOT NULL,at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,request_id TEXT NOT NULL,UNIQUE(actor,request_id));
   `);
   const contactInvites = contactInviteStore(db);
+  // Older scans stored admission and drink receipts, but read-only inspections
+  // left no record. Preserve every lock that can be recovered from that data.
+  db.transaction(() => {
+    const columns = db.prepare("PRAGMA table_info(pass_spots)").all().map(c => c.name);
+    if (!columns.includes("guest_name")) {
+      db.exec(`ALTER TABLE pass_spots ADD COLUMN guest_name TEXT;
+        UPDATE pass_spots SET guest_name=(
+          SELECT coalesce(nullif(display_name,''),handle) FROM account_profiles WHERE id=pass_spots.member
+        );`);
+    }
+    if (!columns.includes("first_scanned_at")) {
+      db.exec(`ALTER TABLE pass_spots ADD COLUMN first_scanned_at TEXT;
+        UPDATE pass_spots SET first_scanned_at=coalesce(
+          (SELECT min(at) FROM pass_receipts WHERE spot=pass_spots.id), created_at
+        ) WHERE state='redeemed' OR EXISTS (SELECT 1 FROM pass_receipts WHERE spot=pass_spots.id);`);
+    }
+  }).immediate();
   app.use("/api/passes", (req, res, next) => {
     res.set("Cache-Control", "private, no-store");
     if (!req.account) return res.status(401).json({ error: "Sign in to open your guest passes." });
@@ -62,6 +86,7 @@ export function mountPasses(app, db, snap) {
   const name = (id) =>
     db.prepare("SELECT coalesce(nullif(display_name,''), handle) n FROM account_profiles WHERE id=?").get(id)
       ?.n;
+  const holderName = spot => spot.guest_name ?? name(spot.member);
   const access = (id, user) => {
     const list = db.prepare("SELECT * FROM pass_lists WHERE event=?").get(id);
     if (!list) return null;
@@ -89,7 +114,7 @@ export function mountPasses(app, db, snap) {
         else next(error);
       }
     });
-  const issue = (eventId, recipient, actor, authority, previous = null, drinks = 0) => {
+  const issue = (eventId, recipient, authority, previous = null, drinks = 0, guestName = null) => {
     if (!recipient) fail("Member unavailable. Check their handle.", 404);
     if (
       db
@@ -100,9 +125,9 @@ export function mountPasses(app, db, snap) {
     const spotId = Number(
       db
         .prepare(
-          "INSERT INTO pass_spots(event,member,authority,state,prior,drink_total) VALUES(?,?,?,'pending',?,?)",
+          "INSERT INTO pass_spots(event,member,authority,state,prior,drink_total,guest_name) VALUES(?,?,?,'pending',?,?,?)",
         )
-        .run(eventId, recipient, authority, previous, drinks).lastInsertRowid,
+        .run(eventId, recipient, authority, previous, drinks, guestName ?? name(recipient)).lastInsertRowid,
     );
     addNotice(
       db,
@@ -130,6 +155,7 @@ export function mountPasses(app, db, snap) {
         `SELECT capacity-(SELECT count(*) FROM pass_spots WHERE event=? AND state IN ${live}) n FROM pass_lists WHERE event=?`,
       )
       .get(id, id).n - contactInvites.pending(id);
+  mountEventPush(app,db,{team,active,mutation,fail,key});
   mountPartyOperations(app, db, {team, mutation, active, ended, roomLeft, fail, key});
   function drawSpots(id, actor, count, requestId, skipEmpty = false) {
     const past = db
@@ -146,7 +172,7 @@ export function mountPasses(app, db, snap) {
       .all(id);
     const winners = candidates.slice(0, Math.min(count, roomLeft(id)));
     if (!winners.length && skipEmpty) return { eligible: candidates.length, awarded: 0 };
-    for (const w of winners) issue(id, w.id, actor, actor);
+    for (const w of winners) issue(id, w.id, actor);
     db.prepare("INSERT INTO pass_draws(event,actor,eligible,awarded,request_id) VALUES(?,?,?,?,?)").run(
       id,
       actor,
@@ -175,7 +201,7 @@ export function mountPasses(app, db, snap) {
         e.admission === "FREE" ||
         start == null ||
         start <= now ||
-        !access(id, plan.actor)?.allocate
+        access(id, plan.actor)?.role !== "owner"
       )
         continue;
       if ((Date.parse(day.format(start)) - Date.parse(today)) / 86400000 > plan.days_before) continue;
@@ -212,7 +238,7 @@ export function mountPasses(app, db, snap) {
   mutation("/team/:id/schedule", (req) => {
     const { id, rights, e } = team(req);
     active(e);
-    if (!rights.allocate || !e.ticket || e.admission === "FREE")
+    if (rights.role !== "owner" || !e.ticket || e.admission === "FREE")
       fail("Draw unavailable for this event.", 403);
     const { days, daily } = req.body;
     if (days === null) {
@@ -244,7 +270,8 @@ export function mountPasses(app, db, snap) {
       id: s.id,
       event: e.id,
       title: e.title,
-      holder: name(s.member),
+      holder: holderName(s),
+      canGift: !past && !s.first_scanned_at && ["pending", "accepted"].includes(s.state),
       venue: e.venue,
       dateStart: e.dateStart,
       ended: past,
@@ -272,6 +299,8 @@ export function mountPasses(app, db, snap) {
       teams,
       canConfigure: user.role === "owner",
       canAdmin: user.role === "owner",
+      deskEvents: teams.filter(e=>access(e.id,user.id)?.allocate).map(e=>e.id),
+      canDesk: user.role === "owner" || user.role === "full" || teams.some(e=>access(e.id,user.id)?.role==="full"),
       wallet: walletAvailability(),
     });
   });
@@ -321,9 +350,15 @@ export function mountPasses(app, db, snap) {
     if (!rights || !e) return unavailable(res);
     const entries = db
       .prepare(
-        `SELECT s.id,s.state,s.drink_total AS drinks,p.handle,p.display_name AS name FROM pass_spots s JOIN account_profiles p ON p.id=s.member WHERE s.event=? AND s.state IN ${live} ORDER BY p.handle`,
+        `SELECT s.id,s.state,s.drink_total AS drinks,p.handle,coalesce(s.guest_name,nullif(p.display_name,''),p.handle) AS name,
+          s.authority AS issuer,s.first_scanned_at AS firstScan
+          FROM pass_spots s JOIN account_profiles p ON p.id=s.member WHERE s.event=? AND s.state IN ${live} AND (? <> 'promoter' OR s.authority=?) ORDER BY p.handle`,
       )
-      .all(id);
+      .all(id,rights.role,req.account.id)
+      .map(({issuer, firstScan, ...entry}) => ({
+        ...entry,
+        canRename: issuer === req.account.id && !ended(e) && !firstScan && entry.state !== "redeemed",
+      }));
     const roster = rights.allocate
       ? db
           .prepare(
@@ -338,24 +373,24 @@ export function mountPasses(app, db, snap) {
       rights,
       entries,
       roster,
-      remaining: roomLeft(id),
-      capacity: list.capacity,
+      remaining: rights.allocate ? roomLeft(id) : Math.max(0, rights.allowance - db.prepare(`SELECT count(*) AS n FROM pass_spots WHERE event=? AND authority=? AND state IN ${live}`).get(id,req.account.id).n - contactInvites.pending(id,req.account.id)),
+      capacity: rights.allocate ? list.capacity : rights.allowance,
       contactDelivery: contactInvites.allowedMethods(),
-      invites: contactInvites.list(id, req.account.id, rights.edit),
-      schedule: rights.allocate
+      invites: contactInvites.list(id, req.account.id, rights.allocate, !ended(e)),
+      schedule: rights.role==="owner"
         ? (db
             .prepare("SELECT days_before AS days,daily_limit AS daily FROM pass_draw_schedule WHERE event=?")
             .get(id) ?? null)
         : undefined,
       general: rights.edit ? list.general : undefined,
       talent: rights.edit ? list.talent : undefined,
-      drawAvailable: !!e.ticket && e.admission !== "FREE",
+      drawAvailable: rights.role==="owner" && !!e.ticket && e.admission !== "FREE",
     });
   });
   mutation("/team/:id/config", (req) => {
     const { id, rights, e } = team(req);
     active(e);
-    if (!rights.allocate) fail("Allocation access required.", 403);
+    if (rights.role !== "owner") fail("Event owner access required.", 403);
     const occupied =
       db.prepare(`SELECT count(*) n FROM pass_spots WHERE event=? AND state IN ${live}`).get(id).n +
       contactInvites.pending(id);
@@ -401,7 +436,7 @@ export function mountPasses(app, db, snap) {
         .prepare(`SELECT count(*) n FROM pass_spots WHERE event=? AND authority=? AND state IN ${live}`)
         .get(id, req.account.id).n + contactInvites.pending(id, req.account.id);
     if (!rights.allocate && usedSpots >= rights.allowance) fail("Your spot allowance is used.");
-    return { id: issue(id, member(req.body.handle), req.account.id, req.account.id, null, drinks) };
+    return { id: issue(id, member(req.body.handle), req.account.id, null, drinks) };
   });
   mutation("/team/:id/contact", (req) => {
     const { id, rights, e } = team(req);
@@ -457,7 +492,12 @@ export function mountPasses(app, db, snap) {
     const row = db
       .prepare("SELECT * FROM pass_invites WHERE id=? AND event=? AND state='pending'")
       .get(req.params.invite, id);
-    if (!row || (!rights.edit && row.authority !== req.account.id)) fail("Invitation unavailable.", 404);
+    if (!row || (!rights.allocate && row.authority !== req.account.id)) fail("Invitation unavailable.", 404);
+    if (req.body.action === "rename") {
+      if (row.authority !== req.account.id) fail("Only the issuer can rename this comp.", 403);
+      db.prepare("UPDATE pass_invites SET guest_name=? WHERE id=?").run(compName(req.body.name),row.id);
+      return { ok: true };
+    }
     if (req.body.action === "revoke") {
       db.prepare("UPDATE pass_invites SET state='removed',secret=NULL WHERE id=?").run(row.id);
       return { ok: true };
@@ -492,7 +532,7 @@ export function mountPasses(app, db, snap) {
       .get(invite.event, req.account.id);
     const spot =
       existing?.id ??
-      issue(invite.event, req.account.id, invite.authority, invite.authority, null, invite.drink_total);
+      issue(invite.event, req.account.id, invite.authority, null, invite.drink_total, invite.guest_name);
     db.prepare("UPDATE pass_invites SET state='claimed',secret=NULL,claimed_by=?,spot=? WHERE id=?").run(
       req.account.id,
       spot,
@@ -503,7 +543,7 @@ export function mountPasses(app, db, snap) {
   mutation("/team/:id/draw", (req) => {
     const { id, rights, e } = team(req);
     active(e);
-    if (!rights.allocate || !e.ticket || e.admission === "FREE")
+    if (rights.role !== "owner" || !e.ticket || e.admission === "FREE")
       fail("Draw unavailable for this event.", 403);
     const { count, requestId } = req.body;
     if (!num(count) || count < 1 || !key(requestId)) fail("Enter the number of spots to draw.", 400);
@@ -528,8 +568,12 @@ export function mountPasses(app, db, snap) {
     const s = db
       .prepare(`SELECT * FROM pass_spots WHERE id=? AND event=? AND state IN ${live}`)
       .get(req.body.spot, id);
-    if (!s) fail("This spot is unavailable.", 404);
-    if (req.body.action === "remove" && rights.edit) {
+    if (!s || (rights.role==="promoter" && s.authority!==req.account.id)) fail("This spot is unavailable.", 404);
+    if (req.body.action === "rename") {
+      if (s.authority !== req.account.id) fail("Only the issuer can rename this comp.", 403);
+      if (s.first_scanned_at || s.state === "redeemed") fail("The first scan locked this comp name.");
+      db.prepare("UPDATE pass_spots SET guest_name=? WHERE id=?").run(compName(req.body.name), s.id);
+    } else if (req.body.action === "remove" && rights.edit) {
       db.prepare("UPDATE pass_spots SET state='removed', token=NULL WHERE id=?").run(s.id);
       addNotice(db, s.member, "pass", s.id, "Guest spot removed", e.title);
     } else if (req.body.action === "drinks" && rights.grantDrinks) {
@@ -551,10 +595,11 @@ export function mountPasses(app, db, snap) {
     else if (action === "decline" && ["accepted", "pending"].includes(s.state))
       db.prepare("UPDATE pass_spots SET state='declined',token=NULL WHERE id=?").run(s.id);
     else if (action === "gift" && ["accepted", "pending"].includes(s.state)) {
+      if (s.first_scanned_at) fail("This comp has already been scanned.");
       const who = member(req.body.handle);
       if (!who || who === s.member) fail("Choose another member by handle.", 400);
       db.prepare("UPDATE pass_spots SET state='gifted', token=NULL WHERE id=?").run(s.id);
-      return { id: issue(s.event, who, req.account.id, s.authority, s.id, s.drink_total) };
+      return { id: issue(s.event, who, s.authority, s.id, s.drink_total) };
     } else fail("This spot has changed. Open your passes again.");
     return { ok: true };
   });
@@ -595,7 +640,10 @@ export function mountPasses(app, db, snap) {
     } else if (req.body.action === "inspect")
       message = s.state === "redeemed" ? "Already admitted." : "Ready for admission.";
     else fail("Choose a scan action.", 400);
-    return { message, name: name(s.member), remaining: s.drink_total - used(s.id, "drink") };
+    const scannedName = holderName(s);
+    if (!s.first_scanned_at)
+      db.prepare("UPDATE pass_spots SET first_scanned_at=CURRENT_TIMESTAMP,guest_name=? WHERE id=?").run(scannedName, s.id);
+    return { message, remaining: s.drink_total - used(s.id, "drink") };
   });
   app.get("/api/passes/spot/:spot/file/:format", async (req, res, next) => {
     try {
@@ -607,7 +655,7 @@ export function mountPasses(app, db, snap) {
         entryId: s.id,
         token: s.token,
         title: e.title,
-        holder: name(s.member),
+        holder: holderName(s),
         venue: e.venue || "",
         dateStart: e.dateStart,
       };
@@ -634,6 +682,10 @@ export function mountPasses(app, db, snap) {
         .get(id, user));
   app.get("/api/passes/chat/:id", (req, res) => {
     const id = Number(req.params.id);
+    if(app.locals.roomChat){
+      try{return res.json(app.locals.roomChat.read("event",id,req.account.id).map(m=>({id:m.id,body:m.body,handle:m.name,at:m.sentAt})));}
+      catch(e){if(e.status)return res.status(e.status).json({error:e.message});throw e;}
+    }
     if (!chatAccess(id, req.account.id)) return unavailable(res);
     res.json(
       db
@@ -646,6 +698,7 @@ export function mountPasses(app, db, snap) {
   });
   mutation("/chat/:id", (req) => {
     const id = Number(req.params.id);
+    if(app.locals.roomChat)return app.locals.roomChat.send("event",id,req.account.id,req.body.body,req.body.requestId);
     if (!chatAccess(id, req.account.id)) fail("This chat is unavailable.", 404);
     const body = typeof req.body.body === "string" ? req.body.body.trim() : "";
     if (!body || body.length > 1500 || !key(req.body.requestId))

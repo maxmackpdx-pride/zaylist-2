@@ -1,0 +1,9 @@
+.scene-room,.scene-club {--chip-edge:var(--w-scenez);--btn-edge:var(--w-scenez);}
+.scene-room .hub-view-rail [aria-pressed=true],.scene-club .hub-view-rail [aria-pressed=true] {background:var(--w-scenez);color:var(--ink);}
+.scene-empty {padding:12px 4px 18px;}
+.scene-empty h2 {margin:0;font:800 32px/1 var(--font-display);}
+.scene-empty p,.scene-club p {color:var(--ink-dim);}
+.scene-logo {height:86px;max-width:75%;margin:8px auto 18px;object-fit:contain;}
+.scene-news {display:block;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
+.scene-news p {margin:4px 0 8px;}
+.scene-option {display:flex;align-items:center;gap:8px;min-height:44px;}

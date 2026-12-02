@@ -6,12 +6,13 @@ import {useAccount,openAccount} from "../you/account";
 import {useResource,request,reasonText,staticPreview} from "../community/client";
 import {AccessMessage} from "../community/Controls";
 import ListingEditor from "./ListingEditor";
+import {demoListings,demoFollow} from "./previewMarket";
 import ListingDetail from "./ListingDetail";
 import {takeMarketFocus,changed,previewMarket,money,type Listing,type Family,type MarketTarget} from "./data";
 import "./market.css";
 
 export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingMarket?:MarketTarget|null;clearPendingMarket?:()=>void}){
-  const [family,setFamily]=useState<Family>(pendingMarket?.family || "sellz"),[selected,setSelected]=useState<string|null>(null),[compose,setCompose]=useState(false);
+  const [family,setFamily]=useState<Family>(pendingMarket?.family || "artitz"),[selected,setSelected]=useState<string|null>(null),[compose,setCompose]=useState(false);
   const [intent,setIntent]=useState(""),[view,setView]=useState("browse"),[category,setCategory]=useState(""),[condition,setCondition]=useState(""),[max,setMax]=useState("");
   const [artist,setArtist]=useState("");
   const {open,close}=useDropIns();
@@ -20,7 +21,9 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
   const settings=useResource<{giftsOpen:boolean;manage:boolean}>(family==="giftz"?"/api/market/settings":null);
   const [baked,setBaked]=useState<Listing[]|null>(null),[bakeError,setBakeError]=useState(false),[gateError,setGateError]=useState("");
   const [bakeAttempt,setBakeAttempt]=useState(0);
-  const list=staticPreview?(family==="sellz"?baked:[]):data;
+  const [,refreshLocal]=useState(0);
+  useEffect(()=>{const update=()=>refreshLocal(n=>n+1);window.addEventListener("zaylist:market-changed",update);return()=>window.removeEventListener("zaylist:market-changed",update);},[]);
+  const list=staticPreview?(family==="sellz" && !baked?null:demoListings(family,baked||[])):data;
   useEffect(()=>{
     if(!staticPreview)return;
     let active=true;
@@ -54,12 +57,13 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
         onBack={()=>{close(id);changed();}}/>});
     setSelected(null);
   },[selected,family,list,open,close]);
-  if(compose)return <ListingEditor family={family} onClose={()=>setCompose(false)} onSaved={l=>{setCompose(false);setSelected(l.id);refresh();}}/>;
+
   return <div className="glitz-market">
     <div className="glitz-tabs" aria-label="Glitz sections" role="tablist">{(["artitz","giftz","sellz"] as const).map(f=><button key={f} type="button" role="tab" aria-selected={family===f} className={"glitz-tab display"+(family===f?" on":"")} onClick={()=>switchFamily(f)}>{f==="artitz"?"Artitz":f==="giftz"?"Giftz":"Sellz"}</button>)}</div>
-    {staticPreview ? <p className="stub-note">Static preview. Member galleries, posting and pickup use the server-backed sandbox.</p> :
-      <div className="community-actions">{(family!=="giftz" || settings.data?.giftsOpen) && <button className="btn-word" onClick={()=>account?setCompose(true):openAccount()}>{family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}</button>}
+    {account && compose && <ListingEditor family={family} onClose={()=>setCompose(false)} onSaved={l=>{setCompose(false);setSelected(l.id);refresh();}}/>}
+    {<div className="community-actions">{(staticPreview || family!=="giftz" || settings.data?.giftsOpen) && <button className="btn-word" onClick={()=>account?setCompose(true):openAccount()}>{family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}</button>}
         {family==="giftz" && settings.data && !settings.data.giftsOpen && <p>New Giftz posts are paused. Existing pickups stay open.</p>}
+        {staticPreview && account && <button className="btn-word" aria-pressed={demoFollow(family)} onClick={()=>demoFollow(family,!demoFollow(family))}>{demoFollow(family)?"Following":"Follow"} {family}</button>}
         {follow.data && <button className="btn-word" aria-pressed={follow.data.following} onClick={async()=>{try{await request("/api/market/"+family+"/follow","PUT",{following:!follow.data.following});follow.refresh();}catch(e){setGateError(reasonText(e));}}}>{follow.data.following?"Following "+family:"Follow "+family}</button>}
         {settings.data?.manage && <button className="btn-word" onClick={toggleGate}>{settings.data.giftsOpen?"Pause new Giftz posts":"Open Giftz posting"}</button>}
         {gateError && <p role="alert">{gateError}</p>}
@@ -70,7 +74,7 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
         {[["","All gifts"],["GIFT","Giving"],["ISO","Looking for"]].map(([value,label])=><button key={value} className="chip" aria-pressed={intent===value} onClick={()=>setIntent(value)}>{label}</button>)}
       </div>}
       <details><summary>Filters</summary><div className="glitz-filter-fields">
-        {!staticPreview && <label>Show<select value={view} onChange={e=>setView(e.target.value)}><option value="browse">Browse</option>{account && <><option value="mine">My posts</option><option value="saved">Saved</option></>}{family!=="artitz" && <option value="archive">Archive</option>}</select></label>}
+        {<label>Show<select value={view} onChange={e=>setView(e.target.value)}><option value="browse">Browse</option>{account && <><option value="mine">My posts</option><option value="saved">Saved</option></>}{family!=="artitz" && <option value="archive">Archive</option>}</select></label>}
         <label>{family==="artitz"?"Medium":"Category"}<select value={category} onChange={e=>setCategory(e.target.value)}><option value="">All</option>{[...new Set(list?.map(l=>l.category).filter(Boolean))].map(c=><option key={c}>{c}</option>)}</select></label>
         {family==="sellz" && <><label>Condition<select value={condition} onChange={e=>setCondition(e.target.value)}><option value="">Any</option>{[...new Set(list?.map(l=>l.condition).filter(Boolean))].map(c=><option key={c}>{c}</option>)}</select></label>
           <label>Maximum price in dollars<input type="number" min="0" step=".01" value={max} onChange={e=>setMax(e.target.value)}/></label></>}

@@ -48,7 +48,7 @@ export const WHEEL_WORLDS: WheelWorld[] = [
     ...H("gigz") },
   { key: "glitz", slot: "Glitz", accent: "#d4af37", wheel: "#d4af37", token: "--w-glitz",
     ...H("glitz") },
-  { key: "scenez", slot: "Scenez", accent: "#0066ff", wheel: "#0066ff", token: "--w-scenez",
+  { key: "scenez", slot: "Scenez", accent: "#2e5bff", wheel: "#2e5bff", token: "--w-scenez",
     ...H("scenez") },
 ];
 

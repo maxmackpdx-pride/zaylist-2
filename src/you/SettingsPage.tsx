@@ -1,6 +1,6 @@
 import DevicePush from "./DevicePush";
 import ProjectLinks from "../components/ProjectLinks";
-import { accountRequest,sessionChanged } from "./account";
+import { accountRequest,openAccount,sessionChanged,setDemoMember,useAccount } from "./account";
 import { useEffect, useState, type CSSProperties } from "react";
 import {
   applyCalmMode, DEFAULT_SETTINGS, getSettings, putSettings, type YouSettings,
@@ -61,6 +61,7 @@ function Switch({
 }
 
 export default function SettingsPage() {
+  const account=useAccount();
   const [settings, setSettings] = useState<YouSettings>({ ...DEFAULT_SETTINGS });
   const [google,setGoogle]=useState(false);
   useEffect(()=>{
@@ -104,6 +105,7 @@ export default function SettingsPage() {
   return (
     <div className="you-page">
       {!import.meta.env.VITE_PREVIEW && <section className="you-card glass you-account"><h2 className="you-group-title eyebrow">Sign in &amp; devices</h2>{google && <a className="btn-word" href="/api/auth/google?link=1">Link Google</a>}<button className="btn-word" onClick={async()=>{try {await accountRequest("/api/auth/logout",{});sessionChanged();window.location.reload();} catch(e){setError((e as Error).message);}}}>Sign out</button></section>}
+      {import.meta.env.VITE_PREVIEW && <section className="you-card glass"><h2 className="you-group-title eyebrow">Demo profile</h2><button className="btn-word" onClick={()=>account?setDemoMember(false):openAccount()}>{account?"Leave demo profile":"Enter demo profile"}</button></section>}
       {GROUPS.map((group) => (
         <section
           key={group.title}

@@ -20,10 +20,20 @@ export function housingStyle(style: StyleSpecification, accent: string): StyleSp
         [[west,south],[west,north],[east,north],[east,south],[west,south]],
       ]}},
     }},
-    layers: [...style.layers.filter(layer => layer.type !== "fill-extrusion").map(layer =>
-      accent && layer.type === "line" && "source-layer" in layer && /^(transportation|road)$/.test(layer["source-layer"] ?? "")
-        ? {...layer, paint: {...layer.paint, "line-color": accent, "line-opacity": .28}}
-        : layer), {
+    layers: [...style.layers.filter(layer => layer.type !== "fill-extrusion").map(layer => {
+      const source = "source-layer" in layer ? layer["source-layer"] ?? "" : "";
+      if (layer.type === "background") return {...layer, paint:{...layer.paint, "background-color":"#010a0c"}};
+      if (layer.type === "line" && /road|transportation|boundary|waterway/i.test(source)) {
+        return {...layer, paint:{...layer.paint, "line-color":accent, "line-opacity":.36}};
+      }
+      if (layer.type === "fill" && /water/i.test(source)) {
+        return {...layer, paint:{...layer.paint, "fill-color":"#063b43"}};
+      }
+      if (layer.type === "symbol" && layer.layout?.["text-field"]) {
+        return {...layer, paint:{...layer.paint, "text-color":"#a8eeef", "text-halo-color":"#011012"}};
+      }
+      return layer;
+    }), {
       id: "houz-coverage-mask", type: "fill", source: "houz-coverage",
       paint: {"fill-color": "#000000", "fill-antialias": false},
     }],

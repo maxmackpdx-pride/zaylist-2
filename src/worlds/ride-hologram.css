@@ -71,3 +71,7 @@
 .ride-route dl div {display:grid;grid-template-columns:3rem minmax(0,1fr);align-items:baseline;gap:.25rem;border-left:2px solid var(--orange);padding-inline-start:.6rem}
 .ride-route dt {color:var(--orange);font-size:.85rem}
 .ride-route dd {overflow-wrap:anywhere;margin:0}
+.ride-map-pin { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; border:0; background:transparent; color:var(--w-ridez); min-width:44px; min-height:44px; display:grid; justify-items:center; align-content:center; }
+.ride-map-pin b { background:var(--w-ridez); color:#000; border-radius:999px; min-width:23px; font:700 16px/23px var(--font-display); box-shadow:0 2px 8px #000; }
+.ride-map-filters { position:absolute; z-index:5; right:12px; top:72px; width:min(240px,75%); max-height:55%; overflow:auto; pointer-events:auto; display:grid; gap:7px; background:var(--z-oled,#080808); border:1px solid var(--w-ridez); border-radius:16px; padding:12px; }
+.ride-map-filters label { display:grid; gap:4px; }

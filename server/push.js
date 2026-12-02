@@ -4,7 +4,7 @@ import {requireAccount} from "./auth.js";
 import {publicEvent} from "./snapshot.js";
 
 const minute = 60000;
-const supportedKinds = new Set(["message","mizzed","giftz","sellz","house","gig","ride","afterz","pass","zaydark"]);
+const supportedKinds = new Set(["room","scenez","event","message","mizzed","giftz","sellz","house","gig","ride","afterz","pass","zaydark"]);
 function supportedEndpoint(input) {
   if (typeof input !== "string" || input.length > 2048) return false;
   try {
@@ -38,6 +38,8 @@ export function mountPush(app,db,{snapshot,transport=transportFromEnvironment(),
       p256dh TEXT NOT NULL, auth TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS push_message_prefs (account INTEGER PRIMARY KEY, direct INTEGER NOT NULL DEFAULT 1);
+    CREATE TABLE IF NOT EXISTS push_hourly (account INTEGER NOT NULL, notice INTEGER NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(account,notice));
+    CREATE INDEX IF NOT EXISTS push_hourly_time ON push_hourly(at);
     CREATE TABLE IF NOT EXISTS push_outbox (
       device INTEGER NOT NULL, notice INTEGER NOT NULL, expires INTEGER NOT NULL, next_attempt INTEGER NOT NULL DEFAULT 0,
       attempts INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(device,notice)
@@ -113,13 +115,16 @@ export function mountPush(app,db,{snapshot,transport=transportFromEnvironment(),
   });
   function eligible(row) {
     if(row.seen || row.restricted || !supportedKinds.has(row.kind)) return false;
+    if((row.kind==="room" || row.kind==="message") && db.prepare("SELECT 1 FROM inbox_sources i JOIN member_blocks b ON (b.blocker=i.sender AND b.blocked=?) OR (b.blocked=i.sender AND b.blocker=?) WHERE i.notice=?").get(row.account,row.account,row.notice))return false;
+    if(row.kind==="room" && row.ref_id.startsWith("dark/") && db.prepare("SELECT 1 FROM inbox_sources i JOIN dark_blocks b ON (b.blocker=i.sender AND b.blocked=?) OR (b.blocked=i.sender AND b.blocker=?) WHERE i.notice=?").get(row.account,row.account,row.notice))return false;
+    if(row.kind==="room")return !!row.notify_replies && !!app.locals.roomChat?.rows(row.account).some(r=>r.kind+"/"+r.refId===row.ref_id);
     if(row.kind==="message") return !!row.direct;
     if(row.kind==="ride" || row.kind==="zaydark") return !!row.notify_rides;
     if(row.kind==="pass" && visibleEvent) {
       const spot=db.prepare("SELECT event FROM pass_spots WHERE id=? AND member=?").get(row.ref_id,row.account);
       if(!spot || !visibleEvent.get(spot.event)) return false;
     }
-    return !!(["pass","afterz"].includes(row.kind)?row.notify_events:row.notify_replies);
+    return !!(["event","pass","afterz"].includes(row.kind)?row.notify_events:row.notify_replies);
   }
   let busy=false;
   async function flush(){
@@ -130,6 +135,15 @@ export function mountPush(app,db,{snapshot,transport=transportFromEnvironment(),
         const row=claim.immediate();
         if(!row) break;
         if(!eligible(row)){erase.run(row.device,row.notice);continue;}
+        const withinBudget=db.transaction(()=>{
+          const time=Date.now();
+          db.prepare("DELETE FROM push_hourly WHERE at<=?").run(time-3600000);
+          if(db.prepare("SELECT 1 FROM push_hourly WHERE account=? AND notice=?").get(row.account,row.notice))return true;
+          if(db.prepare("SELECT count(*) AS n FROM push_hourly WHERE account=?").get(row.account).n>=20)return false;
+          db.prepare("INSERT INTO push_hourly VALUES(?,?,?)").run(row.account,row.notice,time);
+          return true;
+        }).immediate();
+        if(!withinBudget){erase.run(row.device,row.notice);continue;}
         const thread=row.kind==="message" && /^\d+$/.test(row.ref_id) ? Number(row.ref_id) : null;
         try {
           // No names, locations, pass codes or message text on a lock screen.

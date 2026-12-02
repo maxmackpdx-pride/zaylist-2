@@ -1,24 +1,21 @@
 /* Drawer and wheel measurements from the supplied prototype. The bottom
    safe area replaces the clearance reserved for Muse's preview toolbar. */
-.phone .mdock {
+.phone {
   --expanded-lip: 68px;
-  --tucked-height: 98px;
+  --closed-height: calc(var(--expanded-lip) + 64px + var(--dock-row));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --dock-row: calc(78.4px + var(--safe-bottom));
+}
+.phone .mdock {
   --lens-mask: url("./lens-edge.svg");
-  background: color-mix(in srgb, var(--z-oled) 95%, transparent);
+  background: var(--z-oled);
   transition: height .48s cubic-bezier(.22,1.12,.44,1), border-radius .3s;
 }
 .phone .mdock[data-dragging="true"] { transition: none; }
-.phone .mdock[data-detent="peek"] { height: var(--tucked-height); }
-.phone .mdock[data-detent="apps"] { height: calc(var(--expanded-lip) + 64px + var(--dock-row)); }
-.phone .mdock[data-detent="rest"] { height: max(50%, calc(var(--expanded-lip) + 64px + var(--dock-row))); }
-.phone .mdock[data-detent="tall"] { height: 75%; }
+.phone .mdock[data-detent="closed"] { height: var(--closed-height); }
+.phone .mdock[data-detent="rest"] { height: max(50%, var(--closed-height)); }
+.phone .mdock[data-detent="tall"] { height: max(75%, var(--closed-height)); }
 .phone .mdock[data-detent="full"] { height: 100%; border-radius: 0; }
-.phone .mdock[data-detent="peek"] .wdock-lip { height: 34px; padding-block: 0; }
-.phone .mdock[data-detent="peek"] .wdock-dockrow { height: 0; overflow: hidden; padding-block: 0; visibility: hidden; }
-.phone .mdock[data-detent="peek"] .wdock-handle { height: 32px; }
-.phone .mdock[data-detent="peek"] .wdock-lip-right { visibility: hidden; }
 
 .wheel-topbar { position: absolute; inset: 0 0 auto; z-index: 8; pointer-events: none; }
 .wheel-topbar::before, .wheel-topbar::after {
@@ -264,7 +261,7 @@
 }
 .wheel-hero-header + .drawer-content { position: relative; background: var(--z-oled); }
 @media (max-width:400px) {
-  .phone .mdock { --expanded-lip: 64px; }
+  .phone { --expanded-lip: 64px; }
   .mdock .wdock-lip .mdock-lip-btn { width: 36px; height: 36px; }
   .wheel-pull-lines i { width: 26px; }
 }
@@ -293,3 +290,47 @@
   padding: 10px; border-radius: 16px; background: var(--z-black);
 }
 .phone .mdock[data-searching="true"] { overflow: visible; }
+.about-panel {padding:0 16px 16px; animation:panel-enter .22s ease-out;}
+.about-panel header {display:flex;align-items:center;justify-content:space-between;}
+.about-panel header h2 {margin:0;font-size:26px;}
+.about-panel header button {width:44px;height:44px;font-size:26px;}
+.about-tabs {display:flex;border-bottom:1px solid var(--line);}
+.about-tabs button {flex:1;min-height:44px;font:700 13px var(--font-mono);}
+.about-tabs [aria-pressed="true"] {box-shadow:inset 0 -2px var(--wheel-accent);}
+.jump-index {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;}
+.jump-index button,.about-more > :is(button,a) {min-height:44px;text-align:start;border-bottom:1px solid var(--line);}
+.jump-index button {display:flex;align-items:center;justify-content:space-between;font:800 20px var(--font-display);}
+.jump-index span {font:14px var(--font-body);}
+.about-more {display:grid;}
+.about-more a {display:flex;align-items:center;}
+@keyframes panel-enter {from{opacity:.4;translate:0 -10px;}to{opacity:1;translate:0 0;}}
+@media(prefers-reduced-motion:reduce) {.about-panel {animation:none;}}
+
+/* Keep the room's first action in view alongside its sign at the resting stop. */
+.mdock[data-detent="rest"] .wheel-hero { height:clamp(62px,calc(50dvh - var(--closed-height) - 120px),160px); }
+.mdock[data-detent="rest"] .wheel-hero-img {object-fit:cover;object-position:50% 48%;}
+.mdock .drawer-content { padding:0 0 16px; }
+.mdock .drawer-content :is(.world-collection > header,.world-action-rail,.world-section-rail) {padding-inline:16px;}
+.mdock .drawer-content .collection-rail {padding-inline:16px;scroll-padding-inline:16px;}
+.mdock .drawer-content .collection-list {padding-inline:16px;}
+.mdock .wdock-lip .mdock-lip-btn, .mdock .wdock-lip .glow-avatar, .mdock .wdock-handle { min-width:44px; min-height:44px; }
+
+/* Preserve the illuminated roof, flag and chrome Z from the approved plate.
+   The name is live type so the spelling remains exact at both render sizes. */
+.wheel-hero[data-world="houz"] > .wheel-hero-img { visibility: hidden; }
+.hauz-sign {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(136%,650px); aspect-ratio:660/300; container-type:inline-size;
+  background:radial-gradient(ellipse at 51% 50%,rgb(0 48 49 / .42),transparent 54%);
+}
+.hauz-blueprint {
+  position:absolute;inset:0;background-size:100% 100%;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 64%,61% 64%,61% 36%,40% 36%,40% 26%,23% 26%,23% 36%,0 36%);
+}
+.hauz-lettering {
+  position:absolute; right:39.1%; top:33.3%; height:31%; display:flex; align-items:center;
+  gap:1.4cqw; color:var(--w-houz); font:600 13cqw/.95 var(--font-display);
+  letter-spacing:-.045em; text-shadow:0 0 1px #fff,0 0 8px rgb(0 255 255 / .36),0 2px 1px #103538;
+}
+.hauz-lettering span { font-size:.49em; font-weight:500; letter-spacing:.005em; }
+.hauz-chrome-letter {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}

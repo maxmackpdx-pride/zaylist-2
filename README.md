@@ -33,8 +33,11 @@ The static preview of this build is published from the
 
 **https://maxmackpdx-pride.github.io/zaylist-2/**
 
-(The preview is a baked static export — data baked in, taps persist in the
-browser's localStorage. It is not the live server.)
+The preview opens on Placez. The wheel reaches twelve rooms and the sheet has four stops. Home opens the globe for visitors and Hub for a signed-in member. The preview account button opens a device-local demo profile. Shared conversations, roles and delivery run on the Express server.
+
+[Browse the current product tree](https://maxmackpdx-pride.github.io/zaylist-2/tree-map/) or [open the machine-readable member interface](https://maxmackpdx-pride.github.io/zaylist-2/member-interface.json). Signed-in browser agents operate the same controls and confirmations as members. In the connected build, `GET /api/member/actions` describes the current session.
+
+`npm run build:preview` creates the Pages export in `preview-dist/`. `npm test` exercises the connected app with isolated accounts and data.
 
 ## For Astra
 
@@ -82,3 +85,8 @@ The Home and Owner Desk count registrations in this sandbox. `GET /api/metrics/s
 Password and QR sign-in run against the sandbox database. Set `SANDBOX_ORIGIN` to the public HTTPS sandbox origin behind a reverse proxy. A phone scanning the QR needs access to that same origin. A reset email provider additionally requires `SANDBOX_RESEND_API_KEY` and `SANDBOX_RESEND_FROM_EMAIL`. Google sign-in requires `SANDBOX_GOOGLE_CLIENT_ID`, `SANDBOX_GOOGLE_CLIENT_SECRET`, and the registered redirect URI `SANDBOX_ORIGIN/api/auth/google/callback`. Existing members can link Google in Settings. Configure only the providers enabled for this sandbox. Keep credentials outside the repository.
 
 Device alerts in the server-backed sandbox require separate `SANDBOX_VAPID_PUBLIC_KEY`, `SANDBOX_VAPID_PRIVATE_KEY` and `SANDBOX_VAPID_SUBJECT` values. The subject is the sender’s HTTPS URL or mailto contact. Each signed-in device opts in from Settings. Signing out revokes that device’s registration. Device subscriptions and pending deliveries stay in the sandbox database. A push displays a generic inbox alert and opens the corresponding conversation when available.
+
+
+### ZayDark image review
+
+The connected server keeps ZayDark media in the member database and serves each photo through a permission-checked route. Connect your self-hosted image pipeline with `ZAYLIST_IMAGE_REVIEW_URL` and `ZAYLIST_IMAGE_REVIEW_TOKEN`. The server sends JPEG, PNG or WebP bytes with a bearer token and an `X-Zaylist-Area` header of `zaydark-primary`, `zaydark-secondary` or `zaydark-album`. It accepts a JSON verdict containing `pdq: "clear"`, `openmoderate: "clear"` and `nsfwjs: "sfw"`. The two secondary slots and private albums also accept `nsfwjs: "adult"`. Any other result holds the upload out of the profile. The review service operates the classifiers, hash lists and associated escalation process. Only the reviewed, re-encoded WebP is retained. Pages offers a bundled sample image.

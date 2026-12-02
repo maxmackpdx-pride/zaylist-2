@@ -45,3 +45,10 @@ export function parsePacificDateTime(value) {
     return result;
 }
 export const eventDate = (value) => new Date(parsePacificDateTime(value) ?? NaN);
+
+// Check-in access lasts to noon on the following Portland calendar day even across DST.
+export function checkinExpiresAt(now){
+    const ymd=new Intl.DateTimeFormat("en-CA",{timeZone:PACIFIC_TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now));
+    const tomorrow=new Date(Date.parse(ymd+"T12:00:00Z")+86400000).toISOString().slice(0,10);
+    return parsePacificDateTime(tomorrow+"T00:00:00")+12*3600000;
+}

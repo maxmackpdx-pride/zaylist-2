@@ -1,7 +1,11 @@
+import {MemberDoor} from "./MemberDoor";
+import {OutdoorPost,OutdoorBoard} from "./OutdoorInvites";
+import {RoomChat} from "../inbox/RoomChat";
+import {destinationRoomKind} from "../inbox/previewRooms";
 import DrawerCollection from "../components/DrawerCollection";
 import {useDropIns} from "../components/dropins/DropIns";
 import {WorldCard,worldInk} from "./WorldCard";
-import {RideComposer} from "./Ridez";
+import {rideTo} from "./worldHandoffs";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type {Map as LibreMap, MapMouseEvent} from "maplibre-gl";
 import { api, type DestinationCard, type DestinationDetail, type Waypoint } from "../api";
@@ -433,9 +437,7 @@ function OpenDestination({
   const [armDrop, setArmDrop] = useState(false);
   const [dropAt, setDropAt] = useState<{ lat: number; lng: number } | null>(null);
   const [dropTip, setDropTip] = useState("");
-  const [hostTitle, setHostTitle] = useState("");
-  const [hostDate,setHostDate]=useState("");
-  const outingKey=useRef("");
+
   const [busy, setBusy] = useState(false);
   const [tabSel, setTabSel] = useState<OpenTab>("info");
   const [tabTip, setTabTip] = useState<Waypoint | null>(null);
@@ -519,13 +521,13 @@ function OpenDestination({
     }
   };
 
-  const doCheckin = async () => {
+  const doCheckin = async (anonymous=false) => {
     if (busy) return;
     setBusy(true);
     try {
-      const r = await api.checkin(detail.id);
-      onRefresh({ ...detail, counters: r.counters, checkedIn: true });
-      toast("Checked in");
+      const r = await api.checkin(detail.id,anonymous);
+      onRefresh({ ...detail, counters: r.counters, checkedIn: !anonymous });
+      toast(anonymous?"Checked in privately":"Checked in visibly");
     } catch {
       toast("Check-in failed — try again");
     } finally {
@@ -533,36 +535,14 @@ function OpenDestination({
     }
   };
 
-  const {open:openDrop}=useDropIns();
+  const {open:openDrop,close:closeDrop}=useDropIns();
   const openBuddy=()=>openDrop({id:"outzide:buddy:"+detail.id,title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={detail.id} />});
   useEffect(()=>{
     const updated=(event:Event)=>{if((event as CustomEvent).detail===detail.id)void refreshDetail();};
     window.addEventListener("outzide-buddy",updated);
     return ()=>window.removeEventListener("outzide-buddy",updated);
   },[detail.id,refreshDetail]);
-  const doHost = async () => {
-    const title = hostTitle.trim();
-    if (!title || busy) return;
-    setBusy(true);
-    try {
-      if(staticPreview) {
-        await api.postBoard("outzide", "outing", `${detail.name}: ${title}`);
-      } else {
-        if(!hostDate){toast("Choose a start time."); return;}
-        outingKey.current ||= crypto.randomUUID();
-        await request("/api/community/destinations/"+encodeURIComponent(detail.id)+"/outings","POST",{title,startsAt:new Date(hostDate).toISOString(),requestId:outingKey.current});
-        outingKey.current="";setHostDate("");
-        await refreshDetail();
-      }
-      setHostTitle("");
-      setPanel(null);
-      toast(staticPreview ? "Outing saved to the preview board" : "Outing published in Placez and search");
-    } catch(e) {
-      toast(reasonText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+
 
   const doRate = async (stars: number) => {
     if (busy) return;
@@ -752,7 +732,7 @@ function OpenDestination({
         type="button"
         className="btn-word oz-checkin"
         style={cssVar("--btn-edge", "var(--orange)")}
-        onClick={doCheckin}
+        onClick={()=>openDrop({id:"outzide:checkin",presentation:"panel",title:"Check in at "+detail.name,accent:"var(--w-outzide)",content:<MemberDoor><div><p>A visible check-in opens location chat. Anonymous check-ins stay private.</p>{[false,true].map(a=><button key={String(a)} className="btn-word" onClick={async()=>{await doCheckin(a);closeDrop("outzide:checkin");}}>{a?"Check in anonymously":"Check in visibly"}</button>)}</div></MemberDoor>})}
         disabled={busy}
       >
         {detail.checkedIn ? "Check In Again" : "Check In"}
@@ -788,7 +768,7 @@ function OpenDestination({
           type="button"
           className={`oz-action${panel === "host" ? " on" : ""}`}
           aria-expanded={panel === "host"}
-          onClick={() => togglePanel("host")}
+          onClick={()=>openDrop({id:"outzide:host:"+detail.id,presentation:"form",title:"Host an outing",accent:"var(--w-outzide)",content:<MemberDoor><OutdoorPost kind="Outing" place={detail} onSaved={()=>{closeDrop("outzide:host:"+detail.id);toast("Outing posted.");}}/></MemberDoor>})}
         >
           <span>Host an Outing</span>
         </button>
@@ -804,7 +784,7 @@ function OpenDestination({
 
       {panel === "chat" && (
         <div className="oz-panel">
-          {staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
+          {detail.checkedIn ? <RoomChat kind={destinationRoomKind(detail.id)} refId={detail.id} title={detail.name}/> : <p>Check in above to join the chat at {detail.name}.</p>}
         </div>
       )}
       {panel === "plan" && (
@@ -818,32 +798,7 @@ function OpenDestination({
           <DayPlan key={detail.id} id={detail.id}/>
         </div>
       )}
-      {panel === "host" && (
-        <div className="oz-panel oz-host">
-          <label className="eyebrow" htmlFor="oz-host-title">
-            Outing title
-          </label>
-          <input
-            id="oz-host-title"
-            className="oz-input"
-            type="text"
-            maxLength={120}
-            placeholder="Sunset swim + picnic, Saturday"
-            value={hostTitle}
-            onChange={(e) => {setHostTitle(e.target.value);outingKey.current="";}}
-          />
-          {!staticPreview && <label className="community-form">Start time<input type="datetime-local" className="oz-input" value={hostDate} onChange={e=>{setHostDate(e.target.value);outingKey.current="";}}/></label>}
-          <button
-            type="button"
-            className="btn-word"
-            style={cssVar("--btn-edge", "var(--orange)")}
-            onClick={doHost}
-            disabled={!hostTitle.trim() || (!staticPreview && !hostDate) || busy}
-          >
-            Post Outing
-          </button>
-        </div>
-      )}
+
 
       {/* Card tabs — only tabs with real records render (see tabs list). */}
       {tabs.length > 0 && (
@@ -1012,6 +967,7 @@ function OpenDestination({
 
 
 function BuddyDetail({id}:{id:string}) {
+  const {open,close}=useDropIns();
   const [row,setRow]=useState<DestinationDetail|null>(null),[failed,fail]=useState(false),[busy,working]=useState(false),[attempt,retry]=useState(0);
   const [error,setError]=useState("");
   useEffect(()=>{
@@ -1035,6 +991,7 @@ function BuddyDetail({id}:{id:string}) {
     <p className="eyebrow">{row.region} · Hiking buddies</p>
     <h3 className="display">{row.name}</h3>
     <p>{row.counters.buddies===0?"No buddy marks yet":row.counters.buddies+" looking for a buddy"}</p>
+    <button className="btn-word" onClick={()=>open({id:"outzide:buddy-post:"+id,presentation:"form",title:"Post a buddy invitation",accent:"var(--w-outzide)",content:<MemberDoor><OutdoorPost kind="Buddy" place={row} onSaved={()=>close("outzide:buddy-post:"+id)}/></MemberDoor>})}>Post a buddy invitation</button>
     <p>{staticPreview?"Buddy marks are saved in this browser.":"Add your buddy mark to meet other people planning this destination."}</p>
     <button className="btn-word" disabled={busy} aria-pressed={row.buddyMarked} onClick={toggle}>{row.buddyMarked?"Remove my buddy mark":"Look for a buddy here"}</button>
     {error && <p role="alert">{error}</p>}
@@ -1076,7 +1033,7 @@ function DestinationDetailCard({id,cards,nav}:{id:string;cards:DestinationCard[]
   if(failed)return <p role="alert">Couldn’t open this destination. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>;
   if(!detail)return <p role="status">Loading destination…</p>;
   return <div className="oz-scroll oz-open-state"><OpenDestination detail={detail} onClose={()=>close("outzide:"+id)} onRefresh={setDetail}
-    onCarpool={()=>open({id:"ridez:compose:"+id,title:"Carpool · "+detail.name,accent:"var(--w-ridez)",content:<RideComposer nav={nav} destination={detail.name}/>})}
+    onCarpool={()=>rideTo(nav,detail.name)}
     onGoPeople={()=>open({id:"outzide:buddy:"+id,title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={id}/>})}
     nearby={nearbyFor(detail,cards)} onOpenDest={next=>open({id:"outzide:"+next,title:cards.find(c=>c.id===next)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={next} cards={cards} nav={nav}/>})}/></div>;
 }
@@ -1112,7 +1069,8 @@ export default function Outzide({nav,active,pendingDest,clearPendingDest}:{nav:N
     {page==="people" && <DrawerCollection title="Find a hiking buddy" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="See buddy marks or add yours" art={<Artwork card={c}/>}
       onOpen={()=>open({id:"outzide:buddy:"+c.id,title:"Buddy · "+c.name,accent:"var(--w-outzide)",content:<BuddyDetail id={c.id}/>})}/>}/>}
     {page==="rides" && <DrawerCollection title="Carpool to a destination" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="Request a seat or offer a ride" art={<Artwork card={c}/>}
-      onOpen={()=>open({id:"ridez:compose:"+c.id,title:"Carpool · "+c.name,accent:"var(--w-ridez)",content:<RideComposer nav={nav} destination={c.name}/>})}/>}/>}
-    {boards[page] && <BoardSection key={page} world={boards[page][0]} kind={boards[page][1]} placeholder={boards[page][2]} buttonLabel="Post"/>}
+      onOpen={()=>rideTo(nav,c.name)}/>}/>}
+    {page==="people" && <OutdoorBoard places={cards}/>}
+    {boards[page] && page!=="people" && <BoardSection key={page} world={boards[page][0]} kind={boards[page][1]} placeholder={boards[page][2]} buttonLabel="Post"/>}
   </div>;
 }

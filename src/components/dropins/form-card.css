@@ -1,0 +1,93 @@
+.form-card {
+  position: fixed;
+  inset: var(--expanded-lip, 68px) 0 calc(var(--dock-row, 78.4px) + 64px);
+  width: min(100%, 480px);
+  height: calc(100dvh - var(--expanded-lip, 68px) - var(--dock-row, 78.4px) - 64px);
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--z-oled);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: inherit;
+  touch-action: pan-y;
+}
+.form-card[open] {
+  animation: form-card-enter 0.32s var(--ease);
+}
+.form-card::backdrop {
+  background: rgb(0 0 0/0.68);
+}
+.form-card > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 20px;
+  background: var(--z-black);
+  border-bottom: 1px solid var(--line);
+}
+.form-card > header h2 {
+  margin: 0;
+  font: 800 28px/1 var(--font-display);
+}
+.form-card > header button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 28px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.form-card-fields {
+  padding: 16px;
+  min-width: 0;
+}
+.form-card-fields form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.form-card-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.form-card-fields :is(input, textarea, select) {
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--ink);
+  font: inherit;
+}
+.form-card-fields
+  :is(
+    textarea,
+    select,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])
+  ) {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input, 8px);
+  background: var(--z-black);
+  padding: 9px 12px;
+}
+@keyframes form-card-enter {
+  from {
+    transform: translateX(calc(-50vw - 50%));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-card[open] {
+    animation: none;
+  }
+}

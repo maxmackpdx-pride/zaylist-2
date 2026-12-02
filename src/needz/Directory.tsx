@@ -1,3 +1,5 @@
+import type {Nav} from "../store";
+import {worldInk} from "../worlds/WorldCard";
 import DrawerCollection from "../components/DrawerCollection";
 import {useDropIns} from "../components/dropins/DropIns";
 import { useEffect, useState, useCallback } from "react";
@@ -34,44 +36,47 @@ export function focusResource(query="",id="") {
   window.dispatchEvent(new Event("needz-focus"));
 }
 
-export default function NeedzDirectory(){
+const starts=[
+  {id:"home",title:"Housing & shelter",hint:"Rent, a place to stay",cats:["safety"],guide:"Check intake and hours with the provider before you visit."},
+  {id:"food",title:"Food & groceries",hint:"Pantries, meals, SNAP",cats:["food"],guide:"Choose a pantry or meal program, then check its pickup hours."},
+  {id:"health",title:"Health & care",hint:"Clinics, testing, coverage",cats:["health","mental-health","harm-reduction"],guide:"Choose a provider and check how to start care."},
+  {id:"work",title:"Work & money",hint:"Jobs, bills, money help",cats:["money","legal"],guide:"Check the program’s coverage area and eligibility."},
+  {id:"people",title:"Find your people",hint:"Groups and community",cats:["community","family","youth","arts"],guide:"Find a group and see how to join."},
+  {id:"unsure",title:"I’m not sure",hint:"Help me find a start",cats:[],guide:"Search for what’s on your mind, or browse the services below."}
+];
+function Category({start,records,nav,openResource}:{start:typeof starts[number];records:Resource[];nav?:Nav;openResource:(r:Resource)=>void}){
+  const [query,search]=useState("");
+  const rows=matchResources(records.filter(r=>!start.cats.length || r.categories.some(c=>start.cats.includes(c))),query);
+  return <section className="world-form-stack"><p className="eyebrow">How to start</p><p>{start.guide}</p>
+    {start.id==="home" && nav && <button className="btn-word" onClick={()=>nav.goWorld("houz")}>Our Haüz listings</button>}
+    <label>Find a service<input type="search" className="wz-input" value={query} onChange={e=>search(e.target.value)}/></label>
+    {!rows.length&&<p>No services match this search.</p>}
+    <ResourceRows rows={rows} show={openResource}/></section>;
+}
+function ResourceRows({rows,show}:{rows:Resource[];show:(r:Resource)=>void}){
+  return <DrawerCollection title="Services" rows={rows} size={8} layout="list" render={r=>(
+    <button key={r.id} className="world-front" onClick={()=>show(r)}><small>{r.scope}</small><strong>{r.name}</strong>{r.howToStart && <small>{r.howToStart}</small>}</button>)}/>;
+}
+export default function NeedzDirectory({nav}:{nav?:Nav}){
   const [focus,setFocus]=useState(()=>landing);
-  const [cat,category]=useState("");
-  const [data,setData]=useState<Directory|null>(null);
-  const [failed,error]=useState(false);
-  const [attempt,retry]=useState(0);
+  const [data,setData]=useState<Directory|null>(null),[failed,error]=useState(false),[attempt,retry]=useState(0);
   const {open}=useDropIns();
   const openResource=useCallback((resource:Resource)=>open({
-    id:"needz:"+resource.id, title:resource.name, accent:"var(--w-needz)", content:<ResourceDetails r={resource}/>
+    id:"needz:"+resource.id,title:resource.name,accent:"var(--w-needz)",content:<ResourceDetails r={resource}/>
   }),[open]);
-  useEffect(()=>{
-    landing={query:"",id:""};
-    const receive=()=>{setFocus(landing);category("");landing={query:"",id:""};};
-    window.addEventListener("needz-focus",receive);
-    return ()=>window.removeEventListener("needz-focus",receive);
-  },[]);
+  useEffect(()=>{landing={query:"",id:""};const receive=()=>{setFocus(landing);landing={query:"",id:""};};
+    window.addEventListener("needz-focus",receive);return()=>window.removeEventListener("needz-focus",receive);},[]);
   useEffect(()=>{let active=true;loadResources().then(d=>{if(active)setData(d);}).catch(()=>{if(active)error(true);});return()=>{active=false;};},[attempt]);
-  useEffect(()=>{
-    if(!focus.id || !data)return;
-    const record=data.resources.find(r=>r.id===focus.id);
-    if(record)openResource(record);
-    setFocus(previous=>({...previous,id:""}));
-  },[data,focus.id,openResource]);
-  const rows=matchResources((data?.resources||[]).filter(r=>!cat || r.categories.includes(cat)),focus.query);
-  return <section className="needz-hub">
-    <details open={isCrisisQuery(focus.query)||undefined}><summary className="needz-row">Immediate help</summary>
-      {CRISIS_LINES.map(l=><p key={l.name}><a href={"tel:"+l.tel}>{l.name} · {l.number}</a></p>)}</details>
-    {data && <nav className="world-section-rail" aria-label="Resource categories">
-      {[{id:"",name:"All"},...data.categories].map(item=><button className="chip" key={item.id} aria-pressed={cat===item.id}
-        onClick={()=>{category(item.id);setFocus({id:"",query:""});}}>{item.name}</button>)}
-    </nav>}
+  useEffect(()=>{if(!focus.id || !data)return;const record=data.resources.find(r=>r.id===focus.id);
+    if(record)openResource(record);setFocus(p=>({...p,id:""}));},[data,focus.id,openResource]);
+  return <section className="wz needz-hub" style={worldInk("var(--w-needz)")}>
+    <p className="eyebrow">Oregon</p><h2 className="display room-question">What do you need?</h2>
+    <details className="needz-talk" open={isCrisisQuery(focus.query)||undefined}><summary className="btn-word">I need someone to talk to</summary>
+      {CRISIS_LINES.map(l=><div key={l.name}><strong>{l.name}</strong><div className="wz-btn-row"><a href={"tel:"+l.tel}>Call {l.number}</a>{l.text&&<a href={l.text.href}>{l.text.label}</a>}</div></div>)}</details>
     {failed && <p role="alert">Couldn’t load resources. <button className="btn-word" onClick={()=>{error(false);retry(n=>n+1);}}>Retry</button></p>}
     {!data&&!failed && <p role="status">Loading resources…</p>}
-    {data&&!rows.length&&<p>No services match this selection.</p>}
-    <DrawerCollection title="Services" key={cat+focus.query} rows={rows} size={8} layout="list" render={r=>(
-      <button key={r.id} className="world-front" onClick={()=>openResource(r)}>
-        <small>{r.scope}</small><strong>{r.name}</strong>{r.howToStart && <small>{r.howToStart}</small>}
-      </button>)}/>
+    {focus.query&&data?<><button className="btn-word" onClick={()=>setFocus({query:"",id:""})}>All starting points</button><ResourceRows rows={matchResources(data.resources,focus.query)} show={openResource}/></>:data&&
+      <div className="needz-starts">{starts.map(s=><button type="button" className="world-front" key={s.id} onClick={()=>open({id:"needz:start:"+s.id,title:s.title,accent:"var(--w-needz)",content:<Category start={s} records={data.resources} nav={nav} openResource={openResource}/>})}><strong>{s.title}</strong><small>{s.hint}</small></button>)}</div>}
   </section>;
 }
 function ResourceDetails({r}:{r:Resource}) {

@@ -1,3 +1,7 @@
+import {MemberDoor} from "./MemberDoor";
+import {takeRideDestination} from "./worldHandoffs";
+import {TipForm,RideSafety} from "./RideControls";
+import {RoomChat} from "../inbox/RoomChat";
 import DrawerCollection from "../components/DrawerCollection";
 import {useDropIns} from "../components/dropins/DropIns";
 import {WorldCard,worldInk} from "./WorldCard";
@@ -10,12 +14,13 @@ import "./ride-hologram.css";
 
 type Dir="going"|"departing";
 type Match={id:number;status:string;name?:string};
-type Trip={id:number;mine:boolean;kind:"offer"|"request";area:string;direction:Dir;destination:string;seatsLeft:number;closed:boolean;match:Match|null;requests?:Match[];ownerName:string;eventId:number|null;meeting?:string|null};
+type TipProfile={cash:string;venmo:string;attach:boolean};
+type Trip={closingTips?:TipProfile|null;id:number;mine:boolean;kind:"offer"|"request";area:string;direction:Dir;destination:string;seatsLeft:number;closed:boolean;match:Match|null;requests?:Match[];ownerName:string;eventId:number|null;meeting?:string|null};
 type Check={target:number;due:number;resolved:number};
 type ScheduledEvent={id:number;title:string;venue:string;occurrence:string;canCheck:boolean;checkedUntil:number|null};
-type Data={signedIn:boolean;shareMeeting:boolean;events?:ScheduledEvent[];trips:Trip[];checks:Check[];contacts:{handle:string;following:number;follower:number}[]};
+type Data={tipProfile?:TipProfile;signedIn:boolean;shareMeeting:boolean;events?:ScheduledEvent[];trips:Trip[];checks:Check[];contacts:{handle:string;following:number;follower:number}[]};
 interface Props {nav:Nav;active:boolean;pendingOfferId?:string|null;clearPendingOffer?:()=>void}
-type Panel = {type:"route"; id:string} | {type:"compose"; dest?:string; kind:"offer"|"request"} | {type:"contacts"};
+type Panel = {type:"route"; id:string} | {type:"compose"; dest?:string; kind:"offer"|"request"} | {type:"contacts"} | {type:"tips"};
 function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {panel?:Panel}) {
   const {open}=useDropIns();
   const [saved,setSaved]=useState(false);
@@ -39,7 +44,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
     finally {setLocating(false);}
   }
   const mutual=data?.contacts.filter(c=>c.following && c.follower)||[];
-  const show=(next:Panel,title:string,id:string)=>open({id:"ridez:"+id,title,accent:"var(--w-ridez)",content:<LiveRidez nav={nav} active panel={next}/>});
+  const show=(next:Panel,title:string,id:string)=>open({id:"ridez:"+id,title,presentation:next.type==="compose"||next.type==="tips"?"form":next.type==="contacts"?"panel":"grow",accent:"var(--w-ridez)",content:<LiveRidez nav={nav} active panel={next}/>});
   useEffect(()=>{
     if(!active || !pendingOfferId || !data)return;
     if(pendingOfferId==="contacts")show({type:"contacts"},"Safety contacts","contacts");
@@ -86,6 +91,9 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
         {!!mutual.length && <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> If I miss three prompts, alert my selected contacts in their sandbox inbox.</label>}
         {!!mutual.length && <button className="btn-word" disabled={busy||!consent||!selected.length} onClick={()=>change("/safety",{target:t.id,duration:checkDur,contacts:selected,consent})}>Set check-in</button>}
       </div>}
+      {matched && !t.closed && <RoomChat kind="ride" refId={String(t.id)} title={t.destination}/>}
+      {t.kind==="offer" && (!t.closed || matched) && <RideSafety/>}
+      {t.closingTips!==undefined && <section><h4>Tip your driver?</h4>{t.closingTips?.cash||t.closingTips?.venmo?<><p>{[t.closingTips.cash,t.closingTips.venmo].filter(Boolean).join(" · ")}</p><small>Tips are optional.</small></>:<p>No tip handles posted.</p>}</section>}
       {t.mine && !t.closed && <button className="btn-word" disabled={busy} onClick={()=>{if(confirm("Close this ride for everyone?")) void change("/"+t.id+"/close",{});}}>Close ride</button>}
     </article>;
   }
@@ -97,6 +105,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
     const row=data.trips.find(t=>String(t.id)===panel.id);
     return <section className="wz rz" style={frame}><WorldFeedback error={error}/>{row?card(row):<p>This ride is no longer available.</p>}</section>;
   }
+  if(panel?.type==="tips")return <TipForm initial={data.tipProfile} save={value=>change("/tip-profile",value)}/>;
   if(panel?.type==="contacts")return <section className="wz rz world-form-stack" style={frame}><WorldFeedback error={error}/>
         <form className="rz-card glass" onSubmit={async e=>{e.preventDefault();if(await change("/follow",{handle}))setHandle("");}}>
           <label className="mz-field-like">Member handle<input required maxLength={33} className="wz-input" placeholder="@member" value={handle} onChange={e=>setHandle(e.target.value)}/></label>
@@ -127,6 +136,7 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
         <label className="mz-field-like">{direction==="departing"?"Ride-home neighborhood":"Departure neighborhood"}<input className="wz-input" required maxLength={70} value={area} onChange={e=>setArea(e.target.value)}/></label>
         {data.shareMeeting && <label className="mz-field-like">Meeting point for accepted riders (optional)<input className="wz-input" maxLength={140} value={meeting} onChange={e=>setMeeting(e.target.value)}/></label>}
         {kind==="offer" && <label className="mz-field-like">Available seats<input type="number" required className="wz-input" min={1} max={8} value={seats} onChange={e=>setSeats(e.target.value)}/></label>}
+        {kind==="offer" && <RideSafety/>}
         <button className="btn-word" disabled={busy||mustCheck||(atEvent && !selectedEvent)}>{kind==="offer"?"Offer ride":"Request ride"}</button>
       </form>
 
@@ -137,15 +147,24 @@ function LiveRidez({nav,active,pendingOfferId,clearPendingOffer,panel}:Props & {
   const tripCard=(t:Trip)=><WorldCard key={t.id} title={t.destination} kind={(t.kind==="offer"?"Ride offer":"Ride request")+" · "+t.ownerName}
     meta={[t.area,t.closed?"Closed":t.match?.status||t.seatsLeft+" seats"].join(" · ")} onOpen={()=>show({type:"route",id:String(t.id)},t.destination,String(t.id))}/>;
   return <div className="wz rz" style={frame}>
-    <div className="world-form-actions">{(["request","offer"] as const).map(k=>{const title=k==="offer"?"Offer a ride":"Request a ride";return <WorldCard key={k} title={title} kind={k==="offer"?"Driver":"Rider"} meta={k==="offer"?"Share available seats":"Choose your route"} onOpen={()=>show({type:"compose",kind:k},title,"compose:"+k)}/>;})}</div>
+    <button className="room-where-to" onClick={()=>show({type:"compose",kind:"request"},"Where to?","compose:request")}>Where to? <span aria-hidden="true">↗</span></button>
+    <div className="world-form-actions">{(["offer"] as const).map(k=>{const title=k==="offer"?"Offer a ride":"Request a ride";return <WorldCard key={k} title={title} kind={k==="offer"?"Driver":"Rider"} meta={k==="offer"?"Share available seats":"Choose your route"} onOpen={()=>show({type:"compose",kind:k},title,"compose:"+k)}/>;})}</div>
     <div className="world-action-rail" aria-label="Available route direction">{(["going","departing"] as const).map(d=><button className={"chip wz-cat-chip"+(d===direction?" is-on":"")} key={d} aria-pressed={d===direction} onClick={()=>setDirection(d)}>{d==="going"?"Going there":"Heading home"}</button>)}</div>
     <DrawerCollection title="Available routes" rows={available} render={tripCard}/>{!available.length && <p className="wz-empty">No available routes in this direction.</p>}
     <DrawerCollection title="My rides" rows={mine.filter(t=>!t.closed)} render={tripCard}/>
     <DrawerCollection title="Ride history" rows={mine.filter(t=>t.closed)} render={tripCard}/>
-    <button className="btn-word" onClick={()=>show({type:"contacts"},"Safety contacts","contacts")}>Safety contacts</button>
+    <button className="btn-word" onClick={()=>show({type:"contacts"},"Safety contacts","contacts")}>Safety contacts</button> <button className="btn-word" onClick={()=>show({type:"tips"},"Tip handles","tips")}>Tip handles</button>
   </div>;
 }
+export function RideDetails({id,nav}:{id:string;nav:Nav}){return <LiveRidez nav={nav} active panel={{type:"route",id}}/>;}
 export function RideComposer({nav,destination}:{nav:Nav;destination:string}){
-  return preview?<DemoRideComposer destination={destination}/>:<LiveRidez nav={nav} active panel={{type:"compose",dest:destination,kind:"request"}}/>;
+  return preview?<MemberDoor><DemoRideComposer destination={destination}/></MemberDoor>:<LiveRidez nav={nav} active panel={{type:"compose",dest:destination,kind:"request"}}/>;
 }
-export default function Ridez(props:Props){return preview?<Demo {...props}/>:<LiveRidez {...props}/>;}
+export default function Ridez(props:Props){
+  const {open}=useDropIns();
+  useEffect(()=>{if(!props.active)return;
+    const receive=()=>{const destination=takeRideDestination();if(destination!==null)open({id:"ridez:destination",title:"Where to?",accent:"var(--w-ridez)",presentation:"form",content:<RideComposer nav={props.nav} destination={destination}/>});};
+    receive();window.addEventListener("ridez-destination",receive);return()=>window.removeEventListener("ridez-destination",receive);
+  },[props.active,props.nav,open]);
+  return preview?<MemberDoor label="Sign in for Ridez"><Demo {...props}/></MemberDoor>:<LiveRidez {...props}/>;
+}

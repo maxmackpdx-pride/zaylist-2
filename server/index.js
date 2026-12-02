@@ -1,3 +1,4 @@
+import {awardDarkCredit} from "./darkCredits.js";
 import {publishedDirectoryIdentity} from "./directoryIdentity.js";
 import {destinationArt,venueHero} from "./destinationArt.js";
 // New Zaylist — read-only sandbox server.
@@ -13,11 +14,17 @@ import { mountMarket } from "./market.js";
 import { mountMembers } from "./members.js";
 import { mountPush } from "./push.js";
 import { mountPlaceClaims } from "./placeClaims.js";
+import {distanceMeters} from "./rideEvents.js";
+import {mountMemberIntake} from "./memberIntake.js";
+import { mountRooms } from "./rooms.js";
 import { mountInbox } from "./inbox.js";
 import { mountDestinationConditions } from "./destinationConditions.js";
+import { mountScenez } from "./scenez.js";
 import { mountCommunity, communityEvents, destinationCheckedIn } from "./community.js";
+import {mountDarkMedia} from "./darkMedia.js";
 import { mountWorlds } from "./worlds.js";
 import { installAuth, migrateAccountActivity, normalizeHandle, signupCount, validHandle } from "./auth.js";
+import {installEventCatalogue,mountEventSubmissions} from "./eventSubmissions.js";
 import { openSnapshot, publicEvent, eventFields, marketFields } from "./snapshot.js";
 import Database from "better-sqlite3";
 import fs from "node:fs";
@@ -193,8 +200,8 @@ function matchSpotted(spotted, rows, nameOf) {
 }
 const matchDestination = (spotted) => matchSpotted(spotted, ALL_PLACES, (p) => p.name);
 const matchBusiness = (spotted) => matchSpotted(spotted, ALL_BIZ, (b) => b.name);
-function countersOf(destId) {
-  const checkins = box.prepare("SELECT COUNT(*) c FROM checkins WHERE dest_id=?").get(destId).c;
+function countersOf(destId,viewer) {
+  const checkins = viewer && destinationCheckedIn(box,destId,viewer) ? box.prepare(`SELECT c.account_id FROM checkins c WHERE c.dest_id=? AND c.verified=1 AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.blocker=? AND b.blocked=c.account_id) OR (b.blocker=c.account_id AND b.blocked=?))`).all(destId,viewer,viewer).filter(c=>destinationCheckedIn(box,destId,c.account_id)).length : 0;
   const buddies = box.prepare("SELECT COUNT(*) c FROM buddy_marks WHERE dest_id=?").get(destId).c;
   const p = placeById.get(destId);
   let events = 0;
@@ -244,17 +251,33 @@ app.use("/api/sandbox/profile", express.json({limit:"2mb"}));
 app.use(express.json({ limit: "1mb" }));
 installAuth(app, box);
 migrateAccountActivity(box);
+// Advertise only member-scoped resources. An agent uses the same session and handlers as the member.
+app.get("/api/member/actions",(req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  if(!req.account)return res.status(401).json({error:"Sign in to use member actions."});
+  const resources={profile:"/api/sandbox/profile",settings:"/api/sandbox/settings",activity:"/api/sandbox/state",
+    wallet:"/api/passes",inbox:"/api/inbox",rooms:"/api/inbox/rooms",clubs:"/api/scenez/following"};
+  if(req.account.role==="owner")resources.ownerDesk="/api/sandbox/admin/overview";
+  res.json({interface:"/member-interface.json",resources});
+});
+if(!box.prepare("PRAGMA table_info(checkins)").all().some(c=>c.name==="verified"))box.exec("ALTER TABLE checkins ADD COLUMN verified INTEGER NOT NULL DEFAULT 0");
+installEventCatalogue(box,snap);
 mountInbox(app, box, snap);
 mountPasses(app, box, snap);
+mountEventSubmissions(app,box,snap);
 mountPush(app, box, {snapshot:snap});
 mountMembers(app, box, profileShape);
 const venueDirectory = mountPlaceClaims(app, box, snap);
 mountWorlds(app, box, Date.now, snap);
 mountCommunity(app, box, {places:placeById,snapshot:snap});
+mountScenez(app, box, snap);
 mountDestinationConditions(app, placeById);
 mountMapPlacements(app, snap, box);
 const market = mountMarket(app, box, snap);
 const listings = mountListings(app, box, snap);
+mountRooms(app,box,{snapshot:snap,places:placeById});
+mountDarkMedia(app,box);
+mountMemberIntake(app,box);
 function catalogueStats() {
   const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"});
   const today=dateFormat.format(new Date());
@@ -317,7 +340,7 @@ app.get("/api/destination/:id", (req, res) => {
     // Snapshot forecasts are dated Sept 2026 — stale. Conditions are honestly unavailable.
     conditions: { weather: null, wind: null, access: "Check official source", officialUrl: p.officialUrl, sourceName: p.sourceName },
     rating: ratingOf(p.id),
-    counters: countersOf(p.id),
+    counters: countersOf(p.id,req.account?.id),
     waypoints,
     hearted: !!box.prepare("SELECT 1 FROM hearts WHERE kind='destination' AND ref_id=? AND account_id=?").get(p.id,req.account?.id ?? null),
     checkedIn: destinationCheckedIn(box,p.id,req.account?.id),
@@ -352,10 +375,11 @@ app.get("/api/mizzed", (req, res) => {
       // query keyed by the snapshot-prefixed id, which can only ever match
       // real mizzed_replies rows (their post_id is the sandbox integer id),
       // so the result is a genuine count rather than a hardcoded literal.
-      const replies = box.prepare("SELECT COUNT(*) c FROM mizzed_replies WHERE CAST(post_id AS TEXT)=?").get(`snap-${r.id}`).c;
+      const replies = 0;
       return { id: `snap-${r.id}`, title: r.title, body: r.body, world, spotted, dayLabel: r.day_of_week || "", sample: false, expired: false, createdAt: r.created_at, replies, destId: destHit ? destHit.id : null, bizId: bizHit ? bizHit.id : null };
     });
-  const mine = box.prepare("SELECT * FROM mizzed_posts ORDER BY expired ASC, created_at DESC").all()
+  res.set("Cache-Control","private, no-store");
+  const mine = box.prepare("SELECT * FROM mizzed_posts WHERE expired=0 OR account_id=? ORDER BY expired ASC, created_at DESC").all(req.account?.id??null)
     .map((r) => {
       // Continuity: a SPOTTED AT stamp names the same record the rest of the app
       // carries — resolve Outzide stamps to the real destination id, and
@@ -370,7 +394,7 @@ app.get("/api/mizzed", (req, res) => {
         const hit = matchBusiness(r.spotted);
         if (hit) bizId = hit.id;
       }
-      return { id:r.id,title:r.title,body:r.body,world:r.world,spotted:r.spotted,author: req.account && req.account.id===r.account_id ? "you" : "anonymous", dayLabel: r.day_label, createdAt: r.created_at, sample: !!r.sample, expired: !!r.expired, destId, bizId, replies: box.prepare("SELECT COUNT(*) c FROM mizzed_replies WHERE post_id=?").get(r.id).c };
+      return { id:r.id,title:r.title,body:r.body,world:r.world,spotted:r.spotted,author: req.account && req.account.id===r.account_id ? "you" : "anonymous", dayLabel: r.day_label, createdAt: r.created_at, sample: !!r.sample, expired: !!r.expired, destId, bizId, replies: box.prepare("SELECT COUNT(*) c FROM mizzed_replies m JOIN mizzed_threads t ON t.id=m.thread_id WHERE m.post_id=? AND (t.poster=? OR t.responder=?)").get(r.id,req.account?.id??0,req.account?.id??0).c };
     });
   res.json([...mine, ...fromSnap].sort((a,b) => Number(a.expired)-Number(b.expired) || String(b.createdAt).localeCompare(String(a.createdAt))));
 });
@@ -403,9 +427,14 @@ app.post("/api/sandbox/rsvp", (req, res) => {
 });
 app.post("/api/sandbox/checkin", (req, res) => {
   const destId = String(req.body?.destId || "");
-  if (!placeById.has(destId)) return res.status(400).json({ error: "unknown destination" });
-  box.prepare("INSERT INTO checkins (dest_id, created_at,account_id) VALUES (?,?,?) ON CONFLICT(account_id,dest_id) DO UPDATE SET created_at=excluded.created_at").run(destId, now(),req.account.id);
-  res.json({ counters: countersOf(destId) });
+  const place=placeById.get(destId),point=req.body;
+  if(!place || ![place.lat,place.lng].every(Number.isFinite))return res.status(400).json({error:"Destination unavailable."});
+  if(![point.lat,point.lng,point.accuracy].every(Number.isFinite)||Math.abs(point.lat)>90||Math.abs(point.lng)>180||point.accuracy<0||point.accuracy>150||distanceMeters(point,place)>250)return res.status(403).json({error:"Check in with an accurate location at the destination."});
+  if(point.anonymous===true){box.prepare("DELETE FROM checkins WHERE account_id=? AND dest_id=?").run(req.account.id,destId);return res.json({counters:countersOf(destId,req.account?.id)});}
+  box.prepare("INSERT INTO checkins (dest_id, created_at,account_id,verified) VALUES (?,?,?,1) ON CONFLICT(account_id,dest_id) DO UPDATE SET created_at=excluded.created_at,verified=1").run(destId, now(),req.account.id);
+  const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date());
+  awardDarkCredit(box,req.account.id,"outzide",destId+":"+day);
+  res.json({ counters: countersOf(destId,req.account?.id) });
 });
 app.post("/api/sandbox/buddy", (req, res) => {
   const destId = String(req.body?.destId || "");
@@ -413,7 +442,7 @@ app.post("/api/sandbox/buddy", (req, res) => {
   const exists = box.prepare("SELECT 1 FROM buddy_marks WHERE dest_id=? AND account_id=?").get(destId,req.account.id);
   if (exists) box.prepare("DELETE FROM buddy_marks WHERE dest_id=? AND account_id=?").run(destId,req.account.id);
   else box.prepare("INSERT INTO buddy_marks (dest_id, created_at,account_id) VALUES (?,?,?)").run(destId, now(),req.account.id);
-  res.json({ buddyMarked: !exists, counters: countersOf(destId) });
+  res.json({ buddyMarked: !exists, counters: countersOf(destId,req.account?.id) });
 });
 app.post("/api/sandbox/waypoint", (req, res) => {
   const { destId, lat, lng, tip } = req.body || {};
@@ -437,6 +466,19 @@ app.post("/api/sandbox/mizzed", (req, res) => {
     .run(String(body).slice(0, 400), String(world || "PLACEZ").slice(0, 16), String(spotted || "").slice(0, 60), days[new Date().getDay()], "anonymous", now(),req.account.id);
   res.json(box.prepare("SELECT id,title,body,world,spotted,day_label,created_at,sample,expired FROM mizzed_posts WHERE id=?").get(info.lastInsertRowid));
 });
+app.put("/api/sandbox/mizzed/:post", (req,res) => {
+  const {body,renew}=req.body;
+  if(!req.account)return res.status(401).json({error:"Sign in to update your post."});
+  const post=box.prepare("SELECT id,expired FROM mizzed_posts WHERE id=? AND account_id=? AND sample=0").get(req.params.post,req.account.id);
+  if(!post)return res.status(404).json({error:"Post unavailable."});
+  if(renew===true){
+    if(post.expired)box.prepare("UPDATE mizzed_posts SET expired=0,created_at=?,day_label=? WHERE id=?").run(now(),new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short"}).format(new Date()).toUpperCase(),post.id);
+  }else{
+    if(typeof body!=="string" || !body.trim() || body.trim().length>400)return res.status(400).json({error:"Write up to 400 characters."});
+    box.prepare("UPDATE mizzed_posts SET body=? WHERE id=?").run(body.trim(),post.id);
+  }
+  res.json({ok:true});
+});
 app.post("/api/sandbox/board", (req, res) => {
   const { world, kind, body } = req.body || {};
   if (!String(body || "").trim()) return res.status(400).json({ error: "body required" });
@@ -444,8 +486,21 @@ app.post("/api/sandbox/board", (req, res) => {
     .run(String(world || "placez"), String(kind || "post"), String(body).slice(0, 280), now(),req.account.id);
   res.json(box.prepare("SELECT id,world,kind,body,author,created_at FROM board_posts WHERE id=?").get(info.lastInsertRowid));
 });
+app.put("/api/sandbox/board/:id",(req,res)=>{
+  if(!req.account)return res.status(401).json({error:"Sign in to edit your post."});
+  const body=typeof req.body.body==="string"?req.body.body.trim():"";
+  if(!body || body.length>280)return res.status(400).json({error:"Write up to 280 characters."});
+  const edited=box.prepare("UPDATE board_posts SET body=? WHERE id=? AND account_id=? AND id NOT IN(SELECT post FROM club_news)").run(body,req.params.id,req.account.id);
+  if(!edited.changes)return res.status(404).json({error:"Post unavailable."});
+  res.json({ok:true});
+});
 app.get("/api/board/:world", (req, res) => {
-  res.json(box.prepare("SELECT id,world,kind,body,CASE WHEN account_id=? THEN 'you' ELSE 'member' END AS author,created_at FROM board_posts WHERE world=? ORDER BY created_at DESC LIMIT 40").all(req.account?.id ?? null,req.params.world));
+  res.set("Cache-Control","private, no-store");
+  const viewer=req.account?.id??null;
+  res.json(box.prepare(`SELECT id,world,kind,body,CASE WHEN account_id=@viewer THEN 'you' ELSE 'member' END AS author,created_at
+    FROM board_posts p WHERE world=@world AND id NOT IN(SELECT post FROM club_news)
+    AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE (b.blocker=@viewer AND b.blocked=p.account_id) OR (b.blocked=@viewer AND b.blocker=p.account_id))
+    ORDER BY created_at DESC LIMIT 40`).all({viewer,world:req.params.world}));
 });
 
 // ---- You system: profile, settings, and the /me rollup. All sandbox-owned;
@@ -690,7 +745,7 @@ app.get("/api/sandbox/admin/content", (_req, res) => {
     } },
     { world: "afterz", label: "Afterz", stats: { boardPosts: boardOf("afterz") } },
     { world: "ridez", label: "Ridez", stats: { boardPosts: boardOf("ridez") } },
-    { world: "houz", label: "Hoüz", stats: {
+    { world: "houz", label: "Our Haüz", stats: {
       housingPosts: listings.count("housing"),
       boardPosts: boardOf("houz"),
     } },
@@ -719,4 +774,4 @@ app.use((err,req,res,next)=>{
   const status=Number(err.status)||500;
   res.status(status).json({error:status===413?"This upload is too large.":status===400?"Check the submitted fields.":"The request could not be completed."});
 });
-app.listen(PORT, "0.0.0.0", () => console.log(`new-zaylist sandbox API on http://127.0.0.1:${PORT}`));
+const listener=app.listen(PORT, "0.0.0.0", () => console.log(`new-zaylist sandbox API on http://127.0.0.1:${listener.address().port}`));

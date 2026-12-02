@@ -53,17 +53,6 @@
 .event-original-dialog img { width: 100%; height: auto; min-height: 0; max-height: calc(90dvh - 120px); object-fit: contain; }
 .event-original-dialog a { margin-inline: auto; }
 
-/* The event is a bottom sheet. Its finished frame extends past the viewport;
-   its scroll area and footer end inside the safe area. */
-.dropin-host.event-sheet {
-  top: max(14px, env(safe-area-inset-top)); bottom:-2px;
-  left:max(5px, env(safe-area-inset-left)); right:max(5px, env(safe-area-inset-right));
-  max-height:none; filter:none;
-}
-.phone:has(.event-sheet) > .sandbox-chip { visibility:hidden; }
-.phone:has(.event-sheet)::after {
-  content:""; position:absolute; inset:0; z-index:45; background:rgba(0,0,0,.70);
-}
 .event-sheet .dropin-body--event {
   flex:1; min-height:0; overflow:hidden; border-radius:22px 22px 0 0;
   border:1px solid color-mix(in srgb,var(--red) 66%,var(--surface));
@@ -121,10 +110,7 @@
 .event-sheet .wz-ev-footer button {min-width:0;border-color:var(--line);}
 .event-sheet .wz-ev-share {padding:0;font-size:22px;}
 .event-sheet .wz-ev-sched {color:var(--ink);border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 13%,var(--z-black));font:800 11px var(--font-mono);letter-spacing:.04em;}
-@media (prefers-reduced-motion:no-preference) {
-  .dropin-host.event-sheet:has(.dropin-head) {animation:event-slide-up .36s cubic-bezier(.2,.8,.25,1) both;}
-  @keyframes event-slide-up {from {transform:translateY(100%);} to {transform:translateY(0);}}
-}
+
 
 .event-title-line {display:block;}
 .event-venue-link {position:relative;pointer-events:auto;color:var(--red);font-weight:750;padding:0;}

@@ -8,6 +8,12 @@
 
 ---
 
+## December 2, 2026 · Rev 16
+
+The shared sheet has closed, 50%, 75% and full stops. All twelve rooms sit on the continuous wheel. Our Haüz uses the cyan blueprint and chrome Z with live lettering. Mizzed opens full. A room card grows from its slot and returns there. Forms enter from the left and protect an unsaved draft. Incoming passes and invitations float.
+
+The [product tree](../public/tree-map/index.html) records room and service status. The Pages demo opens on Placez and offers a local member profile. The connected build enforces real account, presence, match and event permissions. The motion engine for the wheel remains the clone’s implementation.
+
 ## 1. Where we're at
 
 **Design discipline — the loose phase (Tucker, Nov 29, 2026).** Right now, while the new design guide is pending, design discipline is **loose — except four things that stay correct, always: our buttons, our glass, our token colors, our fonts.** Everything else can be a little loose until the new design guide lands. The repo's design gate (`docs/design-gate.md`) still stands — everything built from this repo runs through the design principles first — and this clause is its current operating state.

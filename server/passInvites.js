@@ -39,20 +39,27 @@ export function contactInviteStore(db) {
       attempted_at INTEGER,created_at INTEGER NOT NULL,UNIQUE(authority,request_id));
     CREATE UNIQUE INDEX IF NOT EXISTS pass_pending_invite ON pass_invites(event,kind,contact) WHERE state='pending';
   `);
+  db.transaction(() => {
+    const columns = db.prepare("PRAGMA table_info(pass_invites)").all();
+    if (!columns.some(column => column.name === "guest_name"))
+      db.exec("ALTER TABLE pass_invites ADD COLUMN guest_name TEXT");
+  }).immediate();
   const pending = (id, actor = null) =>
     db
       .prepare(
         "SELECT count(*) n FROM pass_invites WHERE event=? AND state='pending' AND (? IS NULL OR authority=?)",
       )
       .get(id, actor, actor).n;
-  const list = (event, actor, edit) =>
+  const list = (event, actor, edit, active) =>
     db
       .prepare(
-        "SELECT id,kind,contact,delivery FROM pass_invites WHERE event=? AND state='pending' AND (authority=? OR ?=1) ORDER BY id DESC",
+        "SELECT id,kind,contact,delivery,authority,guest_name FROM pass_invites WHERE event=? AND state='pending' AND (authority=? OR ?=1) ORDER BY id DESC",
       )
       .all(event, actor, Number(edit))
       .map((i) => ({
         id: i.id,
+        name: i.guest_name,
+        canRename: active && i.authority === actor,
         recipient:
           i.kind === "phone"
             ? "Phone ending " + i.contact.slice(-4)

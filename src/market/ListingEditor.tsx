@@ -1,5 +1,7 @@
 import {useRef,useState,type FormEvent} from "react";
-import {request,reasonText} from "../community/client";
+import FormCard from "../components/dropins/FormCard";
+import {writeDemoListing} from "./previewMarket";
+import {request,reasonText,staticPreview} from "../community/client";
 import {changed,resizePhoto,type Family,type Listing} from "./data";
 
 export default function ListingEditor({family,listing,onSaved,onClose}:{family:Family;listing?:Listing;onSaved:(item:Listing)=>void;onClose:()=>void}){
@@ -16,11 +18,11 @@ export default function ListingEditor({family,listing,onSaved,onClose}:{family:F
         cents:family==="sellz"?Math.round(Number(string("price"))*100):null,lat:pin?Number(string("lat")):null,lng:pin?Number(string("lng")):null,
         photos:await Promise.all(files.map(resizePhoto)),requestId:key.current};
       const path="/api/market/"+family+(listing?"/"+listing.id:"");
-      const item=await request<Listing>(path,listing?"PUT":"POST",payload);changed();onSaved(item);
+      const item=staticPreview ? writeDemoListing(family,listing,{...payload,photos:payload.photos.length?payload.photos:listing?.photos||[],publicLocation:pin?{lat:payload.lat!,lng:payload.lng!}:null}) : await request<Listing>(path,listing?"PUT":"POST",payload);
+      changed();onSaved(item);
     }catch(e){setError(reasonText(e));}finally{setBusy(false);}
   }
-  return <form className="community-form glitz-form" onSubmit={submit}>
-    <h3 className="display">{listing?"Edit listing":family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}</h3>
+  return <FormCard initiallyOpen onClose={onClose} title={listing?"Edit listing":family==="artitz"?"Publish artwork":family==="giftz"?"Post to Giftz":"List an item"}><form className="community-form glitz-form" onSubmit={submit}>
     {family==="giftz" && <label>Post type<select name="type" defaultValue={listing?.type||"GIFT"}><option value="GIFT">Giving</option><option value="ISO">Looking for</option></select></label>}
     <label>Title<input required name="title" maxLength={100} defaultValue={listing?.title}/></label>
     <label>Description<textarea name="description" required maxLength={1200} defaultValue={listing?.description} rows={3}/></label>
@@ -33,7 +35,7 @@ export default function ListingEditor({family,listing,onSaved,onClose}:{family:F
       <label className="glitz-check"><input type="checkbox" checked={pin} onChange={e=>setPin(e.target.checked)}/>Share a public meetup pin on Mapz</label>
       {pin && <div className="glitz-coordinates"><label>Public latitude<input type="number" name="lat" required step="any" min="-85" max="85" defaultValue={listing?.publicLocation?.lat}/></label>
         <label>Public longitude<input type="number" name="lng" required step="any" min="-180" max="180" defaultValue={listing?.publicLocation?.lng}/></label></div>}</>}
-    <div className="community-actions"><button className="btn-word" disabled={busy}>{busy?"Saving…":listing?"Save changes":"Publish"}</button><button type="button" className="btn-word" onClick={onClose}>Cancel</button></div>
+    <div className="community-actions"><button className="btn-word" disabled={busy}>{busy?"Saving…":listing?"Save changes":"Publish"}</button></div>
     {error && <p role="alert">{error}</p>}
-  </form>;
+  </form></FormCard>;
 }

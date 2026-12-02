@@ -4,6 +4,10 @@
 // sandbox writes persist in localStorage instead of server/sandbox.db.
 // Shapes mirror server/index.js exactly, including its composition rules
 // (rating sample flag, counters, toggle semantics).
+import {checkinExpiresAt} from "./shared/pacificTime.js";
+import {destinationRoomKind,setPreviewRoom} from "./inbox/previewRooms";
+import {hasDemoMember,openAccount} from "./you/account";
+import {previewCatalogue} from "./events/previewIntake";
 import type {
   BusinessRow, DestinationCard, DestinationDetail, EventRow, MizzedPost, Waypoint,
 } from "./api";
@@ -93,6 +97,10 @@ async function seeded() {
   }
   return store;
 }
+function requireDemoMember(action:string) {
+  if(hasDemoMember())return;
+  openAccount();throw Error("Sign in to "+action+".");
+}
 const now = () => new Date().toISOString();
 
 // ---- destination detail composition (baked base + preview deltas) ----
@@ -101,8 +109,9 @@ async function composeDetail(id: string): Promise<DestinationDetail> {
   const base = details[id];
   if (!base) throw new Error(`/api/destination/${id} -> 404`);
   const s = await seeded();
-  const hearted = s.hearts!.some((h) => h.kind === "destination" && h.ref_id === id);
-  const addedCheckins = s.checkins[id] || 0;
+  const member=hasDemoMember();
+  const hearted = member && s.hearts!.some((h) => h.kind === "destination" && h.ref_id === id);
+  const addedCheckins = Number((s.checkins[id]||0)>Date.now());
   const buddyMarked = s.buddyOverrides[id] ?? base.buddyMarked;
   const localStars = s.ratings[id] || [];
   const rCount = base.rating.count + localStars.length;
@@ -110,10 +119,10 @@ async function composeDetail(id: string): Promise<DestinationDetail> {
   return {
     ...base,
     hearted,
-    checkedIn: base.checkedIn || addedCheckins > 0,
-    buddyMarked,
+    checkedIn: member && addedCheckins > 0,
+    buddyMarked: member && buddyMarked,
     counters: {
-      checkins: base.counters.checkins + addedCheckins,
+      checkins: member && addedCheckins ? base.counters.checkins + addedCheckins : 0,
       buddies: base.counters.buddies + (buddyMarked ? 1 : 0) - (base.buddyMarked ? 1 : 0),
       events: base.counters.events,
     },
@@ -128,14 +137,14 @@ async function composeDetail(id: string): Promise<DestinationDetail> {
 }
 
 export const previewApi = {
-  events: async (limit = 80) => (await load<EventRow[]>("events.json")).slice(0, limit),
+  events: async (limit = 80) => previewCatalogue(await load<EventRow[]>("events.json")).slice(0,limit),
   event: async (id: number) => {
     if (id === -311) {
       const row = await load<EventRow>("yes-coach-reference.json");
       const poster = new URL(import.meta.env.BASE_URL + "board-posters/yes-coach-anniversary.webp", location.origin);
       return {...row, poster_image_url:poster.href};
     }
-    const row = (await load<EventRow[]>("events.json")).find((e) => e.id === id);
+    const row = previewCatalogue(await load<EventRow[]>("events.json")).find((e) => e.id === id);
     if (!row) throw new Error(`/api/event/${id} -> 404`);
     return row;
   },
@@ -152,7 +161,7 @@ export const previewApi = {
     const q = qRaw.trim().toLowerCase();
     if (!q) return { events: [], businesses: [], destinations: [] };
     const [events, businesses, dests] = await Promise.all([
-      load<EventRow[]>("events.json"), load<BusinessRow[]>("businesses.json"),
+      load<EventRow[]>("events.json").then(previewCatalogue), load<BusinessRow[]>("businesses.json"),
       load<{ directory: DestinationCard[] }>("destinations.json"),
     ]);
     return {
@@ -170,19 +179,22 @@ export const previewApi = {
     };
   },
   mizzed: async () => {
+    const signedIn=hasDemoMember();
     const baked = await load<MizzedPost[]>("mizzed.json");
     const withReplies = (p: MizzedPost) => ({ ...p, replies: p.replies + (store.mizzedReplyExtra[String(p.id)] || 0) });
-    return [...store.mizzedPosts.map(withReplies), ...baked.map(withReplies)];
+    return [...store.mizzedPosts.filter(p=>signedIn || Date.parse(p.createdAt)+30*86400000>Date.now()).map(p=>withReplies({...p,author:signedIn?"you":"anonymous",expired:Date.parse(p.createdAt)+30*86400000<=Date.now()})), ...baked.map(withReplies)];
   },
   board: async (world: string) => {
     const baked = await load<Record<string, any[]>>("board.json");
-    return [...(store.boardPosts[world] || []), ...(baked[world] || [])];
+    return [...(hasDemoMember() ? store.boardPosts[world] || [] : []), ...(baked[world] || [])];
   },
   state: async () => {
+    if(!hasDemoMember()) return {hearts:[],rsvps:[]};
     const s = await seeded();
     return { hearts: s.hearts!, rsvps: s.rsvps! };
   },
   heart: async (kind: string, refId: string | number) => {
+    requireDemoMember("save a heart");
     const s = await seeded();
     const ref = String(refId);
     const i = s.hearts!.findIndex((h) => h.kind === kind && h.ref_id === ref);
@@ -191,18 +203,23 @@ export const previewApi = {
     return { hearted: i < 0 };
   },
   rsvp: async (eventId: number) => {
+    requireDemoMember("RSVP");
     const s = await seeded();
     const i = s.rsvps!.indexOf(eventId);
     if (i >= 0) s.rsvps!.splice(i, 1); else s.rsvps!.push(eventId);
     save();
     return { rsvped: i < 0 };
   },
-  checkin: async (destId: string) => {
-    store.checkins[destId] = (store.checkins[destId] || 0) + 1;
+  checkin: async (destId: string,anonymous=false) => {
+    requireDemoMember("check in");
+    const detail=await composeDetail(destId),expires=checkinExpiresAt(Date.now());
+    if(anonymous)delete store.checkins[destId];else store.checkins[destId]=expires;
+    setPreviewRoom(destinationRoomKind(destId),destId,detail.name,!anonymous,{expires});
     save();
     return { counters: (await composeDetail(destId)).counters };
   },
   buddy: async (destId: string) => {
+    requireDemoMember("mark a buddy trip");
     const before = await composeDetail(destId);
     store.buddyOverrides[destId] = !before.buddyMarked;
     save();
@@ -210,9 +227,12 @@ export const previewApi = {
     return { buddyMarked: after.buddyMarked, counters: after.counters };
   },
   waypoint: async (w: { destId: string; lat: number; lng: number; tip: string; author?: string }) => {
+    requireDemoMember("drop a waypoint");
+    if(!Number.isFinite(w.lat) || Math.abs(w.lat)>90 || !Number.isFinite(w.lng) || Math.abs(w.lng)>180 || !w.tip.trim() || w.tip.trim().length>280)throw Error("Choose a valid point and add a tip up to 280 characters.");
+    await composeDetail(w.destId);
     const row: Waypoint = {
       id: -(++store.seq), dest_id: w.destId, lat: w.lat, lng: w.lng,
-      tip: String(w.tip).slice(0, 280), author: String(w.author || "you").slice(0, 24),
+      tip: w.tip.trim(), author: "anonymous",
       sample: 0, created_at: now(),
     };
     store.waypoints.push(row);
@@ -220,11 +240,15 @@ export const previewApi = {
     return row;
   },
   rating: async (destId: string, stars: number) => {
-    (store.ratings[destId] = store.ratings[destId] || []).push(Math.round(stars));
+    requireDemoMember("rate this destination");
+    if(!Number.isInteger(stars) || stars<1 || stars>5)throw Error("Choose a rating from one to five stars.");
+    await composeDetail(destId);
+    store.ratings[destId]=[stars];
     save();
     return { rating: (await composeDetail(destId)).rating };
   },
   postMizzed: async (body: string, spotted: string, world: string) => {
+    requireDemoMember("post a Mizzed Connection");
     const post: MizzedPost & Record<string, any> = {
       id: `local-${++store.seq}`, title: "", body: String(body).slice(0, 400),
       world: String(world || "PLACEZ").slice(0, 16), spotted: String(spotted || "").slice(0, 60),
@@ -237,6 +261,15 @@ export const previewApi = {
     save();
     return post;
   },
+  updateMizzed: async (id:number|string,fields:{body?:string;renew?:boolean})=>{
+    requireDemoMember("edit your post");
+    const row=store.mizzedPosts.find(p=>p.id===id);
+    if(!row)throw new Error("Post unavailable.");
+    if(fields.renew){if(Date.parse(row.createdAt)+30*86400000<=Date.now()){row.createdAt=now();row.dayLabel=DAYS[new Date().getDay()];row.expired=false;}}
+    else if(fields.body?.trim() && fields.body.trim().length<=400)row.body=fields.body.trim();
+    else throw new Error("Write up to 400 characters.");
+    save();return {ok:true};
+  },
   replyMizzed: async (id: number | string, _body: string) => {
     const key = String(id);
     store.mizzedReplyExtra[key] = (store.mizzedReplyExtra[key] || 0) + 1;
@@ -245,7 +278,15 @@ export const previewApi = {
     const post = all.find((p) => String(p.id) === key);
     return { ok: true, replies: post ? post.replies : store.mizzedReplyExtra[key] };
   },
+  editBoard: async (id:number,body:string)=>{
+    requireDemoMember("edit your post");
+    const row=Object.values(store.boardPosts).flat().find(r=>r.id===id);
+    if(!row || row.author!=="you")throw new Error("Post unavailable.");
+    if(!body.trim() || body.length>280)throw new Error("Write up to 280 characters.");
+    row.body=body.trim();save();return {ok:true};
+  },
   postBoard: async (world: string, kind: string, body: string) => {
+    requireDemoMember("post to a board");
     const row = {
       id: -(++store.seq), world: String(world || "placez"), kind: String(kind || "post"),
       body: String(body).slice(0, 280), author: "you", created_at: now(),

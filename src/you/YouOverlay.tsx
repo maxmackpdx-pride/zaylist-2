@@ -2,6 +2,7 @@ import { AccountAccess } from "./AccountReview";
 import { useAccount } from "./account";
 import type { CSSProperties } from "react";
 import type { Nav } from "../store";
+import FormCard from "../components/dropins/FormCard";
 import EditProfile from "./EditProfile";
 import SettingsPage from "./SettingsPage";
 import SchedulePage from "./SchedulePage";
@@ -41,6 +42,7 @@ export default function YouOverlay({
   const personal=!!import.meta.env.VITE_PREVIEW || !!account;
   const counts = me?.counts ?? null;
 
+  if(page==="edit-profile" && personal)return <FormCard title="Edit profile" initiallyOpen onClose={onClose}><EditProfile onSaved={refresh}/></FormCard>;
   return (
     <div className="overlay you-overlay" role="dialog" aria-label={TITLES[page]}>
       <header
@@ -56,7 +58,6 @@ export default function YouOverlay({
       <div className="overlay-body you-body">
         {personal ? <><YouIdentity profile={me?.profile ?? null} />
         <YouNav page={page} counts={counts} onNavigate={onNavigate} />
-        {page === "edit-profile" && <EditProfile onSaved={refresh} />}
         {page === "settings" && <SettingsPage />}
         {page === "schedule" && <SchedulePage nav={nav} />}
         {page === "hearts" && <HeartsPage nav={nav} />}
