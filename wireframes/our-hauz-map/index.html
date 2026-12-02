@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Haüz · The housing map | Zaylist 2.0</title>
+<style>
+:root{--z-black:#050506;--ink:#fff;--ink-dim:#b9b9c4;--w-houz:#00ffff;--line:#26262e}
+body{margin:0;background:var(--z-black);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif}
+main{max-width:42rem;margin:auto;padding:clamp(24px,7vw,72px)}
+header{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--w-houz);font:13px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+h1{margin:8px 0 0;font:800 clamp(36px,8vw,64px)/1.05 "Barlow Condensed",system-ui,sans-serif}
+h2{font-size:21px;margin:24px 0 6px}
+p{margin:0 0 14px}
+.state{color:var(--ink-dim)}
+a{color:var(--w-houz)}
+.demo{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--w-houz);border-radius:10px;text-decoration:none;font-weight:700}
+a:focus-visible{outline:2px solid var(--w-houz);outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="eyebrow">Zaylist 2.0 · Rev 15 · Room 08</p>
+<h1>Our Haüz · The housing map</h1>
+</header>
+<section aria-labelledby="coverage">
+<h2 id="coverage">Map and coverage</h2>
+<p>The housing map sits behind Our Haüz on the wheel. It replaces the former BoardZ map mode. The cyan blueprint map shows Portland, Salem, Glenwood in Klickitat County, Washington, and The Dalles. Beyond the coverage boundary, the map renders solid black.</p>
+</section>
+<section aria-labelledby="waypoints">
+<h2 id="waypoints">Seeker waypoints</h2>
+<p>Only <strong>Looking for housing</strong> posts with a public placement appear as approximate waypoints. Each pin marks the general area where the seeker wants to live. It shows their public profile photo or post photo and previews the blurb they wrote. Tap a pin to open the existing post in the Our Haüz drawer.</p>
+<p>The drawer carries Looking, Offering, Forming, and Managed posts. All listings and Looking show seeker pins when available.</p>
+</section>
+<section aria-labelledby="demo">
+<h2 id="demo">Try it in the demo</h2>
+<p>The demo uses a fictional seeker. Open Our Haüz and tap the photo pin on the map.</p>
+<p class="state">The final level of location precision remains open in Rev 15. Exact-address 3D remains a separate opt-in feature.</p>
+<a class="demo" href="../../?open=our-hauz">Open the Our Haüz demo</a>
+</section>
+</main>
+</body>
+</html>
