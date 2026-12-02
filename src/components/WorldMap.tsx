@@ -13,7 +13,6 @@ import BoardPushPin from "../mizzed/BoardPushPin";
 import {focusResource} from "../needz/Directory";
 import {enableElevation,installPublicTrails} from "../mapz/terrain";
 import MapView from "./MapView";
-import {HOUSING_BOUNDS} from "../mapz/housing";
 import "../mapz/port/hologram.css";
 
 type Point = {lat:number; lng:number; standOut:boolean};
@@ -94,12 +93,8 @@ export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
       refresh(n=>n+1);
     };
     updatePadding();
-    const prior = cameras.current.get(world);
-    if (world === "houz" && !prior) {
-      const [west,south,east,north] = HOUSING_BOUNDS;
-      const camera = map.cameraForBounds([[west,south],[east,north]], {padding:{top:88,left:14,right:14,bottom:Math.min(map.getContainer().clientHeight*.64,(drawer?.getBoundingClientRect().height || 145)+14)}});
-      if (camera) map.jumpTo({...camera,pitch:0});
-    } else map.jumpTo(prior ?? (world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
+    const housingCamera:CameraOptions={center:[-122.64,45.53],zoom:7.8,pitch:0,bearing:0};
+    map.jumpTo(cameras.current.get(world) ?? (world==="houz"?housingCamera:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
     function settle(){
       setMoving(false); refresh(n=>n+1);
       if(world!=="zaydark") cameras.current.set(world,{center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()});
