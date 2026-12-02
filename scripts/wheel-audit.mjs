@@ -47,8 +47,8 @@ line(JSON.stringify(order) === JSON.stringify(SPEC_ORDER) ? "PASS" : "FAIL",
   "World order on the wheel (12 stops, Hub first, Scenez last)",
   `found: ${order.join(", ")}`);
 
-line(gel.includes("0.475") && gel.includes("0.025") ? "PASS" : "FAIL",
-  "Dot spacing: the clone's wheelFrac quadratic (next world at 45%, next at 85%)");
+line(gel.includes("0.57*a-0.03*a*a") && gel.includes("0.3249-0.12*ao") ? "PASS" : "FAIL",
+  "Dot spacing: handoff quadratic stretched 20% (next world at 54%)");
 
 const topbar = css.match(/\.wheel-topbar::before \{([^}]+)\}/g)?.join(" ") || "";
 line(topbar.includes("linear-gradient(90deg") && topbar.includes("13%") && topbar.includes("87%") ? "PASS" : "FAIL",

@@ -36,8 +36,9 @@ other world.
   jiggle. Nothing snaps. Asymmetric by speed (leading edge fuller, trailing
   edge pinched longer, tail scales with velocity). Landing = momentum squash
   + two decaying wobbles, no position bounce.
-- Spacing: from center, next world dot at 45% of the way to the edge, next
-  at 85%.
+- Spacing (Dec 2 wheel handoff): the quadratic is 20% wider than the
+  original. From center, the next dot lands at 54% of the way to the edge,
+  the following dot at 102%. The tap geometry uses the inverse of this curve.
 - Dot shape by position: further out = less circular, absorbed by the line;
   at 90% of the way from center to edge, dot height equals line thickness.
   Resting second dots (45% neighbours): MORE stretched — like a very stretchy

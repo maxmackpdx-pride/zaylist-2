@@ -3,7 +3,7 @@
 // morphs and overlays share the prototype's single animation clock.
 import { WHEEL_WORLDS, NW, circDelta, wrapIdx, wrapProg } from "./worlds";
 
-export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, houzKeyCanvas, fxCanvas, initialIndex, onWorld, onSettle }) {
+export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, houzKeyCanvas, fxCanvas, initialIndex, onWorld, onSettle, onPass }) {
   const worlds = Object.fromEntries(WHEEL_WORLDS.map(world => [world.key, world]));
   const order = WHEEL_WORLDS.map(world => world.key);
   let currentIndex = initialIndex;
@@ -201,13 +201,15 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
      frac(a) = .475a − .025a²  (a=1 → .45, a=2 → .85), so the
      steps gently compress outward like a rim passing across.
      Both bars share this geometry — same wheel, two POVs. */
-  function wheelFrac(a){ return 0.475*a-0.025*a*a; }
+  /* DEMO TUNE — SPACING: the whole curve stretched 20%
+     (a=1 → 0.54, a=2 → 1.02), a rounder disc. */
+  function wheelFrac(a){ return 0.57*a-0.03*a*a; }
   function wheelX(d, W, f){ var s=d<0?-1:1, a=Math.abs(d); return W/2 + s*(W/2)*wheelFrac(a); }
   function wheelInv(x, W, f){
     var o=(x-W/2)/(W/2); if(o===0) return 0; var s=o<0?-1:1, ao=Math.abs(o);
     /* invert .475a − .025a² = ao */
-    var disc=0.225625-0.1*ao; if(disc<0)disc=0;
-    var a=(0.475-Math.sqrt(disc))/0.05; return s*a;
+    var disc=0.3249-0.12*ao; if(disc<0)disc=0;
+    var a=(0.57-Math.sqrt(disc))/0.06; return s*a;
   }
   function gelHexRgb(hex){
     var n=parseInt(hex.slice(1),16);
@@ -308,11 +310,9 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     if(azOff>0.004 && (gel.zdOff||0)<=0.004){
       var argb=gelRgbAt(p);
       var adist=Math.abs(circDelta(p-order.indexOf('afterz')));
-      var adark=azOff*gelSmooth(0.05,2.7,adist);
-      var ableed=azOff*(1-gelSmooth(0,2.2,adist));
-      var ar=argb[0]*(1-adark*0.94)+(255-argb[0])*0.26*ableed;
-      var ag=argb[1]*(1-adark*0.94)+(221-argb[1])*0.26*ableed;
-      var ab=argb[2]*(1-adark*0.94)+(0-argb[2])*0.26*ableed;
+      var adark=azOff*gelSmooth(0.1,0.7,adist);
+      var ano=gelNeonOff(argb,adark);
+      var ar=ano[0], ag=ano[1], ab=ano[2];
       if(ar>255)ar=255; if(ag>255)ag=255; if(ab>255)ab=255;
       return 'rgba('+Math.round(ar)+','+Math.round(ag)+','+Math.round(ab)+','+alpha+')';
     }
@@ -320,13 +320,48 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     if(off<=0.004) return gelColorAt(p, alpha);
     var rgb=gelRgbAt(p);
     var dist=Math.abs(circDelta(p-order.indexOf('zaydark')));
-    var dark=off*gelSmooth(0.05,2.7,dist);
-    var heat=off*(1-gelSmooth(0,2.3,dist));
-    var r=rgb[0]*(1-dark*0.93)+30*heat;
-    var g=rgb[1]*(1-dark*0.94)+10*heat;
-    var b=rgb[2]*(1-dark*0.94)+2*heat;
+    /* DEMO TUNE: lights OFF — every colour but the red goes to
+       black within half a stop of ZayDark (was a wide 2.7-stop
+       melt that left the neighbours ~70% lit). */
+    var dark=off*gelSmooth(0.1,0.7,dist);
+    var heat=off*(1-gelSmooth(0,0.8,dist));
+    var zno=gelNeonOff(rgb,dark);
+    var r=zno[0]+30*heat;
+    var g=zno[1]+10*heat;
+    var b=zno[2]+2*heat;
     if(r>255)r=255; if(g>255)g=255; if(b>255)b=255;
     return 'rgba('+Math.round(r)+','+Math.round(g)+','+Math.round(b)+','+alpha+')';
+  }
+  /* DEMO TUNE — NEON OFF: a switched-off tube is not black; it
+     is dark glass that still holds a trace of its colour. k is
+     the off amount 0..1. */
+  function gelNeonOff(c,k){
+    return [c[0]*(1-k)+(c[0]*0.13+12)*k, c[1]*(1-k)+(c[1]*0.13+12)*k, c[2]*(1-k)+(c[2]*0.13+14)*k];
+  }
+  /* DEMO TUNE — WATER BALLOON: a side droplet as if both ends of
+     a water balloon were pinched and pulled — a full belly, then
+     concave necks drawn out long and thin until they ARE the
+     beam (bh = the beam's half-thickness there). The profile is
+     a gaussian on top of the beam, so the flanks curve inward
+     the way stretched rubber does; travel leans the belly into
+     its motion and drags the trailing neck longer. */
+  function gelBalloonPath(ctx,cx,cy,rx,ry,bh,lean){
+    var L=rx*1.55, N=28;
+    var sL=rx*(0.5-0.12*lean), sR=rx*(0.5+0.12*lean);
+    var belly=lean*rx*0.12;
+    var top=[], bot=[];
+    for(var i=0;i<=N;i++){
+      var u=-L+2*L*i/N;
+      var du=u-belly, sg=du<0?sL:sR;
+      var h=bh+(ry-bh)*Math.exp(-(du*du)/(2*sg*sg));
+      top.push([cx+u,cy-h]); bot.push([cx+u,cy+h]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(top[0][0],cy);
+    for(var a=0;a<top.length;a++) ctx.lineTo(top[a][0],top[a][1]);
+    ctx.lineTo(top[N][0],cy);
+    for(var b=bot.length-1;b>=0;b--) ctx.lineTo(bot[b][0],bot[b][1]);
+    ctx.closePath();
   }
   function gelRoundness(ad){ var r=1-Math.pow(Math.min(1,ad/2.6),1.5); return r<0?0:r; }
   function gelSmooth(a,b,x){ var t=(x-a)/(b-a); if(t<0)t=0; if(t>1)t=1; return t*t*(3-2*t); }
@@ -384,8 +419,11 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
      not stop dead. ---- */
   function gelJello(now,ad){
     if(gelReduced) return null;
-    var t=(now-gel.pulseAt)/1000; if(t<0||t>0.9) return null;
-    var amp=Math.exp(-t*5.0)*0.15*(1-0.45*Math.min(1,ad/2));
+    /* DEMO TUNE — RIPPLING WOBBLE: the jello leaves the centre
+       first and reaches each neighbour ~75ms later, so the
+       wobble travels outward along the line. */
+    var t=(now-gel.pulseAt)/1000 - ad*0.075; if(t<0||t>0.9) return null;
+    var amp=Math.exp(-t*5.0)*0.15*(1-0.35*Math.min(1,ad/2));
     if(amp<0.004) return null;
     var w=Math.sin(t*27)*amp;
     return {sx:1+w, sy:1-w*0.9};
@@ -1249,9 +1287,44 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     }
     ctx.fill();
   }
+  function gelPlacezRgb(ctx,cx,cy,t,sel){
+    if(gelReduced || t<0 || t>3.4 || sel<=0.005) return;
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    /* the spectrum ring: wraps the dot while the icons morph,
+       spinning, its arc growing in then unwinding out */
+    var env=Math.min(1,t/0.25)*(1-gelSmooth(2.3,2.9,t));
+    if(env>0.01){
+      var rot=t*5.2, R=21.5, span=Math.PI*2*Math.min(1,t/0.6);
+      var segs=48;
+      ctx.lineCap='round';
+      for(var i=0;i<segs;i++){
+        var a0=rot+span*i/segs, a1=rot+span*(i+1)/segs;
+        var hue=(i/segs*360+t*240)%360;
+        ctx.beginPath(); ctx.arc(cx,cy,R,a0,a1+0.02);
+        ctx.strokeStyle='hsla('+hue+',100%,60%,'+(0.85*env*sel)+')';
+        ctx.lineWidth=2.2; ctx.shadowColor='hsl('+hue+',100%,60%)'; ctx.shadowBlur=8;
+        ctx.stroke();
+      }
+      ctx.shadowBlur=0;
+    }
+    /* the chromatic shockwave: as the black dot lands (2.4s),
+       three rings — R, G, B — leave the dot a beat apart and split */
+    var cols=['255,40,70','40,255,120','60,130,255'];
+    for(var k=0;k<3;k++){
+      var st=(t-2.4-k*0.05)/0.75;
+      if(st<0||st>=1) continue;
+      var rr=17+38*st;
+      ctx.beginPath(); ctx.ellipse(cx+(k-1)*1.6*st*3,cy,rr,rr*0.62,0,0,Math.PI*2);
+      ctx.strokeStyle='rgba('+cols[k]+','+(0.7*(1-st)*sel)+')';
+      ctx.lineWidth=2.2*(1-st)+0.5; ctx.stroke();
+    }
+    ctx.restore();
+  }
   function gelPlacezIcons(ctx,cx,cy,now,sel){
     if(sel<=0.005) return;
     var t=(gelReduced || gel.placezLandAt<0) ? 99 : (now-gel.placezLandAt)/1000;
+    gelPlacezRgb(ctx,cx,cy,t,sel);
     ctx.save();
     ctx.globalAlpha=0.96*sel;
     ctx.fillStyle='#0a0b0e';
@@ -1531,7 +1604,7 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     ctx.save();
     ctx.fillStyle='#ff0000';
     ctx.shadowColor='#ff0000';
-    ctx.shadowBlur=gelBloomBlur(0,true,GEL_BLOOM_BOTTOM)*grow*(1+0.15*(gel.zdOff||0)); /* horns share the red's +15% bloom once the lights are off */
+    ctx.shadowBlur=gelBloomBlur(0,true,GEL_BLOOM_BOTTOM)*grow*(1+1.3*(gel.zdOff||0)); /* horns share the red's +15% bloom once the lights are off */
     for(var hs3=-1; hs3<=1; hs3+=2){
       var bx=cx+hs3*rad*0.58, by=cy-rad*0.70;
       /* the liquid neck at the root — the fluid swelling
@@ -1900,10 +1973,11 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       cached.ctx.setTransform(dpr,0,0,dpr,0,0);
       return cached;
     }
-    var r=cv.getBoundingClientRect(); if(r.width<10) return null;
+    var r=cv.getBoundingClientRect(); if(r.width<10 || r.height<1) return null;
     var w=Math.round(r.width*dpr), h=Math.round(r.height*dpr);
     if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; cv._gelDrawn=false; /* a resize clears the canvas itself */ }
     var ctx=cv._gelCtx||(cv._gelCtx=cv.getContext('2d'));
+    if(!ctx) return null;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     var sized={ctx:ctx, W:r.width, H:r.height, dpr:dpr, gen:gelSizeGen};
     cv._gelSize=sized;
@@ -1958,14 +2032,46 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       ctx.translate((gh1-0.5)*7*(gel.hubGlitch||0), (gh2-0.5)*2.5*(gel.hubGlitch||0));
     }
     var disp=gel.disp;
-    function arcY(x){ var t=(x-W/2)/(W/2); return cy - 3.2*(1-t*t); }
+    /* DEMO TUNE — SHARED PHYSICS: the gel sloshes with the
+       drawer. gel.slosh (px) is a damped spring driven by the
+       sheet's acceleration (see gelFrame); the whole beam bows
+       with it, most at the centre, and the droplets ride it. */
+    var slosh=gel.slosh||0;
+    function arcY(x){ var t=(x-W/2)/(W/2); return cy - 3.2*(1-t*t) + slosh*(1-0.55*t*t); }
+    /* DEMO TUNE — PASS SIGNATURE: while scrubbing, each world
+       that crosses the centre gets a short touch of its colour
+       (a quick ring and a breath of bloom) instead of its full
+       arrival; the full arrival plays only once the wheel rests. */
+    if(!gelReduced && gel.passAt>0){
+      var pst=(performance.now()-gel.passAt)/340;
+      if(pst>=0 && pst<1){
+        var prgb=gelRgbCache[gel.passKey]||(gelRgbCache[gel.passKey]=gelHexRgb(gelWheelAccent(gel.passKey)));
+        var pcx=W/2, pcy=arcY(pcx);
+        var pfl=ctx.createRadialGradient(pcx,pcy,0,pcx,pcy,22);
+        pfl.addColorStop(0,'rgba('+prgb[0]+','+prgb[1]+','+prgb[2]+','+(0.28*(1-pst))+')');
+        pfl.addColorStop(1,'rgba('+prgb[0]+','+prgb[1]+','+prgb[2]+',0)');
+        ctx.beginPath(); ctx.arc(pcx,pcy,22,0,Math.PI*2); ctx.fillStyle=pfl; ctx.fill();
+        ctx.beginPath(); ctx.ellipse(pcx,pcy,13+15*pst,(13+15*pst)*0.62,0,0,Math.PI*2);
+        ctx.strokeStyle='rgba('+prgb[0]+','+prgb[1]+','+prgb[2]+','+(0.5*(1-pst))+')';
+        ctx.lineWidth=1.6*(1-pst)+0.4; ctx.stroke();
+      }
+    }
     /* ZAYDARK STRETCH (ZayDark only): while zdWide eases in,
        every x on the wheel is pushed away from centre — the
        whole wheel stretches wider — and the beam/droplet
        thickness thins (beamHalfAt and the droplet ry read
        zdW). No other world ever sees this transform. */
     var zdW=gel.zdWide||0;
-    function sx(x){ return zdW>0.004 ? W/2+(x-W/2)*(1+0.14*zdW) : x; }
+    /* DEMO TUNE — TAFFY: after a fast release the spring
+       overshoots its stop; gel.taffy (signed, eased in gelFrame)
+       pulls the leading side of the wheel out like taffy and
+       thins it, then it snaps back as the overshoot returns. */
+    var taffy=gel.taffy||0, tSg=taffy<0?-1:1, tAm=Math.abs(taffy);
+    function sx(x){
+      var bx=zdW>0.004 ? W/2+(x-W/2)*(1+0.14*zdW) : x;
+      if(tAm>0.01){ var u=(bx-W/2)/(W/2); if(u*tSg>0) bx+=tSg*tAm*W*0.07*u*u; }
+      return bx;
+    }
     /* NEEDZ HEARTBEAT centreline: while gel.ekgBeam is up
        (the first few beats after a Needz landing), the
        beam's centreline is displaced by the heartbeat
@@ -1997,11 +2103,11 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          surging centre spike on the glass. */
       var eph2=gel.ekgPhase||0;
       function ekgPulse(c){ var d=(eph2-c)*4.2; return Math.exp(-d*d); }
-      var tot=gelQrs((u+0.63)/0.17)*0.36*(1+0.50*ekgPulse(0.09))
-            + gelQrs((u-0.63)/0.17)*0.36*(1+0.50*ekgPulse(0.36))
-            + gelQrs(u/0.17)*0.88*(1+0.62*ekgPulse(0.225));
+      var tot=gelQrs((u+0.63)/0.17)*0.58*(1+0.50*ekgPulse(0.09))
+            + gelQrs((u-0.63)/0.17)*0.58*(1+0.50*ekgPulse(0.36))
+            + gelQrs(u/0.19)*1.92*(1+0.75*ekgPulse(0.225));
       var th=23*nek*tot;
-      if(th>24) th=24+(th-24)*0.35; else if(th<-24) th=-24+(th+24)*0.35;
+      if(th>48) th=48+(th-48)*0.3; else if(th<-48) th=-48+(th+48)*0.3;
       return -th;
     }
     /* ---- the beam: one continuous fluid curve. Thickness is
@@ -2046,8 +2152,42 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          eased in gelFrame / the drag handlers). */
       if(gel.press>0.01 && !gelReduced){
         var pdx=x-(gel.pressFrac*W);
-        half+=1.7*gel.press*Math.exp(-(pdx*pdx)/2312);
+        /* DEMO TUNE — POOLING: the longer the thumb holds, the
+           more fluid pools under it (pressHold 0..1 over ~1.2s):
+           a taller, wider swell */
+        var ph=gel.pressHold||0;
+        half+=1.7*gel.press*(1+1.3*ph)*Math.exp(-(pdx*pdx)/(2312*(1+1.6*ph)));
       }
+      /* DEMO TUNE — RELEASE REBOUND: letting go springs the pooled
+         fluid back with a decaying wobble where the thumb was */
+      if(!gelReduced && gel.releaseAt>0){
+        var rt=(performance.now()-gel.releaseAt)/1000;
+        if(rt<0.9){
+          var rdx=x-(gel.releaseFrac*W);
+          half+=gel.releaseAmp*2.2*Math.exp(-rt*5.5)*Math.sin(rt*26)*Math.exp(-(rdx*rdx)/3400);
+        }
+      }
+      /* DEMO TUNE — TOUCHING DROPLETS: when two neighbours'
+         springs carry them closer than their rest spacing, the
+         fluid bridges between them (a neck swelling at the
+         midpoint); pulled further apart than rest, the line
+         thins there instead, until the pair snaps apart. */
+      if(!gelReduced){
+        for(var bi=0; bi<order.length; bi++){
+          var bj=(bi+1)%order.length;
+          var oa=circDelta(bi-gel.dotDisp[bi]), ob=circDelta(bj-gel.dotDisp[bj]);
+          if(Math.abs(oa)>2.4||Math.abs(ob)>2.4||Math.abs(ob-oa)>2) continue;
+          var xa=wheelX(oa,W,F), xb=wheelX(ob,W,F);
+          var ra=circDelta(bi-disp), rb=circDelta(bj-disp);
+          var rest=Math.abs(wheelX(rb,W,F)-wheelX(ra,W,F));
+          var gap=Math.abs(xb-xa); if(rest<1) continue;
+          var mid=(xa+xb)/2, bdx=x-mid, bw=Math.max(16,gap*gap*0.12);
+          var comp=1-gap/rest;
+          if(comp>0.04) half+=Math.min(1,comp*2.2)*2.4*Math.exp(-(bdx*bdx)/bw)*taper;
+          else if(comp<-0.06) half*=1-Math.min(0.55,(-comp-0.06)*1.6)*Math.exp(-(bdx*bdx)/bw);
+        }
+      }
+      if(tAm>0.01 && d*tSg>0) half*=1-0.42*tAm*Math.min(1,ad/2.2);
       /* SETTLE ECHO (enhancement 3): on landing, a faint pulse
          travels OUT the beam both ways from the centre dot —
          a swelling crest whose distance from centre grows
@@ -2106,6 +2246,43 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     for(var tp=1; tp<topPts.length; tp++) ctx.lineTo(topPts[tp][0], topPts[tp][1]);
     for(var bp=botPts.length-1; bp>=0; bp--) ctx.lineTo(botPts[bp][0], botPts[bp][1]);
     ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+    /* DEMO TUNE — LIGHT IN THE GEL: the beam's own path is the
+       clip; three soft caustic glints drift through it at
+       different speeds and a thin inner highlight runs along its
+       upper face, so the line reads as light travelling inside
+       liquid. Additive, faint, gone in the off states. */
+    if(!gelReduced){
+      var litK=(1-(gel.zdOff||0))*(1-(gel.azOff||0)*0.85)*(1-nek);
+      if(litK>0.05){
+        ctx.save(); ctx.clip();
+        ctx.globalCompositeOperation='lighter';
+        var tnow=performance.now()/1000;
+        var glints=[[0.11,0.0,46,0.16],[-0.07,0.37,30,0.12],[0.16,0.71,62,0.10]];
+        for(var gi2=0; gi2<glints.length; gi2++){
+          var gg=glints[gi2];
+          var gu=((tnow*gg[0]+gg[1])%1+1)%1;
+          var gx2=gu*W, gy2=arcY(gx2);
+          var edgeK=Math.sin(gu*Math.PI);
+          ctx.save(); ctx.translate(gx2,gy2); ctx.scale(1,0.16);
+          var cg2=ctx.createRadialGradient(0,0,0,0,0,gg[2]);
+          cg2.addColorStop(0,'rgba(255,255,255,'+(gg[3]*litK*edgeK)+')');
+          cg2.addColorStop(1,'rgba(255,255,255,0)');
+          ctx.beginPath(); ctx.arc(0,0,gg[2],0,Math.PI*2); ctx.fillStyle=cg2; ctx.fill();
+          ctx.restore();
+        }
+        ctx.beginPath();
+        for(var hp=0; hp<topPts.length; hp++){ var hpY=topPts[hp][1]+(botPts[hp][1]-topPts[hp][1])*0.28; if(hp===0) ctx.moveTo(topPts[hp][0],hpY); else ctx.lineTo(topPts[hp][0],hpY); }
+        var hl=ctx.createLinearGradient(0,0,W,0);
+        var hs=((tnow*0.05)%1+1)%1;
+        hl.addColorStop(0,'rgba(255,255,255,0)');
+        hl.addColorStop(Math.max(0.01,hs-0.2),'rgba(255,255,255,0)');
+        hl.addColorStop(hs,'rgba(255,255,255,'+(0.22*litK)+')');
+        hl.addColorStop(Math.min(0.99,hs+0.2),'rgba(255,255,255,0)');
+        hl.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.strokeStyle=hl; ctx.lineWidth=0.7; ctx.stroke();
+        ctx.restore();
+      }
+    }
     /* NEEDZ ECG TRACE — the writing head, the phosphor
        fade and the monitor afterglow (Tucker, Dec 1,
        "all that"): the displaced centreline is re-stroked
@@ -2131,42 +2308,57 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
         else { if(ecyc===0) return 0; age=(eph+1-passP)*1.15; }
         return Math.exp(-age/0.5);
       }
+      /* DEMO TUNE — NEON MONITOR TRACE: three passes per
+         segment (a wide green bloom, a saturated tube, a
+         white-hot filament), a scan bar riding the writing
+         head, and on each R spike the centre dot fires a
+         beep: a ring and a few sparks off the peak. */
       ctx.save();
       ctx.lineCap='round'; ctx.lineJoin='round';
-      /* afterglow pass: wide and faint, blurred */
-      ctx.shadowColor='#a6ff3e'; ctx.shadowBlur=13;
-      for(var ep=1; ep<ekgPts.length; ep++){
-        var eu=(ekgPts[ep][0]-W/2)/(W/2);
-        var eg=ekgGlow(eu); if(eg<0.02) continue;
-        ctx.beginPath();
-        ctx.moveTo(ekgPts[ep-1][0], ekgPts[ep-1][1]);
-        ctx.lineTo(ekgPts[ep][0], ekgPts[ep][1]);
-        ctx.strokeStyle='rgba(166,255,62,'+(0.16*eg*nek)+')';
-        ctx.lineWidth=5;
-        ctx.stroke();
+      ctx.globalCompositeOperation='lighter';
+      var passes=[[9,'166,255,62',0.10,14],[3.2,'166,255,62',0.45,6],[1.1,'235,255,215',0.95,0]];
+      for(var pz=0; pz<passes.length; pz++){
+        var P=passes[pz];
+        if(P[3]){ ctx.shadowColor='rgba(166,255,62,0.9)'; ctx.shadowBlur=P[3]; } else ctx.shadowBlur=0;
+        for(var ep=1; ep<ekgPts.length; ep++){
+          var eu=(ekgPts[ep][0]-W/2)/(W/2);
+          var eg=ekgGlow(eu); if(eg<0.02) continue;
+          ctx.beginPath();
+          ctx.moveTo(ekgPts[ep-1][0], ekgPts[ep-1][1]);
+          ctx.lineTo(ekgPts[ep][0], ekgPts[ep][1]);
+          ctx.strokeStyle='rgba('+P[1]+','+(P[2]*eg*nek)+')';
+          ctx.lineWidth=P[0];
+          ctx.stroke();
+        }
       }
       ctx.shadowBlur=0;
-      /* phosphor core pass */
-      for(var ep2=1; ep2<ekgPts.length; ep2++){
-        var eu2=(ekgPts[ep2][0]-W/2)/(W/2);
-        var eg2=ekgGlow(eu2); if(eg2<0.02) continue;
-        ctx.beginPath();
-        ctx.moveTo(ekgPts[ep2-1][0], ekgPts[ep2-1][1]);
-        ctx.lineTo(ekgPts[ep2][0], ekgPts[ep2][1]);
-        ctx.strokeStyle='rgba(196,255,120,'+(0.75*eg2*nek)+')';
-        ctx.lineWidth=1.8;
-        ctx.stroke();
-      }
-      /* the writing head itself: a hot white-green point
-         riding the centreline while it sweeps */
       if(eph<0.52){
         var hx=sx(W/2+headU*(W/2)), hy=arcY(hx)+ekgOff(hx);
-        var hg2=ctx.createRadialGradient(hx,hy,0,hx,hy,10);
-        hg2.addColorStop(0,'rgba(240,255,225,'+(0.95*nek)+')');
-        hg2.addColorStop(0.35,'rgba(166,255,62,'+(0.55*nek)+')');
+        /* scan bar */
+        var sb=ctx.createLinearGradient(hx-14,0,hx+3,0);
+        sb.addColorStop(0,'rgba(166,255,62,0)');
+        sb.addColorStop(0.85,'rgba(166,255,62,'+(0.16*nek)+')');
+        sb.addColorStop(1,'rgba(166,255,62,0)');
+        ctx.fillStyle=sb; ctx.fillRect(hx-14,0,17,H);
+        /* the writing head */
+        var hg2=ctx.createRadialGradient(hx,hy,0,hx,hy,12);
+        hg2.addColorStop(0,'rgba(255,255,255,'+(0.95*nek)+')');
+        hg2.addColorStop(0.3,'rgba(166,255,62,'+(0.6*nek)+')');
         hg2.addColorStop(1,'rgba(166,255,62,0)');
-        ctx.beginPath(); ctx.arc(hx,hy,10,0,Math.PI*2);
+        ctx.beginPath(); ctx.arc(hx,hy,12,0,Math.PI*2);
         ctx.fillStyle=hg2; ctx.fill();
+      }
+      /* the beep: fired from the peak as the head crosses it */
+      var bt=(eph-0.225)/0.35;
+      if(bt>0 && bt<1){
+        var px=sx(W/2), py=arcY(px)+ekgOff(px);
+        ctx.beginPath(); ctx.ellipse(px,py,8+26*bt,(8+26*bt)*0.7,0,0,Math.PI*2);
+        ctx.strokeStyle='rgba(166,255,62,'+(0.6*(1-bt)*nek)+')'; ctx.lineWidth=1.6*(1-bt)+0.4; ctx.stroke();
+        for(var sp=0; sp<6; sp++){
+          var sa=-Math.PI/2+(sp-2.5)*0.42, sd=6+22*bt;
+          ctx.beginPath(); ctx.arc(px+Math.cos(sa)*sd, py+Math.sin(sa)*sd*0.8, 1.3*(1-bt)+0.3, 0, Math.PI*2);
+          ctx.fillStyle='rgba(225,255,190,'+(0.85*(1-bt)*nek)+')'; ctx.fill();
+        }
       }
       ctx.restore();
     }
@@ -2178,10 +2370,10 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
        gradient and only dissolves at its own edge. */
     var heat=Math.max(gel.zdOff||0, zdW*0.25);
     if(heat>0.01 && !gelReduced){
-      var hx0=W/2, hy0=arcY(hx0), hRad=52*1.15;
+      var hx0=W/2, hy0=arcY(hx0), hRad=52*1.6;
       var hg=ctx.createRadialGradient(hx0,hy0,0,hx0,hy0,hRad);
-      hg.addColorStop(0,'rgba(255,36,8,'+(0.15*heat)+')');
-      hg.addColorStop(0.55,'rgba(255,0,0,'+(0.07*heat)+')');
+      hg.addColorStop(0,'rgba(255,36,8,'+(0.32*heat)+')');
+      hg.addColorStop(0.55,'rgba(255,0,0,'+(0.14*heat)+')');
       hg.addColorStop(1,'rgba(255,0,0,0)');
       ctx.save(); ctx.translate(hx0,hy0); ctx.scale(1,0.34); ctx.translate(-hx0,-hy0);
       ctx.beginPath(); ctx.arc(hx0,hy0,hRad,0,Math.PI*2);
@@ -2497,7 +2689,9 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          is 0 at the centre and full by the second-dot spot,
          and the riding dots fade back into the trace a touch */
       var ekgRide=gelSmooth(0.10,0.42,ad2);
-      dy+=ekgOff(dx)*ekgRide;
+      /* DEMO TUNE: every dot rides the trace — the centre dot
+         IS the R peak, carried up the spike on each beat */
+      dy+=ekgOff(dx);
       var round=gelRoundness(ad2);
       var rad=15.5-3.1*ad2; if(rad<6.5)rad=6.5;
       /* shape MATCHES POSITION on the wheel: pos is how far the
@@ -2509,7 +2703,9 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          line, fully absorbed, fading with it. At the centre
          (pos 0) nothing is absorbed: a perfect circle. */
       var pos=Math.min(1, wheelFrac(ad2));
-      var absorb=gelSmooth(0,0.9,pos);
+      /* DEMO TUNE — ABSORBED: the side dots are pulled into the
+         wheel at rest, a shorter ramp, so they read as one body */
+      var absorb=gelSmooth(0,0.55,pos);
       /* the SECOND dots (the 45% neighbours) rest MORE stretched:
          a pinch-pull peaked exactly at their resting spot — like
          a very stretchy ball pinched at both ends and pulled —
@@ -2528,6 +2724,7 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       var st=Math.min(0.5, Math.abs(gel.dotVel[di])*1.15);
       var dirv=gel.dotVel[di]<0?-1:1;
       rx*=1+st; ry*=1-st*0.5;
+      if(tAm>0.01 && od2*tSg>0){ var tk=tAm*Math.min(1,ad2/2); rx*=1+0.35*tk; ry*=1-0.25*tk; }
       /* PINCHED ENDS, not a perfect oval: the shape pinch grows
          with absorption and peaks on the second dots — their ends
          are pulled tighter into the beam, the middle keeps its
@@ -2558,14 +2755,17 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       if(order[di]==='needz' && ad2<0.45 && ((gel.ekgSmall||0)>0.004 || nek>0.004)){
         var njt=(gel.needzLandAt>0) ? (now-gel.needzLandAt)/1000 : 99;
         var njel=(njt>0 && njt<1.35) ? Math.sin(njt*23)*0.17*Math.exp(-njt*3.1) : 0;
-        var nsc=(1-0.70*(gel.ekgSmall||0))*(1+0.16*nbeat);
+        var nsc=(1-0.42*(gel.ekgSmall||0))*(1+0.34*nbeat);
         rx*=nsc*(1+njel); ry*=nsc*(1-njel*0.85);
       }
       var alpha=1-0.48*Math.pow(Math.min(1,ad2/2.6),2);
       /* as absorption completes, the droplet's contrast gives
          over to the beam's own fading alpha — it becomes line */
       alpha=alpha+(beamAlphaAt(ad2)-alpha)*absorb;
-      alpha*= (1-0.5*nek*ekgRide); /* riding the heartbeat, a dot dissolves partway into the trace */
+      /* DEMO TUNE — NEEDZ: the centre dot dissolves into the trace
+         as the heartbeat takes over, leaving the spike large */
+      if(order[di]==='needz' && ad2<0.45) alpha*=(1-gelSmooth(0.45,0.9,nek));
+      else alpha*= (1-0.5*nek*ekgRide);
       var col=worlds[order[di]].accent;
       /* GIGZ: the droplet — the coin — is ACID #D4FF00, the
          world's wheel colour (its page primary is violet;
@@ -2618,10 +2818,10 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       var zdDark=0, fillCol=col;
       if((gel.zdOff||0)>0.004){
         var ddist=Math.abs(circDelta(di-order.indexOf('zaydark')));
-        zdDark=(gel.zdOff||0)*gelSmooth(0.05,2.7,ddist); /* wide smooth falloff — droplets shade continuously with the beam's melt, no step at the second dots */
+        zdDark=(gel.zdOff||0)*gelSmooth(0.1,0.7,ddist); /* wide smooth falloff — droplets shade continuously with the beam's melt, no step at the second dots */
         if(zdDark>0.004){
           var drgb=gelRgbCache[order[di]]||(gelRgbCache[order[di]]=gelHexRgb(col));
-          fillCol='rgb('+Math.round(drgb[0]*(1-zdDark*0.94)+10*zdDark)+','+Math.round(drgb[1]*(1-zdDark*0.95))+','+Math.round(drgb[2]*(1-zdDark*0.95))+')';
+          var dno=gelNeonOff(drgb,zdDark); fillCol='rgb('+Math.round(dno[0])+','+Math.round(dno[1])+','+Math.round(dno[2])+')';
         }
       }
       /* Afterz lights-off, per droplet: the same falloff
@@ -2633,10 +2833,10 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
       var azDark=0;
       if((gel.azOff||0)>0.004){
         var adist2=Math.abs(circDelta(di-order.indexOf('afterz')));
-        azDark=(gel.azOff||0)*gelSmooth(0.05,2.7,adist2); /* the same wide melt as the beam */
+        azDark=(gel.azOff||0)*gelSmooth(0.1,0.7,adist2); /* the same wide melt as the beam */
         if(azDark>0.004){
           var argb2=gelRgbCache[order[di]]||(gelRgbCache[order[di]]=gelHexRgb(col));
-          fillCol='rgb('+Math.round(argb2[0]*(1-azDark*0.94))+','+Math.round(argb2[1]*(1-azDark*0.94))+','+Math.round(argb2[2]*(1-azDark*0.94))+')';
+          var ano2=gelNeonOff(argb2,azDark); fillCol='rgb('+Math.round(ano2[0])+','+Math.round(ano2[1])+','+Math.round(ano2[2])+')';
         }
       }
       /* HUB lights-off, per droplet: the colour is drawn
@@ -2691,17 +2891,45 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
         }
       }
       var bloomB=gelBloomBlur(pos, ad2<0.45, GEL_BLOOM_BOTTOM);
-      if(order[di]==='zaydark') bloomB*=1+0.15*(gel.zdOff||0); /* the red's bloom: previous taper math, +15% */
-      if(order[di]==='afterz') bloomB*=1+0.15*(gel.azOff||0); /* the yellow gets the same +15% increase as ZayDark's red */
+      if(order[di]==='zaydark') bloomB*=1+1.3*(gel.zdOff||0); /* the red's bloom: previous taper math, +15% */
+      if(order[di]==='afterz') bloomB*=1+1.3*(gel.azOff||0); /* the yellow gets the same +15% increase as ZayDark's red */
       bloomB*=1-zdDark;
-      bloomB*=1-azDark*0.70; /* near off, not off: ~30% of a dimmed dot's bloom stays breathing */
+      bloomB*=1-azDark; /* near off, not off: ~30% of a dimmed dot's bloom stays breathing */
       /* Hub's white-off keeps every dot's bloom in full — the white stays LIT, bloom and all */
       bloomB*=1-(gel.hubGrey||0)*0.6; /* the grey wheel's bloom dies back with its colour while the comets feed */
       if(bloomB>0.15){ ctx.shadowColor=col; ctx.shadowBlur=bloomB; } else { ctx.shadowBlur=0; }
-      gelPinchPath(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt);
+      var balloonK=gelSmooth(0.35,0.8,ad2);
+      if(balloonK>0.02 && !gelReduced){
+        var bh=Math.max(0.6, beamHalfAt(ad2)*0.92);
+        gelBalloonPath(ctx, dx, dy, rx, ry*(1+0.1*balloonK), bh, -dirv*Math.min(1,tailAmt*5));
+      } else gelPinchPath(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt);
       ctx.globalAlpha=alpha;
-      ctx.fillStyle=fillCol; ctx.fill();
+      if(balloonK>0.02 && !gelReduced){
+        /* the necks melt into the beam: the droplet's colour
+           fades out along each neck, so the beam's own gradient
+           carries between the dots with no hard ends */
+        var fc=fillCol.charAt(0)==='#' ? gelHexRgb(fillCol) : (fillCol.match(/[\d.]+/g)||[255,255,255]).slice(0,3);
+        var nL=rx*1.55;
+        var ng=ctx.createLinearGradient(dx-nL,0,dx+nL,0);
+        var fcs=fc[0]+','+fc[1]+','+fc[2];
+        ng.addColorStop(0,'rgba('+fcs+',0)');
+        ng.addColorStop(0.3,'rgba('+fcs+',1)');
+        ng.addColorStop(0.7,'rgba('+fcs+',1)');
+        ng.addColorStop(1,'rgba('+fcs+',0)');
+        ctx.fillStyle=ng;
+      } else ctx.fillStyle=fillCol;
+      ctx.fill();
       ctx.globalAlpha=1; ctx.shadowBlur=0;
+      /* lights-off droplets carry no outline of their own: the
+         dark glass is one continuous piece with the beam */
+      var offK=0;
+      if(offK>0.05){
+        var orgb=gelRgbCache[order[di]]||(gelRgbCache[order[di]]=gelHexRgb(col));
+        ctx.strokeStyle='rgba('+orgb[0]+','+orgb[1]+','+orgb[2]+','+(0.34*offK*alpha)+')';
+        ctx.lineWidth=1; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(dx-rx*0.32,dy-ry*0.42,Math.max(0.8,rx*0.32),Math.max(0.5,ry*0.14),-0.15,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,'+(0.2*offK*alpha)+')'; ctx.fill();
+      }
       /* GIGZ MORPHS: while the coin spins, the face it is
          wearing — record, tilted mic, high heel, lips,
          peach, music notes, camera — is engraved on
@@ -2892,12 +3120,12 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
      compressed to a little over half its first timing —
      last merge at 2.2s. ---- */
   var HUB_COMETS=[
-    {side:-1, t0:0.17, dur:0.80, tail:1.15, col:'255,51,85'},
-    {side: 1, t0:0.47, dur:0.69, tail:0.55, col:'255,138,61'},
-    {side:-1, t0:0.85, dur:0.61, tail:1.30, col:'255,210,61'},
-    {side: 1, t0:1.18, dur:0.52, tail:0.50, col:'61,220,116'},
-    {side:-1, t0:1.54, dur:0.44, tail:0.95, col:'61,155,255'},
-    {side: 1, t0:1.84, dur:0.36, tail:0.70, col:'138,61,255'}
+    {side:-1, t0:0.085, dur:0.40, tail:2.30, col:'255,40,70'},
+    {side: 1, t0:0.235, dur:0.345, tail:1.10, col:'40,255,110'},
+    {side:-1, t0:0.425, dur:0.305, tail:2.60, col:'50,120,255'},
+    {side: 1, t0:0.59, dur:0.26, tail:1.00, col:'255,40,70'},
+    {side:-1, t0:0.77, dur:0.22, tail:1.90, col:'40,255,110'},
+    {side: 1, t0:0.92, dur:0.18, tail:1.40, col:'50,120,255'}
   ];
   function gelHubHash(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
   function gelHubComets(ctx,cx,cy,halfW,now){
@@ -2935,69 +3163,164 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          curve (wheelFrac across, the beam's 3.2px arc
          lift down), shrinking and thinning as it
          trails off behind the light */
-      var NN=16;
-      for(var j=NN; j>=0; j--){
+      /* DEMO TUNE — RGB COMETS: one continuous tapered tail
+         along the arc, split into its R, G and B channels.
+         The three channels ride together (white-hot) at the
+         head and fan apart down the tail, so each comet
+         trails a chromatic fringe into the dark. */
+      var NN=28, pts=[];
+      for(var j=0; j<=NN; j++){
         var bk=j/NN;
-        var o=ho+cm.side*cm.tail*Math.pow(bk,1.25);
-        var ao=Math.abs(o); if(ao>2.5) continue;
+        var o=ho+cm.side*cm.tail*1.35*Math.pow(bk,1.15);
+        var ao=Math.abs(o); if(ao>2.5) break;
         var u=(o<0?-1:1)*wheelFrac(ao);
-        var X=cx+u*halfW, Y=cy+3.2*u*u;
-        var tr=1-bk;
-        var rr=0.7+3.1*tr*tr;
-        var ta=env*(j===0?0.85:0.34*Math.pow(tr,1.7));
-        if(ta<0.01) continue;
-        var tg2=ctx.createRadialGradient(X,Y,0,X,Y,rr*2.6);
-        tg2.addColorStop(0,'rgba('+cm.col+','+ta+')');
-        tg2.addColorStop(1,'rgba('+cm.col+',0)');
-        ctx.beginPath(); ctx.arc(X,Y,rr*2.6,0,Math.PI*2);
-        ctx.fillStyle=tg2; ctx.fill();
+        pts.push([cx+u*halfW, cy+3.2*u*u, bk]);
       }
-      /* the head: a hot white core wearing its colour,
-         in front of its own trail */
+      var chans=[['255,30,60',-1],['30,255,90',0],['40,110,255',1]];
+      ctx.lineCap='round';
+      for(var c=0;c<3;c++){
+        for(var q=1;q<pts.length;q++){
+          var p0=pts[q-1], p1=pts[q], tr=1-p1[2];
+          var spread=chans[c][1]*2.6*p1[2];
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]+chans[c][1]*2.6*p0[2]);
+          ctx.lineTo(p1[0], p1[1]+spread);
+          ctx.strokeStyle='rgba('+chans[c][0]+','+(env*0.9*Math.pow(tr,1.4))+')';
+          ctx.lineWidth=0.6+4.2*tr*tr;
+          ctx.stroke();
+        }
+      }
+      /* the head: a white-hot core in its own colour's glow,
+         with a short horizontal glint */
       var hu=(ho<0?-1:1)*wheelFrac(Math.abs(ho));
       var hX=cx+hu*halfW, hY=cy+3.2*hu*hu;
-      var hg3=ctx.createRadialGradient(hX,hY,0,hX,hY,15);
-      hg3.addColorStop(0,'rgba(255,255,255,'+(0.75*env)+')');
-      hg3.addColorStop(0.25,'rgba('+cm.col+','+(0.55*env)+')');
+      var hg3=ctx.createRadialGradient(hX,hY,0,hX,hY,16);
+      hg3.addColorStop(0,'rgba(255,255,255,'+(0.95*env)+')');
+      hg3.addColorStop(0.22,'rgba('+cm.col+','+(0.7*env)+')');
       hg3.addColorStop(1,'rgba('+cm.col+',0)');
-      ctx.beginPath(); ctx.arc(hX,hY,15,0,Math.PI*2);
+      ctx.beginPath(); ctx.arc(hX,hY,16,0,Math.PI*2);
       ctx.fillStyle=hg3; ctx.fill();
+      var gl=ctx.createLinearGradient(hX-22,hY,hX+22,hY);
+      gl.addColorStop(0,'rgba(255,255,255,0)'); gl.addColorStop(0.5,'rgba(255,255,255,'+(0.7*env)+')'); gl.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=gl; ctx.fillRect(hX-22,hY-0.6,44,1.2);
     }
     ctx.restore();
   }
-  function gelHubBokeh(ctx,cx,cy,now,W,H){
+  /* DEMO TUNE — LENS FLARES (were soft bokeh orbs): each
+     comet's merge fires a flare from the wheel's centre — an
+     anamorphic streak across the app, a starburst glint, and
+     a line of ghosts strung along the optical axis through
+     the frame (rings with chromatic rims, a hexagonal
+     aperture ghost, a soft halo), fading as the next comet
+     lands. Once the house holds the spectrum, the last flare
+     keeps a faint shimmer. */
+  function gelFlareGhost(ctx,x,y,r,col,a,hex){
+    if(a<0.01||r<1) return;
+    ctx.beginPath();
+    if(hex){ for(var h=0;h<6;h++){ var an=Math.PI/6+h*Math.PI/3; var px=x+Math.cos(an)*r, py=y+Math.sin(an)*r; if(h===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); } ctx.closePath(); }
+    else ctx.arc(x,y,r,0,Math.PI*2);
+    var g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba('+col+','+(0.05*a)+')');
+    g.addColorStop(0.7,'rgba('+col+','+(0.08*a)+')');
+    g.addColorStop(0.86,'rgba(255,60,90,'+(0.16*a)+')');
+    g.addColorStop(0.93,'rgba(60,255,140,'+(0.14*a)+')');
+    g.addColorStop(1,'rgba(70,130,255,'+(0.12*a)+')');
+    ctx.fillStyle=g; ctx.fill();
+  }
+  /* DEMO TUNE — LENS FLARES CAUSED BY THE COMETS. Each comet
+     head is the light source. Every ghost sits on the optical
+     axis through the source and the lens centre (the app's
+     centre): P = C + k·(S − C). Negative k lands on the far
+     side of centre, so as a comet streaks in along the arc its
+     ghosts sweep the opposite way, mirrored, exactly as a real
+     lens does. Brightness follows the source: the head's own
+     envelope, stronger as it nears the optical centre. The
+     anamorphic streak rides the head. When a comet merges, the
+     source sits at the centre and the ghosts collapse into one
+     burst; after the last merge a faint flare keeps shimmering
+     from the house. */
+  /* DEMO TUNE — SUN FLARES. Each comet head is the light
+     source; its flare is a realistic sun-flare: a hot core, a
+     starburst of thin unequal rays (diffraction spikes), and a
+     thin chromatic halo ring around it. Two more starburst
+     ghosts sit on the optical axis through the source and the
+     lens centre, P = C + k·(S − C). The lens centre is in the
+     bottom half (H·0.72) and every ghost is held below the
+     screen's midline, so the whole flare lives in the bottom
+     half and sweeps with the comet. */
+  var GEL_SUNS=[[1,1,0],[-0.45,0.34,1]]; /* [k, scale, seed] */
+  function gelStarburst(ctx,x,y,R,col,I,seed,rot){
+    if(I<0.02||R<2) return;
+    /* hot core */
+    var core=ctx.createRadialGradient(x,y,0,x,y,R*0.42);
+    core.addColorStop(0,'rgba(255,255,255,'+(0.9*I)+')');
+    core.addColorStop(0.25,'rgba('+col+','+(0.55*I)+')');
+    core.addColorStop(1,'rgba('+col+',0)');
+    ctx.beginPath(); ctx.arc(x,y,R*0.42,0,Math.PI*2); ctx.fillStyle=core; ctx.fill();
+    /* starburst rays: 16 thin spikes of unequal length */
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+    for(var i=0;i<16;i++){
+      var a=i*Math.PI/8+(gelHubHash(seed*9.1+i)-0.5)*0.08;
+      var len=R*(i%2===0?1.15:0.6)*(0.7+0.6*gelHubHash(seed*4.7+i*1.3));
+      var w=(i%2===0?1.3:0.8)*(0.7+0.5*I);
+      ctx.save(); ctx.rotate(a);
+      var rg=ctx.createLinearGradient(0,0,len,0);
+      rg.addColorStop(0,'rgba(255,255,255,'+(0.75*I)+')');
+      rg.addColorStop(0.3,'rgba('+col+','+(0.35*I)+')');
+      rg.addColorStop(1,'rgba('+col+',0)');
+      ctx.beginPath(); ctx.moveTo(0,-w); ctx.lineTo(len,0); ctx.lineTo(0,w); ctx.closePath();
+      ctx.fillStyle=rg; ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    /* the halo ring: thin, chromatic (red outside, blue inside) */
+    var rr=R*0.95;
+    var ring=ctx.createRadialGradient(x,y,rr*0.86,x,y,rr*1.06);
+    ring.addColorStop(0,'rgba(70,120,255,0)');
+    ring.addColorStop(0.3,'rgba(70,130,255,'+(0.10*I)+')');
+    ring.addColorStop(0.55,'rgba(80,255,150,'+(0.12*I)+')');
+    ring.addColorStop(0.78,'rgba(255,70,90,'+(0.13*I)+')');
+    ring.addColorStop(1,'rgba(255,70,90,0)');
+    ctx.beginPath(); ctx.arc(x,y,rr*1.06,0,Math.PI*2); ctx.fillStyle=ring; ctx.fill();
+  }
+  function gelFlareFrom(ctx,sx,sy,C,col,I,seed,W,H){
+    if(I<0.02) return;
+    var big=Math.min(W,H)*0.26; /* the main sun's radius: ~140px on a phone */
+    /* anamorphic streak through the source, nearly full width */
+    var sw=W*(0.5+0.45*I);
+    var st=ctx.createLinearGradient(sx-sw,sy,sx+sw,sy);
+    st.addColorStop(0,'rgba('+col+',0)'); st.addColorStop(0.5,'rgba(255,255,255,'+(0.6*I)+')'); st.addColorStop(1,'rgba('+col+',0)');
+    ctx.fillStyle=st; ctx.fillRect(sx-sw,sy-1,sw*2,2);
+    var dx=sx-C[0], dy=sy-C[1], mid=H*0.5;
+    for(var i=0;i<GEL_SUNS.length;i++){
+      var g=GEL_SUNS[i];
+      var gx=C[0]+g[0]*dx, gy=C[1]+g[0]*dy;
+      gy=sy; /* DEMO TUNE — flares ride the wheel's own row only */
+      gelStarburst(ctx,gx,gy,big*g[1]*(0.75+0.25*I),col,I*(i===0?1:0.35),seed*3+g[2],(sx-C[0])*0.004+g[2]*0.4);
+    }
+  }
+  function gelHubBokeh(ctx,cx,cy,now,W,H,halfW){
     var rain=gel.hubRain||0;
     var hbt=gel.hubLandAt>0 ? (now-gel.hubLandAt)/1000 : -1;
+    var C=[W/2,H*0.72], maxD=Math.hypot(W/2,H*0.5);
     ctx.save();
     ctx.globalCompositeOperation='lighter';
     for(var ci=0; ci<HUB_COMETS.length; ci++){
       var cm=HUB_COMETS[ci], mt=cm.t0+cm.dur;
-      /* each merge blooms its own set of discs; once
-         the house holds the spectrum, the last set
-         keeps a faint shimmer alive under the rainbow */
-      var age=hbt-mt, env=0;
-      if(age>0 && age<1.6) env=Math.min(1,age/0.12)*(1-gelSmooth(0.55,1.6,age));
-      if(ci===HUB_COMETS.length-1 && rain>0.02) env=Math.max(env, rain*0.40*(0.6+0.4*Math.sin(now/520)));
-      if(env<0.02) continue;
-      for(var k=0; k<5; k++){
-        var s1=gelHubHash(ci*13.7+k*3.1), s2=gelHubHash(ci*7.3+k*5.7), s3=gelHubHash(ci*3.9+k*9.3), s4=gelHubHash(ci*11.1+k*1.7);
-        var bx=cx+(s1-0.5)*W*0.94;
-        var by=cy+(s2-0.5)*H*0.52-20-Math.max(0,age)*6*(s4-0.3); /* a slow upward drift as they fade */
-        var brad=24+s3*100; /* 24–124px: bokeh answers to no chrome and no size limit */
-        var ba=env*(0.5+0.5*s4);
-        if(ba<0.015) continue;
-        /* the bokeh disc: a soft filled heart, a
-           brighter rim, a kiss of white at the edge —
-           a circle of light, nothing else */
-        var bgd=ctx.createRadialGradient(bx,by,brad*0.55,bx,by,brad);
-        bgd.addColorStop(0,'rgba('+cm.col+','+(0.05*ba)+')');
-        bgd.addColorStop(0.45,'rgba('+cm.col+','+(0.05*ba)+')');
-        bgd.addColorStop(0.78,'rgba('+cm.col+','+(0.13*ba)+')');
-        bgd.addColorStop(0.93,'rgba(255,255,255,'+(0.10*ba)+')');
-        bgd.addColorStop(1,'rgba('+cm.col+',0)');
-        ctx.beginPath(); ctx.arc(bx,by,brad,0,Math.PI*2);
-        ctx.fillStyle=bgd; ctx.fill();
+      var pr=(hbt-cm.t0)/cm.dur;
+      if(pr>=0 && pr<=1){
+        var pe=Math.pow(pr,1.6), ho=cm.side*2.45*(1-pe);
+        var env=Math.min(1,pr/0.10)*(1-gelSmooth(0.92,1,pr)*0.55);
+        var hu=(ho<0?-1:1)*wheelFrac(Math.abs(ho));
+        var hX=cx+hu*halfW, hY=cy+3.2*hu*hu;
+        var near=1-Math.min(1,Math.hypot(hX-C[0],hY-C[1])/maxD);
+        gelFlareFrom(ctx,hX,hY,C,cm.col,env*(0.45+0.55*near)*0.8,ci,W,H);
       }
+      /* the merge: source at the centre dot, one burst */
+      var age=hbt-mt, menv=0;
+      if(age>0 && age<0.9) menv=Math.min(1,age/0.06)*(1-gelSmooth(0.15,0.9,age));
+      if(ci===HUB_COMETS.length-1 && rain>0.02) menv=Math.max(menv, rain*0.22*(0.6+0.4*Math.sin(now/520)));
+      if(menv>0.02) gelFlareFrom(ctx,cx,cy,C,cm.col,menv,ci+7,W,H);
     }
     ctx.restore();
   }
@@ -3048,7 +3371,7 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     /* Hub's comets and their bokeh: the spectrum in
        flight along the wheel's arc, and the circular
        light it throws across the whole app */
-    if(gel.hubLandAt>0 || (gel.hubRain||0)>0.004){ gelHubComets(ctx, cx, cy, mx.halfW, now); gelHubBokeh(ctx, cx, cy, now, s.W, s.H); }
+    if(gel.hubLandAt>0 || (gel.hubRain||0)>0.004){ gelHubComets(ctx, cx, cy, mx.halfW, now); gelHubBokeh(ctx, cx, cy, now, s.W, s.H, mx.halfW); }
   }
   function gelFrame(now){
     frame = requestAnimationFrame(gelFrame);
@@ -3079,6 +3402,21 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
     }
     /* thumb pressure eases in while dragging and relaxes on
        release (enhancement 1) — fast in, soft out */
+    if(gel.dragging) gel.pressHold=Math.min(1,(gel.pressHold||0)+dt/1.2);
+    if(!gel.dragging && gel.wasDragging){
+      gel.releaseAt=now; gel.releaseFrac=gel.pressFrac; gel.releaseAmp=0.35+0.65*(gel.pressHold||0);
+      gel.pressHold=0; gel.releasedAt=now;
+    }
+    gel.wasDragging=gel.dragging;
+    /* taffy: only in the ~1s after a release, while the spring
+       has carried the wheel past its stop */
+    var tfTgt=0;
+    if(!gel.dragging && gel.releasedAt && now-gel.releasedAt<1100){
+      var ov=circDelta(gel.disp-gel.target);
+      if(ov*gel.vel>0 || Math.abs(ov)>0.02) tfTgt=Math.max(-1,Math.min(1,ov*4));
+    }
+    gel.taffy=(gel.taffy||0)+(tfTgt-(gel.taffy||0))*Math.min(1,dt*18);
+    if(gelReduced) gel.taffy=0;
     var pRate=gel.pressTarget>gel.press?11:5.5;
     gel.press+=(gel.pressTarget-gel.press)*Math.min(1, dt*pRate);
     if(Math.abs(gel.press-gel.pressTarget)<0.004) gel.press=gel.pressTarget;
@@ -3114,8 +3452,28 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
         hero.style.setProperty("--hero-overlap", -(hero.offsetHeight * (1 - scale)) + "px");
       }
     }
+    /* DEMO TUNE — one physics clock for the drawer: the sheet's
+       velocity and acceleration, published on gel for every layer
+       (the slosh below; the Hoüz key already swings from sheetTop). */
+    if(gel.lastSheetTop===undefined) gel.lastSheetTop=sheetTop;
+    var shV=(sheetTop-gel.lastSheetTop)/Math.max(dt,0.008);
+    var shA=(shV-(gel.sheetVel||0))/Math.max(dt,0.008);
+    if(shA>40000)shA=40000; if(shA<-40000)shA=-40000;
+    gel.sheetVel=shV; gel.lastSheetTop=sheetTop;
+    if(gelReduced){ gel.slosh=0; gel.sloshV=0; }
+    else{
+      gel.sloshV=(gel.sloshV||0)+(-190*(gel.slosh||0)-8.5*(gel.sloshV||0)-shA*0.011)*dt;
+      gel.slosh=(gel.slosh||0)+gel.sloshV*dt;
+      if(gel.slosh>9){gel.slosh=9;gel.sloshV*=-0.3;} if(gel.slosh<-9){gel.slosh=-9;gel.sloshV*=-0.3;}
+    }
     /* landing: motion dies out on a stop → one pulse */
     var moving=gel.dragging || Math.abs(gel.vel)>0.35 || Math.abs(gel.target-gel.disp)>0.03;
+    var passIdx=wrapIdx(Math.round(gel.disp));
+    if(gel.passIdx===undefined) gel.passIdx=passIdx;
+    if(passIdx!==gel.passIdx){
+      gel.passIdx=passIdx;
+      if(moving){ gel.passAt=now; gel.passKey=order[passIdx]; if(onPass) onPass(passIdx); }
+    }
     if(moving){ gel.wasMoving=true;
       /* moving again cancels a pending ZayDark signature and
          restores the wheel's light to full */

@@ -54,15 +54,12 @@ export const rgba = (c: RGB, a: number) =>
 
 /* ------------------------------------------------------------------ */
 /* Wheel geometry — clone wheelFrac / wheelX / wheelInv.               */
-/* Tucker's spacing, measured from the centre as a fraction of the way */
-/* to the edge (half the bar): next world out 45%, the one after 85%.  */
-/* One curve passes through both points and the centre:                */
-/* frac(a) = .475a − .025a²  (a=1 → .45, a=2 → .85).                   */
+/* Handoff tune: 20% wider, a=1 → .54, a=2 → 1.02 (beyond the edge).  */
 /* ------------------------------------------------------------------ */
 
 /** Clone wheelFrac. */
 export function wheelFrac(a: number): number {
-  return 0.475 * a - 0.025 * a * a;
+  return 0.57 * a - 0.03 * a * a;
 }
 
 /** Clone wheelX: screen x of a droplet at signed world offset d. */
@@ -72,15 +69,15 @@ export function wheelX(d: number, W: number): number {
   return W / 2 + s * (W / 2) * wheelFrac(a);
 }
 
-/** Clone wheelInv: invert .475a − .025a² = ao. */
+/** Clone wheelInv: invert .57a − .03a² = ao. */
 export function wheelInv(x: number, W: number): number {
   const o = (x - W / 2) / (W / 2);
   if (o === 0) return 0;
   const s = o < 0 ? -1 : 1;
   const ao = Math.abs(o);
-  let disc = 0.225625 - 0.1 * ao;
+  let disc = 0.3249 - 0.12 * ao;
   if (disc < 0) disc = 0;
-  const a = (0.475 - Math.sqrt(disc)) / 0.05;
+  const a = (0.57 - Math.sqrt(disc)) / 0.06;
   return s * a;
 }
 

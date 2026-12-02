@@ -5,6 +5,7 @@ import { WHEEL_WORLDS, NW, wrapIdx, circDelta, worldIndex } from "../wheel/world
 import { TIMING } from "../wheel/timing";
 import { wheelInv } from "../wheel/gel";
 import { mountReferenceWheel } from "../wheel/referenceWheel";
+import { unlock as unlockWheelFeel, tick as tickWheelFeel, land as landWheelFeel, stop as stopWheelFeel } from "../wheel/feel";
 import HeroHeader from "../wheel/HeroHeader";
 import "../wheel/wheel.css";
 
@@ -162,6 +163,9 @@ export default function WheelDock({
 
 
   const current = WHEEL_WORLDS[currentIdx];
+  const feelRef = useRef({ sound: !reduced, haptics: !reduced });
+  feelRef.current = { sound: !reduced, haptics: !reduced };
+  const interactiveLandingRef = useRef<number | null>(null);
   const engineRef = useRef<ReturnType<typeof mountReferenceWheel> | null>(null);
   const beamRef = useRef<HTMLCanvasElement>(null);
   const steamRef = useRef<HTMLCanvasElement>(null);
@@ -196,7 +200,17 @@ export default function WheelDock({
         setAnnounce(WHEEL_WORLDS[index].slot);
         if (notify) onLandRef.current(WHEEL_WORLDS[index].key);
       },
-      onSettle() { setLandedAt(performance.now()); },
+      onPass(index: number) {
+        if (interactiveLandingRef.current !== null) tickWheelFeel(index, feelRef.current);
+      },
+      onSettle() {
+        setLandedAt(performance.now());
+        const from = interactiveLandingRef.current;
+        interactiveLandingRef.current = null;
+        if (from !== null && from !== currentIdxRef.current) {
+          landWheelFeel(WHEEL_WORLDS[currentIdxRef.current].key, feelRef.current);
+        }
+      },
     });
     engineRef.current = engine;
     return () => {
@@ -238,6 +252,7 @@ export default function WheelDock({
     const engine = engineRef.current;
     if (!engine) return;
     const delta = circDelta(target - engine.target);
+    if (!notify) interactiveLandingRef.current = null;
     engine.go(target, notify);
     if (pulseLean && delta !== 0) pulseEdgeLean(delta > 0 ? 1 : -1);
   }, [pulseEdgeLean]);
@@ -374,7 +389,9 @@ export default function WheelDock({
         hs.forEach((rung, i) => { if (Math.abs(rung - h) < Math.abs(hs[nearest] - h)) nearest = i; });
         if (velocity > 0.45) nearest = Math.min(LADDER.length - 1, Math.max(nearest, startIdx + 1));
         if (velocity < -0.45) nearest = Math.max(0, Math.min(nearest, startIdx - 1));
-        onDetent(LADDER[Math.max(startIdx - 1, Math.min(startIdx + 1, nearest))]);
+        const next = Math.max(startIdx - 1, Math.min(startIdx + 1, nearest));
+        if (next !== startIdx) stopWheelFeel(feelRef.current);
+        onDetent(LADDER[next]);
       },
       onCancel: clearDrag,
       onTap: () => {
@@ -422,6 +439,7 @@ export default function WheelDock({
       target = Math.round(drag.start) + Math.round(offset);
       if (wrapIdx(target) === currentIdxRef.current) onLandRef.current(current.key);
     }
+    if (cancelled) interactiveLandingRef.current = null;
     engine.release(target);
     dragRef.current = null;
     setDragName(null);
@@ -432,6 +450,8 @@ export default function WheelDock({
     onPointerDown(e: React.PointerEvent) {
       const engine = engineRef.current;
       if (!engine || dragRef.current || !e.isPrimary || e.button !== 0) return;
+      if (feelRef.current.sound) unlockWheelFeel();
+      interactiveLandingRef.current = currentIdxRef.current;
       dragRef.current = { pointer: e.pointerId, x: e.clientX, start: engine.target, moved: 0 };
       killHint();
       engine.press(fraction(e));
@@ -456,6 +476,10 @@ export default function WheelDock({
   };
 
   const onWheelKey = (e: React.KeyboardEvent) => {
+    if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
+      if (feelRef.current.sound) unlockWheelFeel();
+      interactiveLandingRef.current ??= currentIdxRef.current;
+    }
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onLand(current.key); }
     else if (e.key === "ArrowRight") { e.preventDefault(); animateTo(currentIdx + 1, true); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); animateTo(currentIdx - 1, true); }
