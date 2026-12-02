@@ -13,12 +13,13 @@ import BoardPushPin from "../mizzed/BoardPushPin";
 import {focusResource} from "../needz/Directory";
 import {enableElevation,installPublicTrails} from "../mapz/terrain";
 import MapView from "./MapView";
+import {HOUSING_BOUNDS} from "../mapz/housing";
 import "../mapz/port/hologram.css";
 
 type Point = {lat:number; lng:number; standOut:boolean};
 type Layer = MapLayer;
 const CITY_CAMERA:CameraOptions={center:[-122.6757,45.5241],zoom:14.5,pitch:45,bearing:-12};
-const PUBLIC_LAYERS:Layer[]=["Places","Events","Resources","Mizzed","Gigz","Giftz","Sellz","Hoüz"];
+const PUBLIC_LAYERS:Layer[]=["Places","Events","Resources","Mizzed","Gigz","Giftz","Sellz"];
 
 function useDots(active:boolean) {
   const [points,setPoints]=useState<Point[]>([]);
@@ -44,8 +45,8 @@ function useDots(active:boolean) {
   return active ? points : [];
 }
 
-export default function WorldMap({world,nav,onReady,onBoard}:{
-  world:WorldKey; nav:Nav; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
+export default function WorldMap({world,nav,onReady,onBoard,housingFilter}:{
+  world:WorldKey; nav:Nav; housingFilter?:string; onReady?:(map:LibreMap | null)=>void; onBoard?:(family:BoardFamily,id:string|number)=>void;
 }) {
   const [map,setMap]=useState<LibreMap|null>(null);
   const [catalog,setCatalog]=useState<{world:WorldKey; entities:Entity[]}|null>(null);
@@ -93,7 +94,12 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
       refresh(n=>n+1);
     };
     updatePadding();
-    map.jumpTo(cameras.current.get(world) ?? (world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
+    const prior = cameras.current.get(world);
+    if (world === "houz" && !prior) {
+      const [west,south,east,north] = HOUSING_BOUNDS;
+      const camera = map.cameraForBounds([[west,south],[east,north]], {padding:{top:88,left:14,right:14,bottom:Math.min(map.getContainer().clientHeight*.64,(drawer?.getBoundingClientRect().height || 145)+14)}});
+      if (camera) map.jumpTo({...camera,pitch:0});
+    } else map.jumpTo(prior ?? (world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
     function settle(){
       setMoving(false); refresh(n=>n+1);
       if(world!=="zaydark") cameras.current.set(world,{center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()});
@@ -130,6 +136,7 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
     const drawer=container.closest(".phone")?.querySelector(".mdock");
     const height=Math.max(0,Math.min(container.clientHeight,(drawer?.getBoundingClientRect().top??Infinity)-container.getBoundingClientRect().top));
     const candidates=catalog.entities.filter(entity=>{
+      if(world==="houz") return !housingFilter || housingFilter==="LOOKING";
       if(world!=="placez") return true;
       if(entity.layer) return layers.includes(entity.layer);
       if(entity.events.length && layers.includes("Events")) return true;
@@ -144,7 +151,7 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
     for(const {entity} of holos) for(const event of entity.events){const ratio=posterAspect(event.poster);if(ratio && event.poster) aspects.set(event.poster,ratio);}
     const placements=solveMapzHolograms(holos,{width,height,zoom:map.getZoom(),demoTime:clock,topInset:120,posterAspects:aspects});
     return {groups,placements,byId:new Map(candidates.map(entity=>[entity.id,entity]))};
-  },[map,world,catalog,layers,clock,revision]);
+  },[map,world,catalog,layers,clock,revision,housingFilter]);
 
   const select=(entity:Entity, event?:string)=>{
     setPicker(null);
@@ -156,15 +163,24 @@ export default function WorldMap({world,nav,onReady,onBoard}:{
     if(["house","gig","mizzed","sellz","giftz"].includes(entity.target.kind)) onBoard?.(entity.target.kind as BoardFamily,entity.target.id);
   };
   return <>
-    <MapView labels={world!=="zaydark"} attribution="top-left" onReady={ready} onDispose={dispose}/>
+    <MapView housing={world==="houz"} labels={world!=="zaydark"} attribution="top-left" onReady={ready} onDispose={dispose}/>
     <div className="map-stage" ref={stage} aria-label="Map locations">
       {view?.groups.map(group=>{
         const first=group.members[0], multi=group.members.length>1;
-        return <button key={first.id} type="button" className="map-pin" data-group={multi || undefined}
+        return <button key={first.id} type="button" className={first.seeker?"map-pin hauz-map-pin":"map-pin"} data-group={multi || undefined}
+          aria-describedby={!multi&&first.seeker?.blurb?"map-blurb-"+first.id:undefined}
           aria-label={multi?"Choose a location near "+first.name:first.name}
           data-anchor="" data-lng={group.lng} data-lat={group.lat} style={{left:group.x,top:group.y}}
           onClick={()=>multi?setPicker(group.members):select(first)}>
-          {["houz","mizzed","gigz","sellz","giftz"].includes(first.category)
+          {first.seeker ? <>
+            <span className="hauz-map-photo">
+              {first.seeker.photo?<img src={first.seeker.photo} alt=""/>:<span aria-hidden="true">◎</span>}
+            </span>
+            {!multi&&<span className="hauz-map-blurb">
+              <strong>{first.name}</strong>
+              <span id={"map-blurb-"+first.id}>{first.seeker.blurb}</span>
+            </span>}
+          </> : ["mizzed","gigz","sellz","giftz"].includes(first.category)
             ? <span className="map-paper-pin" aria-hidden="true"><BoardPushPin postKey={first.id}/></span>
             : <span aria-hidden="true" dangerouslySetInnerHTML={{__html:waypointHtml({id:first.waypoint,size:30,color:first.accent,logoUrl:first.logo})}}/>}
         </button>;

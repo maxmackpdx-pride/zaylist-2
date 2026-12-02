@@ -69,6 +69,7 @@ function AppShell() {
   // the event/business deep links already use).
   const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
   const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
+  const [housingFilter,setHousingFilter] = useState("");
   const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
   const [pendingAfterzId, setPendingAfterzId] = useState<string | null>(null);
   const [pendingPassId,setPendingPassId] = useState<string | null>(null);
@@ -244,6 +245,7 @@ function AppShell() {
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
       else if(import.meta.env.VITE_PREVIEW && params.get("open")==="yes-coach") nav.openEvent(-311);
+      else if(params.get("open")==="our-hauz") nav.goWorld("houz");
       else if(params.get("open")==="events") nav.openFlyerWall();
       else if(params.get("open")==="inbox") {
         const thread = Number(params.get("thread"));
@@ -375,8 +377,12 @@ function AppShell() {
       {/* Map behind everything on world screens; home hides it behind the globe. */}
       {!globeHome && (
         <div className="map-wrap">
-          <WorldMap key={mapWorld === "zaydark" ? "private" : "public"} world={mapWorld} nav={nav}
-            onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
+          <WorldMap key={mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public"}
+            world={mapWorld} nav={nav} housingFilter={housingFilter}
+            onBoard={(kind,refId)=>{
+              if(kind==="house"){setPendingHouzId(Number(refId));nav.goWorld("houz");}
+              else openNotifTarget({kind,refId});
+            }} />
         </div>
       )}
       {!globeHome && <div className="map-top-scrim" aria-hidden="true" />}
@@ -459,6 +465,7 @@ function AppShell() {
                 <Houz
                   nav={nav}
                   active={screen === "houz"}
+                  filter={housingFilter} onFilter={setHousingFilter}
                   pendingHouzId={pendingHouzId}
                   clearPendingHouz={clearPendingHouz}
                 />

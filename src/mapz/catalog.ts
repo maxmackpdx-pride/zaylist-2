@@ -1,3 +1,4 @@
+import {housingSeekers, type HousingPlacement} from "./housing";
 import { api, type BusinessRow, type EventRow } from "../api";
 import { parsePacificDateTime } from "../shared/pacific";
 import type { WorldKey } from "../store";
@@ -51,11 +52,11 @@ export function publicCityEntities(businesses:BusinessRow[], events:EventRow[], 
 }
 
 const boardTypes: Record<string,[BoardFamily,MapLayer,WaypointId,string]> = {
-  houz:["house","Hoüz","hauz","var(--cyan)"], gigz:["gig","Gigz","gigz","var(--violet)"],
+  gigz:["gig","Gigz","gigz","var(--violet)"],
   mizzed:["mizzed","Mizzed","mizzed","var(--magenta)"], giftz:["giftz","Giftz","giftz","var(--acid-yellow)"],
   sellz:["sellz","Sellz","sells","var(--acid-green)"],
 };
-async function boardEntities(world:WorldKey):Promise<Entity[]> {
+async function boardEntities():Promise<Entity[]> {
   // Published placements are intentionally absent from the browser-only export.
   if(import.meta.env.VITE_PREVIEW) return [];
   const response=await fetch("/api/board-map-locations");
@@ -63,9 +64,9 @@ async function boardEntities(world:WorldKey):Promise<Entity[]> {
   const list=await response.json() as {board:string;postId:number|string;title:string;lat:number;lng:number;expiresAt:string}[];
   return list.flatMap(row=>{
     const def=boardTypes[row.board], coord=coordinates(row.lat,row.lng);
-    if(!def || !coord || !(Date.parse(row.expiresAt)>Date.now()) || (world==="houz" && row.board!=="houz")) return [];
+    if(!def || !coord || !(Date.parse(row.expiresAt)>Date.now())) return [];
     const [family,layer,waypoint,accent]=def;
-    return [{id:row.board+"-"+row.postId, name:row.title || layer+" post",mode:world==="houz"?"houz":"mapz",
+    return [{id:row.board+"-"+row.postId, name:row.title || layer+" post",mode:"mapz",
       layer,category:row.board,coordinates:coord,events:[],waypoint,accent,
       target:{kind:family,id:family==="mizzed"?"snap-"+row.postId:row.postId}} as Entity];
   });
@@ -84,12 +85,23 @@ async function resourceEntities():Promise<Entity[]> {
 
 export async function mapCatalog(world:WorldKey):Promise<{entities:Entity[];unavailable:string[]}> {
   if (world==="placez") {
-    const [biz, events, resources, board]=await Promise.allSettled([api.businesses(),api.events(200),resourceEntities(),boardEntities(world)] as const);
+    const [biz, events, resources, board]=await Promise.allSettled([api.businesses(),api.events(200),resourceEntities(),boardEntities()] as const);
     const records=publicCityEntities(biz.status==="fulfilled"?biz.value:[],events.status==="fulfilled"?events.value:[],Date.now());
     const errors=[biz,events,resources,board].flatMap((r,i)=>r.status==="rejected"?[["Places","Events","Resources","Board posts"][i]]:[]);
     return {entities:[...records,...(resources.status==="fulfilled"?resources.value:[]),...(board.status==="fulfilled"?board.value:[])],unavailable:errors};
   }
-  if(world==="houz") return {entities:await boardEntities(world),unavailable:[]};
+  if(world==="houz") {
+    const [posts, placements] = await Promise.all([
+      api.housing(),
+      import.meta.env.VITE_PREVIEW
+        ? Promise.resolve([{board:"houz",postId:2,lat:45.56,lng:-122.64,expiresAt:"2099-01-01"}])
+        : fetch("/api/board-map-locations",{cache:"no-store"}).then(response=>{
+            if(!response.ok) throw Error("Housing waypoints unavailable");
+            return response.json() as Promise<HousingPlacement[]>;
+          }),
+    ]);
+    return {entities:housingSeekers(posts,placements,Date.now(),import.meta.env.BASE_URL),unavailable:[]};
+  }
   if (world==="outzide") {
     const {directory}=await api.destinations();
     const entities=directory.flatMap(row=>{

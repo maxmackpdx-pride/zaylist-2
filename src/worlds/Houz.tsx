@@ -59,14 +59,13 @@ function HousingDetail({initial}:{initial:any}){
   </article>;
 }
 
-export default function Houz({active,pendingHouzId,clearPendingHouz}: {
-  nav:Nav;active:boolean;pendingHouzId?:number|null;clearPendingHouz?:()=>void;
+export default function Houz({active,pendingHouzId,clearPendingHouz,filter,onFilter}: {
+  nav:Nav;active:boolean;filter:string;onFilter:(value:string)=>void;pendingHouzId?:number|null;clearPendingHouz?:()=>void;
 }) {
   const {toast}=useStore();
   const {open}=useDropIns();
   const [failed,setFailed]=useState(false),[attempt,retry]=useState(0);
   const [rows,setRows]=useState<any[]>([]),[loaded,setLoaded]=useState(false);
-  const [filter,setFilter]=useState("");
   useEffect(()=>{
     if(!active)return;
     let alive=true;
@@ -87,7 +86,7 @@ export default function Houz({active,pendingHouzId,clearPendingHouz}: {
   return <div className="wz hz" style={worldInk("var(--w-houz)")}>
     <div className="world-action-rail" aria-label="Housing types">
       {[["","All listings"],...Object.entries(intents)].map(([key,label])=>
-        <button type="button" key={key} className={"chip wz-cat-chip"+(key===filter?" is-on":"")} aria-pressed={key===filter} onClick={()=>setFilter(key)}>{label}</button>)}
+        <button type="button" key={key} className={"chip wz-cat-chip"+(key===filter?" is-on":"")} aria-pressed={key===filter} onClick={()=>onFilter(key)}>{label}</button>)}
     </div>
     {failed && <p role="alert">Couldn’t load housing. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
     {!loaded && <p role="status">Loading listings…</p>}
