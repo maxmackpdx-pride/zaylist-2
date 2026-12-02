@@ -185,11 +185,11 @@ function gelGigzFace(ctx: Ctx, face: number) {
 function gelMagnifierSelector(ctx: Ctx, cx: number, cy: number, rad: number, handleP: number, alpha: number, bloom: number) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = "#ff00ff";
-  ctx.fillStyle = "#ff00ff";
+  ctx.strokeStyle = "#ff1fa0";
+  ctx.fillStyle = "#ff1fa0";
   ctx.lineWidth = 2.2;
   ctx.lineCap = "round";
-  if (bloom > 0.15) { ctx.shadowColor = "#ff00ff"; ctx.shadowBlur = bloom; }
+  if (bloom > 0.15) { ctx.shadowColor = "#ff1fa0"; ctx.shadowBlur = bloom; }
   ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
   if (handleP > 0.02) {
     const hx = cx + rad * 0.7071, hy = cy + rad * 0.7071;
@@ -531,9 +531,9 @@ function gelQrs(s: number): number {
 function gelEkgSelector(ctx: Ctx, cx: number, cy: number, alpha: number, bloom: number) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.strokeStyle = "#a6ff3e";
+  ctx.strokeStyle = "#2bff00";
   ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (bloom > 0.15) { ctx.shadowColor = "#a6ff3e"; ctx.shadowBlur = bloom; }
+  if (bloom > 0.15) { ctx.shadowColor = "#2bff00"; ctx.shadowBlur = bloom; }
   ctx.beginPath();
   for (let px = -34; px <= 34; px += 2) {
     const y = cy - gelQrs(px / 19) * 19.5;
@@ -903,7 +903,7 @@ export default function SelectorMorph({ gelState, reduced, layer }: Props) {
         if (rs > 0.005) {
           const wRad = (18 + 3 * rs) * jelSx * pump(rs);
           tether(wRad * 0.92, rs);
-          gelWaypointSelector(ctx, ccx, ccy, wRad, gelSmooth(0.30, 1, rs), 0.95 * rs, CENTRE_BLOOM * 0.90 * rs, "#8a3dff");
+          gelWaypointSelector(ctx, ccx, ccy, wRad, gelSmooth(0.30, 1, rs), 0.95 * rs, CENTRE_BLOOM * 0.90 * rs, "#ff7b00");
         }
         const azs = selOf("afterz");
         if (azs > 0.005) {
