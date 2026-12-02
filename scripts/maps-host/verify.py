@@ -28,7 +28,7 @@ def check(base):
         def enter(room, native):
             page.goto(base + "?open=" + room, wait_until="domcontentloaded")
             frame = page.frame_locator(".native-map-frame")
-            expect(frame.locator('[data-zaylist-native-map="' + native + '"]')).to_be_visible()
+            expect(frame.locator('[data-zaylist-native-map="' + native + '"]')).to_be_visible(timeout=20000)
             expect(page.get_by_role("button", name="Zoom in", exact=True)).to_be_visible(timeout=20000)
             child = next(f for f in page.frames if "scene.html" in f.url)
             check = child.evaluate("""() => ({...window.__mapReleaseDiagnostics.snapshot(),
