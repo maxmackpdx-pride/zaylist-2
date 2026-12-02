@@ -85,6 +85,11 @@ other world.
 
 - Stops are true shares of the screen: 50% (resting), 75%, 100%. Expanded
   drawer goes all the way to the top, corners squaring flush.
+- CLOSED stop (added Dec 1, 2026, Tucker's ruling): a fourth stop below
+  resting — the sheet collapses to just the lip and the dock, giving the
+  map the full screen. Reached by dragging down from the 50% rest; the
+  resting law is unchanged (the drawer rests at 50%, never at closed).
+  The map controls surface in this state (per the Rev 04 map drawing).
 - Bellows bounce between stops (overshoot + squash-and-stretch settle).
 - At 50%, starting to scroll up raises the drawer to 75% automatically. Back
   at the content top it holds; only CONTINUED scrolling past the top closes
