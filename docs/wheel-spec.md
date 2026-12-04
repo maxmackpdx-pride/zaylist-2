@@ -10,18 +10,18 @@ Muse's Solve (Clone)"). The port matches the demo; it does not adapt it.
 
 ## Worlds on the wheel (12 stops, continuous loop)
 
-Order: Hub, Placez, Afterz, Outzide, ZayDark, Mizzed, Ridez, Our Haüz, Needz,
+Order: Hub, Placez, Afterz, Outzide, ZayDark, Mizzed, Ridez, Hoüz, Needz,
 Gigz, Glitz, Scenez. The wheel loops — after the last world it wraps to the
 first, no ends. Jumps take the short way around.
 
-Returning to a visited world in the same session restores its drawer height,
-scroll position, selected section, filters and expanded lists. About and You
-have their own scroll positions. A change of account clears room memory.
-
 Colours: Hub white · Placez white · Afterz yellow · Outzide orange ·
-ZayDark red · Mizzed magenta · Ridez violet · Our Haüz cyan · Needz green ·
+ZayDark red · Mizzed magenta · Ridez violet · Hoüz cyan · Needz green ·
 Gigz page primary violet #7B00FF with acid #D4FF00 as a flat accent only ·
-Glitz gold (#D4AF37) and white · Scenez royal blue (#2E5BFF) and white with hints of red.
+Glitz gold and white · Scenez royal blue (#2E5BFF) and white with hints of red.
+
+(Decisions pass, Tucker, Dec 1, 2026: Gigz violet is #7B00FF canonical —
+the clone's measured #8A3DFF is superseded and out everywhere. Glitz is
+one gold #D4AF37 hub-wide; Needz green is the acid green #2BFF00.)
 
 Hub is the logged-in home (default page after log-in; Placez is default after
 first visit). Logged-out home is the Zaylist homepage globe. The home button
@@ -40,9 +40,8 @@ other world.
   jiggle. Nothing snaps. Asymmetric by speed (leading edge fuller, trailing
   edge pinched longer, tail scales with velocity). Landing = momentum squash
   + two decaying wobbles, no position bounce.
-- Spacing (Dec 2 wheel handoff): the quadratic is 20% wider than the
-  original. From center, the next dot lands at 54% of the way to the edge,
-  the following dot at 102%. The tap geometry uses the inverse of this curve.
+- Spacing: from center, next world dot at 45% of the way to the edge, next
+  at 85%.
 - Dot shape by position: further out = less circular, absorbed by the line;
   at 90% of the way from center to edge, dot height equals line thickness.
   Resting second dots (45% neighbours): MORE stretched — like a very stretchy
@@ -65,9 +64,9 @@ other world.
 
 ## Top color bar
 
-- The lens-masked light pipe rests at 13/74/13. The center carries the active
-  world color. The two ends blend into the neighboring worlds as you swipe.
-  The light pipe has no dots.
+- Pure gradient line, NO dots on it. Split 15/70/15: center 70% active world
+  color, 15% gradients into prev/next colors at the corners only. Colors pass
+  by as you swipe.
 - LEAVE IT ALONE (Dec 1, 2026): "It was really perfect, so there's really
   nothing to change unless it drifted." Restore only if drifted; no dark-state
   or other animation treatments on it.
@@ -111,19 +110,6 @@ other world.
 - Phase 3 addendum: in the 2.0 port, the apps at the bottom become MAP
   CONTROLS.
 
-### Compact phone measurements
-
-The lip is 48 px. The slider keeps its 56 px interaction zone with 2 px
-of clearance above. The bottom icon row uses 48 px plus the device safe
-area and keeps 44 px tap targets. The closed stop totals 154 px plus that
-safe area. The other three stops keep their 50%, 75% and 100% heights.
-
-Event details enter from the right and dismiss to the left. Their face is
-90% of the phone width with 5% at the left and 10% above and below. The
-backing continues 3% beyond the right edge. Place details enter from the
-top and Outzide destinations rise from the bottom. These detail views
-preserve the originating listing, selected filters and scroll position.
-
 ## Effect modes (growth vs appearance)
 
 Physical things GROW from the fluid (horns, key, steam). Other things APPEAR /
@@ -163,7 +149,7 @@ gradient seamlessly into the fluid (no hard seam).
   (60–114px) and transparency, organic uneven skyline, NOT a uniform curtain,
   peak alpha 0.30, slow rise, gone by ~5.2s, dimming/cooling to ash grey with
   the lights-off state.
-- Our Haüz: keyhole opens in the center of the dot; a key grows from the selector
+- Hoüz: keyhole opens in the center of the dot; a key grows from the selector
   box's bottom-right corner out of the box's liquid, on a small ring;
   key+ring gradient cyan-at-top → white-at-bottom. Gravity: ring+key fall
   with slight jello, ring rests ON the box, key hanging below swaying to a
@@ -173,7 +159,7 @@ gradient seamlessly into the fluid (no hard seam).
   Blueprint motif: thin pencil-sketch lines (0.6px, ghost pass, hand-drawn
   wobble), animated as if being drawn, sections at different times;
   self-writing pencil dimension numerals; dashed drafting centerlines through
-  the keyhole/dot. Blueprint fades ~4–5s; THE KEY STAYS while Our Haüz is at
+  the keyhole/dot. Blueprint fades ~4–5s; THE KEY STAYS while Hoüz is at
   center; on scroll away the key is absorbed back into the box.
 - Gigz: COIN FLIP. The selector box stays/returns as the normal box; the
   center dot flips like a coin WITHIN the box, as fluid (droplet thinning

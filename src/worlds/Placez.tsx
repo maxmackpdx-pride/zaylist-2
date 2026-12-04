@@ -1,24 +1,14 @@
-import EventSubmissions from "../events/EventSubmissions";
-import {rideTo} from "./worldHandoffs";
-import {PlaceRoom} from "../inbox/RoomChat";
-import { useDropIns, type DropIn } from "../components/dropins/DropIns";
-import DrawerCollection from "../components/DrawerCollection";
-import {GrowingGrid,venueIndex} from "./PlacezGrid";
-import venuePhotos from "./venue-photos.json";
-import "./placez-grid.css";
-import "./flyer-board.css";
 import EventPassLink from "../passes/EventPassLink";
 import { AddPlace, PlaceClaimActions } from "../components/PlaceClaimActions";
 import { ListingComposer, GigActions } from "./ListingActions";
-import EventActionRail from "./EventActionRail";
-import EventBlendHeader from "./EventBlendHeader";
 import { EventArtwork } from "../components/EventArtwork";
-import { useEventClock, formatCardCountdown } from "../shared/eventCountdown";
+import { eventStatus, useEventClock } from "../shared/eventCountdown";
 import DirectoryFilter from "./DirectoryFilter";
 import EventCalendar from "../components/EventCalendar";
 import { admissionDisplayLabel, admissionEventLinkLabel } from "../shared/admission";
 import { eventDate } from "../shared/pacific";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import type {Map as LibreMap} from "maplibre-gl";
 import { focusResource } from "../needz/Directory";
 import { api, type BusinessRow, type EventRow } from "../api";
@@ -49,6 +39,18 @@ export function fmtDayTime(iso: string): string {
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(d);
 }
+export function whenLabel(iso: string): string {
+  const now = new Date();
+  const d = eventDate(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "numeric", day: "numeric" });
+  const today = dayFmt.format(now);
+  const tomorrow = dayFmt.format(new Date(now.getTime() + 86400000));
+  const target = dayFmt.format(d);
+  if (target === today) return "TONIGHT";
+  if (target === tomorrow) return "TOMORROW";
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" }).format(d).toUpperCase();
+}
 export function eventDayCode(iso: string): string {
   const date = eventDate(iso);
   if (!Number.isFinite(date.getTime())) return "";
@@ -66,7 +68,7 @@ function fmtTimeRange(e: EventRow): string {
     : `${start} – ${fmtDayTime(e.date_end)}`;
 }
 
-const CATEGORIES = ["ALL","EVENTS","PLACES", "FAVORITES", "RIDEZ", "RESTAURANTS", "NEEDZ", "SERVICES AND SHOPS", "BOARD"] as const;
+const CATEGORIES = ["FAVORITES", "RIDEZ", "RESTAURANTS", "NEEDZ", "SERVICES AND SHOPS", "BOARD"] as const;
 type Cat = (typeof CATEGORIES)[number];
 
 const NEED_ROWS: { label: string; action: "services" | "needz" }[] = [
@@ -81,32 +83,42 @@ const NEED_ROWS: { label: string; action: "services" | "needz" }[] = [
 
 /* ---------- opened event card (fills the drawer) ---------- */
 
-type EvTab = "FEED" | "INFO" | "MAPS" | "PEOPLE" | "MORE" | "NEARBY";
+type EvTab = "INFO" | "MAPS" | "PEOPLE" | "MORE" | "NEARBY";
 
-function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
-  e: EventRow; onVenue?:()=>void;
+/* The poster is never stretched and never cropped: it renders at its
+   natural aspect (measured on load), width-full, height-capped, letterboxed
+   on black. A wide poster therefore sits over the black info section below
+   it instead of being pulled tall. The snapshot carries ONE poster per
+   event — there is no tall/wide pair to choose between here. */
+function EventPoster({ e }: { e: EventRow }) {
+  const [aspect, setAspect] = useState<number | null>(null);
+  if (!e.poster_image_url) return null;
+  const wide = aspect !== null && aspect >= 1.05;
+  return (
+    <EventArtwork
+      event={e}
+      className={`wz-ev-poster-img${wide ? " is-wide" : ""}`}
+      onLoad={(ev) => {
+        const im = ev.currentTarget;
+        if (im.naturalHeight > 0) setAspect(im.naturalWidth / im.naturalHeight);
+      }}
+    />
+  );
+}
+
+function OpenEvent({ e, pool, upcoming, onClose, onOpen, onGigz, nav }: {
+  e: EventRow;
   pool: EventRow[];
   upcoming: EventRow[];
+  onClose(): void;
   onOpen(e: EventRow): void;
   onGigz(): void;
   nav: Nav;
 }) {
   const { rsvps, toggleRsvp, toast } = useStore();
-  const { collapse, activeId } = useDropIns();
   const [tab, setTab] = useState<EvTab>("INFO");
-  const details = e.cardDetails;
   const rsvped = rsvps.has(e.id);
-  const dc = "var(--red)";
-  const now = useEventClock(activeId === "event:"+e.id && !details?.asOf);
-  const at = details?.asOf ? eventDate(details.asOf).getTime() : now;
-  const start = eventDate(e.date_start), end = eventDate(e.date_end);
-  const relative = start.getTime()>at ? ["Starts in", formatCardCountdown(start.getTime()-at)]
-    : end.getTime()>at ? ["Ends in",formatCardCountdown(end.getTime()-at)] : ["Event date", Number.isFinite(start.valueOf()) ? start.toLocaleDateString("en-US",{timeZone:TZ,month:"short",day:"numeric"}) : "See listing"];
-  const time = (d:Date) => d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
-  const facts = details?.glance ?? [
-    Number.isFinite(end.getTime()) && ["Ends",time(end)],
-    e.address && ["Address", e.address]
-  ].filter((entry): entry is string[] => Array.isArray(entry));
+  const dc = dayColor(eventDayCode(e.date_start));
 
   const nearby = useMemo(() => pool
     .filter((x) => x.id !== e.id && (x.venue_name === e.venue_name
@@ -114,17 +126,17 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
     .sort((a, b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime())
     .slice(0, 6), [pool, e]);
 
-  // Optional tabs appear only when the selected record supplies their content.
+  // Only tabs with real records render. FEED has no per-event records in the
+  // snapshot API, so it never appears here.
   let eventTags:string[]=[];
   try { const tags=JSON.parse(e.event_types||"[]"); if(Array.isArray(tags)) eventTags=tags.filter(t=>typeof t==="string"); }
   catch { if(e.event_types?.trim()) eventTags=[e.event_types.trim()]; }
   const tabs: { key: EvTab; label: string }[] = [
-    ...(details?.feed?.length ? [{key:"FEED",label:"FEED"} as const] : []),
     { key: "INFO", label: "INFO" },
     ...(e.lat != null && e.lng != null ? [{ key: "MAPS", label: "MAPS" } as const] : []),
-    ...(e.going > 0 || details?.people?.length ? [{ key: "PEOPLE", label: "PEOPLE" } as const] : []),
-    {key:"MORE",label:"MORE"},
-    ...(nearby.length > 0 || details?.nearby?.length ? [{ key: "NEARBY", label: "NEARBY" } as const] : []),
+    ...(e.going > 0 ? [{ key: "PEOPLE", label: "PEOPLE" } as const] : []),
+    ...((eventTags.length || e.age_requirement?.trim()) ? [{ key: "MORE", label: "MORE" } as const] : []),
+    ...(nearby.length > 0 ? [{ key: "NEARBY", label: "NEARBY" } as const] : []),
   ];
 
   const idx = upcoming.findIndex((x) => x.id === e.id);
@@ -151,11 +163,34 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
   };
 
   return (
-    <article className={"wz-ev-open"+(details?" reference-event":" listed-event")}>
-      <div className="event-sheet-scroll">
-      <EventBlendHeader key={e.id} event={e} when={fmtDayTime(e.date_start)} onVenue={onVenue}/>
-      <EventActionRail event={e} nav={nav} collapse={collapse} openMap={()=>setTab("MAPS")} share={share}/>
+    <article className="wz-ev-open">
+      <div className="wz-ev-posterzone">
+        {e.poster_image_url ? (
+          <EventPoster e={e} />
+        ) : (
+          <div className="wz-ev-posterless event-motif-ground">
+            <EventArtwork event={e} className="event-motif-backdrop"/>
+            <span className="wz-ev-tape" style={{ background: dc }} aria-hidden="true" />
+            <p className="display wz-ev-posterless-title">{e.title}</p>
+          </div>
+        )}
+        <button type="button" className="wz-ev-close" aria-label="Close event" onClick={onClose}>✕</button>
+      </div>
+
       <div className="wz-ev-body">
+        {/* Title prints once, in the black info section — never overlaid on
+            the poster art. (Production suppresses this when flyer OCR says
+            the art already carries the title; the snapshot has no such
+            signal, so the info section is where the title lives.) */}
+        {e.poster_image_url && <h2 className="display wz-ev-title">{e.title}</h2>}
+        <p className="wz-ev-when">
+          <span className="chip" style={{ "--chip-edge": dc } as CSSProperties}>{whenLabel(e.date_start)}</span>
+          <span>{fmtTimeRange(e)}</span>
+        </p>
+        <p className="wz-ev-venue">
+          {e.venue_name}{e.neighborhood ? ` · ${e.neighborhood}` : ""}
+        </p>
+
         <div className="wz-ev-tabs" role="tablist" aria-label="Event sections">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={tab === t.key}
@@ -166,45 +201,37 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
           ))}
         </div>
 
-        {tab === "FEED" && <div role="tabpanel" className="wz-ev-panel">
-          {details?.feed?.map(([heading,body])=><section key={heading} className="event-inset"><strong>{heading}</strong><p>{body}</p></section>)}
-        </div>}
         {tab === "INFO" && (
           <div role="tabpanel" className="wz-ev-panel">
-            {details && <div className="event-inset event-attendance"><strong>{rsvped ? "Going" : "Attendance"}{e.is_public ? " · Public" : ""}</strong>
-              <small>{rsvped ? "On your schedule." : "Add this event to your schedule."}</small></div>}
-            {details ? <><h3 className="event-section-label">Event details</h3>
-            <div className="event-countdown event-inset">
-              <span>{details?.venueMark || e.venue_name?.charAt(0)}<small>{details?.venueLabel || e.venue_name}</small></span>
-              <span><small>{relative[0]}</small><b>{relative[1]}</b></span>
-              <strong>{details?.eventMark || e.title}</strong>
-            </div>
-            </> : <p className="event-time-left"><span>{relative[0]}</span><strong>{relative[1]}</strong></p>}
-            {facts.length>0 && <>{details && <h3 className="event-section-label">Night at a glance</h3>}
-              <dl className="event-glance event-inset">{facts.map(([name,value])=><div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl></>}
-            {e.description && <><h3 className="event-section-label">About this night</h3><p className="wz-ev-desc">{e.description}</p></>}
-            {details?.prices && <section className="event-inset"><h3 className="event-section-label">Tickets</h3>{details.prices.map(([name,price])=><p key={name}>{name} · {price}</p>)}</section>}
             <EventCalendar event={e} />
-            <EventPassLink eventId={e.id} openPass={id=>{collapse(); nav.openPass(id);}} />
-            {details && !e.ticket_url && e.admission && (
+            <EventPassLink eventId={e.id} openPass={nav.openPass} />
+            {e.description && <p className="wz-ev-desc">{e.description}</p>}
+            {!e.ticket_url && e.admission && (
               <p className="wz-ev-line">Admission: {admissionDisplayLabel(e.admission)}</p>
             )}
             {e.ticket_url && (
               <section className="wz-ev-tickets" aria-label="Tickets">
                 <p className="eyebrow">Tickets</p>
-                {details && e.admission && <p className="wz-ev-line">{admissionDisplayLabel(e.admission)}</p>}
+                {e.admission && <p className="wz-ev-line">{admissionDisplayLabel(e.admission)}</p>}
                 <a className="btn-word wz-ev-ticket-btn" href={e.ticket_url} target="_blank" rel="noreferrer">
                   {admissionEventLinkLabel(e.admission)}
                 </a>
               </section>
             )}
+            {/* Counters: gig_posts carry no event link and there is no
+                carpool count source, so both read as a dash — never a
+                fabricated number. The chips are doors into their lanes. */}
             <div className="wz-ev-counters">
               <button type="button" className="chip wz-ev-counter"
                 style={{ "--chip-edge": "var(--violet)" } as CSSProperties}
                 onClick={onGigz}>
-                Gigz
+                GIGZ · —
               </button>
-
+              <button type="button" className="chip wz-ev-counter"
+                style={{ "--chip-edge": "var(--orange)" } as CSSProperties}
+                onClick={() => nav.goWorld("ridez")}>
+                CARPOOL · —
+              </button>
             </div>
           </div>
         )}
@@ -221,16 +248,13 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
 
         {tab === "PEOPLE" && (
           <div role="tabpanel" className="wz-ev-panel">
-            {details?.people?.map(([name,role])=><div key={name} className="event-inset"><strong>{name}</strong><p>{role}</p></div>)}
-            {e.going>0 && <p className="display wz-ev-going">{e.going} going</p>}
+            <p className="display wz-ev-going">{e.going} going</p>
             {rsvped && <p className="wz-ev-line">You&apos;re in — this is on your schedule.</p>}
           </div>
         )}
 
         {tab === "MORE" && (
           <div role="tabpanel" className="wz-ev-panel">
-            <EventSubmissions event={e} nav={nav}/>
-            {details?.asOf && <p className="wz-ev-line">Design preview · Event information and countdown as shown in the original Yes Coach demo.</p>}
             <dl className="wz-ev-facts">
               {eventTags.length>0 && (
                 <div className="wz-ev-fact">
@@ -256,7 +280,6 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
 
         {tab === "NEARBY" && (
           <div role="tabpanel" className="wz-ev-panel">
-            {details?.nearby?.map(([name,meta])=><div key={name} className="event-inset"><strong>{name}</strong><p>{meta}</p></div>)}
             {nearby.map((n) => (
               <button key={n.id} type="button" className="wz-ev-nearby-row" onClick={() => onOpen(n)}>
                 <EventArtwork event={n} small className="wz-event-thumb" loading="lazy"/>
@@ -270,17 +293,16 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
         )}
       </div>
 
-      </div>
       <footer className="wz-ev-footer">
         <button type="button" className="wz-ev-arrow" aria-label="Previous event"
           disabled={!prev} onClick={() => prev && onOpen(prev)}>‹</button>
         <button type="button" className="wz-ev-arrow" aria-label="Next event"
           disabled={!next} onClick={() => next && onOpen(next)}>›</button>
-        <button type="button" className="wz-ev-arrow wz-ev-share" aria-label="Share event" onClick={share}>↥</button>
+        <button type="button" className="btn-word wz-ev-share" onClick={share}>Share</button>
         <button type="button"
-          aria-pressed={rsvped} className={`btn-word wz-ev-sched${rsvped ? " is-on" : ""}`}
+          className={`btn-word wz-ev-sched${rsvped ? " is-on" : ""}`}
           onClick={() => toggleRsvp(e.id)}>
-          {rsvped ? "Interested ✓" : "I’m interested"}
+          {rsvped ? "On Your Schedule ✓" : "Add to Schedule"}
         </button>
         <HeartBtn kind="event" id={e.id} />
       </footer>
@@ -288,162 +310,71 @@ function OpenEvent({ e, pool, upcoming, onOpen, onGigz, nav, onVenue }: {
   );
 }
 
-type VenuePhoto = {file:string; street:string; caption?:string; year:string; author:string; source:string; license:string; licenseUrl:string};
-const photoByName:Record<string,VenuePhoto> = venuePhotos;
-function venueVisual(place:BusinessRow) {
-  const photo = photoByName[place.name];
-  const street = place.address?.split(",")[0].trim().toLowerCase();
-  if (photo && street === photo.street.toLowerCase()) return {file:photo.file,photo};
-  if (place.name === "Hawks PDX" && street === "335 se 99th ave") return {file:"hawks-pdx.webp",photo:null};
-  return null;
-}
-
-function VenueArtwork({place, compact = false, lead = false}: {place: BusinessRow; compact?: boolean; lead?: boolean}) {
-  const [index, setIndex] = useState(0);
-  const visual = venueVisual(place);
-  const photoUrl = visual && import.meta.env.BASE_URL+"placez-photos/"+visual.file;
-  const hero = place.venueHero?.match(/\/placez-six\/([\w-]+-hero-720\.webp)$/)?.[1];
-  const sources = [
-    photoUrl && {url:photoUrl,mark:false},
-    place.venueHero && {url:hero ? import.meta.env.BASE_URL+"placez-six/"+hero : place.venueHero,mark:false},
-    place.logoSvg && {url:place.logoSvg,mark:true},
-    place.image_url && {url:place.image_url,mark:/logo/i.test(place.image_url)}
-  ].filter((item):item is {url:string;mark:boolean}=>!!item);
-  const source = sources[index];
-  if (!source) return compact ? <span className="venue-initial" aria-hidden="true">{place.name.trim()[0]}</span> : null;
-  const url = compact && !lead && source.url===photoUrl ? source.url.replace(".webp","-thumb.webp") : source.url;
-  return <img src={url} alt="" loading={lead?"eager":"lazy"} decoding="async"
-    className={source.mark ? compact ? "place-mark" : "scenez-featured-logo" : "place-venue-hero"}
-    onError={() => setIndex(i => i + 1)}/>;
-}
-
-function VenueCredit({place}:{place:BusinessRow}) {
-  const visual = venueVisual(place);
-  if (!visual) return null;
-  const photo = visual.photo;
-  return <details className="place-image-credit"><summary>{photo ? "Photo credit" : "Artwork credit"}</summary>
-    {photo ? <p>{photo.caption ? photo.caption+" · " : ""}{photo.year} · <a href={photo.source} target="_blank" rel="noreferrer">{photo.author}</a> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">{photo.license}</a>. Resized for display.</p>
-    : <p>Exterior illustration based on the <a href="https://hawkspdx.com/our-new-location" target="_blank" rel="noreferrer">Hawks PDX location photograph</a>.</p>}
-  </details>;
-}
-
-function OpenPlace({ initial, events, onEvent, nav }: {
-  nav:Nav;
-  initial: BusinessRow; events: EventRow[]; onEvent(row: EventRow): void;
-}) {
-  const [place,setPlace] = useState(initial);
-  const [tab,setTab] = useState<"info" | "events" | "manage" | "chat">("info");
-  useEffect(() => {
-    let live = true;
-    const refresh = () => api.businesses().then(rows => {
-      const next = rows.find(row => row.id === initial.id);
-      if (next && live) setPlace(next);
-    }).catch(() => {});
-    window.addEventListener("catalogue-changed", refresh);
-    return () => { live = false; window.removeEventListener("catalogue-changed",refresh); };
-  }, [initial.id]);
-  const atVenue = events;
-  const destination = place.address || (place.lat != null && place.lng != null ? [place.lat, place.lng].join(",") : "");
-  return <article className="wz-open-card place-detail-card">
-    <VenueArtwork key={place.id} place={place}/>
-    <div className="wz-ev-info">
-      <p className="eyebrow">{[place.type,place.neighborhood].filter(Boolean).join(" · ")}</p>
-      <div className="world-section-rail" role="group" aria-label="Place sections">
-        {(["info","events","chat","manage"] as const).filter(t=>t!=="manage" || !import.meta.env.VITE_PREVIEW).map(t=><button type="button" key={t} className="chip" aria-pressed={tab===t}
-          onClick={()=>setTab(t)}>{t === "chat" ? "Location chat" : t === "manage" ? "Venue tools" : t === "events" ? "Events here" : "Info"}</button>)}
-      </div>
-      {tab === "chat" && <PlaceRoom refId={String(place.id)} title={place.name}/>}
-      {tab === "info" && <>
-        {place.description && <p>{place.description}</p>}
-        {place.address && <p>{place.address}</p>}{place.hours && <p>{place.hours}</p>}
-        <div className="place-detail-actions"><button className="btn-word" onClick={()=>rideTo(nav,place.name)}>Get a ride here</button><HeartBtn kind="business" id={place.id}/>
-          {destination && <a className="btn-word" href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(destination)} target="_blank" rel="noreferrer">Directions</a>}
-          {place.website && /^https?:\/\//i.test(place.website) && <a className="btn-word" href={place.website} target="_blank" rel="noreferrer">Website</a>}
-          {place.instagram && /^https?:\/\//i.test(place.instagram) && <a className="btn-word" href={place.instagram} target="_blank" rel="noreferrer">Instagram</a>}
-        </div>
-        <VenueCredit place={place}/>
-      </>}
-      {tab === "events" && (atVenue.length ? <DrawerCollection title="Events here" rows={atVenue} layout="list" render={e=><button key={e.id} className="world-front" onClick={()=>onEvent(e)}><strong>{e.title}</strong><small>{fmtDayTime(e.date_start)}</small></button>}/> : <p>No upcoming events listed here.</p>)}
-      {tab === "manage" && <PlaceClaimActions key={place.id} place={place}/>}
-    </div>
-  </article>;
-}
-
-function placeCard(place:BusinessRow,events:EventRow[],nav:Nav,onEvent:(event:EventRow)=>void):DropIn{
-  return {id:"place:"+place.id,title:place.name,presentation:"place",content:<OpenPlace initial={place} events={events} nav={nav} onEvent={onEvent}/>};
-}
-
-export function useOpenEventCard(nav:Nav,places:BusinessRow[],upcoming:EventRow[]){
-  const {open}=useDropIns(),index=useMemo(()=>venueIndex(places,upcoming),[places,upcoming]);
-  return useCallback(function show(e:EventRow){
-    const venue=index.venues.get(e.id) || venueIndex(places,[e]).venues.get(e.id);
-    const onVenue=venue?()=>open(placeCard(venue,index.shows.get(venue.id)||[],nav,show)):undefined;
-    open({id:"event:"+e.id,title:e.title,chrome:"on-art",accent:"var(--red)",presentation:"event",
-      content:<OpenEvent key={e.id} e={e} onVenue={onVenue} pool={upcoming} upcoming={upcoming} onOpen={show}
-        onGigz={()=>nav.openGigz?nav.openGigz():nav.goWorld("placez")} nav={nav}/>});
-  },[open,index,nav,upcoming,places]);
-}
-
-const whenDate=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",month:"short",day:"numeric"});
-const whenTime=new Intl.DateTimeFormat("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
-function VenueProgram({place,shows,lead,now,seePlace,seeEvent}:{place:BusinessRow;shows:EventRow[];lead:boolean;now:number;seePlace:()=>void;seeEvent:(e:EventRow)=>void}){
-  const soonest=shows[0],featured=shows.find(e=>e.poster_image_url && e.date_start.slice(0,10)===soonest.date_start.slice(0,10))||soonest;
-  const start=eventDate(featured.date_start), hasScene=!!(venueVisual(place)||place.venueHero);
-  return <article className={"place-program"+(lead?" is-lead":"")}>
-    <button type="button" className="program-event" aria-label={"Open event: "+featured.title} onClick={()=>seeEvent(featured)}>
-      <span className="program-media" aria-hidden="true">{lead && hasScene
-        ? <VenueArtwork place={place} compact lead/>
-        : <EventArtwork event={featured} small loading={lead?"eager":"lazy"}/>}</span>
-      <span className="program-event-copy"><time dateTime={featured.date_start}>{start.getTime()<=now?"On now":whenDate.format(start)+" · "+whenTime.format(start)}</time>
-        <strong>{featured.title}</strong></span>
-    </button>
-    <button type="button" className="program-venue" onClick={seePlace} aria-label={"Open venue: "+place.name}>
-      <span>{place.name}</span><span className="program-location">{place.neighborhood}</span><span className="venue-arrow" aria-hidden="true">↗</span>
-    </button>
-  </article>;
-}
-
 /* ---------- Placez world ---------- */
 
-export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
-  nav: Nav; active: boolean; gigz?: boolean;
+export default function Placez({ nav, active, pendingEventId, pendingBizId, pendingGigId, clearPendingEvent, clearPendingBiz, clearPendingGig }: {
+  nav: Nav; active: boolean;
   pendingEventId: number | null; pendingBizId: number | null; pendingGigId: number | null;
   clearPendingEvent(): void; clearPendingBiz(): void; clearPendingGig(): void;
 }) {
   const { hearts, rsvps, toggleRsvp, toast } = useStore();
   const [events, setEvents] = useState<EventRow[]>([]);
   const [businesses, setBusinesses] = useState<BusinessRow[]>([]);
+  const [openGig, setOpenGig] = useState<number|null>(null);
   const [gigs, setGigs] = useState<any[]>([]);
-  const [cat, setCat] = useState<Cat>("ALL");
-  const [moreOpen,setMoreOpen]=useState(false);
-  const [hostingOnly, setHostingOnly] = useState(false);
+  const [cat, setCat] = useState<Cat>("FAVORITES");
+  const [openRow, setOpenRow] = useState<EventRow | null>(null);
+  const [pinnedBiz, setPinnedBiz] = useState<BusinessRow | null>(null);
   const [boardPosts, setBoardPosts] = useState<any[]>([]);
   const [boardKind, setBoardKind] = useState("person");
   const [boardBody, setBoardBody] = useState("");
   const [loadError,setLoadError]=useState(false);
   const [attempt,retry]=useState(0);
   const [loaded, setLoaded] = useState(false);
-  const { open } = useDropIns();
-  const now = useEventClock(active);
-  const upcoming = useMemo(() => events
-    .filter(e => eventDate(e.date_end || e.date_start).getTime() > now)
-    .sort((a,b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime()), [events,now]);
-  const programme=useMemo(()=>venueIndex(businesses,upcoming),[businesses,upcoming]);
-  const hosting=useMemo(()=>[...programme.shows.keys()].map(id=>businesses.find(p=>p.id===id)!).filter(Boolean),[programme,businesses]);
-  const directory=useMemo(()=>[...businesses].sort((a,b)=>{
-    const first=programme.shows.get(a.id)?.[0],second=programme.shows.get(b.id)?.[0];
-    if(first && second)return eventDate(first.date_start).getTime()-eventDate(second.date_start).getTime();
-    return Number(Boolean(second))-Number(Boolean(first)) || Number(!!venueVisual(b))-Number(!!venueVisual(a)) || Number(Boolean(b.venueHero))-Number(Boolean(a.venueHero)) || a.name.localeCompare(b.name);
-  }),[businesses,programme]);
-  const unlisted=useMemo(()=>upcoming.filter(e=>!programme.venues.has(e.id)).slice(0,3),[upcoming,programme]);
-  const openEventCard=useOpenEventCard(nav,businesses,upcoming);
-  const openPlace=useCallback((place:BusinessRow)=>open(placeCard(place,programme.shows.get(place.id)||[],nav,openEventCard)),[open,programme,openEventCard,nav]);
-  const openGig = useCallback((g: any) => open({ id:"gig:"+g.id, title:g.title || g.role || g.name,
-    accent:"var(--w-gigz)", content:<article className="place-gig-detail">
-      <p className="eyebrow">{[g.location,g.gig_date].filter(Boolean).join(" · ")}</p>
-      {g.pay || g.compensation ? <p className="chip">{g.pay || g.compensation}</p> : null}
-      <p>{g.description}</p>{!import.meta.env.VITE_PREVIEW && <GigActions id={g.id}/>}
-    </article> }),[open]);
+  const [highlightGigId, setHighlightGigId] = useState<number | null>(null);
+  const gigHiTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const savedScrollRef = useRef(0);
+  const openRowRef = useRef<EventRow | null>(null);
+  openRowRef.current = openRow;
+
+  const sheetScroller = useCallback((): HTMLElement | null =>
+    rootRef.current?.closest(".drawer-scroll") as HTMLElement | null, []);
+
+  // Event card entrance (Tucker, Dec 2, 2026): the opened card is an
+  // overlay above everything — it drops in from the right at ~90% of the
+  // screen (see .wz-open-event in worlds.css) — rendered through a portal
+  // into .phone so its buffers are measured on the phone frame, not the
+  // drawer. The sheet still rises to full behind it. Closing returns to
+  // the list and restores the saved scroll offset.
+  const openEventCard = useCallback((e: EventRow) => {
+    const swapping = openRowRef.current !== null;
+    if (!swapping) savedScrollRef.current = sheetScroller()?.scrollTop ?? 0;
+    setOpenRow(e);
+    nav.setDetent("full");
+    if (swapping) {
+      requestAnimationFrame(() => {
+        const s = sheetScroller();
+        if (s) s.scrollTop = 0;
+      });
+    }
+  }, [nav, sheetScroller]);
+
+  const closeEventCard = useCallback(() => {
+    setOpenRow(null);
+    nav.setDetent("rest");
+    const y = savedScrollRef.current;
+    // The Drawer zeroes its scroller on detent change; restore after it.
+    requestAnimationFrame(() => {
+      const s = sheetScroller();
+      if (s) s.scrollTop = y;
+    });
+    setTimeout(() => {
+      const s = sheetScroller();
+      if (s) s.scrollTop = y;
+    }, 90);
+  }, [nav, sheetScroller]);
 
   useEffect(() => {
     if (!active) return;
@@ -460,12 +391,15 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
     return ()=>{current=false;};
   }, [active,attempt]);
 
-  useEffect(()=>{const reload=()=>retry(n=>n+1);window.addEventListener("event-catalogue-changed",reload);return()=>window.removeEventListener("event-catalogue-changed",reload);},[]);
-
   useEffect(() => {
     if (!active || cat !== "BOARD") return;
     api.board("placez").then(setBoardPosts).catch(() => {});
   }, [active, cat]);
+
+  // World switch resets the open card (App returns the sheet to rest).
+  useEffect(() => {
+    if (!active) {setOpenRow(null);setPinnedBiz(null);}
+  }, [active]);
 
   // Deep-links: a pending event opens straight into the filled card.
   // Prefer the already-loaded record; fall back to a direct fetch. An id
@@ -479,24 +413,18 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
       return;
     }
     if (!loaded) return; // wait for the list before deciding it's missing
-    let current = true;
-    api.event(pendingEventId).then(e => {
-      if (!current) return;
-      if (e) openEventCard(e);
-      else toast("This event is unavailable.");
-    }).catch(() => {
-      if (current) toast("This event is unavailable.");
-    }).finally(() => {
-      if (current) clearPendingEvent();
-    });
-    return () => {current = false;};
-  }, [active, pendingEventId, events, loaded, openEventCard, clearPendingEvent, toast]);
+    clearPendingEvent();
+    api.event(pendingEventId)
+      .then((e) => { if (e) openEventCard(e); })
+      .catch(() => toast("This event is unavailable."));
+  }, [active, pendingEventId, events, loaded, openEventCard, clearPendingEvent]);
 
   useEffect(() => {
     let active = true;
     const refresh = () => api.businesses().then(rows => {
       if (!active) return;
       setBusinesses(rows);
+      setPinnedBiz(old => old ? rows.find(row => row.id === old.id) || null : null);
     }).catch(() => {if(active) toast("Couldn’t refresh places.");});
     window.addEventListener("catalogue-changed",refresh);
     return () => {active=false;window.removeEventListener("catalogue-changed",refresh);};
@@ -508,21 +436,42 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
     if (!active || pendingBizId == null) return;
     const found = businesses.find((b) => b.id === pendingBizId);
     if (found) {
-      openPlace(found);
+      savedScrollRef.current=sheetScroller()?.scrollTop||0;
+      setOpenRow(null);setPinnedBiz(found);nav.setDetent("full");
       clearPendingBiz();
       return;
     }
     if (!loaded) return;
     toast("This place is unavailable.");clearPendingBiz();
-  }, [active, pendingBizId, businesses, loaded, openPlace, clearPendingBiz, toast]);
+  }, [active, pendingBizId, businesses, loaded]);
 
+  // A pending gig (deep link from the inbox) lands on SERVICES AND SHOPS
+  // with the gig row revealed and ringed. An id that resolves to nothing
+  // still lands on the category — never a dead end.
   useEffect(() => {
-    if (!active || pendingGigId == null || !loaded) return;
-    const match = gigs.find(row => row.id === pendingGigId);
-    if (match) openGig(match);
-    else toast("This gig is unavailable.");
+    if (!active || pendingGigId == null) return;
+    if (openRow) {
+      // An opened event card hides the list; close it and let the effect
+      // run again against the restored list.
+      setOpenRow(null);
+      nav.setDetent("rest");
+      return;
+    }
+    if (cat !== "SERVICES AND SHOPS") {
+      setCat("SERVICES AND SHOPS");
+      return;
+    }
+    if (!loaded) return; // wait for gigs before deciding it's missing
+    const el = rootRef.current?.querySelector(`[data-gig-id="${pendingGigId}"]`);
+    if (el) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      setOpenGig(pendingGigId);
+      setHighlightGigId(pendingGigId);
+      if (gigHiTimer.current) clearTimeout(gigHiTimer.current);
+      gigHiTimer.current = setTimeout(() => setHighlightGigId(null), 2600);
+    }
     clearPendingGig();
-  }, [active,pendingGigId,loaded,gigs,openGig,toast,clearPendingGig]);
+  }, [active, pendingGigId, openRow, cat, loaded, gigs, nav, clearPendingGig]);
 
   useEffect(()=>{
     let alive = true;
@@ -534,6 +483,14 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
     return ()=>{alive=false; window.removeEventListener("listing-changed",refresh);};
   },[toast]);
 
+  const now = useEventClock(active);
+  const upcoming = useMemo(() => {
+    return [...events]
+      .filter((e) => Number.isFinite(eventDate(e.date_start).getTime()) && eventDate(e.date_end || e.date_start).getTime() > now)
+      .sort((a, b) => eventDate(a.date_start).getTime() - eventDate(b.date_start).getTime());
+  }, [events, now]);
+  const next = upcoming[0] || null;
+  const nextStatus = next && eventStatus(next, now);
   const rsvpEvents = upcoming.filter((e) => rsvps.has(e.id));
   const favBiz = businesses.filter((b) => hearts.has(`business:${b.id}`));
   const favEvents = upcoming.filter((e) => hearts.has(`event:${e.id}`));
@@ -545,7 +502,7 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
       {b.logoSvg && (
         <img className="wz-row-logo" src={b.logoSvg} alt="" loading="lazy" />
       )}
-      <button className="wz-row-main wz-row-open" onClick={()=>openPlace(b)}>
+      <button className="wz-row-main wz-row-open" onClick={()=>{savedScrollRef.current=sheetScroller()?.scrollTop||0;setPinnedBiz(b);nav.setDetent("full");}}>
         <span className="wz-row-title">{b.name}</span>
         {b.neighborhood && <span className="wz-row-sub">{b.neighborhood}</span>}
       </button>
@@ -576,9 +533,8 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
         <button className="wz-event-head" onClick={() => openEventCard(e)}>
           <EventArtwork event={e} small className="wz-event-thumb" loading="lazy"/>
           <span className="wz-event-head-main">
-            <time className="placez-list-date" dateTime={e.date_start}>{fmtDayTime(e.date_start)}</time>
             <span className="wz-row-title">{e.title}</span>
-            <span className="wz-row-sub">{e.venue_name}</span>
+            <span className="wz-row-sub">{e.venue_name} · {fmtDayTime(e.date_start)}</span>
           </span>
         </button>
         <div className="wz-event-actions">
@@ -593,70 +549,107 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
     );
   };
 
-  const gigRail = <><DrawerCollection title="Available gigs" rows={gigs} render={g=>
-    <button key={g.id} className="world-front gig-front" onClick={()=>openGig(g)}>
-      <small>{[g.role,g.location].filter(Boolean).join(" · ")}</small><strong>{g.title || g.name}</strong>
-      <small>{[g.pay || g.compensation,g.gig_date].filter(Boolean).join(" · ")}</small>
-    </button>}/>
-    {loaded && !gigs.length && !loadError && <p>No gigs posted right now.</p>}
-    {!import.meta.env.VITE_PREVIEW && <ListingComposer kind="gig" onSaved={()=>{}}/>}
-  </>;
-  const wallLink=<button type="button" className="placez-wall-link" aria-label="Events · Open Flyer Wall" onClick={nav.openFlyerWall}>
-    <span>Flyer Wall</span><span aria-hidden="true">↗</span></button>;
-  if (gigz) return <div className="wz">{!loaded && <p role="status">Loading gigs…</p>}
-    {loadError && <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry listings</button>}
-    {gigRail}</div>;
-  return (
-    <div className="wz placez-drawer">
-      {loadError&&<p role="alert">Some listings couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
-      {/* Categories */}
-      <div className="placez-nav" onKeyDown={e=>{if(e.key==="Escape")setMoreOpen(false);}}>
-        <div className="placez-nav-primary" role="tablist" aria-label="Placez categories">
-          {CATEGORIES.slice(0,3).map(c=><button key={c} type="button" role="tab" aria-selected={cat===c}
-            className="chip" onClick={()=>{setCat(c);setMoreOpen(false);}} aria-label={c}>{c.charAt(0)+c.slice(1).toLowerCase()}</button>)}
-          <button type="button" className="chip placez-more-toggle" aria-expanded={moreOpen} aria-controls="placez-more-pages"
-            onClick={()=>setMoreOpen(v=>!v)}>{CATEGORIES.slice(3).some(c=>cat===c)?cat==="SERVICES AND SHOPS"?"Services":cat:"More"} <span aria-hidden="true">{moreOpen?"⌃":"⌄"}</span></button>
-        </div>
-        {moreOpen&&<div className="placez-nav-more" id="placez-more-pages" role="group" aria-label="More Placez pages">
-          {CATEGORIES.slice(3).map(c=><button key={c} type="button" aria-pressed={cat===c} onClick={()=>{setCat(c);setMoreOpen(false);}} aria-label={c}>{c.charAt(0)+c.slice(1).toLowerCase()}</button>)}
-        </div>}
+  if (openRow) {
+    const card = (
+      <div className="wz wz-open-state wz-open-event" ref={rootRef}>
+        <OpenEvent
+          key={openRow.id}
+          e={openRow}
+          pool={events}
+          upcoming={upcoming}
+          onClose={closeEventCard}
+          onOpen={openEventCard}
+          onGigz={() => { closeEventCard(); setCat("SERVICES AND SHOPS"); }}
+          nav={nav}
+        />
       </div>
-      {cat==="ALL"&&<div className="placez-feed-head"><h2 className="placez-section-title">On the calendar</h2>{wallLink}</div>}
-      {cat!=="ALL"&&cat!=="PLACES"&&cat!=="EVENTS"&&wallLink}
-      {cat==="ALL"&&(hosting.length>0||unlisted.length>0)&&<section aria-label="Venues and upcoming events" className="place-programmes">
-        {hosting.slice(0,3).map((p,i)=><VenueProgram key={p.id} lead={i===0} place={p} shows={programme.shows.get(p.id)!} now={now} seePlace={()=>openPlace(p)} seeEvent={openEventCard}/>)}
-        {unlisted.map(e=><button type="button" key={e.id} className="placez-unlisted-event" onClick={()=>openEventCard(e)}>
-          <EventArtwork event={e} small loading="lazy"/><span><small>{e.venue_name} · {fmtDayTime(e.date_start)}</small><strong>{e.title}</strong></span></button>)}
-      </section>}
-      {(cat==="PLACES"||cat==="ALL")&&<section className="placez-directory">
-        <header className="placez-directory-head"><h2 className="placez-section-title">Places</h2>
-          {cat==="PLACES"&&wallLink}{cat==="PLACES"&&<button type="button" className="chip" aria-pressed={hostingOnly} onClick={()=>setHostingOnly(!hostingOnly)}>Hosting events</button>}
-          {cat==="ALL"&&<button type="button" className="directory-more" onClick={()=>setCat("PLACES")}>All places ↗</button>}</header>
-        <GrowingGrid key={cat+String(hostingOnly)} items={cat==="ALL"?directory.filter(p=>!programme.shows.has(p.id)).slice(0,9):hostingOnly?hosting:directory} label="Places" className="placez-venue-grid" render={p=><article key={p.id} className="placez-tile">
-          <button type="button" className="placez-venue-link" onClick={()=>openPlace(p)} aria-label={"Open venue: "+p.name}>
-            <span className="placez-venue-art"><VenueArtwork place={p} compact/></span>
-            <strong>{p.name}</strong><small>{p.neighborhood||p.type}</small>
-          </button>
-          {programme.shows.has(p.id)&&<button type="button" className="placez-venue-next" onClick={()=>openEventCard(programme.shows.get(p.id)![0])} aria-label={"Open next event: "+programme.shows.get(p.id)![0].title}><span>Next ↗</span>{programme.shows.get(p.id)![0].title}</button>}
-        </article>}/>
-        {hostingOnly&&cat==="PLACES"&&!hosting.length&&loaded&&<p className="wz-empty">No venues have upcoming events in this collection.</p>}
-      </section>}
-      <DrawerCollection title="Your RSVPs" rows={rsvpEvents} render={e=><button key={e.id} className="world-front" onClick={()=>openEventCard(e)}><strong>{e.title}</strong><small>{fmtTimeRange(e)}</small></button>}/>
+    );
+    // Portal into .phone: the card is an overlay above everything, and its
+    // 5% / 3% / 10% buffers are percentages of the phone frame itself.
+    // (rootRef still points at the list root on this first open render —
+    // its .phone ancestor is the same element.)
+    const phone = rootRef.current?.closest(".phone");
+    return phone ? createPortal(card, phone) : card;
+  }
 
+  if(pinnedBiz){
+    const place=pinnedBiz;
+    const atVenue=events.filter(e=>e.venue_name && e.venue_name.trim().toLowerCase()===place.name.trim().toLowerCase());
+    return <div className="wz wz-open-state" ref={rootRef}><article className="wz-open-card">
+      <div className="wz-pin-head"><h2 className="display">{place.name}</h2>
+        <button className="wz-x" aria-label="Close place" onClick={()=>{setPinnedBiz(null);closeEventCard();}}>✕</button></div>
+      {place.venueHero && <img className="place-venue-hero" src={place.venueHero} alt={place.name+" exterior artwork"} onError={e=>{e.currentTarget.hidden=true;}}/>}
+      {place.logoSvg&&<img className="scenez-featured-logo" src={place.logoSvg} alt=""/>}
+      {place.description&&<p>{place.description}</p>}
+      {place.address&&<p>{place.address}</p>}{place.hours&&<p>{place.hours}</p>}
+      {place.website&&/^https?:\/\//i.test(place.website)&&<a className="btn-word" href={place.website} target="_blank" rel="noreferrer">Visit website</a>}
+      {atVenue.length>0&&<section><h3>Events here</h3>{atVenue.map(e=><button className="notif-row" key={e.id} onClick={()=>openEventCard(e)}>{e.title} · {fmtDayTime(e.date_start)}</button>)}</section>}
+      <PlaceClaimActions key={place.id} place={place}/>
+      <footer className="wz-ev-footer"><HeartBtn kind="business" id={place.id}/></footer>
+    </article></div>;
+  }
+  return (
+    <div className="wz" ref={rootRef}>
+      {loadError&&<p role="alert">Some listings couldn’t load. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
+      {/* What's Next headliner */}
+      <section className="wz-headliner glass" style={{ "--glass-edge": "var(--ink)" } as CSSProperties}>
+        <p className="eyebrow">What&apos;s Next</p>
+        {next && <button className="card-hit-area" aria-label={"Open "+next.title} onClick={()=>openEventCard(next)} />}
+        {next ? (
+          <>
+            {next.poster_image_url
+              ? <EventArtwork event={next} className="wz-headliner-img"/>
+              : <div className="wz-posterless wz-headliner-fallback event-motif-ground"><EventArtwork event={next} className="event-motif-backdrop"/><span className="display">{next.title}</span></div>}
+            {/* Title prints once: in the poster art when there is one, in the
+                posterless fallback art when there isn't — never both. */}
+            {next.poster_image_url && (
+              <h3 className="display wz-headliner-title">{next.title}</h3>
+            )}
+            <p className="wz-headliner-meta">{next.venue_name} · {fmtDayTime(next.date_start)}</p>
+            {nextStatus && <span className="chip wz-when-chip mono" role="timer" style={{ "--chip-edge": dayColor(eventDayCode(next.date_start)) } as CSSProperties}>
+              {nextStatus}
+            </span>}
+          </>
+        ) : (
+          <p className="wz-empty">{loaded ? "No upcoming events in the snapshot." : "Loading events…"}</p>
+        )}
+      </section>
+
+      {/* Your RSVPs */}
+      <section>
+        <p className="eyebrow">Your RSVPs</p>
+        {rsvpEvents.length === 0 ? (
+          <p className="wz-empty">Nothing saved yet — tap ♡ on an event.</p>
+        ) : (
+          <div className="wz-rsvp-strip">
+            {rsvpEvents.map((e) => (
+              <button key={e.id} className="chip wz-rsvp-chip" onClick={() => openEventCard(e)}>
+                {e.title} · {whenLabel(e.date_start)}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Categories */}
+      <div className="wz-cats" role="tablist" aria-label="Placez categories">
+        {CATEGORIES.map((c) => (
+          <button key={c} role="tab" aria-selected={cat === c}
+            className={`chip wz-cat-chip${cat === c ? " is-on" : ""}`}
+            onClick={() => setCat(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
 
       <section className="wz-cat-body">
-        {cat === "EVENTS" && <>
-          <header className="placez-feed-head"><h2 className="placez-section-title">Upcoming events</h2>{wallLink}</header>
-          <DrawerCollection title="Upcoming events" showHeading={false} rows={upcoming} size={6} layout="list" render={eventCard}/>
-      {!upcoming.length && !loadError && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
-        </>}
         {cat === "FAVORITES" && (
           favBiz.length === 0 && favEvents.length === 0 ? (
             <p className="wz-empty">No favorites yet — heart a place or an event and it lands here.</p>
           ) : (
             <>
-              <DrawerCollection title="Favorite places" rows={favBiz} layout="list" render={bizRow}/>
-              <DrawerCollection title="Favorite events" rows={favEvents} layout="list" render={(e) => (
+              {favBiz.map(bizRow)}
+              {favEvents.map((e) => (
                 <div key={e.id} className="wz-row">
                   <button type="button" className="wz-row-main wz-row-open" onClick={() => openEventCard(e)}>
                     <span className="wz-row-title">{e.title}</span>
@@ -664,7 +657,7 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
                   </button>
                   <HeartBtn kind="event" id={e.id} />
                 </div>
-              )}/>
+              ))}
             </>
           )
         )}
@@ -709,7 +702,25 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
             {services.length === 0
               ? <p className="wz-empty">{loaded ? "No services or shops in the snapshot." : "Loading…"}</p>
               : <DirectoryFilter rows={services} render={bizRow}/>}
-            {gigRail}
+            <p className="eyebrow wz-gigz-head" style={{ color: "var(--violet)" } as CSSProperties}>Gigz</p>
+            {!import.meta.env.VITE_PREVIEW && <ListingComposer kind="gig" onSaved={()=>setOpenGig(null)}/>}
+            {gigs.length === 0 ? (
+              <p className="wz-empty">No gigs posted right now.</p>
+            ) : gigs.map((g: any, i: number) => (
+              <details key={g.id ?? i} className="wz-gig-row" data-gig-id={g.id ?? ""} open={openGig===g.id}
+                onToggle={event=>{if(event.currentTarget.open)setOpenGig(g.id);else setOpenGig(prev=>prev===g.id?null:prev);}}
+                style={highlightGigId != null && g.id === highlightGigId
+                  ? { boxShadow: "0 0 0 2px var(--violet)", borderRadius: 12 } as CSSProperties
+                  : undefined}>
+                <summary className="wz-row wz-row-main">
+                  <span className="wz-row-title">{g.title || g.role || g.name || "Gig"}</span>
+                  <span className="wz-row-sub">
+                    {[g.location, g.pay || g.compensation, g.gig_date].filter(Boolean).join(" · ") || "Details in the post"}
+                  </span>
+                </summary><p>{g.description}</p>
+                {openGig===g.id && !import.meta.env.VITE_PREVIEW && <GigActions id={g.id}/>}
+              </details>
+            ))}
           </>
         )}
 
@@ -725,27 +736,34 @@ export default function Placez({ nav, active, gigz, pendingEventId, pendingBizId
               <button className="btn-word" onClick={postBoard} disabled={!boardBody.trim()}>Post</button>
             </div>
             {boardPosts.length === 0 && <p className="wz-empty">No board posts yet — rides and people posts only here.</p>}
-            <DrawerCollection title="Placez posts" rows={boardPosts} layout="list" render={(p: any, i: number) => {
+            {boardPosts.map((p: any, i: number) => {
               const label = p.day_label || p.dayLabel || eventDayCode(p.created_at || new Date().toISOString());
-              const title = p.kind === "ride" ? "Ride post" : "Person post";
               return (
                 <div key={p.id ?? i} className="wz-post-wrap"
                   style={{ "--c": dayColor(label), transform: `rotate(${((i % 5) - 2) * 0.8}deg)` } as CSSProperties}>
                   <BoardPushPin postKey={`pz-${p.id ?? i}`} />
-                  <button className="wz-paper-post" aria-label={`Open ${title.toLowerCase()}: ${p.body}`}
-                    onClick={() => open({id:"placez-post:"+p.id, title, accent:dayColor(label),
-                      content:<article className="place-board-detail">{p.created_at && <p className="eyebrow">{fmtDayTime(p.created_at)}</p>}<p>{p.body}</p></article>})}>
+                  <div className="wz-paper-post">
                     <span className="wz-paper-body">{p.body}</span>
                     <span className="chip wz-paper-kind">{p.kind === "ride" ? "RIDE" : "PERSON"}</span>
-                  </button>
+                  </div>
                 </div>
               );
-            }}/>
+            })}
           </div>
         )}
       </section>
 
+      {/* Events */}
+      <section className="wz-events">
+        <button className="wz-events-entry" onClick={() => nav.openFlyerWall()}>
+          <span className="display">Flyer Wall</span>
+          <span className="wz-events-entry-sub">Every flyer, pinned up →</span>
+          <span className="seam wz-events-seam" aria-hidden="true" />
+        </button>
 
+        {upcoming.length === 0 && <p className="wz-empty">{loaded ? "No upcoming events." : "Loading events…"}</p>}
+        {upcoming.map((e) => eventCard(e))}
+      </section>
     </div>
   );
 }

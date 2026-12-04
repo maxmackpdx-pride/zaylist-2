@@ -1,11 +1,3 @@
-import {MemberDoor} from "./MemberDoor";
-import {OutdoorPost,OutdoorBoard} from "./OutdoorInvites";
-import {RoomChat} from "../inbox/RoomChat";
-import {destinationRoomKind} from "../inbox/previewRooms";
-import DrawerCollection from "../components/DrawerCollection";
-import {useDropIns} from "../components/dropins/DropIns";
-import {WorldCard,worldInk} from "./WorldCard";
-import {rideTo} from "./worldHandoffs";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import type {Map as LibreMap, MapMouseEvent} from "maplibre-gl";
 import { api, type DestinationCard, type DestinationDetail, type Waypoint } from "../api";
@@ -132,23 +124,9 @@ function HeartBtn({ id }: { id: string }) {
 }
 
 function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean }) {
-  const [printFailed,setPrintFailed]=useState(false);
+  const src = full ? card.photoFull || card.photo : card.photo;
   const [failed,setFailed]=useState<string|null>(null);
   const [failedMotif,setFailedMotif]=useState<string|null>(null);
-  if (card.id === "silver-falls" && !printFailed) {
-    const image = {
-      src: (import.meta.env.BASE_URL+"outzide-art/silver-falls-") + "summer-day.webp",
-      srcSet: (import.meta.env.BASE_URL+"outzide-art/silver-falls-") + "summer-day-640.webp 640w, " + (import.meta.env.BASE_URL+"outzide-art/silver-falls-") + "summer-day.webp 1280w",
-      sizes: full ? "(max-width: 600px) 100vw, 600px" : "(max-width: 600px) 90vw, 400px",
-    };
-    return (
-      <div className="art-screenprint oz-art oz-silver-print">
-        <div className="art-sky" aria-hidden="true"><img className="art-sky-img" {...image} alt="" loading="lazy" /></div>
-        <img className="art-img art-fg" {...image} alt="A summer screenprint of South Falls dropping past the basalt ledge into its forest pool." loading="lazy" onError={()=>setPrintFailed(true)} />
-      </div>
-    );
-  }
-  const src = full ? card.photoFull || card.photo : card.photo;
   if (src && src!==failed) {
     return (
       <div className="art-screenprint oz-art">
@@ -159,8 +137,8 @@ function Artwork({ card, full = false }: { card: DestinationCard; full?: boolean
           <img className="art-sky-img" src={src} alt="" loading="lazy" onError={()=>setFailed(src)} />
         </div>
         <img className="art-img art-fg" src={src} alt={card.photoAlt || card.name} loading="lazy" onError={()=>setFailed(src)} />
-        {full && card.overlay && <img className="oz-art-overlay" src={card.overlay} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
-        {full && card.glow && <img className="oz-art-overlay oz-art-glow" src={card.glow} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+        {card.overlay && <img className="oz-art-overlay" src={card.overlay} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
+        {card.glow && <img className="oz-art-overlay oz-art-glow" src={card.glow} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true;}}/>}
         <div className="art-mesh" />
         <DestinationBlend id={card.id}/>
       </div>
@@ -210,7 +188,6 @@ function BoardSection({
   buttonLabel: string;
 }) {
   const { toast } = useStore();
-  const {open}=useDropIns();
   const [posts, setPosts] = useState<BoardPost[]>([]);
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -272,15 +249,17 @@ function BoardSection({
       {loaded && posts.length === 0 && (
         <p className="oz-empty">Nothing pinned here yet. The first post is yours.</p>
       )}
-      <DrawerCollection title="Posts" rows={posts} render={(p,i) => (
-          <button type="button" key={p.id} className={`oz-paper oz-paper-${i % 3}`} onClick={()=>open({id:world+":post:"+p.id,title:"Outzide board post",accent:"var(--w-outzide)",content:<article className="wz"><p className="eyebrow">{p.author || "Outzide"} · {p.kind}</p><p>{p.body}</p></article>})}>
+      <div className="oz-paper-grid">
+        {posts.map((p, i) => (
+          <article key={p.id} className={`oz-paper oz-paper-${i % 3}`}>
             <p className="oz-paper-body">{p.body}</p>
             <footer className="oz-paper-meta mono">
               <span>{p.author || "you"}</span>
               <span>{p.kind}</span>
             </footer>
-          </button>
-        )}/>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
@@ -296,15 +275,32 @@ function DestFrontCard({
 }) {
   return (
     <article className="oz-card" data-dest-id={card.id}>
-      <button type="button" className="oz-postcard" onClick={() => onOpen(card.id)} aria-label={"Open " + card.name}>
-        <span className="oz-card-art"><Artwork card={card}/></span>
-        <span className="oz-card-block">
-          <span className="oz-card-region">{card.region || card.kindLabel}</span>
-          <strong className="oz-card-name">{card.name}</strong>
-          <span className="oz-card-data">{[card.distMi != null && card.distMi + " mi", card.driveMin != null && card.driveMin + " min drive"].filter(Boolean).join(" · ") || card.kindLabel}</span>
-        </span>
-      </button>
-      <HeartBtn id={card.id}/>
+      <div className="oz-card-art">
+        <Artwork card={card} />
+        <div className="oz-card-shield">
+          <Shield card={card} />
+        </div>
+      </div>
+      <div className="oz-card-block">
+        <p className="eyebrow oz-card-eyebrow">OUTZIDE · {card.region}</p>
+        <h3 className="display oz-card-name">{card.name}</h3>
+        <p className="mono oz-card-data">
+          {card.distMi ?? "—"} MI · {card.driveMin==null?"—":"~"+card.driveMin+" MIN DRIVE"} · GO-TIME {card.goTime}
+        </p>
+        <p className="oz-card-kind">{card.kindLabel}</p>
+        <p className="oz-card-hook">{card.hook}</p>
+        <div className="oz-card-actions">
+          <button
+            type="button"
+            className="btn-word oz-view-btn"
+            style={cssVar("--btn-edge", "var(--orange)")}
+            onClick={() => onOpen(card.id)}
+          >
+            View Details
+          </button>
+          <HeartBtn id={card.id} />
+        </div>
+      </div>
     </article>
   );
 }
@@ -349,7 +345,7 @@ function AreaMap({detail,onTip,onMapClick}: {
     map.on("click",click);
     return ()=>{map.off("click",click);};
   },[map,onMapClick]);
-  return <MapView outdoor center={[detail.lng,detail.lat]} zoom={13} onReady={(m,library)=>{renderer.current=library;setMap(m);}} onDispose={()=>setMap(null)} className="oz-map"/>;
+  return <MapView center={[detail.lng,detail.lat]} zoom={13} onReady={(m,library)=>{renderer.current=library;setMap(m);}} onDispose={()=>setMap(null)} className="oz-map"/>;
 }
 
 /* Paper trail-tip card body — the production glitch pin seated on the
@@ -398,16 +394,16 @@ function counterText(n: number): string {
 
 function OpenDestination({
   detail,
+  onClose,
   onRefresh,
   onGoPeople,
-  onCarpool,
   nearby,
   onOpenDest,
 }: {
   detail: DestinationDetail;
+  onClose: () => void;
   onRefresh: (d: DestinationDetail) => void;
   onGoPeople: () => void;
-  onCarpool:()=>void;
   nearby: { card: DestinationCard; nearMi: number }[];
   onOpenDest: (id: string) => void;
 }) {
@@ -418,7 +414,9 @@ function OpenDestination({
   const [armDrop, setArmDrop] = useState(false);
   const [dropAt, setDropAt] = useState<{ lat: number; lng: number } | null>(null);
   const [dropTip, setDropTip] = useState("");
-
+  const [hostTitle, setHostTitle] = useState("");
+  const [hostDate,setHostDate]=useState("");
+  const outingKey=useRef("");
   const [busy, setBusy] = useState(false);
   const [tabSel, setTabSel] = useState<OpenTab>("info");
   const [tabTip, setTabTip] = useState<Waypoint | null>(null);
@@ -502,13 +500,13 @@ function OpenDestination({
     }
   };
 
-  const doCheckin = async (anonymous=false) => {
+  const doCheckin = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const r = await api.checkin(detail.id,anonymous);
-      onRefresh({ ...detail, counters: r.counters, checkedIn: !anonymous });
-      toast(anonymous?"Checked in privately":"Checked in visibly");
+      const r = await api.checkin(detail.id);
+      onRefresh({ ...detail, counters: r.counters, checkedIn: true });
+      toast("Checked in");
     } catch {
       toast("Check-in failed — try again");
     } finally {
@@ -516,14 +514,43 @@ function OpenDestination({
     }
   };
 
-  const {open:openDrop,close:closeDrop}=useDropIns();
-  const openBuddy=()=>openDrop({id:"outzide:buddy:"+detail.id,presentation:"destination",title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={detail.id} />});
-  useEffect(()=>{
-    const updated=(event:Event)=>{if((event as CustomEvent).detail===detail.id)void refreshDetail();};
-    window.addEventListener("outzide-buddy",updated);
-    return ()=>window.removeEventListener("outzide-buddy",updated);
-  },[detail.id,refreshDetail]);
+  const doBuddy = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const r = await api.buddy(detail.id);
+      onRefresh({ ...detail, counters: r.counters, buddyMarked: r.buddyMarked });
+      toast(r.buddyMarked ? "Buddy mark on — see you out there" : "Buddy mark removed");
+    } catch {
+      toast("Could not update buddy mark");
+    } finally {
+      setBusy(false);
+    }
+  };
 
+  const doHost = async () => {
+    const title = hostTitle.trim();
+    if (!title || busy) return;
+    setBusy(true);
+    try {
+      if(staticPreview) {
+        await api.postBoard("outzide", "outing", `${detail.name}: ${title}`);
+      } else {
+        if(!hostDate){toast("Choose a start time."); return;}
+        outingKey.current ||= crypto.randomUUID();
+        await request("/api/community/destinations/"+encodeURIComponent(detail.id)+"/outings","POST",{title,startsAt:new Date(hostDate).toISOString(),requestId:outingKey.current});
+        outingKey.current="";setHostDate("");
+        await refreshDetail();
+      }
+      setHostTitle("");
+      setPanel(null);
+      toast(staticPreview ? "Outing saved to the preview board" : "Outing published in Placez and search");
+    } catch(e) {
+      toast(reasonText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const doRate = async (stars: number) => {
     if (busy) return;
@@ -678,6 +705,14 @@ function OpenDestination({
             )}
           </>
         )}
+        <button
+          type="button"
+          className="oz-close oz-graphic-close"
+          aria-label="Close destination"
+          onClick={onClose}
+        >
+          ✕
+        </button>
         {hasCoordinates && <div className="oz-dots" role="tablist" aria-label="Graphic view">
           <button
             type="button"
@@ -705,7 +740,7 @@ function OpenDestination({
         type="button"
         className="btn-word oz-checkin"
         style={cssVar("--btn-edge", "var(--orange)")}
-        onClick={()=>openDrop({id:"outzide:checkin",presentation:"panel",title:"Check in at "+detail.name,accent:"var(--w-outzide)",content:<MemberDoor><div><p>A visible check-in opens location chat. Anonymous check-ins stay private.</p>{[false,true].map(a=><button key={String(a)} className="btn-word" onClick={async()=>{await doCheckin(a);closeDrop("outzide:checkin");}}>{a?"Check in anonymously":"Check in visibly"}</button>)}</div></MemberDoor>})}
+        onClick={doCheckin}
         disabled={busy}
       >
         {detail.checkedIn ? "Check In Again" : "Check In"}
@@ -732,16 +767,16 @@ function OpenDestination({
         <button
           type="button"
           className={`oz-action${detail.buddyMarked ? " on" : ""}`}
-          onClick={openBuddy}
+          aria-pressed={detail.buddyMarked}
+          onClick={doBuddy}
         >
           <span>{detail.buddyMarked ? "Buddy Marked" : "Find a Buddy"}</span>
         </button>
-        <button type="button" className="oz-action" onClick={onCarpool}>Plan a carpool</button>
         <button
           type="button"
           className={`oz-action${panel === "host" ? " on" : ""}`}
           aria-expanded={panel === "host"}
-          onClick={()=>openDrop({id:"outzide:host:"+detail.id,presentation:"form",title:"Host an outing",accent:"var(--w-outzide)",content:<MemberDoor><OutdoorPost kind="Outing" place={detail} onSaved={()=>{closeDrop("outzide:host:"+detail.id);toast("Outing posted.");}}/></MemberDoor>})}
+          onClick={() => togglePanel("host")}
         >
           <span>Host an Outing</span>
         </button>
@@ -757,7 +792,7 @@ function OpenDestination({
 
       {panel === "chat" && (
         <div className="oz-panel">
-          {detail.checkedIn ? <RoomChat kind={destinationRoomKind(detail.id)} refId={detail.id} title={detail.name}/> : <p>Check in above to join the chat at {detail.name}.</p>}
+          {staticPreview ? <AccessMessage/> : detail.checkedIn ? <ConversationView path={"/api/community/rooms/destination/"+encodeURIComponent(detail.id)}/> : <p>Check in above to join the chat at {detail.name}.</p>}
         </div>
       )}
       {panel === "plan" && (
@@ -771,7 +806,32 @@ function OpenDestination({
           <DayPlan key={detail.id} id={detail.id}/>
         </div>
       )}
-
+      {panel === "host" && (
+        <div className="oz-panel oz-host">
+          <label className="eyebrow" htmlFor="oz-host-title">
+            Outing title
+          </label>
+          <input
+            id="oz-host-title"
+            className="oz-input"
+            type="text"
+            maxLength={120}
+            placeholder="Sunset swim + picnic, Saturday"
+            value={hostTitle}
+            onChange={(e) => {setHostTitle(e.target.value);outingKey.current="";}}
+          />
+          {!staticPreview && <label className="community-form">Start time<input type="datetime-local" className="oz-input" value={hostDate} onChange={e=>{setHostDate(e.target.value);outingKey.current="";}}/></label>}
+          <button
+            type="button"
+            className="btn-word"
+            style={cssVar("--btn-edge", "var(--orange)")}
+            onClick={doHost}
+            disabled={!hostTitle.trim() || (!staticPreview && !hostDate) || busy}
+          >
+            Post Outing
+          </button>
+        </div>
+      )}
 
       {/* Card tabs — only tabs with real records render (see tabs list). */}
       {tabs.length > 0 && (
@@ -855,7 +915,7 @@ function OpenDestination({
 
           {activeTab === "people" && (
             <div className="oz-tab-panel">
-              {!staticPreview && detail.buddyMarked && <section><h3>Buddy chat</h3><ConversationView path={"/api/community/rooms/buddy/"+encodeURIComponent(detail.id)}/></section>}
+              {detail.buddyMarked && <section><h3>Buddy chat</h3><ConversationView path={"/api/community/rooms/buddy/"+encodeURIComponent(detail.id)}/></section>}
               {detail.waypoints.length > 0 && (
                 <p className="oz-empty">
                   People have left {detail.waypoints.length} trail waypoint
@@ -864,7 +924,8 @@ function OpenDestination({
                 </p>
               )}
               <p className="oz-empty">
-                {detail.counters.buddies} looking for a buddy · {detail.counters.checkins} check-ins
+                Buddy marks and check-ins for {detail.name} live on the People page.
+                Buddy is filed under People, never its own category.
               </p>
               <button
                 type="button"
@@ -872,14 +933,14 @@ function OpenDestination({
                 style={cssVar("--btn-edge", "var(--orange)")}
                 onClick={onGoPeople}
               >
-                Find hiking buddies
+                Open People Page
               </button>
             </div>
           )}
 
           {activeTab === "more" && (
             <div className="oz-tab-panel">
-              {detail.id==="silver-falls" ? <p className="mono oz-credit">South Falls summer artwork from Bonnie Moreland’s public-domain photograph.</p> : detail.photoCredit ? (
+              {detail.photoCredit ? (
                 <p className="mono oz-credit">
                   Photo: {detail.photoCredit.author} · {detail.photoCredit.license} — shown
                   with the Outzide screenprint treatment.
@@ -931,51 +992,199 @@ function OpenDestination({
         >
           Save This Destination
         </button>
-
+        <HeartBtn id={detail.id} />
       </footer>
       </div>
     </article>
   );
 }
 
+/* ---------- PEOPLE page buddy rows (counters come from detail endpoint) --- */
 
-function BuddyDetail({id}:{id:string}) {
-  const {open,close}=useDropIns();
-  const [row,setRow]=useState<DestinationDetail|null>(null),[failed,fail]=useState(false),[busy,working]=useState(false),[attempt,retry]=useState(0);
-  const [error,setError]=useState("");
-  useEffect(()=>{
-    let live=true; fail(false);
-    api.destination(id).then(d=>{if(live)setRow(d);}).catch(()=>{if(live)fail(true);});
-    return ()=>{live=false;};
-  },[id,attempt]);
-  async function toggle(){
-    if(!row || busy)return;
-    working(true);setError("");
-    try {
-      const next=await api.buddy(id);
-      setRow({...row,...next});
-      window.dispatchEvent(new CustomEvent("outzide-buddy",{detail:id}));
-    } catch {setError("Couldn’t update your buddy mark. Try again.");}
-    finally {working(false);}
-  }
-  if(failed)return <p role="alert">Couldn’t load this destination. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>;
-  if(!row)return <p role="status">Loading buddy details…</p>;
-  return <section className="wz world-form-stack" style={worldInk("var(--w-outzide)")}>
-    <p className="eyebrow">{row.region} · Hiking buddies</p>
-    <h3 className="display">{row.name}</h3>
-    <p>{row.counters.buddies===0?"No buddy marks yet":row.counters.buddies+" looking for a buddy"}</p>
-    <button className="btn-word" onClick={()=>open({id:"outzide:buddy-post:"+id,presentation:"form",title:"Post a buddy invitation",accent:"var(--w-outzide)",content:<MemberDoor><OutdoorPost kind="Buddy" place={row} onSaved={()=>close("outzide:buddy-post:"+id)}/></MemberDoor>})}>Post a buddy invitation</button>
-    <p>{staticPreview?"Buddy marks are saved in this browser.":"Add your buddy mark to meet other people planning this destination."}</p>
-    <button className="btn-word" disabled={busy} aria-pressed={row.buddyMarked} onClick={toggle}>{row.buddyMarked?"Remove my buddy mark":"Look for a buddy here"}</button>
-    {error && <p role="alert">{error}</p>}
-    {row.buddyMarked && !staticPreview && <section><h4 className="eyebrow">Buddy chat</h4><ConversationView path={"/api/community/rooms/buddy/"+encodeURIComponent(id)}/></section>}
-  </section>;
+function BuddyRow({ card, onOpen }: { card: DestinationCard; onOpen: (id: string) => void }) {
+  const [buddies, setBuddies] = useState<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    api
+      .destination(card.id)
+      .then((d) => {
+        if (live) setBuddies(d.counters.buddies);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [card.id]);
+  return (
+    <button type="button" className="oz-dir-row" data-dest-id={card.id} onClick={() => onOpen(card.id)}>
+      <span className="oz-dir-name">{card.name}</span>
+      <span className="mono oz-dir-meta">
+        BUDDIES {buddies == null ? "—" : counterText(buddies)} · {card.distMi ?? "—"} MI
+      </span>
+    </button>
+  );
 }
 
-function nearbyFor(d:DestinationDetail,cards:DestinationCard[]){
+/* ---------- world root ---------- */
+
+export default function Outzide({
+  nav,
+  active,
+  pendingDest,
+  clearPendingDest,
+}: {
+  nav: Nav;
+  active: boolean;
+  pendingDest: string | null;
+  clearPendingDest: () => void;
+}) {
+  const { hearts } = useStore();
+  const [page, setPage] = useState<Page>("favorites");
+  const [featured, setFeatured] = useState<DestinationCard[]>([]);
+  const [directory, setDirectory] = useState<DestinationCard[]>([]);
+  const [loadErr, setLoadErr] = useState(false);
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<DestinationDetail | null>(null);
+  const [detailErr, setDetailErr] = useState(false);
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const savedScrollRef = useRef(0);
+  // Former grow origin for the card-open animation (--grow-t / --grow-b).
+  // Since Dec 2, 2026 the Outzide card rises from the bottom instead
+  // (.oz-rise in outzide.css); the vars are still measured and set but no
+  // longer consumed by the entrance.
+  const [growVars, setGrowVars] = useState<CSSProperties>({});
+
+  // Sky parallax (Tucker's ruling, Nov 29): each destination artwork's sky
+  // layer travels slower than its foreground as the sheet scrolls or moves
+  // detents — the same family as the shell's drawer-background parallax.
+  // One rAF loop writes --sky-p (-1..1, 0 when the art sits at the sheet's
+  // center) on every .oz-art in view; art.css turns it into the sky layer's
+  // transform. Transform-only; skipped under reduced motion.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const tick = () => {
+      const root = scrollRef.current;
+      const sheet = root?.closest(".drawer")?.querySelector(".drawer-scroll");
+      if (root && sheet) {
+        const sr = sheet.getBoundingClientRect();
+        if (sr.height > 0) {
+          const center = sr.top + sr.height / 2;
+          root.querySelectorAll<HTMLElement>(".oz-art").forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.height === 0 || r.bottom < sr.top - 80 || r.top > sr.bottom + 80) return;
+            const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - center) / (sr.height / 2)));
+            el.style.setProperty("--sky-p", p.toFixed(3));
+          });
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    api
+      .destinations()
+      .then((d) => {
+        if (!live) return;
+        setFeatured(d.featured);
+        setDirectory(d.directory);
+      })
+      .catch(() => {
+        if (live) setLoadErr(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const openDestination = useCallback(
+    async (id: string) => {
+      savedScrollRef.current = scrollRef.current?.scrollTop ?? 0;
+      // Measure the tapped card's slot before the view swaps, so the filled
+      // card can grow out of that exact band of the sheet.
+      const sheetEl = scrollRef.current?.closest(".drawer-scroll");
+      const srcEl = scrollRef.current?.querySelector<HTMLElement>(`[data-dest-id="${id}"]`);
+      if (sheetEl && srcEl) {
+        const sr = sheetEl.getBoundingClientRect();
+        const r = srcEl.getBoundingClientRect();
+        if (sr.height > 0) {
+          const t = Math.max(0, Math.min(100, ((r.top - sr.top) / sr.height) * 100));
+          const b = Math.max(0, Math.min(100, ((sr.bottom - r.bottom) / sr.height) * 100));
+          setGrowVars({
+            ...cssVar("--grow-t", `${t.toFixed(1)}%`),
+            ...cssVar("--grow-b", `${b.toFixed(1)}%`),
+          });
+        }
+      }
+      setOpenId(id);
+      setDetail(null);
+      setDetailErr(false);
+      nav.setDetent("full");
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+      try {
+        setDetail(await api.destination(id));
+      } catch {
+        setDetailErr(true);
+      }
+    },
+    [nav]
+  );
+
+  const closeDestination = useCallback(() => {
+    setOpenId(null);
+    setDetail(null);
+    setDetailErr(false);
+    nav.setDetent("rest");
+    requestAnimationFrame(() => {
+      if (scrollRef.current) scrollRef.current.scrollTop = savedScrollRef.current;
+    });
+  }, [nav]);
+
+  // Deep-link: a destination requested from elsewhere (search, notifications).
+  useEffect(() => {
+    if (active && pendingDest) {
+      const id = pendingDest;
+      clearPendingDest();
+      openDestination(id);
+    }
+  }, [active, pendingDest, clearPendingDest, openDestination]);
+
+  // If the world goes inactive while a card is open, reset to the list.
+  useEffect(() => {
+    if (!active && openId) {
+      setOpenId(null);
+      setDetail(null);
+    }
+  }, [active, openId]);
+
+  // Hearted destinations resolved against the loaded directory data, in
+  // directory order — the FAVORITES page surfaces these first.
+  const savedDestinations = useMemo(() => {
+    const byId = new Map<string, DestinationCard>();
+    for (const c of [...directory, ...featured]) {
+      if (!byId.has(c.id)) byId.set(c.id, c);
+    }
+    const saved: DestinationCard[] = [];
+    for (const c of byId.values()) {
+      if (hearts.has(`destination:${c.id}`)) saved.push(c);
+    }
+    return saved;
+  }, [directory, featured, hearts]);
+
+  // NEARBY tab records: the closest destinations to the open one, computed
+  // from the real coordinates of the already-loaded directory + featured
+  // sets. Distances are straight-line miles from the open destination.
+  const nearbyFor = useCallback(
+    (d: DestinationDetail) => {
       if(!Number.isFinite(d.lat) || !Number.isFinite(d.lng)) return [];
       const byId = new Map<string, DestinationCard>();
-      for (const c of cards) {
+      for (const c of [...directory, ...featured]) {
         if (!byId.has(c.id)) byId.set(c.id, c);
       }
       const rad = (x: number) => (x * Math.PI) / 180;
@@ -992,58 +1201,225 @@ function nearbyFor(d:DestinationDetail,cards:DestinationCard[]){
         .map((c) => ({ card: c, nearMi: distMi(c.lat, c.lng) }))
         .sort((a, b) => a.nearMi - b.nearMi)
         .slice(0, 4);
+    },
+    [directory, featured]
+  );
 
-}
+  const goPeople = useCallback(() => {
+    closeDestination();
+    setPage("people");
+  }, [closeDestination]);
 
-function DestinationDetailCard({id,cards,nav}:{id:string;cards:DestinationCard[];nav:Nav}){
-  const [detail,setDetail]=useState<DestinationDetail|null>(null),[failed,fail]=useState(false),[attempt,retry]=useState(0);
-  const {open}=useDropIns();
-  useEffect(()=>{
-    let live=true;fail(false);
-    api.destination(id).then(row=>{if(live)setDetail(row);}).catch(()=>{if(live)fail(true);});
-    return ()=>{live=false;};
-  },[id,attempt]);
-  if(failed)return <p role="alert">Couldn’t open this destination. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>;
-  if(!detail)return <p role="status">Loading destination…</p>;
-  return <div className="oz-scroll oz-open-state"><OpenDestination detail={detail} onRefresh={setDetail}
-    onCarpool={()=>rideTo(nav,detail.name)}
-    onGoPeople={()=>open({id:"outzide:buddy:"+id,presentation:"destination",title:"Buddy · "+detail.name,accent:"var(--w-outzide)",content:<BuddyDetail id={id}/>})}
-    nearby={nearbyFor(detail,cards)} onOpenDest={next=>open({id:"outzide:"+next,presentation:"destination",title:cards.find(c=>c.id===next)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={next} cards={cards} nav={nav}/>})}/></div>;
-}
+  const filteredDirectory = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return directory;
+    return directory.filter(
+      (d) => d.name.toLowerCase().includes(q) || (d.region || "").toLowerCase().includes(q)
+    );
+  }, [directory, query]);
 
-export default function Outzide({nav,active,pendingDest,clearPendingDest}:{nav:Nav;active:boolean;pendingDest:string|null;clearPendingDest:()=>void}){
-  const {open}=useDropIns();
-  const {hearts}=useStore();
-  const [page,setPage]=useState<Page>("favorites");
-  const [featured,setFeatured]=useState<DestinationCard[]>([]),[directory,setDirectory]=useState<DestinationCard[]>([]);
-  const [state,setState]=useState<"loading"|"ready"|"error">("loading"),[attempt,retry]=useState(0);
-  useEffect(()=>{
-    if(!active)return;let live=true;
-    setState("loading");api.destinations().then(value=>{if(live){setFeatured(value.featured);setDirectory(value.directory);setState("ready");}})
-      .catch(()=>{if(live)setState("error");});
-    return ()=>{live=false;};
-  },[active,attempt]);
-  const cards=useMemo(()=>Array.from(new Map([...featured,...directory].map(row=>[row.id,row])).values()),[featured,directory]);
-  const openDestination=useCallback((id:string)=>open({id:"outzide:"+id,presentation:"destination",title:cards.find(c=>c.id===id)?.name||"Destination",accent:"var(--w-outzide)",content:<DestinationDetailCard id={id} cards={cards} nav={nav}/>}),[open,cards,nav]);
-  useEffect(()=>{if(active && pendingDest && state!=="loading"){openDestination(pendingDest);clearPendingDest();}},[pendingDest,active,state,clearPendingDest,openDestination]);
-  const front=(row:DestinationCard)=><DestFrontCard key={row.id} card={row} onOpen={openDestination}/>;
-  const boards:Record<string,[string,string,string]>={people:["outzide-people","people","Looking for a hiking buddy Saturday?"],rides:["outzide-rides","carpool","Where and when are you headed?"],board:["outzide","post","Trail conditions, lost gear, plans taking shape…"]};
-  return <div className="oz-scroll" style={worldInk("var(--w-outzide)")}>
-    <div className="oz-chips world-action-rail" role="group" aria-label="Outzide categories">
-      {([["favorites","Destinations"],["people","Hiking buddies"],["rides","Carpools"],["board","Board"]] as const).map(([key,label])=><button type="button" key={key} aria-pressed={page===key} className={"oz-chip-btn"+(page===key?" on":"")} onClick={()=>setPage(key)}>{label}</button>)}
+  const pages: { key: Page; label: string }[] = [
+    { key: "favorites", label: "Favorites" },
+    { key: "people", label: "People" },
+    { key: "rides", label: "Rides" },
+    { key: "board", label: "Board" },
+  ];
+
+  return (
+    <div className={`oz-scroll${openId ? " oz-open-state" : ""}`} ref={scrollRef} style={growVars}>
+      {openId ? (
+        detail ? (
+          <OpenDestination
+            detail={detail}
+            onClose={closeDestination}
+            onRefresh={setDetail}
+            onGoPeople={goPeople}
+            nearby={nearbyFor(detail)}
+            onOpenDest={openDestination}
+          />
+        ) : (
+          <div className="oz-open-loading">
+            <button type="button" className="oz-close" aria-label="Close destination" onClick={closeDestination}>
+              ✕
+            </button>
+            {detailErr ? (
+              <p className="oz-empty">
+                That destination could not be loaded.{" "}
+                <button
+                  type="button"
+                  className="oz-retry"
+                  onClick={() => openDestination(openId)}
+                >
+                  Try again
+                </button>
+              </p>
+            ) : (
+              <p className="oz-empty">Loading destination…</p>
+            )}
+          </div>
+        )
+      ) : (
+        <>
+          <header className="oz-header">
+            <h2 className="display oz-title">OUTZIDE</h2>
+            <p className="eyebrow oz-eyebrow">Featured Destinations</p>
+          </header>
+
+          <div className="oz-chips" role="tablist" aria-label="Outzide categories">
+            {pages.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                role="tab"
+                aria-selected={page === p.key}
+                className={`oz-chip-btn${page === p.key ? " on" : ""}`}
+                onClick={() => setPage(p.key)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          {loadErr && (
+            <p className="oz-empty">Destinations could not be loaded. Check the sandbox server and reload.</p>
+          )}
+
+          {page === "favorites" && (
+            <section aria-label="Featured destinations">
+              {savedDestinations.length > 0 && (
+                <div className="oz-saved-group">
+                  <h3 className="display oz-section-title oz-saved-title">Your Saved</h3>
+                  <div className="oz-card-list">
+                    {savedDestinations.map((c) =>
+                      c.photo ? (
+                        <DestFrontCard key={c.id} card={c} onOpen={openDestination} />
+                      ) : (
+                        <button
+                          key={c.id}
+                          type="button"
+                          className="oz-dir-row"
+                          data-dest-id={c.id}
+                          onClick={() => openDestination(c.id)}
+                        >
+                          <span className="oz-dir-name">{c.name}</span>
+                          <span className="mono oz-dir-meta">
+                            {c.region} · {c.distMi ?? "—"} MI
+                          </span>
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+              <div className="oz-card-list">
+                {featured.map((c) => (
+                  <DestFrontCard key={c.id} card={c} onOpen={openDestination} />
+                ))}
+              </div>
+              <div className="oz-directory">
+                <label className="eyebrow" htmlFor="oz-dir-search">
+                  Directory · {directory.length} destinations
+                </label>
+                <input
+                  id="oz-dir-search"
+                  className="oz-input"
+                  type="search"
+                  placeholder="Search name or region…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <div className="oz-dir-list">
+                  {filteredDirectory.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      className="oz-dir-row"
+                      data-dest-id={d.id}
+                      onClick={() => openDestination(d.id)}
+                    >
+                      <span className="oz-dir-name">{d.name}</span>
+                      <span className="mono oz-dir-meta">
+                        {d.region} · {d.distMi ?? "—"} MI
+                      </span>
+                    </button>
+                  ))}
+                  {filteredDirectory.length === 0 && directory.length > 0 && (
+                    <p className="oz-empty">No destinations match “{query}”.</p>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {page === "people" && (
+            <section aria-label="People and buddies">
+              <p className="oz-lede">
+                Buddy lives here. Mark a destination as a buddy spot and it shows on
+                your profile — other people headed the same way can find you. Counts
+                below are real sandbox marks, never padded.
+              </p>
+              <div className="oz-dir-list">
+                {featured.map((c) => (
+                  <BuddyRow key={c.id} card={c} onOpen={openDestination} />
+                ))}
+              </div>
+              <h3 className="display oz-section-title">People Board</h3>
+              <BoardSection
+                world="outzide-people"
+                kind="people"
+                placeholder="Looking for a hiking buddy Saturday? Say it here…"
+                buttonLabel="Post"
+              />
+            </section>
+          )}
+
+          {page === "rides" && (
+            <section aria-label="Rides and carpools">
+              <p className="oz-lede">
+                Carpools to the water, the trailhead, the snow. Pick a destination to
+                open it, or post a ride on the board below.
+              </p>
+              <div className="oz-dir-list">
+                {featured.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="oz-dir-row"
+                    onClick={() => openDestination(c.id)}
+                  >
+                    <span className="oz-dir-name">{c.name}</span>
+                    <span className="mono oz-dir-meta">
+                      RIDES · {c.distMi ?? "—"} MI · {c.driveMin==null?"—":"~"+c.driveMin+" MIN"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <h3 className="display oz-section-title">Ride Board</h3>
+              <BoardSection
+                world="outzide-rides"
+                kind="carpool"
+                placeholder="Two seats to Silver Falls, leaving 8 AM Saturday…"
+                buttonLabel="Post Ride"
+              />
+            </section>
+          )}
+
+          {page === "board" && (
+            <section aria-label="Outzide board">
+              <p className="oz-lede">
+                The Outzide board — people posts first, then everything else headed
+                outdoors.
+              </p>
+              <BoardSection
+                world="outzide"
+                kind="post"
+                placeholder="Trail conditions, lost gear, plans taking shape…"
+                buttonLabel="Post"
+              />
+            </section>
+          )}
+        </>
+      )}
     </div>
-    {state==="loading" && <p role="status">Loading destinations…</p>}
-    {state==="error" && <p role="alert">Couldn’t load destinations. <button className="btn-word" onClick={()=>retry(n=>n+1)}>Retry</button></p>}
-    {page==="favorites" && <>
-      <DrawerCollection title="Saved destinations" rows={cards.filter(c=>hearts.has("destination:"+c.id))} render={front}/>
-      <DrawerCollection title="Featured destinations" rows={featured} render={front}/>
-      <DrawerCollection title="Destination directory" layout="list" rows={directory} render={c=><WorldCard key={c.id} kind={c.kindLabel} title={c.name} meta={c.region} onOpen={()=>openDestination(c.id)}/>}/>
-    </>}
-    {page==="people" && <DrawerCollection title="Find a hiking buddy" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="See buddy marks or add yours" art={<Artwork card={c}/>}
-      onOpen={()=>open({id:"outzide:buddy:"+c.id,presentation:"destination",title:"Buddy · "+c.name,accent:"var(--w-outzide)",content:<BuddyDetail id={c.id}/>})}/>}/>}
-    {page==="rides" && <DrawerCollection title="Carpool to a destination" rows={cards} render={c=><WorldCard key={c.id} kind={c.region} title={c.name} meta="Request a seat or offer a ride" art={<Artwork card={c}/>}
-      onOpen={()=>rideTo(nav,c.name)}/>}/>}
-    {page==="people" && <OutdoorBoard places={cards}/>}
-    {boards[page] && page!=="people" && <BoardSection key={page} world={boards[page][0]} kind={boards[page][1]} placeholder={boards[page][2]} buttonLabel="Post"/>}
-  </div>;
+  );
 }

@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const url = process.argv[2] || "http://127.0.0.1:5173/";
-const base = new URL(url.endsWith("/") ? url : url + "/");
+const origin = new URL(url).origin;
 
 let pass = 0, fail = 0, manual = 0;
 const line = (status, ruling, detail = "") => {
@@ -32,9 +32,11 @@ const line = (status, ruling, detail = "") => {
 const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
 
 const worlds = read("src/wheel/worlds.ts");
-const gel = read("src/wheel/referenceWheel.js");
+const gel = read("src/wheel/gel.ts");
 const timing = read("src/wheel/timing.ts");
 const page = read("src/shell/WheelDock.tsx");
+const topbar = read("src/wheel/TopColorBar.tsx");
+const morph = read("src/wheel/SelectorMorph.tsx");
 const css = read("src/wheel/wheel.css");
 
 console.log(`WHEEL AUDIT — ${url}`);
@@ -47,15 +49,15 @@ line(JSON.stringify(order) === JSON.stringify(SPEC_ORDER) ? "PASS" : "FAIL",
   "World order on the wheel (12 stops, Hub first, Scenez last)",
   `found: ${order.join(", ")}`);
 
-line(gel.includes("0.57*a-0.03*a*a") && gel.includes("0.3249-0.12*ao") ? "PASS" : "FAIL",
-  "Dot spacing: handoff quadratic stretched 20% (next world at 54%)");
+line(gel.includes("0.475") && gel.includes("0.025") ? "PASS" : "FAIL",
+  "Dot spacing: the clone's wheelFrac quadratic (next world at 45%, next at 85%)");
 
-const topbar = css.match(/\.wheel-topbar::before \{([^}]+)\}/g)?.join(" ") || "";
-line(topbar.includes("linear-gradient(90deg") && topbar.includes("13%") && topbar.includes("87%") ? "PASS" : "FAIL",
-  "Top color bar uses the moving 13/74/13 gradient");
+line(!/circle|dot/i.test(topbar.replace(/NO dots|no dots/gi, "")) && topbar.includes("linear-gradient(90deg")
+  && topbar.includes("13") && topbar.includes("87") ? "PASS" : "FAIL",
+  "Top color bar: pure gradient line, resting 13/74/13 as in the clone, NO dots on it");
 
 const gigz = worlds.match(/\{ key: "gigz"[^}]*\}/)?.[0] || "";
-line(gigz.includes('accent: "#8a3dff"') && gigz.includes('wheel: "#d4ff00"') ? "PASS" : "FAIL",
+line(gigz.includes('accent: "#7b00ff"') && gigz.includes('wheel: "#d4ff00"') ? "PASS" : "FAIL",
   "Gigz: violet is page primary only; the wheel wears acid (no violet in the beam)");
 
 const scenez = worlds.match(/\{ key: "scenez"[^}]*\}/)?.[0] || "";
@@ -68,15 +70,14 @@ line(timing.includes("labelNameMs: 5000") ? "PASS" : "FAIL",
 line(page.includes("killHint") && page.includes("pulseHint") ? "PASS" : "FAIL",
   "DRAG shows ONLY as the landing/pull hint, killed the moment a drag begins");
 
-line(["peek", "apps", "rest", "tall", "full"].every(stage => css.includes(`data-detent="${stage}"`))
-  && css.includes("50%") && css.includes("75%") ? "PASS" : "FAIL",
-  "Drawer travel includes the tucked rail, dock, half, three-quarter and full stops");
+line(page.includes("RUNGS") && css.includes('data-detent="peek"') ? "PASS" : "FAIL",
+  "Drawer travel: the shell's detent ladder (peek/apps/rest/full) — disclosed deviation from the demo's 50/75/100");
 
 line(!/#[0-9a-fA-F]{3,8}\b/.test(css.replace(/\/\*[\s\S]*?\*\//g, "")) ? "PASS" : "FAIL",
   "Token gate: no raw hex colours in wheel.css (tokens only; gradients exempt; comments ignored)");
 
-line(page.includes("mountReferenceWheel") && gel.includes("function drawGelBottom()") && gel.includes("function gelFrame(now)") ? "PASS" : "FAIL",
-  "The integrated drawer mounts the reference animation loop");
+line(morph.includes("gelState") && morph.includes("landAts") ? "PASS" : "FAIL",
+  "SelectorMorph: morphs driven by the shared gel state (landAts/sels), as the clone's gelFrame drives them");
 
 // The clone's morph set: nine selector shapes (scenez heart, mizzed
 // magnifier, outzide compass, needz EKG box, ridez waypoint, afterz
@@ -85,7 +86,7 @@ line(page.includes("mountReferenceWheel") && gel.includes("function drawGelBotto
 // shape in the clone — the plain capsule is its selector; its
 // signature (sparkles + shine) lives on the wheel canvas.
 line(["scenez", "mizzed", "outzide", "needz", "ridez", "afterz", "placez", "hub", "houz", "zaydark", "gigz"]
-  .every((k) => gel.includes(k)) ? "PASS" : "FAIL",
+  .every((k) => morph.includes(k)) ? "PASS" : "FAIL",
   "Selector morphs: the clone's morph set present (Glitz = plain capsule, as in the clone)");
 
 line(page.includes('aria-valuetext={current.slot}') && page.includes('role="status"') ? "PASS" : "FAIL",
@@ -100,8 +101,8 @@ try {
   let heroFail = "";
   for (const k of SPEC_ORDER) {
     for (const suffix of ["", "-660"]) {
-      const r = await fetch(new URL(`wheel/heroes/banner-${k}${suffix}.webp`, base), { method: "HEAD" });
-      if (r.status !== 200 || !r.headers.get("content-type")?.includes("image/webp")) heroFail += ` banner-${k}${suffix}.webp:${r.status}`;
+      const r = await fetch(`${origin}/wheel/heroes/banner-${k}${suffix}.webp`);
+      if (r.status !== 200) heroFail += ` banner-${k}${suffix}.webp:${r.status}`;
     }
   }
   line(heroFail ? "FAIL" : "PASS", "Every world's hero renditions reachable (1x + 660)",

@@ -441,7 +441,7 @@ function gelHouseSelector(ctx: Ctx, cx: number, cy: number, size: number, alpha:
     const rg = ctx.createLinearGradient(cx - ov, cy, cx + ov, cy);
     rg.addColorStop(0, "#ff3355"); rg.addColorStop(0.2, "#ff8a3d");
     rg.addColorStop(0.4, "#ffd23d"); rg.addColorStop(0.58, "#3ddc74");
-    rg.addColorStop(0.76, "#3d9bff"); rg.addColorStop(0.9, "#8a3dff");
+    rg.addColorStop(0.76, "#3d9bff"); rg.addColorStop(0.9, "#7b00ff");
     rg.addColorStop(1, "#ff3355");
     ctx.save();
     ctx.globalAlpha = alpha * rain;
