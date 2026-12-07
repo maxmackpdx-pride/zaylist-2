@@ -119,6 +119,20 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
       refresh(n=>n+1);
     };
     updatePadding();
+    // Flicker fix (Dec 7, 2026): the drawer fires ResizeObserver on every
+    // animation frame of a drag/transition, and running setPadding +
+    // map.resize() + a React re-render per frame starved the map canvas —
+    // the basemap blacked out for the whole sheet motion while DOM pins
+    // stayed up. Coalesce: the --map-sheet-height var still tracks the
+    // sheet live (cheap, no GL work), but the padding/resize/re-render
+    // applies once, 120ms after the sheet goes quiet. At-rest padding is
+    // unchanged.
+    let settleTimer:ReturnType<typeof setTimeout>|undefined;
+    const schedulePadding=()=>{
+      const hNow=map.getContainer().clientHeight;
+      stage.current?.parentElement?.style.setProperty("--map-sheet-height",(drawer?.getBoundingClientRect().height || hNow*.5)+"px");
+      clearTimeout(settleTimer);settleTimer=setTimeout(updatePadding,120);
+    };
     const housingCamera:CameraOptions={center:[-122.64,45.53],zoom:7.8,pitch:0,bearing:0};
     map.jumpTo(memory.get(room)?.camera ?? (world==="houz"?housingCamera:world==="ridez"?{center:[-122.676,45.527],zoom:12.8,pitch:28,bearing:0}:world==="outzide"?outdoor:world==="zaydark"?{center:[-122.6784,45.5152],zoom:11,pitch:0,bearing:0}:CITY_CAMERA));
     function settle(){
@@ -135,10 +149,10 @@ export default function WorldMap({world,room=world,nav,onReady,onBoard,housingFi
     }
     const start=()=>setMoving(true);
     map.on("movestart",start); map.on("move",projectMoving); map.on("moveend",settle);
-    const observer=new ResizeObserver(updatePadding);
+    const observer=new ResizeObserver(schedulePadding);
     if(drawer) observer.observe(drawer);
     refresh(n=>n+1);
-    return ()=>{observer.disconnect();map.off("movestart",start);map.off("move",projectMoving);map.off("moveend",settle);};
+    return ()=>{clearTimeout(settleTimer);observer.disconnect();map.off("movestart",start);map.off("move",projectMoving);map.off("moveend",settle);};
   },[map,world,room,memory,fallback]);
   useEffect(()=>{
     const timer=window.setInterval(()=>setClock(new Date().toISOString()),60000);
