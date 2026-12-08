@@ -1359,6 +1359,25 @@
          rest hidden — there is no pull to hint at while the drawer is
          locked open; the name + DRAG word carry the slot as usual */
       body.world-locked .handle .grip-bars{opacity:0}
+      /* ===== POV slider (Demo B "See it as", design Part 6) =====
+         Demo chrome at the app's top right: visible in EVERY pov —
+         it is how you get back. Surfaces a role lacks are ABSENT
+         (display:none via [data-pov-show]), never greyed out. */
+      .pov-wrap{position:absolute;top:10px;right:10px;z-index:44;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+      .pov-btn{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(242,244,242,.28);background:rgba(5,5,6,.82);color:#F2F4F2;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
+      .pov-btn b{color:#FFDD00;font-weight:700}
+      .pov-panel{display:none;width:216px;border-radius:14px;border:1px solid rgba(242,244,242,.2);background:rgba(10,11,16,.97);padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+      .pov-panel.open{display:block}
+      .pov-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:none;border-radius:9px;background:transparent;color:#F2F4F2;font-family:"Barlow",sans-serif;font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+      .pov-opt small{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:#8d948e;letter-spacing:.03em}
+      .pov-opt.on{background:rgba(242,244,242,.1)}
+      .pov-opt.on small{color:#FFDD00}
+      .pov-kit{border:1.5px dashed #2a2e2c;border-radius:14px;padding:12px 13px;margin:0 0 12px}
+      .pov-kit h3{margin:0 0 3px;font-family:"Barlow Condensed",sans-serif;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#F2F4F2}
+      .pov-kit .ksub{font-size:12px;color:#8d948e;line-height:1.45;margin-bottom:9px}
+      .pov-kit .krow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(242,244,242,.09)}
+      .pov-kit .krow span{color:#8d948e}
+      .pov-kit .krow b{color:#F2F4F2;font-weight:700;text-align:right}
       .openable.fill{overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgba(0,0,0,.45)}
       .openable.fill .more{display:block}
       .place-card.fill{align-items:flex-start}
@@ -2173,6 +2192,13 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
   </head>
   <body>
     <div class="app" id="app">
+        <!-- POV SLIDER · Demo B "See it as" (design Part 6): demo chrome,
+             top right, visible in every POV. Stops in Tucker's order,
+             then the remaining Part 4 permission views. -->
+        <div class="pov-wrap" id="povWrap">
+          <button class="pov-btn" id="povBtn" type="button" aria-haspopup="true" aria-expanded="false">POV &middot; <b id="povName">User</b> &#9662;</button>
+          <div class="pov-panel" id="povPanel" role="menu" aria-label="See it as"></div>
+        </div>
 
       <!-- ================= THE ONE MAP ================= -->
       <div class="map">
@@ -2226,6 +2252,21 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 
           <!-- ============ THE HUB · THE LOGGED-IN HOME ============ -->
           <div class="world" data-world="hub">
+            <div class="pov-kit" data-pov-show="promoter owner">
+              <h3>My events &middot; promoter kit</h3>
+              <div class="ksub">Yes Coach — Anniversary Night at Sanctuary Club. This event's kit only: its people, its audience, its night tools.</div>
+              <div class="krow"><span>People</span><b>Host &middot; 2 co-hosts &middot; 3 door delegates</b></div>
+              <div class="krow"><span>Link</span><b>Add a co-host or door delegate</b></div>
+              <div class="krow"><span>Audience</span><b>Push to this event's followers + RSVPs</b></div>
+              <div class="krow"><span>Night tools</span><b>Guest list &middot; draw &middot; gift-a-spot</b></div>
+            </div>
+            <div class="pov-kit" data-pov-show="doorstaff owner">
+              <h3>Event Mode &middot; tonight's door</h3>
+              <div class="ksub">Sanctuary Club — you are on this door. Event Mode lives in the drawer like everything else; it is not a full-screen takeover.</div>
+              <div class="krow"><span>Door list</span><b>212 expected &middot; 168 in</b></div>
+              <div class="krow"><span>Counter</span><b>Scan &middot; redeem &middot; freeze</b></div>
+              <div class="krow"><span>Staff chat</span><b>Opens here on the night</b></div>
+            </div>
             <div class="sec-title">The Hub · My Passes<span class="sort">Ready to scan</span></div>
             <div class="pass">
               <div class="qr" aria-hidden="true"><svg viewBox="0 0 25 25"><rect width="25" height="25" fill="#fff"/><g fill="#111"><rect x="1" y="1" width="7" height="7"/><rect x="17" y="1" width="7" height="7"/><rect x="1" y="17" width="7" height="7"/><rect x="3" y="3" width="3" height="3" fill="#fff"/><rect x="19" y="3" width="3" height="3" fill="#fff"/><rect x="3" y="19" width="3" height="3" fill="#fff"/><rect x="11" y="2" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="10" y="8" width="3" height="2"/><rect x="18" y="10" width="2" height="3"/><rect x="2" y="11" width="2" height="2"/><rect x="6" y="13" width="3" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="15" y="15" width="2" height="2"/><rect x="20" y="17" width="3" height="2"/><rect x="11" y="18" width="2" height="3"/><rect x="16" y="21" width="2" height="2"/><rect x="21" y="21" width="2" height="2"/><rect x="5" y="21" width="2" height="2"/></g></svg></div>
@@ -2263,6 +2304,14 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 
       <!-- ============ VIEW 1 · FEATURED (first page) ============ -->
       <section class="sz-view" id="szViewFeatured" data-sz-view="featured" aria-label="Featured scenes">
+        <div class="pov-kit" data-pov-show="scenezadmin owner">
+          <h3>Your scene &middot; PDX PAH</h3>
+          <div class="ksub">The Scenez admin kit for this scene only — its approvers, its join queue. The queue is decided in your Inbox; this is the same queue from the scene's side.</div>
+          <div class="krow"><span>Approvers</span><b>3 &middot; you + 2 linked</b></div>
+          <div class="krow"><span>Link</span><b>Add an approver or mod</b></div>
+          <div class="krow"><span>Join queue</span><b>2 waiting in your Inbox</b></div>
+          <div class="krow"><span>Member channel</span><b>Scene board post</b></div>
+        </div>
         <div class="sz-hero" aria-hidden="true">
           <div class="sz-wordmark">SCENEZ</div>
           <div class="sz-heroline">The scenes themselves &mdash; who they are, where they&rsquo;re based, how to join.</div>
@@ -2458,6 +2507,14 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
      Ridez lives inside the place open card (placez.js); Gigz stays in the Services
      panel, headed in violet. Salvage source: base build lines 1504–1665. -->
 <div class="world active" data-world="placez">
+            <div class="pov-kit" data-pov-show="placezowner venueowner owner">
+              <h3>Your place &middot; Eagle Portland</h3>
+              <div class="ksub">The Placez owner kit for this place only — its people, its followers, its claims. Another place's kit never appears here.</div>
+              <div class="krow"><span>People</span><b>Owner &middot; 2 managers &middot; 4 staff</b></div>
+              <div class="krow"><span>Link</span><b>Add a manager or staff member</b></div>
+              <div class="krow"><span>Audience</span><b>Notify this place's followers</b></div>
+              <div class="krow"><span>Linkage</span><b>Claim settled &middot; 3 events list this place</b></div>
+            </div>
   <div class="tiles">
     <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Favorites</span><span class="ts">Your hearted stack</span></button>
     <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.5a6.5 6.5 0 0 1 6.5 6.3C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></svg><span class="tl">Directory</span><span class="ts">Every place, one list</span></button>
@@ -3567,6 +3624,8 @@ What you would help with:
           <div class="ib-tabs" role="tablist" aria-label="Inbox sections">
             <button class="ib-tab on" data-ib-tab="msg" role="tab">Messages</button>
             <button class="ib-tab" data-ib-tab="notif" role="tab">Notifications</button>
+            <button class="ib-tab" data-ib-tab="admin" role="tab" data-pov-show="admin keyholder fullaccess owner">Admin</button>
+            <button class="ib-tab" data-ib-tab="owner" role="tab" data-pov-show="owner">Owner</button>
             
           </div>
           <div data-ib-pane="msg">
@@ -3576,6 +3635,28 @@ What you would help with:
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#8a3dff">H</span><span><span class="t">Sunnyside — house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#0e5a7d">G</span><span><span class="t">Gig reply — door shift, Saturday</span><div class="m">"Your door shift at Sanctuary is confirmed. Arrive 8:30."</div><div class="src">From Events · Gigz</div></span></button>
             
+          </div>
+          </div>
+          <div data-ib-pane="admin" hidden>
+          <p class="dm-sub">The keyholder queue — only the kinds this POV is granted. Counts count only what this role can see; a kind it lacks is not listed at all.</p>
+          <div class="dm-items">
+            <div class="dm-item" style="--i:0" data-pov-show="admin fullaccess owner"><span class="dt">Event submissions</span><span class="dm-sub">3 waiting &middot; soft-claim to take one</span></div>
+            <div class="dm-item" style="--i:1" data-pov-show="admin fullaccess owner"><span class="dt">Venue &amp; place claims</span><span class="dm-sub">1 waiting &middot; Eagle Portland documents attached</span></div>
+            <div class="dm-item" style="--i:2" data-pov-show="admin keyholder fullaccess owner"><span class="dt">Reports</span><span class="dm-sub">2 waiting &middot; outcomes go back bare, never with notes</span></div>
+            <div class="dm-item" style="--i:3" data-pov-show="admin keyholder fullaccess owner"><span class="dt">Ha&uuml;z money flags</span><span class="dm-sub">1 waiting &middot; deposit asked before a viewing</span></div>
+            <div class="dm-item" style="--i:4" data-pov-show="admin fullaccess owner"><span class="dt">Scene claims</span><span class="dm-sub">0 waiting</span></div>
+          </div>
+          <p class="stub-note">Demo B fixture: the Admin tab mirrors the decision queue only (decision pass O-4) — the full production /admin console stays its own surface.</p>
+          </div>
+          <div data-ib-pane="owner" hidden>
+          <p class="dm-sub">The Owner Desk feed — primary owner only. Team and broadcast show here as status; the tools themselves live in the Hub.</p>
+          <div class="dm-items">
+            <div class="dm-item" style="--i:0"><span class="dt">Escalation &middot; report #41</span><span class="dm-sub">A keyholder sent this up — decide or send it back</span></div>
+            <div class="dm-item" style="--i:1"><span class="dt">Logo request &middot; new Placez business</span><span class="dm-sub">Approve or deny the finished logo</span></div>
+            <div class="dm-item" style="--i:2"><span class="dt">Sponsor enquiry</span><span class="dm-sub">From the contact feed — reply from the Owner Desk</span></div>
+            <div class="dm-item" style="--i:3"><span class="dt">Activation &middot; wallet credentials</span><span class="dm-sub">Prices are set to free for now; the credential step is still yours</span></div>
+            <div class="dm-item" style="--i:4"><span class="dt">Team &middot; status mirror</span><span class="dm-sub">4 admins &middot; 6 promoters linked — manage them in the Hub kit</span></div>
+            <div class="dm-item" style="--i:5"><span class="dt">Broadcast &middot; status mirror</span><span class="dm-sub">Last push Nov 29 &middot; compose in the Hub kit</span></div>
           </div>
           </div>
           <div data-ib-pane="notif" hidden>
@@ -3613,7 +3694,7 @@ What you would help with:
           <div class="sub">The Night System's home in the app — a wallet, not a world. No map behind this one: passes, scanning, redemption.</div>
           <div class="hub-tabs">
             <button class="htab on" id="htabGuest">My Passes</button>
-            <button class="htab" id="htabOwner">Owner Desk</button>
+            <button class="htab" id="htabOwner" data-pov-show="owner">Owner Desk</button>
           </div>
           <div id="hubGuest">
             <div class="pass">
@@ -3635,6 +3716,14 @@ What you would help with:
             <div class="stat-row"><span>Still out</span><b>44</b></div>
             <button class="scan-btn" id="scanBtn">Scan a pass</button>
             <div class="scan-note" id="scanNote">Prototype stub: scanner simulated. Last scan — guest pass admitted, 9:41 PM.</div>
+            <div class="pov-kit" data-pov-show="owner">
+              <h3>Owner kit &middot; the whole site</h3>
+              <div class="ksub">Your four working tools (Dec 7 ruling). The Owner tab only mirrors their status — the tools live here.</div>
+              <div class="krow"><span>Team roster</span><b>4 admins &middot; 6 promoters</b></div>
+              <div class="krow"><span>Add people</span><b>Admins + promoters</b></div>
+              <div class="krow"><span>Link people</span><b>To a Scenez scene or a Placez place</b></div>
+              <div class="krow"><span>Push tool</span><b>Broadcast &middot; preview + cooldown</b></div>
+            </div>
           </div>
           <button class="inbox-close" data-close="hub">Back to the sheet</button>
         </div>
@@ -11304,5 +11393,70 @@ document.addEventListener("click", function (e) {
       });
     })();
     </script>
-  </body>
+  <script>
+/* ============ POV SLIDER · Demo B "See it as" (design Part 6) ============
+   Stops in Tucker's order, then the remaining Part 4 permission views.
+   A stop with no differing surface yet still gets its stop and shows
+   the base user view. Gating is absence: [data-pov-show] elements are
+   display:none unless the current stop is in their list. */
+(function(){
+  var STOPS=[
+    ["user","User","base view"],
+    ["promoter","Event promoter","one upcoming event"],
+    ["placezowner","Placez owner","Eagle Portland"],
+    ["admin","Admin","queues"],
+    ["owner","Owner","everything"],
+    ["fullaccess","Full Access","admin, no Owner tab"],
+    ["scenezadmin","Scenez admin","PDX PAH"],
+    ["keyholder","Keyholder","granted kinds only"],
+    ["doorstaff","Door staff","Event Mode"],
+    ["talent","Talent","base view for now"],
+    ["guest","Guest","base view"],
+    ["venueowner","Venue owner","Eagle Portland"],
+    ["propmanager","Property manager","base view for now"],
+    ["qsearch","QSearch researcher","base view for now"]
+  ];
+  var cur="user";
+  var btn=document.getElementById("povBtn"), panel=document.getElementById("povPanel"), nameEl=document.getElementById("povName");
+  if(!btn||!panel) return;
+  STOPS.forEach(function(s){
+    var b=document.createElement("button");
+    b.type="button"; b.className="pov-opt"; b.dataset.povStop=s[0];
+    b.innerHTML=s[1]+"<small>"+s[2]+"</small>";
+    b.addEventListener("click", function(){ setPov(s[0]); panel.classList.remove("open"); btn.setAttribute("aria-expanded","false"); });
+    panel.appendChild(b);
+  });
+  btn.addEventListener("click", function(){
+    var open=panel.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open?"true":"false");
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest("#povWrap")) panel.classList.remove("open");
+  });
+  function setPov(stop){
+    cur=stop;
+    var meta=STOPS.filter(function(s){return s[0]===stop;})[0];
+    nameEl.textContent=meta?meta[1]:stop;
+    document.body.setAttribute("data-pov", stop);
+    document.querySelectorAll("[data-pov-show]").forEach(function(el){
+      var ok=el.getAttribute("data-pov-show").split(/\s+/).indexOf(stop)>-1;
+      el.style.display=ok?"":"none";
+    });
+    panel.querySelectorAll(".pov-opt").forEach(function(o){ o.classList.toggle("on", o.dataset.povStop===stop); });
+    /* if the open inbox tab just became absent, fall back to Messages */
+    var activeTab=document.querySelector("[data-ib-tab].on");
+    if(activeTab && activeTab.style.display==="none" && window.ibShowTab) window.ibShowTab("msg");
+    /* the Hub's Owner Desk tab is Owner-only: if it is showing while
+       its tab went absent, hand the Hub back to My Passes */
+    var ot=document.getElementById("htabOwner");
+    if(ot && ot.style.display==="none"){
+      var g=document.getElementById("hubGuest"), o=document.getElementById("hubOwner");
+      if(o && o.style.display!=="none"){ o.style.display="none"; if(g) g.style.display="block"; var gt=document.getElementById("htabGuest"); if(gt) gt.classList.add("on"); ot.classList.remove("on"); }
+    }
+  }
+  window.__setPov=setPov;
+  setPov("user");
+})();
+</script>
+</body>
 </html>
