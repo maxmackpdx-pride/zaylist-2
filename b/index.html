@@ -2226,6 +2226,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       .hz-switch[aria-checked="false"] .hz-knob{background:var(--ink-faint)}
     </style>
     <link rel="stylesheet" href="./world-landings.css">
+    <link rel="stylesheet" href="./outings.css">
   </head>
   <body>
     <div class="app" id="app">
@@ -2646,6 +2647,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
   <button type="button" data-landing-view="area" aria-pressed="false">By area</button>
   <button type="button" data-landing-view="rides" aria-pressed="false">Rides</button>
 </div>
+<section id="outzidePublicOutings" data-landing-panel="featured" hidden aria-label="Public outings"></section>
 <section data-landing-panel="featured">
 <h2 class="landing-title">Plan an outing<small>Beaches &amp; trails</small></h2>
 </section>
@@ -9639,7 +9641,11 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
             if(!strip) return;
             var names=Object.keys(rsvpSet).map(function(k){ return rsvpSet[k]; });
             if(!names.length){ strip.innerHTML='<span class="rsvp-empty">Nothing saved yet — tap RSVP on an event and it lands here, like the demo\'s Your RSVPs strip.</span>'; return; }
-            strip.innerHTML=names.map(function(n){ return '<span class="rsvp-chip">'+n+'</span>'; }).join('');
+            strip.replaceChildren();
+            names.forEach(function(name){
+              var chip=document.createElement('span'); chip.className='rsvp-chip'; chip.textContent=name;
+              strip.appendChild(chip);
+            });
           }
           function syncRsvp(id, title){
             document.querySelectorAll('[data-rsvp="'+id+'"]').forEach(function(b){
@@ -9752,7 +9758,24 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
    Token hexes only; no invented prices, hosts, faces or counts. */
 
 function renderEv(id){
-  var e=EV[id]; if(!e) return; curEv=id;
+  var e=EV[id];
+  if(!e){
+    var outing=window.DemoOutings && window.DemoOutings.get(id);
+    if(!outing || !window.DemoOutingCard) return;
+    curEv=id;
+    var interests=renderEv._hearts || (renderEv._hearts={});
+    window.DemoOutingCard.render(outing,{
+      saved:function(){ return !!rsvpSet[id]; },
+      toggleSaved:function(){
+        if(rsvpSet[id]) delete rsvpSet[id]; else rsvpSet[id]=outing.title;
+        syncRsvp(id); renderStrip(); if(window.renderSchedule) window.renderSchedule();
+      },
+      interested:function(){ return !!interests[id]; },
+      toggleInterest:function(){ interests[id]=!interests[id]; }
+    });
+    return;
+  }
+  curEv=id;
   if(evcTitle) evcTitle.textContent=e.t;
   if(evcWhen) evcWhen.textContent=e.v+' · '+e.w;
   var idx=EVORDER.indexOf(id);
@@ -10048,6 +10071,28 @@ function renderEv(id){
     }, 1000);
   }
 }
+          var outingReturn=null;
+          window.openDemoOuting=function(id,trigger){
+            if(!window.DemoOutingCard || !window.DemoOutings || !window.DemoOutings.get(id)) return;
+            var source=trigger || document.activeElement;
+            var layer=source && source.closest('.inbox.open');
+            var scroll=layer ? layer.querySelector('.fw-body') : document.getElementById('sheetScroll');
+            outingReturn={source:source,layer:layer,scroll:scroll,top:scroll ? scroll.scrollTop : 0,id:id};
+            if(layer && layer.id==='spotcard') closeLayer('spotcard');
+            renderEv(id);
+            openLayer('eventcard');
+            evcBody.scrollTop=0;
+            evcBody.querySelector('.outing-card').focus({preventScroll:true});
+          };
+          document.querySelector('#eventcard [data-close]').addEventListener('click',function(){
+            if(!outingReturn) return;
+            var back=outingReturn; outingReturn=null;
+            if(back.layer && back.layer.id==='spotcard') openLayer('spotcard');
+            if(back.scroll) back.scroll.scrollTop=back.top;
+            var source=back.source;
+            if(source && !source.isConnected) source=document.querySelector('[data-sch-outing="'+CSS.escape(back.id)+'"]') || document.querySelector('[data-sch-scope].on');
+            if(source) source.focus({preventScroll:true});
+          });
           document.querySelectorAll('[data-ev]').forEach(function(el){
             el.addEventListener('click', function(e){
               if(e.target.closest('.heart')||e.target.closest('[data-rsvp]')) return;
@@ -10346,6 +10391,7 @@ document.addEventListener("click", function (e) {
       +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="chat"><span class="lk-ico" aria-hidden="true">»</span>Location chat</button>'
       +'</div></div>'
       +'<div class="stub-note" data-sp-note hidden></div>';
+    if(window.showSpotOutings) window.showSpotOutings(b,id);
     b.querySelectorAll('[data-sp-act]').forEach(function(btn){
       btn.addEventListener('click',function(){
         if(typeof openForm!=='function') return;
@@ -10598,13 +10644,19 @@ document.addEventListener("click", function (e) {
       var name=spotName(ctx&&ctx.spot);
       var h='<p class="fc-prefill">Host an outing at<small>'+esc(name)+'</small></p>';
       h+=field('Title','<input type="text" name="fc-title" placeholder="Name the outing" required>');
-      h+=field('When','<input type="text" name="fc-when" placeholder="Day and start time" required>');
+      h+='<fieldset class="fc-pick"><legend>Who can see this outing?</legend>'
+        +'<label><input type="radio" name="fc-visibility" value="public" required><span><b>Public outing</b><small>Show the outing in Eventz and on the Flyer Wall.</small></span></label>'
+        +'<label><input type="radio" name="fc-visibility" value="private" required><span><b>Private outing</b><small>Keep it off the public calendar and Flyer Wall.</small></span></label></fieldset>';
+      h+=field('Date','<input type="date" name="fc-date" min="'+window.DemoOutings.minimumDate()+'" required>');
+      h+=field('Start time in Portland','<input type="time" name="fc-time" required>');
       h+='<div class="fc-field"><span>Difficulty</span>'+seg('difficulty',['Easy','Moderate','Hard'],true)
         +'<div class="fc-help">State the turnaround honestly — where you turn back, and when.</div></div>';
       h+=field('Capacity — spots','<input type="number" name="fc-cap" min="1" max="500" value="8" required>');
       h+=nudityPick();
-      h+=field('Meet point','<input type="text" name="fc-meet" placeholder="Trailhead, lot, landmark" required>',
-        'General area shows on the post — the exact meet point is revealed only when you accept each other.');
+      h+=field('General meeting area','<input type="text" name="fc-public-area" maxlength="120" value="'+esc(name)+'" required>',
+        'On public outings this appears in Eventz. Use the park or a general landmark.');
+      h+=field('Private meet point','<input type="text" name="fc-meet" placeholder="Exact trailhead, lot or landmark" required>',
+        'Keep exact meeting instructions between the host and accepted guests.');
       h+=field('The plan','<textarea name="fc-plan" placeholder="Route, pace, turnaround, what to bring"></textarea>');
       h+='<p class="fc-note">First meet at the trailhead or somewhere public; tell someone your plan. As host, you\u2019re responsible for the plan.</p>';
       return formWrap(h,'Post the outing');
@@ -10731,7 +10783,7 @@ document.addEventListener("click", function (e) {
       });
       var host18=form.querySelector('input[name="fc-18host"]');
       if(host18 && !host18.checked) missing.push(host18);
-      if(missing.length){ missing[0].focus(); missing[0].scrollIntoView({block:'center'}); return; }
+      if(missing.length && kind!=='hostOuting'){ missing[0].focus(); missing[0].scrollIntoView({block:'center'}); return; }
       if((ctx.rideBoard || ctx.hostTiming) && !form.reportValidity()) return;
       if(ctx.hostTiming && form.elements['fc-delivery'].value==='event' && !form.elements['fc-event'].value){
         var eventSelect=form.elements['fc-event'];
@@ -10740,7 +10792,12 @@ document.addEventListener("click", function (e) {
         eventSelect.setCustomValidity('');
         return;
       }
-      var saved=window.DemoLandingActivity && window.DemoLandingActivity.posted(kind,ctx,form);
+      var saved;
+      if(kind==='hostOuting'){
+        if(!window.DemoOutings || !(saved=window.DemoOutings.save(form,ctx.spot))) return;
+      }else{
+        saved=window.DemoLandingActivity && window.DemoLandingActivity.posted(kind,ctx,form);
+      }
       var summary=saved || summaryFor(kind,ctx,form);
       dirty=false;
       body.innerHTML='<p class="fc-prefill">'+(saved?'Saved in Demo B':'Posted — in the demo this form is fully laid out but not wired to a server.')+'<small>'
@@ -10860,12 +10917,14 @@ document.addEventListener("click", function (e) {
   var MON = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 
   function evDate(e){
+    if(e.starts) return e.starts;
     /* "Wed, Dec 2, 2026 · 3:00 PM" -> local Date */
     var m = /(\w{3}), (\w{3}) (\d{1,2}), (\d{4}) · (\d{1,2}):(\d{2}) (AM|PM)/.exec(e.w);
     if(!m) return null;
     var h = parseInt(m[5],10) % 12; if(m[7]==='PM') h += 12;
     return new Date(parseInt(m[4],10), MON[m[2]], parseInt(m[3],10), h, parseInt(m[6],10), 0);
   }
+  window.demoEventStart = function(id){ return EVZ[id] ? evDate(EVZ[id]) : null; };
   function ageLabel(a){ return a==='21_PLUS' ? '21+' : '18+'; }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
@@ -10960,9 +11019,10 @@ document.addEventListener("click", function (e) {
   /* ---------- countdowns: snapshot-anchored, ticking live ---------- */
   var SNAPSHOT = new Date(2026, 11, 2, 12, 0, 0); /* Wed Dec 2, 2026 · 12:00 PM */
   var bootedAt = Date.now();
+  window.demoCalendarNow = function(){ return new Date(SNAPSHOT.getTime() + Date.now() - bootedAt); };
   function pad(n){ return (n<10?'0':'')+n; }
   function tickCountdowns(){
-    var now = new Date(SNAPSHOT.getTime() + (Date.now()-bootedAt));
+    var now = window.demoCalendarNow();
     document.querySelectorAll('[data-cd]').forEach(function(el){
       var e = EVZ[el.getAttribute('data-cd')]; if(!e) return;
       var d = evDate(e); if(!d) return;
@@ -10996,11 +11056,11 @@ document.addEventListener("click", function (e) {
     var end = new Date(start.getTime()); end.setDate(end.getDate()+7);
     return date >= start && date < end;
   }
-  function schPool(){
+  function schPool(events, order){
     var saved = savedSet();
-    return EVZ_ORDER.filter(function(id){
+    return order.filter(function(id){
       if(schScope==='mine' && !saved[id]) return false;
-      var e = EVZ[id];
+      var e = events[id];
       if(schFilter==='21+' && e.age!=='21_PLUS') return false;
       if(schFilter!=='all' && schFilter!=='21+' && e.adm!==schFilter) return false;
       return true;
@@ -11013,13 +11073,22 @@ document.addEventListener("click", function (e) {
     if(!weekEl || !listEl) return;
     var saved = savedSet();
     var start = weekStart();
-    var pool = schPool();
+    var events = Object.assign({},EVZ);
+    var order = EVZ_ORDER.slice();
+    if(window.DemoOutings && window.DemoOutingCard){
+      window.DemoOutings.all().forEach(function(o){
+        order.push(o.id);
+        events[o.id]={t:o.title,v:o.spotName,w:window.DemoOutingCard.when(o),
+          starts:new Date(o.date+'T'+o.time),mc:'#ff7b00',outing:true};
+      });
+    }
+    var pool = schPool(events,order);
 
     /* count pill: real count only — saved events in the shown week */
     var countEl = document.getElementById('schCount');
     if(countEl){
-      var n = EVZ_ORDER.filter(function(id){
-        return saved[id] && inWeek(evDate(EVZ[id]), start);
+      var n = order.filter(function(id){
+        return saved[id] && inWeek(evDate(events[id]), start);
       }).length;
       countEl.textContent = n + ' in my schedule this week';
     }
@@ -11037,10 +11106,10 @@ document.addEventListener("click", function (e) {
     for(var i=0;i<7;i++){
       var day = new Date(start.getTime()); day.setDate(day.getDate()+i);
       var dots = pool.filter(function(id){
-        var d = evDate(EVZ[id]);
+        var d = evDate(events[id]);
         return d.getFullYear()===day.getFullYear() && d.getMonth()===day.getMonth() && d.getDate()===day.getDate();
       }).map(function(id){
-        return '<span class="sch-dot" style="--mc:'+EVZ[id].mc+'"></span>';
+        return '<span class="sch-dot" style="--mc:'+events[id].mc+'"></span>';
       }).join('');
       cells += '<div class="sch-cell"><div class="sch-dow">'+DAYS[day.getDay()].slice(0,3)+'</div>'
              + '<div class="sch-date">'+day.getDate()+'</div>'
@@ -11049,25 +11118,30 @@ document.addEventListener("click", function (e) {
     weekEl.innerHTML = cells;
 
     /* list: pool events inside the shown week, soonest first */
-    var rows = pool.filter(function(id){ return inWeek(evDate(EVZ[id]), start); })
-      .sort(function(a,b){ return evDate(EVZ[a]) - evDate(EVZ[b]); });
+    var rows = pool.filter(function(id){ return inWeek(evDate(events[id]), start); })
+      .sort(function(a,b){ return evDate(events[a]) - evDate(events[b]); });
     listEl.innerHTML = rows.map(function(id){
-      var e = EVZ[id], d = evDate(e), on = !!saved[id];
+      var e = events[id], d = evDate(e), on = !!saved[id];
       return '<div class="sch-row" style="--mc:'+e.mc+'">'
         + '<span class="sch-edge"></span>'
-        + '<span class="sch-row-main"><span class="sch-row-t">'+esc(e.t)+'</span>'
-        + '<span class="sch-row-m">'+esc(e.v)+' · '+esc(e.w)+' · '+esc(e.adm)+' · '+ageLabel(e.age)+'</span></span>'
+        + (e.outing ? '<button type="button" class="sch-row-main outing-sch-open" data-sch-outing="'+id+'">' : '<span class="sch-row-main">')
+        + '<span class="sch-row-t">'+esc(e.t)+'</span>'
+        + '<span class="sch-row-m">'+esc(e.v)+' · '+esc(e.w)+(e.outing?' · Outzide':' · '+esc(e.adm)+' · '+ageLabel(e.age))+'</span>'
+        + (e.outing ? '</button>' : '</span>')
         + '<button class="sch-toggle'+(on?' on':'')+'" data-sch-toggle="'+id+'">'+(on?'Remove':'Save')+'</button>'
         + '</div>';
     }).join('');
     var emptyEl = document.getElementById('schEmpty');
     if(emptyEl) emptyEl.hidden = rows.length>0;
 
+    listEl.querySelectorAll('[data-sch-outing]').forEach(function(b){
+      b.addEventListener('click',function(){ window.openDemoOuting(b.dataset.schOuting,b); });
+    });
     listEl.querySelectorAll('[data-sch-toggle]').forEach(function(b){
       b.addEventListener('click', function(){
         var id = b.getAttribute('data-sch-toggle');
         var set = savedSet();
-        if(set[id]) delete set[id]; else set[id] = EVZ[id].t;
+        if(set[id]) delete set[id]; else set[id] = events[id].t;
         try{ if(typeof syncRsvp === 'function') syncRsvp(id); }catch(e){}
         try{ if(typeof renderStrip === 'function') renderStrip(); }catch(e){}
         window.renderSchedule();
@@ -11101,6 +11175,7 @@ document.addEventListener("click", function (e) {
     if(note) note.hidden = false;
   });
 
+  document.addEventListener('demo:outings-changed', window.renderSchedule);
   window.renderSchedule();
 })();
 
@@ -11150,7 +11225,7 @@ document.addEventListener("click", function (e) {
     var cr=e.target.closest?e.target.closest('[data-sz-create]'):null;
     if(cr){ e.stopPropagation(); if(window.openForm) window.openForm('createCommunity',{}); return; }
     var g=e.target.closest?e.target.closest('[data-evc-going],#evcSched,.evc-save2'):null;
-    if(g){ e.preventDefault(); e.stopPropagation();
+    if(g && !g.closest('.outing-card')){ e.preventDefault(); e.stopPropagation();
       var id=g.getAttribute('data-ev'); if(id==null && typeof curEv!=='undefined') id=curEv;
       if(id!=null && window.openForm) window.openForm('rsvp',{event:id,on:!!rsvpSet[String(id)]});
       return; }
@@ -11588,7 +11663,7 @@ document.addEventListener("click", function (e) {
    and that wiring already excludes .heart clicks. Do not rebind posters or hearts. */
 (function(){
   var wall=document.getElementById('flyerwall'); if(!wall) return;
-  var ROWS_DEFAULT=8, ROWS_PER_LOAD=4;
+  var ROWS_DEFAULT=8, ROWS_PER_LOAD=4, visibleRows=ROWS_DEFAULT;
 
   var rows=Array.prototype.slice.call(wall.querySelectorAll('.fw-row3'));
   var more=document.getElementById('fwMore');
@@ -11623,11 +11698,25 @@ document.addEventListener("click", function (e) {
     if(done){ done.hidden=false; done.classList.add('show'); }
   }
 
+  window.refreshDemoFlyerRows = function(){
+    rows=Array.prototype.slice.call(wall.querySelectorAll('.fw-row3'));
+    rows.forEach(function(row, i){ row.classList.toggle('fw-hidden',i>=visibleRows); });
+    if(!more) return;
+    more.style.display='';
+    if(done){ done.hidden=true; done.classList.remove('show'); }
+    var pending=refreshMore();
+    more.classList.toggle('fw-done-state',!pending);
+    if(!pending){
+      more.querySelector('.fw-more-l1').textContent=(rows.length*3)+' Slots · '+postersIn(rows)+' Posters';
+      more.querySelector('.fw-more-l2').textContent='The Board Runs 6 Months Out · 4 Rows at a Time';
+    }
+  };
   refreshMore();
 
   if(more) more.addEventListener('click', function(){
     var hid=hiddenRows();
     if(!hid.length){ showDone(); return; }   /* end state: bar was already showing everything */
+    visibleRows+=ROWS_PER_LOAD;
     hid.slice(0,ROWS_PER_LOAD).forEach(function(r){ r.classList.remove('fw-hidden'); });
     if(refreshMore()===0) showDone();
   });
@@ -12163,5 +12252,8 @@ document.addEventListener('click', function(e){
 <script src="./afterz-demo.js"></script>
 <script src="./world-landings.js"></script>
 <script src="./world-activity.js"></script>
+<script src="./outings.js"></script>
+<script src="./outing-card.js"></script>
+<script src="./outing-views.js"></script>
 </body>
 </html>
