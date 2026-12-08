@@ -489,7 +489,8 @@
 
       .note-line{font-size:12px;color:var(--ink-faint);line-height:1.5;margin:10px 2px 0}
       .glitz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-      .share-btn{flex:1;min-width:150px;padding:11px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;min-height:44px}
+      .road-card .share-btn{min-width:0}
+.share-btn{flex:1;min-width:150px;padding:11px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;min-height:44px}
       .share-btn.alt{background:rgba(242,244,242,.1);border:1px solid rgba(242,244,242,.25);color:var(--ink)}
       .share-btn.on{outline:2px solid var(--ink);outline-offset:2px}
       .dir-steps{margin-top:10px;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--tok-glitz) 13%,transparent);border:1px solid color-mix(in srgb,var(--tok-glitz) 35%,transparent);font-size:13px;line-height:1.5;display:none}
@@ -3146,12 +3147,12 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
           <!-- ============ GIGZ ============ -->
           <div class="world" data-world="gigz">
             <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Shifts</span><span class="ts">Gigs — who’s hiring, tonight first</span></button>
+              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Work</span><span class="ts">Project briefs — who’s hiring</span></button>
               <button class="tile chip" data-gigz-post="gig"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3.5 12.5h17"/></svg><span class="tl">Post a Gig</span><span class="ts">I need to hire someone</span></button>
               <button class="tile chip" data-gigz-post="talent"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span class="tl">Offer my talent</span><span class="ts">I can be hired</span></button>
               <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gigs + talents</span></button>
             </div>
-            <div class="sec-title">Open Gigs<span class="sort">Tonight first</span></div>
+            <div class="sec-title">Open Briefs<span class="sort">Freelance</span></div>
             <div class="road-card"><div class="road-top"><span class="road-kind">Gig</span><span class="road-when">Portland / Remote</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b></div><div class="road-body" style="margin-top:4px">Zaylist is looking for site admins to help during Pride season and beyond.
 
 What you would help with:
@@ -3165,7 +3166,7 @@ What you would help with:
 • Approve or hold gifting posts when first-time posters need a check
 • Triage moderation requests and site feedback</div><div class="road-meta">Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
             
-            <p class="note-line">Two ways in, and that's the whole world: post a gig when you need someone, offer a talent when you can be hired. Replies land in the one inbox — a confirmed reply confirms the shift.</p>
+            <p class="note-line">Two ways in, and that's the whole world: post a gig when you need someone, offer a talent when you can be hired. Replies land in the one inbox — a confirmed reply confirms the booking.</p>
             <div class="fill" data-boardpage hidden>
     <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
     <div class="sec-title">The Board</div>
@@ -3174,7 +3175,7 @@ What you would help with:
               <div class="board-scroll">
                 <div class="post"><span class="pin" style="--pin-c:#7b00ff"></span><span class="ptag2">TALENT</span><b>Talent — door &amp; coat check, weekends</b>Experienced door and coat-check hand, free weekend nights. Replies land in the inbox.<div class="pm">Pinned 1h ago</div></div>
                 <div class="post"><span class="pin" style="--pin-c:#d4ff00"></span><span class="ptag2">TALENTS</span><b>Door bench is deep this month</b>Three new door people paired with veterans for the big nights on the Flyer Wall. Post your talent and get paired.<div class="pm">Pinned yesterday</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#ff5f6d"></span><span class="ptag2">GIG</span><b>Gig — door shift up for grabs, Friday</b>Can’t make your shift? Post it back here as a gig — someone picks it up, and the host hears it from the board first.<div class="pm">Pinned yesterday</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#ff5f6d"></span><span class="ptag2">GIG</span><b>Brief — weekend door cover, Friday</b>Can’t make your night? Post it back here as a brief — someone picks it up, and the host hears it from the board first.<div class="pm">Pinned yesterday</div></div>
               </div>
             </div>
   </div>
@@ -3618,8 +3619,9 @@ What you would help with:
             </div>
             <div class="sec-title">Upcoming nights<span class="sort">Up to 3 days out · area only</span></div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Chill</span><span class="road-when">Hosted by M. · Tonight, after OMEN</span></div>
+              <div class="road-top"><span class="road-kind">Chill vibes</span><span class="road-when">Hosted by M. · Tonight, after OMEN</span></div>
               <div class="road-body"><b>Rooftop Wind-Down</b> — SE Portland · Closes 6 AM</div>
+              <div class="road-meta">NUDITY: NO · SEX-POSITIVE: NO</div>
               <div class="road-meta az-spots">5 SPOTS LEFT</div>
               <div class="az-more" hidden>
                 <div class="road-body" style="margin-top:8px">Records and a slow comedown on a rooftop with blankets. Linked event: OMEN at Holocene — the room opens when it lets out.</div>
@@ -3634,8 +3636,9 @@ What you would help with:
               <div class="uber-status az-note"></div>
             </div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Cozy</span><span class="road-when">Hosted by J. + K. · Tonight</span></div>
+              <div class="road-top"><span class="road-kind">Music</span><span class="road-when">Hosted by J. + K. · Tonight</span></div>
               <div class="road-body"><b>Basement Listening Room</b> — Inner SE · Closes 6 AM</div>
+              <div class="road-meta">NUDITY: NO · SEX-POSITIVE: NO</div>
               <div class="road-meta az-spots">FULL — AT MAX: REQUEST ONLY</div>
               <div class="az-more" hidden>
                 <div class="road-body" style="margin-top:8px">One album at a time, start to finish, no skips. The room is at its max — requests still come in and the hosts decide case by case.</div>
@@ -3650,8 +3653,9 @@ What you would help with:
               <div class="uber-status az-note"></div>
             </div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Sunrise</span><span class="road-when">Hosted by R. · Saturday night</span></div>
+              <div class="road-top"><span class="road-kind">Snacks</span><span class="road-when">Hosted by R. · Saturday night</span></div>
               <div class="road-body"><b>Sunrise Kitchen</b> — NE Portland · Coffee at first light</div>
+              <div class="road-meta">NUDITY: NO · SEX-POSITIVE: NO</div>
               <div class="road-meta az-spots">7 SPOTS LEFT</div>
               <div class="az-more" hidden>
                 <div class="road-body" style="margin-top:8px">The night ends in a kitchen: coffee, toast, and the walk home in daylight. Opens late Saturday, runs to sunrise.</div>
@@ -3665,8 +3669,9 @@ What you would help with:
               <div class="uber-status az-note"></div>
             </div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Sex Party</span><span class="road-when">Hosted by D. · Tonight</span></div>
+              <div class="road-top"><span class="road-kind">Cuddle puddle</span><span class="road-when">Hosted by D. · Tonight</span></div>
               <div class="road-body"><b>Velvet Rope</b> — Downtown · Closes 6 AM</div>
+              <div class="road-meta">NUDITY: YES · SEX-POSITIVE: YES</div>
               <div class="road-meta">THIS AFTERZ IS FOR: GAY MEN</div>
               <div class="road-meta az-spots">FULL — NO LONGER TAKING REQUESTS</div>
               <div class="az-more" hidden>
@@ -3685,7 +3690,7 @@ What you would help with:
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Invitation</span><span class="road-when">Wide invite · from J. + K.</span></div>
               <div class="road-body"><b>Basement Listening Room</b> — you're invited. An invite admits nobody: you RSVP like everyone else, and the hosts work their door.</div>
-              <div class="road-meta">YOU'RE ON THIS HOST'S ALWAYS INVITED LIST — IT JUMPS WAITLISTS AND FULL HOUSES.</div>
+              <div class="road-meta">YOU'RE ON THIS HOST'S ALWAYS INVITED LIST.</div>
               <button class="share-btn" data-az-req style="margin-top:10px;width:100%">RSVP — request a spot</button>
               <div class="uber-status az-note"></div>
             </div>
@@ -4429,7 +4434,7 @@ What you would help with:
           ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#f2f4f2',sub:'Rides that work like Uber — request, match, route. Plus Ride Home.',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',part:'Ridez · Part of Zaylist',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
           houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',sub:'Our Haüz — houses and rooms, location first. Join, looking, building, managed.',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',part:'Our Haüz · Part of Zaylist',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
           needz:{accent:'#2bff00',soft:'rgba(43,255,0,.14)',ink:'#14240a',sub:'Help, sorted with you — food, a place to stay, health care, care & support.',x:-4,y:16,s:1.0,label:'Needz',slot:'Needz',part:'Needz · Part of Zaylist',ph:'Search food, housing, health, care',mapLabel:'Needz map · help, sorted with you · always behind'},
-          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',sub:'Gigz — shifts and crew calls for the night: door, setup, coat check, barback. Post a shift, pick it up, get confirmed.',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',part:'Gigz · Part of Zaylist',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
+          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',sub:'Gigz — freelance work and talent: project briefs and portfolios. Post a brief, offer your talent, get hired. Confirmed.',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',part:'Gigz · Part of Zaylist',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
           glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',sub:'Glitz Market — Artitz, Giftz, Sellz. Map wakes when a location is shared.',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',part:'Glitz Market · Part of Zaylist',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
           scenez:{accent:'#0066ff',accent2:'#f2f4f2',soft:'rgba(0,102,255,.16)',ink:'#f2f4f2',sub:'Clubs and groups — the scenes themselves. Featured, directory, board.',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',part:'Scenez · Part of Zaylist',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
           eventz:{accent:'#f2f4f2',accent2:'#7b00ff',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'Eventz — every event, one world. What\'s Next, the week, My Schedule.',x:-10,y:-18,s:1.04,label:'Eventz',slot:'Eventz',part:'Eventz · Part of Zaylist',ph:'Search events, venues, nights',mapLabel:'Eventz map · every night, one map · always behind'}
@@ -10245,17 +10250,15 @@ document.addEventListener("click", function (e) {
       var e=ev(opts.eventId);
       h+='<p class="fc-prefill">Event it follows<small>'+(e?esc(e.t+' · '+e.w+' · '+e.v):'This event')+' — supplied by the event card, locked.</small></p>';
       h+='<label class="fc-toggle"><span>Wide invite — everyone at the linked event is invited</span><input type="checkbox" name="fc-wideinvite" checked></label>';
-      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite — automatically and silently. Your Always Invited list jumps waitlists and full houses.</p>';
+      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite — automatically and silently.</p>';
     }
-    /* theme pick — all five themes stand (Dec 1, 2026 decisions pass) */
-    h+='<div class="fc-field"><span>Theme — what kind of night is it?</span>'
-      +'<div class="fc-seg" data-seg="theme" role="group" aria-label="Theme">'
-      +'<button type="button" data-seg-val="Chill" class="on">Chill</button>'
-      +'<button type="button" data-seg-val="Cozy">Cozy</button>'
-      +'<button type="button" data-seg-val="Keep Dancing">Keep Dancing</button>'
-      +'<button type="button" data-seg-val="Sunrise">Sunrise</button>'
-      +'<button type="button" data-seg-val="Sex Party">Sex Party</button>'
-      +'</div><div class="fc-help">Pick the night you\u2019re actually hosting. Guests request against the theme.</div></div>';
+    /* the night's settings — there is no theme. Nudity and Sex-positive are
+       independent settings; What's planned tags are optional (handoff, Dec 7). */
+    h+='<div class="fc-field"><span>Nudity</span>'+seg('nudityset',['No','Yes'],true)+'</div>';
+    h+='<div class="fc-field"><span>Sex-positive</span>'+seg('sexpos',['No','Yes'],true)+'<div class="fc-help">Two independent settings — either, both, or neither. Both show on the gathering card before anyone requests.</div></div>';
+    h+='<div class="fc-field"><span>What\u2019s planned (optional)</span><div class="fc-chips" data-chips="planned">'
+      +['Chill vibes','Music','Cuddle puddle','Snacks','Hot tub'].map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
+      +'</div></div>';
     var days=next3Days().map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
     h+=field('Date — within the 3-day window','<select name="fc-date">'+days+'</select>',
       'An Afterz can be posted up to 3 days in advance; the pick stops there.');
@@ -10272,9 +10275,11 @@ document.addEventListener("click", function (e) {
     h+='<div class="fc-field"><span>Please bring</span><div class="fc-chips" data-chips="bring">'
       +BRING.map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
       +'</div><input type="text" name="fc-bring-own" placeholder="Add your own item"></div>';
-    /* Sex Party extras (Branch 5) — shown only when theme = Sex Party */
-    h+='<div class="fc-sexparty" id="fcSexParty" hidden>'
-      +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Sex Party nights only — the other themes carry no audience pick. Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
+    /* audience / profile-mode / photo / cohost fields — formerly theme-gated;
+       the theme is gone and what gates them now is an open decision, so they
+       stand ungated in the flow (flagged in the batch report). */
+    h+='<div class="fc-sexparty" id="fcSexParty">'
+      +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
       +'<fieldset class="fc-pick"><legend>Who\u2019s coming shows as</legend>'
       +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles"><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
       +'<label><input type="radio" name="fc-showsas" value="ZayDark profiles"><span><b>ZayDark profiles</b><small>Everyone comes as their ZayDark self for the night.</small></span></label></fieldset>'
@@ -10282,18 +10287,14 @@ document.addEventListener("click", function (e) {
       +'<label><input type="radio" name="fc-photos" value="No photos ever"><span><b>No photos ever</b></span></label>'
       +'<label><input type="radio" name="fc-photos" value="Policy stated in house notes"><span><b>Policy stated in house notes</b></span></label></fieldset>'
       +field('Cohost (optional)','<input type="text" name="fc-cohost" placeholder="Cohost\u2019s name or handle">',
-        'A cohost is a safety feature on a Sex Party night.')
+        'A cohost is a safety feature — they hold the door with you and get the same door powers once they accept.')
       +''
       +'<label class="fc-check"><input type="checkbox" name="fc-18host" required><span>I\u2019m 18+ and I take responsibility for this room: I work the door, every request gets an answer, and the address goes out only on acceptance.</span></label>'
       +'</div>';
     if(opts.standalone){
       h+='<label class="fc-toggle"><span>Vibe glow — waypoint glow on the invite (optional)</span><input type="checkbox" name="fc-glow"></label>'
-        +'<label class="fc-toggle"><span>Sex Positive</span><input type="checkbox" name="fc-sexpos"></label>'
-        +'<label class="fc-toggle"><span>Nudity OK</span><input type="checkbox" name="fc-nudityok"></label>'
-        +'<p class="fc-note">Sex Positive and Nudity OK are independent settings — either, both, or neither.</p>'
         +'<p class="fc-note">Hosting needs an active account and an 18+ self-confirmation.</p>'
         +'<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I confirm I\u2019m 18+ and this account is active and mine.</span></label>'
-        +'<p class="fc-note">Your Always Invited list jumps waitlists and full houses.</p>'
         +'<p class="fc-note">A link-only gathering circulates by your share link only and closes at the next 6 AM Pacific.</p>';
     }
     return h;
@@ -10448,10 +10449,6 @@ document.addEventListener("click", function (e) {
         b.addEventListener('click',function(){
           segEl.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); });
           dirty=true;
-          if(segEl.getAttribute('data-seg')==='theme'){
-            var sp=document.getElementById('fcSexParty');
-            if(sp) sp.hidden = b.getAttribute('data-seg-val')!=='Sex Party';
-          }
         });
       });
     });
@@ -10507,12 +10504,12 @@ document.addEventListener("click", function (e) {
     var name=ctxName(ctx);
     if(kind==='ride') return 'Ride request ('+(segVal(form,'direction')||'To')+') for '+(name||'your event / place / spot')+'.';
     if(kind==='offerRide') return 'Ride posted — it sits in Find a Ride, and you admin it in Your Offered Rides.';
-    if(kind==='afterzEvent'){ var e=ev(ctx&&ctx.event); return 'Afterz ('+(segVal(form,'theme')||'Chill')+') following '+(e?e.t:'this event')+'.'; }
+    if(kind==='afterzEvent'){ var e=ev(ctx&&ctx.event); return 'Afterz following '+(e?e.t:'this event')+' — Nudity: '+(segVal(form,'nudityset')||'No')+' · Sex-positive: '+(segVal(form,'sexpos')||'No')+'.'; }
     if(kind==='afterzStandalone'){
       var t=form.querySelector('input[name="fc-title"]');
       var sel=form.querySelector('select[name="fc-event"]');
       var linked=sel&&sel.value?(' linked to '+(ev(sel.value)?ev(sel.value).t:sel.value)):' as a link-only gathering';
-      return 'Afterz \u201c'+((t&&t.value)||'Untitled')+'\u201d ('+(segVal(form,'theme')||'Chill')+')'+linked+'.';
+      return 'Afterz \u201c'+((t&&t.value)||'Untitled')+'\u201d — Nudity: '+(segVal(form,'nudityset')||'No')+' · Sex-positive: '+(segVal(form,'sexpos')||'No')+linked+'.';
     }
     if(kind==='buddy') return 'Buddy ask for '+(spotName(ctx&&ctx.spot)||'this spot')+'.';
     if(kind==='hostOuting') return 'Outing at '+(spotName(ctx&&ctx.spot)||'this spot')+' — '+(segVal(form,'difficulty')||'Easy')+'.';
