@@ -110,17 +110,6 @@
     ["Owner Desk", "G33"],
     ["Operations", "G39"],
   ]);
-  entries(
-    $('[data-ib-pane="msg"]'),
-    [["All conversations", "G05"]],
-    $("#landingInboxThreads")?.parentElement === $('[data-ib-pane="msg"]')
-      ? $("#landingInboxThreads")
-      : null,
-  );
-  entries($('[data-ib-pane="notif"]'), [
-    ["Notification settings", "G31"],
-    ["Activity notices", "G05", { view: "notifications" }],
-  ]);
   function updateHome() {
     const guest = api.role() === "visitor";
     $("#homeLogin").textContent = guest ? "Sign in" : "Open my Hub";
@@ -183,10 +172,6 @@
     };
     if (target.closest("#avatarBtn") && api.role() === "visitor")
       return launch("G01", { mode: "signin" });
-    if (target.closest("#mailBtn")) {
-      if (e.isTrusted) launch("G05");
-      return;
-    }
     if (target.closest("#searchBtn")) return launch("G30");
     if (target.closest("#mapLayers")) return launch("G26");
     if (target.closest("#homeLogin") && api.role() === "visitor")
