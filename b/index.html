@@ -1355,6 +1355,10 @@
       .openable{transition:height .55s cubic-bezier(.22,1,.3,1),transform .4s,box-shadow .4s}
       .world.has-open>*:not(.fill){display:none !important}
       .sheet.card-fill .hero{display:none}
+      /* locked full-card worlds (Dec 7, 22:53): the lip's pull lines
+         rest hidden — there is no pull to hint at while the drawer is
+         locked open; the name + DRAG word carry the slot as usual */
+      body.world-locked .handle .grip-bars{opacity:0}
       .openable.fill{overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgba(0,0,0,.45)}
       .openable.fill .more{display:block}
       .place-card.fill{align-items:flex-start}
@@ -4473,6 +4477,13 @@ What you would help with:
            it pure CSS on the apps-hidden class (see the lip rules in
            the stylesheet); no JS seating is needed any more */
         function snapTo(name){
+          /* ARCHITECTURE (Tucker, Dec 7, 22:53): the locked full-card
+             worlds (Mizzed, Gigz, Glitz) hold the drawer at FULL — every
+             snap that would leave full while a locked world is current
+             is refused here, the single choke point, so handle drags,
+             scroll travel and layer openers all keep the lock without
+             each needing its own guard. */
+          if(window.__worldLocked && name!=='full') name='full';
           var prevStage=targetName;
           /* the hidden stage is the closed stage with the apps row collapsed:
              toggle the class first so the chrome height (and so the closed
@@ -4510,8 +4521,11 @@ What you would help with:
            the sheet's lip grip, or the chrome's grip once the sheet is down */
         var dragY=null, dragTop=0, dragStage=null, dragLastY=0;
         function startDrag(e, el){
-          /* every world drags — Scenez and Glitz sit in the drawer
-             like the others, no locked full-screen exception */
+          /* every world drags — except a locked full-card world
+             (Mizzed, Gigz, Glitz, Dec 7, 22:53): its drawer is locked
+             open, so the lip takes no pull at all; the hard swipe on
+             the sheet body is the way out, to the next world */
+          if(window.__worldLocked) return false;
           /* a pull takes the centre slot back at once: the world's name
              leaves and the pull lines are what travel with the drag —
              and a hint still in flight dies here, so DRAG never
@@ -8350,9 +8364,25 @@ What you would help with:
           gel.pageAnchor=(order.indexOf(name)<0) ? wrapIdx(Math.round(gel.target)) : -1; /* page-only worlds (Eventz): the resting stop must not stomp the door-opened world */
           /* no cue on the change itself in his source: the pass tick fires in the gel frame's centre-crossing (his onPass) and the per-world arrival fires on landing (his onSettle) */
           clearFill();
-          /* Scenez and Glitz are drawer worlds like the others:
-             the same sheet over the same map, the same lip, the
-             same staged drag — no full-screen hub mode */
+          /* Scenez is a drawer world like the others: the same sheet
+             over the same map, the same lip, the same staged drag —
+             no full-screen hub mode */
+          /* LOCKED FULL-CARD WORLDS (Tucker, Dec 7, 22:53): Mizzed,
+             Gigz and Glitz lock as a fully open card — their maps add
+             nothing, so the drawer opens FULL and stays (the snapTo
+             guard + the lip-drag refusal hold it there; content still
+             scrolls). Leaving a locked world by any route lands the
+             next world at FULL too: its full drawer opens again, and
+             from there its own stops behave as they always have. */
+          var LOCKED_WORLDS={mizzed:1,gigz:1,glitz:1};
+          var wasLocked=!!LOCKED_WORLDS[prevWorldName];
+          window.__worldLocked=!!LOCKED_WORLDS[name];
+          body.classList.toggle('world-locked', window.__worldLocked);
+          if(window.__worldLocked || (wasLocked && prevWorldName!==name)){
+            suppressSnapHint=true;
+            snapTo('full');
+            suppressSnapHint=false;
+          }
           /* the centre slot's word is DRAG on every world — the world's
              name lives in the slot's name element, never squeezed into
              the DRAG label (that squeeze was the clipped "GLITZ H…") */
