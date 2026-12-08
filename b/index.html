@@ -543,6 +543,12 @@
         letter-spacing:.14em;color:var(--tok-houz);text-transform:uppercase}
       .hz-pin{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--tok-houz);
         box-shadow:0 0 0 4px rgba(0,255,255,.18),0 0 12px var(--tok-houz);transform:translate(-50%,-50%)}
+      .zd-views{display:flex;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px;background:rgba(255,255,255,.03)}
+      .zd-views button{flex:1;border:0;background:transparent;color:var(--ink-faint);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:9px 0;border-radius:999px;cursor:pointer}
+      .zd-views button.on{background:#ff3355;color:#fff}
+      .zd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .zd-av{width:52px;height:52px;border-radius:50%;border:2px solid #ff3355;background:linear-gradient(135deg,#3a3a40,#101014);filter:grayscale(1);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#f2f4f2;flex:0 0 auto}
+      .zd-prof .zd-av{width:44px;height:44px;font-size:13px}
       .zd-ctrl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
       .zd-lab{flex:0 0 62px;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
       .zd-ctrl .chip{min-height:34px;padding:6px 11px;font-size:11.5px}
@@ -3217,25 +3223,49 @@ What you would help with:
 
           <!-- ============ ZAYDARK ============ -->
           <div class="world" data-world="zaydark">
-            <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 1 0 7 7c0-2-1-3.5-1-3.5S19.5 8 19 10a7 7 0 0 1-7-7Z"/><circle cx="9" cy="11" r="1.3"/><circle cx="14" cy="14" r="1.3"/></svg><span class="tl">ZayDark</span><span class="ts">Presence, anonymous</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Action</span><span class="ts">Nearby, right now</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span class="tl">Check In</span><span class="ts">A dot, never a name</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span class="tl">Swipez</span><span class="ts">The deck · earned, never sold</span></button>
+            <div class="zd-views" role="tablist" aria-label="ZayDark views">
+              <button class="on" data-zd-view="map">Map</button>
+              <button data-zd-view="grid">Grid</button>
+              <button data-zd-view="rooms">Chatrooms</button>
+              <button data-zd-view="swipe">Swipe</button>
             </div>
-            <div class="sec-title">Presence<span class="sort">The demo's controls</span></div>
+            <div data-zd-pane="map">
+            <div class="road-card" id="zdGate">
+              <div class="road-top"><span class="road-kind">18+ · The gate</span><span class="road-when">ZayDark</span></div>
+              <div class="road-body">ZayDark is adults only. Confirm you're 18+ with your date of birth to enter — signed out, nothing here shows at all, nothing half-built.</div>
+              <div id="zdGateForm">
+                <input class="fc-input" id="zdDob" type="date" aria-label="Date of birth" style="margin-top:10px">
+                <label class="fc-check" style="margin-top:10px"><input type="checkbox" id="zdConsent"><span>I'm 18+ and I consent to enter ZayDark.</span></label>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="share-btn" id="zdGateEnter" style="flex:1">Enter ZayDark</button>
+                  <button class="share-btn alt" id="zdGateDecline" style="flex:1">Not for me</button>
+                </div>
+                <div class="uber-status" id="zdGateStatus"></div>
+              </div>
+              <div class="road-meta" id="zdGateDone" hidden>18+ CONFIRMED — YOU'RE IN.</div>
+            </div>
+            <div class="sec-title">Presence<span class="sort">Check in first</span></div>
             <div class="road-card" id="zdPresence">
-              <div class="road-top"><span class="road-kind">Anonymous map</span><span class="road-when">Sandbox simulation</span></div>
-              <div class="road-body"><b>23 nearby.</b> The map behind this sheet shows presence only — dots and heat. No street addresses, no names on pins, nothing to screenshot into a location.</div>
+              <div class="road-top"><span class="road-kind">Presence map</span><span class="road-when">Coarse · opt-in</span></div>
+              <div class="road-body"><b>23 nearby.</b> The map behind this sheet shows presence only — dots and heat. No street addresses, no names on pins, nothing to screenshot into a location. Dots fade as check-ins age; freshest first.</div>
+              <div class="zd-ctrl">
+                <span class="zd-lab">You appear as</span>
+                <button class="chip on" data-zd-style>My ZayDark profile</button>
+                <button class="chip" data-zd-style>Anonymous</button>
+              </div>
               <div class="zd-ctrl">
                 <span class="zd-lab">Presence</span>
                 <button class="chip on" data-zd-pres>Show Me</button>
                 <button class="chip" data-zd-pres>Hide Me</button>
               </div>
               <div class="zd-ctrl">
-                <span class="zd-lab">Style</span>
-                <button class="chip on" data-zd-style>Anonymous</button>
-                <button class="chip" data-zd-style>Stand Out</button>
+                <span class="zd-lab">Looking for</span>
+                <button class="chip on" data-zd-status>Hookup</button>
+                <button class="chip" data-zd-status>Dates</button>
+                <button class="chip" data-zd-status>Friends</button>
+                <button class="chip" data-zd-status>Chat</button>
+                <button class="chip" data-zd-status>Events</button>
+                <button class="chip" data-zd-status>Buddy</button>
               </div>
               <div class="zd-ctrl">
                 <span class="zd-lab">Radius</span>
@@ -3245,44 +3275,159 @@ What you would help with:
                 <button class="chip" data-zd-rad>10 mi</button>
               </div>
               <div class="zd-ctrl">
-                <span class="zd-lab">Status</span>
-                <button class="chip on" data-zd-status>LOOKING</button>
-                <button class="chip" data-zd-status>CHILL</button>
-                <button class="chip" data-zd-status>CHAT</button>
-              </div>
-              <div class="zd-ctrl">
                 <span class="zd-lab">For</span>
                 <button class="chip" data-zd-dur>30 MIN</button>
                 <button class="chip on" data-zd-dur>1 HR</button>
                 <button class="chip" data-zd-dur>2 HRS</button>
                 <button class="chip" data-zd-dur>UNTIL 6 AM</button>
               </div>
-              <button class="share-btn" id="zdCheckin" style="margin-top:10px;width:100%">Check in — anonymously</button>
+              <button class="share-btn" id="zdCheckin" style="margin-top:10px;width:100%">Check in</button>
               <div class="uber-status" id="zdStatus"></div>
-              <div class="road-meta">The live demo labels this honestly: sandbox simulation — ZayDark presence and chat have no production endpoint yet. Its City Chat sample runs: anon-fox — "River side is quiet tonight." · anon-owl — "Anyone near the bridges?"</div>
+              <div class="road-meta">Sandbox simulation — ZayDark presence and chat have no production endpoint yet. Its City Chat sample runs: anon-fox — "River side is quiet tonight." · anon-owl — "Anyone near the bridges?"</div>
             </div>
-            <div class="sec-title">Chat Rooms</div>
-            <button class="row-card"><span><span class="t">City Chat — Portland</span><div class="m">The big room · Screen names only</div></span><span class="tag">1,204 in</span><span class="chev">›</span></button>
+            </div>
+            <div data-zd-pane="grid" hidden>
+            <div class="sec-title">Your ZayDark profile<span class="sort">A profile within a profile</span></div>
+            <div class="road-card">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="zd-av" aria-hidden="true">YO</div>
+                <div>
+                  <div class="road-body"><b>You — as ZayDark</b> · he/him</div>
+                  <div class="road-meta">GENDER, IN YOUR WORDS · 3 PHOTOS · PHOTO 1 SFW ✓</div>
+                </div>
+              </div>
+              <div class="road-body" style="margin-top:10px">Your avatar renders black-and-white with a red outline. No legal name, ever. No filter here can screen anyone out for being trans — disclosure is never required.</div>
+              <button class="share-btn" data-zd-form="zdProfile" style="margin-top:10px;width:100%">Edit profile</button>
+            </div>
+            <div class="sec-title">Nearby profiles<span class="sort">The grid — people, not pins</span></div>
+            <div class="zd-grid">
+              <div class="road-card zd-prof">
+                <div class="zd-av" aria-hidden="true">FX</div>
+                <div class="road-body" style="margin-top:8px"><b>Fox</b> · he/him</div>
+                <div class="road-meta">0.3 MI · LOOKING: CHAT FIRST</div>
+                <div class="road-body">You've talked as profiles before — you're exposed to each other, for good.</div>
+                <button class="share-btn" id="zdSayHi" style="margin-top:8px;width:100%">Say hi</button>
+              </div>
+              <div class="road-card zd-prof">
+                <div class="zd-av" aria-hidden="true">OW</div>
+                <div class="road-body" style="margin-top:8px"><b>Owl</b> · they/them</div>
+                <div class="road-meta">0.8 MI · LOOKING: HOOKUP</div>
+                <div class="road-body">Checked in downtown, into leather and late nights.</div>
+                <button class="share-btn" id="zdSayHi2" style="margin-top:8px;width:100%">Say hi</button>
+              </div>
+              <div class="road-card zd-prof">
+                <div class="zd-av" aria-hidden="true">BR</div>
+                <div class="road-body" style="margin-top:8px"><b>Bear</b> · he/him</div>
+                <div class="road-meta">1.4 MI · LOOKING: DATES</div>
+                <div class="road-body">New in town. Coffee first, then see.</div>
+                <button class="share-btn" data-zd-hi style="margin-top:8px;width:100%">Say hi</button>
+              </div>
+              <div class="road-card zd-prof">
+                <div class="zd-av" aria-hidden="true">VN</div>
+                <div class="road-body" style="margin-top:8px"><b>Vandal</b> · she/her</div>
+                <div class="road-meta">1.9 MI · LOOKING: EVENTS</div>
+                <div class="road-body">Here for the parties. Ask me about Velvet Rope.</div>
+                <button class="share-btn" data-zd-hi style="margin-top:8px;width:100%">Say hi</button>
+              </div>
+            </div>
+            <div class="uber-status" id="zdHiStatus"></div>
+            <div class="sec-title">How ZayDark works</div>
+            <div class="road-card">
+              <div class="road-meta">1 · WELCOME</div>
+              <div class="road-meta">2 · TWO WAYS TO BE HERE</div>
+              <div class="road-meta">3 · YOU ONLY SEE YOUR PEOPLE</div>
+              <div class="road-meta">4 · PARTIES ARE FOR SOMEBODY</div>
+              <div class="road-meta">5 · EXCLUSIVE IS FINE. RUDE IS NOT.</div>
+              <div class="road-meta">6 · A QUICK NO IS A KIND THING</div>
+              <div class="road-meta">7 · YOU'RE IN CONTROL</div>
+            </div>
+            </div>
+            <div data-zd-pane="rooms" hidden>
+            <div class="sec-title">Chatrooms<span class="sort">The big rooms</span></div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">City Chat — Portland</span><span class="road-when">1,204 in</span></div>
+              <div class="road-body">The big room. Screen names and ZayDark profiles only — never real names.</div>
+              <div class="road-meta">PINNED TONIGHT — OMEN AT HOLOCENE, THEN THE ROOMS · TOPICS: TONIGHT · RIDES · LOST &amp; FOUND</div>
+              <button class="share-btn" data-zd-room style="margin-top:10px;width:100%">Open City Chat</button>
+            </div>
+            <button class="row-card"><span><span class="t">Bator Bros</span><div class="m">DL welcome. Anonymous is a full way to be here, not a lesser one.</div></span><span class="tag">Seeded</span><span class="chev">›</span></button>
+            <button class="row-card"><span><span class="t">Dungeon Masters</span><div class="m">DL welcome. Anonymous is a full way to be here, not a lesser one.</div></span><span class="tag">Seeded</span><span class="chev">›</span></button>
+            <button class="row-card"><span><span class="t">Locker Room Talk</span><div class="m">DL welcome. Anonymous is a full way to be here, not a lesser one.</div></span><span class="tag">Seeded</span><span class="chev">›</span></button>
             <button class="row-card"><span><span class="t">After Dark</span><div class="m">Naughty room · 18+ · House rules pinned</div></span><span class="tag">312 in</span><span class="chev">›</span></button>
             <button class="row-card"><span><span class="t">The Locker Room</span><div class="m">Gear talk + meetups · 18+</div></span><span class="tag">148 in</span><span class="chev">›</span></button>
             <button class="row-card"><span><span class="t">Night Owls</span><div class="m">Late chat for the after-hours crowd</div></span><span class="tag">96 in</span><span class="chev">›</span></button>
-            <div class="sec-title">Action · Nearby</div>
+            <button class="row-card"><span><span class="t">Forums</span><div class="m">Slower threads — scenes, gear, advice</div></span><span class="tag">Boards</span><span class="chev">›</span></button>
+            <p class="note-line">No room here requires a face pic, a profile, or a name. Rooms run on member mods — 2 open spots per room, 4 in City Chat; a mod acts as Admin, and which profile acted is never shown.</p>
+            <button class="share-btn alt" id="zdCreateChat" style="width:100%">Create a chat</button>
+            <div class="uber-status" id="zdCreateStatus"></div>
+            <div class="sec-title">Private parties<span class="sort">Hosted here, not in Afterz</span></div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Nearby</span><span class="road-when">0.3 mi · no address</span></div>
-              <div class="road-body">Someone nearby is looking to chat first. Distance only — where exactly is theirs to share, in the room, if they want.</div>
-              <button class="road-action" id="zdSayHi">Say hi in City Chat</button>
+              <div class="road-top"><span class="road-kind">Host a private party</span><span class="road-when">Up to 10 days ahead · free</span></div>
+              <div class="road-body">Your party, your door. The exact location goes out only when you accept a request — and acceptance opens the party chat.</div>
+              <button class="share-btn" data-zd-form="zdParty" style="margin-top:10px;width:100%">Host a party</button>
             </div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Nearby</span><span class="road-when">0.8 mi · no address</span></div>
-              <div class="road-body">Checked in downtown, into leather and late nights. Presence dot only, same as yours.</div>
-              <button class="road-action" id="zdSayHi2">Say hi in The Locker Room</button>
+              <div class="road-top"><span class="road-kind">Your party — requests</span><span class="road-when">House party · Saturday</span></div>
+              <div class="road-body"><b>Owl</b> asked to come · ZayDark profile · +1: no</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="share-btn" data-zd-paccept style="flex:1">Accept</button>
+                <button class="share-btn alt" data-zd-pdecline style="flex:1">Decline</button>
+              </div>
+              <div class="az-kind" hidden>
+                <div class="road-meta" style="margin-top:8px">THE KIND NO — EDIT IT, OR SEND IT AS IT STANDS</div>
+                <textarea class="fc-input" rows="2" style="margin-top:6px">Thanks for asking - this one's not the right fit. Have a good night out there.</textarea>
+                <button class="share-btn" data-zd-sendno style="margin-top:8px;width:100%">Send the no</button>
+              </div>
+              <div class="uber-status" id="zdPartyStatus"></div>
             </div>
-            <div class="sec-title">Swipez</div>
-            <div class="row-card"><span><span class="t">The deck — swipe, match</span><div class="m">8 swipes a day · 5 passes · earned in Eventz and Outzide, never sold. The deck itself is not part of this demo snapshot.</div></span><span class="tag">Swipez</span></div>
-            <div class="sec-title">Scenez · Last</div>
-            <button class="row-card"><span><span class="t">Yes Coach</span><div class="m">Collective · Home rooms: Eagle Portland + Sanctuary</div></span><span class="tag">Scene</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">PDX Collar Guard</span><div class="m">Group · Meets at CC Slaughters</div></span><span class="tag">Scene</span><span class="chev">›</span></button>
-            <p class="note-line">In ZayDark the order runs ZayDark, Action, Check In, Swipez — and Scenez last: the clubs and groups are the way back out to the public world.</p>
+            <div class="sec-title">Public adult events<span class="sort">Listed, with the photo policy up front</span></div>
+            <div class="zd-ctrl" style="margin-top:0">
+              <button class="chip on">Gay favorites</button>
+              <button class="chip">BDSM</button>
+              <button class="chip">Swinger</button>
+              <button class="chip">Lesbian naughty</button>
+            </div>
+            <button class="row-card"><span><span class="t">Meat Rack — Eagle Portland</span><div class="m">Venue photo policy: no photos inside, ever · Going shows as ZayDark profiles or anonymous — never a name list</div></span><span class="tag">Tonight</span><span class="chev">›</span></button>
+            <button class="row-card"><span><span class="t">Velvet Hour — Sanctuary</span><div class="m">Venue photo policy: photos only in the marked corner · Check in as your ZayDark profile or anonymously</div></span><span class="tag">Sat</span><span class="chev">›</span></button>
+            </div>
+            <div data-zd-pane="swipe" hidden>
+            <div class="sec-title">Swipez<span class="sort">One at a time</span></div>
+            <div class="road-card">
+              <div style="display:flex;gap:12px;align-items:center">
+                <div class="zd-av" aria-hidden="true">FX</div>
+                <div>
+                  <div class="road-body"><b>Fox</b> · he/him · 0.3 mi</div>
+                  <div class="road-meta">LOOKING: CHAT FIRST · PROFILE-FIRST CARD</div>
+                </div>
+              </div>
+              <div class="road-body" style="margin-top:10px">Anonymous cards show presence and distance only. A mutual yes opens the chat — in the same place as all your chats.</div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn alt" data-zd-pass style="flex:1">Pass</button>
+                <button class="share-btn" data-zd-like style="flex:1">Swipe right</button>
+              </div>
+              <div class="uber-status" id="zdSwipeStatus"></div>
+              <div class="road-meta" id="zdSwipeCount">8 SWIPES TODAY · 5 PASSES · 3 PEOPLE SWIPED ON YOU — THEY QUEUE INTO YOUR DECK</div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Earn swipes</span><span class="road-when">Earned, never sold</span></div>
+              <div class="road-body">Eventz check-in +5 · Outzide check-in +5 (once per place per day) · Gift an item in Giftz +30 when the receiver confirms receipt. Out of swipes, the deck pauses on this list. There is no buy button.</div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">A kind no, one tap</span><span class="road-when">For matches &amp; chats</span></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+                <button class="chip" data-zd-kind>Not my vibe, but have a good night</button>
+                <button class="chip" data-zd-kind>Not tonight - good luck out there</button>
+                <button class="chip" data-zd-kind>Going to pass, take care</button>
+              </div>
+              <div class="uber-status" id="zdKindStatus"></div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Your number, your call</span><span class="road-when">ZayDark only</span></div>
+              <div class="road-body">Sharing your own number is allowed — it pauses on a warning first, once per conversation, and share-anyway always works. A number about someone else is doxxing, and the action ladder applies.</div>
+              <button class="share-btn alt" id="zdShareNum" style="margin-top:10px;width:100%">Share my number</button>
+              <div class="uber-status" id="zdNumStatus"></div>
+            </div>
+            </div>
           </div>
 
           <!-- ============ MIZZED ============ -->
@@ -4429,7 +4574,7 @@ What you would help with:
           placez:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'Places — directory, featured, the board. Gigs live here too, in violet.',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',part:'Placez · Part of Zaylist',ph:'Search places, neighborhoods',mapLabel:'Placez map · places & their people · always behind'},
           afterz:{accent:'#ffdd00',soft:'rgba(255,221,0,.15)',ink:'#191304',sub:'Afterz — the room after the night. Hosted, host-admitted, waitlist + Second please.',x:0,y:-30,s:1.05,label:'Afterz',slot:'Afterz',part:'Afterz · Part of Zaylist',ph:'Search the room, the waitlist',mapLabel:'Afterz map · the room, after hours · always behind'},
           outzide:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#1d0e00',sub:'Destinations, people, rides, the board.',x:16,y:14,s:.94,label:'Outzide',slot:'Outzide',part:'Outzide · Part of Zaylist',ph:'Search parks, trails, swim spots',mapLabel:'Outzide map · gorge, trails, high country · always behind'},
-          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',sub:'A free Sniffies, with a lot more — anonymous presence, chat rooms, no addresses.',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',part:'ZayDark · Part of Zaylist',ph:'Search rooms — never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
+          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',sub:'A free Sniffies, with a lot more — your ZayDark profile or anonymous, presence, chatrooms, no addresses.',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',part:'ZayDark · Part of Zaylist',ph:'Search rooms — never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
           mizzed:{accent:'#ff1fa0',soft:'rgba(255,31,160,.15)',ink:'#f2f4f2',sub:'Missed connections — every post from every world, one continuous board.',x:8,y:6,s:1.05,label:'Mizzed',slot:'Mizzed',part:'Mizzed · Part of Zaylist',ph:'Search missed connections',mapLabel:'Mizzed map · spotted posts, lit on the one map · always behind'},
           ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#f2f4f2',sub:'Rides that work like Uber — request, match, route. Plus Ride Home.',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',part:'Ridez · Part of Zaylist',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
           houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',sub:'Our Haüz — houses and rooms, location first. Join, looking, building, managed.',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',part:'Our Haüz · Part of Zaylist',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
@@ -10323,6 +10468,31 @@ document.addEventListener("click", function (e) {
       h+='<p class="fc-note"><b>Ridez safety warning — part of every offer and every acceptance:</b> Ridez is members helping members — Zaylist doesn\u2019t vet drivers or riders, doesn\u2019t carry insurance for rides, and never takes payment for them. Meet at the meeting point, check the person matches their profile, and trust your gut: you can walk away from any ride, any time, no questions.</p>';
       return formWrap(h,'Post the ride');
     },
+    zdParty:function(ctx){
+      var h='<p class="fc-prefill">Host a private party<small>Yours to run — free to host, up to 10 days ahead. A ZayDark party is its own thing: separate from Afterz, different door, different rules.</small></p>';
+      h+=field('Party title','<input type="text" name="fc-title" placeholder="Name the party" required>');
+      var days=[]; for(var i=0;i<10;i++){ var d=new Date(Date.now()+i*864e5); days.push('<option>'+d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+'</option>'); }
+      h+=field('Date — up to 10 days ahead','<select name="fc-date">'+days.join('')+'</select>');
+      h+='<div class="fc-field"><span>Place</span>'+seg('ptype',['My place','Adult venue','Other private place','On the go'],true)+'</div>';
+      h+='<div class="fc-field"><span>This party is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from the shared list. Say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>';
+      h+=field('Cohost (optional)','<input type="text" name="fc-cohost" placeholder="Cohost\u2019s name or handle">',
+        'A cohost holds door powers only after they accept the invite — until then it reads Invite pending, visible only to you and them.');
+      h+=field('Exact location','<input type="password" name="fc-address" autocomplete="off" placeholder="Street address" required>',
+        'Private — revealed only when you accept a request. Acceptance opens the party chat and an inbox row.');
+      h+=field('Capacity','<input type="number" name="fc-cap" min="1" max="500" value="20" required>');
+      h+='<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I\u2019m 18+ and I take responsibility for this room: I work the door, every request gets an answer, and the address goes out only on acceptance.</span></label>';
+      return formWrap(h,'Post the party');
+    },
+    zdProfile:function(ctx){
+      var h='<p class="fc-prefill">Your ZayDark profile<small>Separate from your Zaylist profile — the profile within the profile, the face your rooms see.</small></p>';
+      h+=field('ZayDark name','<input type="text" name="fc-name" placeholder="The name you go by here" required>','Never your legal name.');
+      h+='<div class="fc-field"><span>Photos — up to 3</span><div class="fc-chips"><span class="fc-chip on">Photo 1 · SFW ✓</span><span class="fc-chip">Photo 2</span><span class="fc-chip">Photo 3</span></div><div class="fc-help">Photo 1 is checked safe-for-work at upload; photos 2 and 3 may be NSFW. Your avatar renders black-and-white with a red outline.</div></div>';
+      h+=field('Gender — your words','<input type="text" name="fc-gender" placeholder="Write it the way you say it">',
+        'A write-in, never a forced list, never sex assigned at birth. Disclosure is never required — and no filter here can screen anyone out for being trans.');
+      h+=field('Pronouns','<input type="text" name="fc-pronouns" placeholder="e.g. he/him">');
+      h+=field('About','<textarea name="fc-about" placeholder="Say what you\u2019re here for"></textarea>','Profile tip: lead with what you want.');
+      return formWrap(h,'Save profile');
+    },
     afterzEvent:function(ctx){
       return formWrap(afterzFields({standalone:false,eventId:ctx&&ctx.event}),'Post the Afterz');
     },
@@ -10438,6 +10608,8 @@ document.addEventListener("click", function (e) {
     hauzPost:['Post in Our Haüz','#00FFFF'],
     checkin:['Check in','#FF7B00'],
     claimCommunity:['Claim this scene','#2E5BFF'],
+    zdParty:['Host a private party','#FF3355'],
+    zdProfile:['Your ZayDark profile','#FF3355'],
     createCommunity:['Create a community','#2E5BFF']
   };
 
@@ -10516,6 +10688,8 @@ document.addEventListener("click", function (e) {
     if(kind==='rsvp'){ var vv=form.querySelector('input[name="fc-vis"]:checked'); if(window.__applyRsvp) window.__applyRsvp(ctx&&ctx.event, !!(ctx&&ctx.on)); return ((ctx&&ctx.on)?'Vibe updated':'You’re on the list')+' — shown as '+((vv&&vv.value)||'Public')+'.'; }
     if(kind==='mizzedPost') return 'Mizzed connection posted — it lands in the Mizzed feed.';
     if(kind==='gigzPost') return 'Gigz post live in Placez — '+(segVal(form,'gtype')||'Posting a gig')+'.';
+    if(kind==='zdParty') return 'Party posted — requests land in Chatrooms and your inbox; a yes opens the party chat and reveals the exact location.';
+    if(kind==='zdProfile') return 'ZayDark profile saved — it stays separate from your Zaylist profile, and it is the face your rooms see.';
     if(kind==='checkin') return 'Checked in at '+(spotName(ctx&&ctx.spot)||'this spot')+' — you’re in its location chat.';
     if(kind==='claimCommunity') return 'Claim sent for '+((ctx&&ctx.scene)||'this scene')+' — verification comes first.';
     if(kind==='createCommunity') return 'Community created — its scene page opens in Scenez.';
@@ -11558,6 +11732,58 @@ document.addEventListener("click", function (e) {
           });
         })();
 
+        /* ---------- zaydark four views + gate + party + swipe (batch E) ---------- */
+        (function(){
+          var world=document.querySelector('.world[data-world="zaydark"]');
+          if(!world) return;
+          world.querySelectorAll('[data-zd-view]').forEach(function(b){
+            b.addEventListener('click', function(){
+              world.querySelectorAll('[data-zd-view]').forEach(function(x){ x.classList.toggle('on', x===b); });
+              world.querySelectorAll('[data-zd-pane]').forEach(function(p){ p.hidden = p.getAttribute('data-zd-pane')!==b.getAttribute('data-zd-view'); });
+            });
+          });
+          world.querySelectorAll('[data-zd-form]').forEach(function(b){
+            b.addEventListener('click', function(){ if(typeof openForm==='function') openForm(b.getAttribute('data-zd-form'), {}); });
+          });
+          var enter=document.getElementById('zdGateEnter'), decline=document.getElementById('zdGateDecline');
+          if(enter) enter.addEventListener('click', function(){
+            var dob=document.getElementById('zdDob'), consent=document.getElementById('zdConsent'), st=document.getElementById('zdGateStatus');
+            if(!dob.value || !consent.checked){ st.innerHTML='<b>Almost.</b> Add your date of birth and tick the consent to enter.'; st.classList.add('show'); return; }
+            document.getElementById('zdGateForm').hidden=true;
+            document.getElementById('zdGateDone').hidden=false;
+          });
+          if(decline) decline.addEventListener('click', function(){ if(typeof setWorld==='function') setWorld('placez', true); });
+          var cc=document.getElementById('zdCreateChat');
+          if(cc) cc.addEventListener('click', function(){
+            var st=document.getElementById('zdCreateStatus');
+            st.innerHTML='<b>One a month, three a year.</b> Creating a chat opens its form — a deleted chat with 15 members or fewer refunds the creation; over 15, the chat lives on without you.'; st.classList.add('show');
+          });
+          world.querySelectorAll('[data-zd-hi]').forEach(function(b){
+            b.addEventListener('click', function(){ if(typeof openDrop==='function') openDrop('inbox'); });
+          });
+          world.querySelectorAll('[data-zd-room]').forEach(function(b){
+            b.addEventListener('click', function(){ if(typeof openDrop==='function') openDrop('inbox'); });
+          });
+          var pacc=world.querySelector('[data-zd-paccept]'), pdec=world.querySelector('[data-zd-pdecline]'), psend=world.querySelector('[data-zd-sendno]');
+          function pstat(t){ var s=document.getElementById('zdPartyStatus'); if(s){ s.innerHTML=t; s.classList.add('show'); } }
+          if(pacc) pacc.addEventListener('click', function(){ pacc.disabled=true; pacc.textContent='In'; pstat('<b>In.</b> The party chat just opened for them and the exact location revealed — nobody else sees either.'); });
+          if(pdec) pdec.addEventListener('click', function(){ var k=pdec.closest('.road-card').querySelector('.az-kind'); if(k) k.hidden=false; });
+          if(psend) psend.addEventListener('click', function(){ psend.disabled=true; psend.textContent='Sent'; pstat('Declined — the kind line went to their inbox.'); });
+          var swipes=8;
+          function swipeNote(t){ var s=document.getElementById('zdSwipeStatus'); if(s){ s.innerHTML=t; s.classList.add('show'); } var c=document.getElementById('zdSwipeCount'); if(c) c.textContent=swipes+' SWIPES TODAY · 5 PASSES · 3 PEOPLE SWIPED ON YOU — THEY QUEUE INTO YOUR DECK'; }
+          var pass=world.querySelector('[data-zd-pass]'), like=world.querySelector('[data-zd-like]');
+          if(pass) pass.addEventListener('click', function(){ if(swipes>0) swipes--; swipeNote('Passed. A quick no is a kind thing — and the kind lines are one tap below.'); });
+          if(like) like.addEventListener('click', function(){ if(swipes>0) swipes--; swipeNote('<b>Liked.</b> If it\u2019s mutual, the chat opens — in the same place as all your chats.'); });
+          world.querySelectorAll('[data-zd-kind]').forEach(function(b){
+            b.addEventListener('click', function(){ var s=document.getElementById('zdKindStatus'); if(s){ s.innerHTML='Sent: \u201c'+b.textContent.trim()+'\u201d'; s.classList.add('show'); } });
+          });
+          var num=document.getElementById('zdShareNum');
+          if(num) num.addEventListener('click', function(){
+            var s=document.getElementById('zdNumStatus');
+            s.innerHTML='<b>Pause.</b> That\u2019s your own number — sharing it is your call, and this warning fires once per conversation. Share anyway from the chat; a number about someone else is doxxing.'; s.classList.add('show');
+          });
+        })();
+
         /* ---------- zaydark check-in ---------- */
         (function(){
           var b=document.getElementById('zdCheckin'), st=document.getElementById('zdStatus');
@@ -11565,8 +11791,9 @@ document.addEventListener("click", function (e) {
           var on=false;
           b.addEventListener('click', function(){
             on=!on;
-            b.textContent=on?'Checked in — tap to go dark':'Check in — anonymously';
-            st.innerHTML=on?'<b>You are a dot now.</b> Presence only — no name, no address, nothing on the map but heat.':'';
+            var appear=(document.querySelector('[data-zd-style].on')||{}).textContent||'your ZayDark profile';
+            b.textContent=on?'Checked in — tap to go dark':'Check in';
+            st.innerHTML=on?'<b>You are on the map</b> as '+appear.trim()+' — presence only: no name on pins, no address, nothing but dots and heat.':'';
             st.classList.toggle('show', on);
             if(on) snapTo('peek');
           });
