@@ -595,9 +595,14 @@
          black and dissolve to nothing across the FULL width of the
          screen, edge to edge: no inset, no side feathering, no band.
          No stone, no grain — polished black glass, face still. */
-      .handle,.chrome{
+      .handle{
         background:rgba(0,0,0,.95);
       }
+      /* the bottom chrome is FULLY opaque OLED black (Tucker, Dec 7):
+         solid black behind the wheel — no sheet content, map, or page
+         ghosts through the wheel/dock zone at any stop. The lip keeps
+         its 95% black glass above. */
+      .chrome{background:var(--z-oled)}
       .handle{border-radius:26px 26px 0 0}
       .slider-bar{padding:calc(var(--edge-gap) * .5) 12px 0}
       /* ============ DOCK BAR + DOCK ROW — ported from the mobile app
@@ -620,8 +625,7 @@
          40px row height was not taken (see the report). */
       .dock-row{display:flex;align-items:center;gap:6px;position:relative;margin:0 -12px}
       .dock-row .slider{flex:1;min-width:0}
-      .dock-act{position:absolute;right:12px;top:0;bottom:0;z-index:2;width:74px;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;background:none;border:0;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#a7a7b0;white-space:nowrap;padding:0;transition:opacity .3s ease}
-      body.rail-searching .dock-world,body.rail-searching .dock-act{opacity:0;pointer-events:none}
+      body.rail-searching .dock-world{opacity:0;pointer-events:none}
       /* the lip's left slot carries the current stop's name — the
          design file's lip arrangement: JetBrains Mono 8.5px,
          letter-spacing .16em, #4a4a55, seated at the lip's left.
@@ -2522,7 +2526,6 @@ What you would help with:
                 <canvas id="gelCanvas" aria-hidden="true"></canvas>
               </div>
             </div>
-            <button class="dock-act" id="dockAct" aria-label="This world's dock action">MAP</button>
           </div>
           <div class="search-results rail-results" id="railResults" role="listbox" aria-label="Search results"></div>
           <div class="rail-search" id="railSearch">
@@ -7190,10 +7193,8 @@ What you would help with:
            One ruling applied over the file: it spells the housing
            world 'THE HAÜZ' — here it reads OUR HAÜZ, as ruled. */
         var DOCK_LABEL={hub:'HUB',placez:'PLACEZ',afterz:'AFTERZ',outzide:'OUTZIDE',zaydark:'ZAYDARK',mizzed:'MIZZED',ridez:'RIDEZ',houz:'OUR HAÜZ',needz:'NEEDZ',gigz:'EVENTZ',glitz:'GLITZ',scenez:'SCENEZ'};
-        var DOCK_ACT={gigz:'+ POST',placez:'MAP',needz:'START',outzide:'MAP',mizzed:'+ POST',hub:'TOP'};
         function syncDockRow(name){
           var dw=document.getElementById('dockWorld'); if(dw) dw.textContent=DOCK_LABEL[name]||'';
-          var da=document.getElementById('dockAct'); if(da) da.textContent=DOCK_ACT[name]||'';
         }
         /* ROOM MEMORY (live demo, Dec 2 — "remember each room on the wheel"): the outgoing room's scroll is saved below and the incoming room's restored, so a room reopens where you left it instead of restarting at the top. Sub-state (Placez category, Needz filter, wall filter) lives in the DOM and persists on its own. First visit to a room starts at the top. */
         var roomMemory={};
@@ -7760,29 +7761,6 @@ What you would help with:
         });
         document.getElementById('aboutBtn').addEventListener('click', function(){ openLayer('about'); });
         document.getElementById('avatarBtn').addEventListener('click', function(){ openLayer('profile'); });
-        /* the dock row's action button — the design file's dockAct,
-           mapped onto this clone's own surfaces. In the file: Gigz /
-           Mizzed + POST opens its post form, Placez / Outzide MAP
-           drops the sheet to the peek stop, and everything else with
-           an action (Hub TOP, Needz START) goes to the working stop
-           scrolled to the top. Here: + POST opens the Flyer Wall for
-           Gigz (the wall carries the post-your-event / post-a-gig
-           slots — the file's centred form overlay was not ported;
-           forms in this build are left drop-ins by the form law) and
-           the Mizzed layer for Mizzed; MAP snaps to peek, where the
-           map and its controls own the screen; TOP / START snap to
-           the tall stop (the file's .75 working stop) with the sheet
-           scrolled back to its top. Worlds the file gives no action
-           keep an empty slot and the button stays inert, as in the
-           file. */
-        var dockActBtn=document.getElementById('dockAct');
-        if(dockActBtn) dockActBtn.addEventListener('click', function(){
-          if(!DOCK_ACT[current]) return;
-          if(current==='gigz'){ openLayer('flyerwall'); return; }
-          if(current==='mizzed'){ openLayer('mizzed'); return; }
-          if(current==='placez'||current==='outzide'){ snapTo('peek'); return; }
-          snapTo('tall'); if(scrollEl) scrollEl.scrollTop=0;
-        });
         /* the home button is its own control, separate from the
            wheel: it goes to HOME — and logged out, home is the Zaylist
            homepage globe. Logging in from the globe lands on the Hub,
