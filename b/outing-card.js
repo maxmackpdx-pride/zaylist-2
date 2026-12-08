@@ -73,7 +73,29 @@
     }
     heart.addEventListener('click', () => { controls.toggleInterest(); syncHeart(); });
     syncHeart();
-    actions.append(save,heart);
+    if (outing.status === 'Cancelled') {
+      actions.append(element('p','evc-desc','Cancelled by the host'));
+      if (controls.saved()) actions.append(save);
+    } else {
+      actions.append(save,heart);
+      if (window.DemoOutings.canCancel(outing.id)) {
+        const cancel = element('button','evc-follow','Cancel outing');
+        cancel.type = 'button';
+        cancel.onclick = () => {
+          const confirm = element('button','evc-follow','Confirm cancellation');
+          confirm.type = 'button';
+          confirm.onclick = () => {
+            if (window.DemoOutings.cancel(outing.id)) render(window.DemoOutings.get(outing.id),controls);
+          };
+          const keep = element('button','evc-follow','Keep outing');
+          keep.type = 'button';
+          keep.onclick = () => render(window.DemoOutings.get(outing.id),controls);
+          actions.replaceChildren(confirm,keep);
+          confirm.focus();
+        };
+        actions.append(cancel);
+      }
+    }
     card.append(actions);
     body.replaceChildren(card);
   }

@@ -39,7 +39,7 @@
     const date = shortDate.format(when);
     const time = shortTime.format(when);
     const copy = el('span','outing-copy');
-    copy.append(el('span','outing-kicker','Outzide · Public outing'), el('strong','outing-name',outing.title));
+    copy.append(el('span','outing-kicker',outing.status === 'Cancelled' ? 'Cancelled · Outzide' : 'Outzide · Public outing'), el('strong','outing-name',outing.title));
     const stamp = el('time','outing-when', date + ' · ' + time);
     stamp.dateTime = outing.date + 'T' + outing.time;
     copy.append(stamp, el('span','outing-place',outing.spotName));
@@ -57,6 +57,7 @@
   }
 
   function listSection(section, outings, heading) {
+    if (!section) return;
     section.replaceChildren();
     section.hidden = !outings.length;
     if (outings.length) section.append(el('h2','landing-title',heading), ...outings.map(outing => outingButton(outing)));
@@ -122,8 +123,10 @@
   function render() {
     const outings = window.DemoOutings.all().sort((a,b) => start(a) - start(b));
     listSection(document.getElementById('outzidePublicOutings'), outings, 'Public outings');
-    eventPane.querySelectorAll('[data-public-outing]').forEach(button => button.remove());
-    outings.forEach(placeInEventz);
+    if (eventPane) {
+      eventPane.querySelectorAll('[data-public-outing]').forEach(button => button.remove());
+      outings.forEach(placeInEventz);
+    } else listSection(document.getElementById('eventzPublicOutings'), outings, 'Public outings');
     if (outings.length || wall.querySelector('[data-public-outing]')) placeOnWall(outings);
     if (currentSpot) window.showSpotOutings(document.getElementById('spBody'), currentSpot);
   }

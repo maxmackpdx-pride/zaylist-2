@@ -12,7 +12,7 @@
   function publicRecord(record) {
     if (!record || record.visibility !== 'public') return null;
     const {id, title, spot, spotName, date, time, description, difficulty, nudity, meeting, capacity, visibility} = record;
-    return {id, title, spot, spotName, date, time, description, difficulty, nudity, meeting, capacity, visibility};
+    return {status: record.status === 'Cancelled' ? 'Cancelled' : 'Scheduled', id, title, spot, spotName, date, time, description, difficulty, nudity, meeting, capacity, visibility};
   }
 
   function calendarDate(clock) {
@@ -61,7 +61,7 @@
       meeting: read('fc-public-area') || window.SPOTS[spot].name,
       description: read('fc-plan'),
       capacity: Number(read('fc-cap')),
-      host: document.body.dataset.pov || 'user',
+      host: window.DemoFlows?.user?.() || document.body.dataset.pov || 'user',
       privateMeeting: read('fc-meet')
     };
     records.unshift(record);
@@ -72,7 +72,22 @@
       : 'Your private outing is saved in this tab. Only public outings appear in Eventz.';
   }
 
+  function canCancel(id) {
+    const actor = window.DemoFlows?.user?.() || document.body.dataset.pov || 'user';
+    const record = records.find(item => item.id === id);
+    return !!record && record.host === actor && record.status !== 'Cancelled';
+  }
+
+  function cancel(id) {
+    if (!canCancel(id)) return false;
+    records.find(item => item.id === id).status = 'Cancelled';
+    try { sessionStorage.setItem(storageKey, JSON.stringify(records)); } catch {}
+    document.dispatchEvent(new Event('demo:outings-changed'));
+    return true;
+  }
   window.DemoOutings = Object.freeze({
+    canCancel,
+    cancel,
     all: () => records.map(publicRecord).filter(Boolean),
     get: id => publicRecord(records.find(record => record?.id === id)),
     minimumDate,

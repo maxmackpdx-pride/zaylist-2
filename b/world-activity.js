@@ -34,7 +34,7 @@
     if (!data.rooms.some(r => r.id === sample.id)) data.rooms.push({atMax:'Request only', nudity:'No', sexPositive:'No', ...sample});
   }
   const findRoom = id => data.rooms.find(room => room.id === id);
-  const actor = () => document.body.dataset.pov || 'user';
+  const actor = () => window.DemoFlows?.user() || document.body.dataset.pov || 'user';
   const who = id => members.find(member => member.id === id)?.name || id;
   const byId = id => document.getElementById(id);
   const uid = () => crypto.randomUUID();
@@ -69,7 +69,7 @@
     data.notices.unshift({id: uid(), to, context, title, detail, link});
   }
   function eligible(room, id) {
-    return room.host === id || room.requests[id] === 'accepted';
+    return !room.closed && (room.host === id || room.requests[id] === 'accepted');
   }
   function roomFor(thread) {
     return data.rooms.find(room => room.id === thread.room);
@@ -122,7 +122,7 @@
     openInbox('msg', 'Afterz', thread.id);
   }
   function requestSpot(room) {
-    if (room.host === actor() || !room.invited.includes(actor()) || room.requests[actor()]) return false;
+    if (room.closed || room.host === actor() || !room.invited.includes(actor()) || room.requests[actor()]) return false;
     if (spaceLeft(room) === 0 && room.atMax === 'Closed') return false;
     room.requests[actor()] = 'pending';
     const link = {room: room.id, guest: actor()};
@@ -135,14 +135,14 @@
     return Math.max(0, room.capacity - (room.occupied || 0) - Object.values(room.requests).filter(status => status === 'accepted').length);
   }
   function decide(room, guest, accepted) {
-    if (room.host !== actor() || room.requests[guest] !== 'pending' || (accepted && spaceLeft(room) < 1)) return;
+    if (room.closed || room.host !== actor() || !['pending','waitlisted'].includes(room.requests[guest]) || (accepted && spaceLeft(room) < 1)) return false;
     room.requests[guest] = accepted ? 'accepted' : 'declined';
     if (accepted) getThread('party:' + room.id, 'Afterz', room.title, [], room.id);
     notice(guest, 'Afterz', room.title, accepted ? 'Your host confirmed your spot.' : 'Your host couldn’t offer a spot this time.', {room: room.id});
-    save();
+    save(); return true;
   }
   function invite(room, guest) {
-    if (room.host !== actor() || !guest || guest === room.host || room.invited.includes(guest)) return;
+    if (room.closed || room.host !== actor() || !guest || guest === room.host || room.invited.includes(guest)) return;
     room.invited.push(guest);
     notice(guest, 'Afterz', room.title, who(room.host) + ' invited you to request a spot.', {room: room.id});
   }
@@ -152,6 +152,7 @@
   }
   function renderVIPs() {
     const list = byId('landingVips');
+    if (!list) return;
     list.replaceChildren();
     const id = actor();
     members.filter(member => member.id !== id).forEach(member => {
@@ -224,6 +225,7 @@
     byId('landingNoInvites').hidden = data.rooms.some(room => room.invited.includes(actor())) || !byId('azRoofMine').hidden;
   }
   function renderFixtureCards() {
+    if (!byId('landingKitchenCard')) return;
     showInvitationState();
     const kitchen = findRoom('kitchen');
     const accepted = kitchen.requests[actor()] === 'accepted';
@@ -336,12 +338,12 @@
         node.append(action(gig.owner === actor() ? 'View conversations' : talent ? 'Contact talent' : 'Ask about this gig', () => talk(gig,'Gigz')));
         return node;
       });
-      byId(target).replaceChildren(...rows);
+      byId(target)?.replaceChildren(...rows);
     }
     for (const [kind, target] of [['offer','landingRideOffers'],['need','landingRideRequests']]) {
       const rows = data.rides.filter(r => r.kind === kind && !r.room).map(ride => rideCard(ride));
       if (!rows.length && kind === 'need') rows.push(element('p','No open ride requests yet.','activity-empty'));
-      byId(target).replaceChildren(...rows);
+      byId(target)?.replaceChildren(...rows);
     }
     for (const [hosting, target] of [[true,'landingHostedRooms'],[false,'landingInvitations']]) {
       const rooms = data.rooms.filter(r => hosting ? r.host === actor() : r.invited.includes(actor()) && !(r.id === 'kitchen' && eligible(r, actor())));
@@ -351,7 +353,7 @@
         node.tabIndex = -1;
         return node;
       });
-      byId(target).replaceChildren(...nodes);
+      byId(target)?.replaceChildren(...nodes);
     }
   }
 
@@ -487,8 +489,79 @@
   byId('landingSeedGig').addEventListener('click', () => openInbox('msg','Gigz',seedId));
   new MutationObserver(() => { inboxContext=''; activeThread=null; replyDraft=''; render(); })
     .observe(document.body,{attributes:true,attributeFilter:['data-pov']});
-  new MutationObserver(showInvitationState).observe(byId('azRoofMine'), {attributes:true, attributeFilter:['hidden']});
-  window.DemoLandingActivity = {posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
+  if (byId('azRoofMine')) new MutationObserver(showInvitationState).observe(byId('azRoofMine'), {attributes:true, attributeFilter:['hidden']});
+  // These projections back both the installed room and its contextual request drawer.
+  function roomList() {
+    const person=actor();
+    if(person==='visitor')return [];
+    return data.rooms.filter(r => r.host===person || r.invited.includes(person) ||
+      Object.hasOwn(r.requests,person) || r.audience==='public' || ['sunrise','basement'].includes(r.id))
+      .map(r => {
+        const isHost=r.host===person;
+        const status=r.closed?'closed':isHost?'hosting':r.requests[person] || (r.invited.includes(person)?'invited':'available');
+        return {id:r.id,title:r.title,area:r.area,when:r.when,capacity:r.capacity,left:spaceLeft(r),host:r.host,isHost,status,
+          address:eligible(r,person)?r.address||'':'', requests:isHost?{...r.requests}:{}, event:r.event||'',
+          audience:r.audience||'invite',summary:r.description||'',visibility:r.visibility||'Accepted guests'};
+      });
+  }
+  function createRoom(values) {
+    const capacity=Number(values.capacity);
+    if (actor()==='visitor' || !values.title?.trim() || !values.area?.trim() || !Number.isInteger(capacity) || capacity<1 || capacity>500) return null;
+    const room={id:uid(),host:actor(),title:values.title.trim(),area:values.area.trim(),when:values.when||'Tonight',
+      description:values.summary||'',address:values.address||'',capacity,event:values.event||'',visibility:values.visibility,
+      audience:values.audience||'invite',atMax:'Waitlist',nudity:'Unspecified',sexPositive:'Unspecified',requests:{},invited:[]};
+    data.rooms.unshift(room);
+    for(const m of members){
+      if(values.invited?.includes(m.id) || (data.vips[actor()]||[]).includes(m.id) ||
+        (room.audience==='event' && m.events.includes(room.event)) ||
+        (room.audience==='nearby' && areaKey(m.area)===areaKey(room.area))) invite(room,m.id);
+    }
+    save();return room.id;
+  }
+  function roomAction(id,command,guest) {
+    const room=findRoom(id), person=actor();
+    if (!room || room.closed || !roomList().some(r=>r.id===id)) return false;
+    const status=room.requests[person], hosting=room.host===person;
+    if(command==='chat'){if(!eligible(room,person))return false;roomChat(room);return true;}
+    if(command==='request'){
+      if(hosting || ![undefined,'withdrawn'].includes(status))return false;
+      if(!room.invited.includes(person)){
+        if(room.audience!=='public' && !['sunrise','basement'].includes(id))return false;
+        room.invited.push(person);
+      }
+      room.requests[person]=spaceLeft(room)?'pending':'waitlisted';
+      notice(room.host,'Afterz',room.title,who(person)+' requested a spot.',{room:id,guest:person});
+    }else if(['withdraw','leave'].includes(command)){
+      if(!['accepted','pending','waitlisted'].includes(status))return false;
+      room.requests[person]='withdrawn'; data.rides=data.rides.filter(r=>r.room!==id || r.owner!==person);
+      notice(room.host,'Afterz',room.title,who(person)+' withdrew.',{room:id});
+    }else{
+      if(!hosting)return false;
+      if(command==='accept'||command==='decline')return decide(room,guest,command==='accept');
+      if(command==='close'){room.closed=true;Object.keys(room.requests).forEach(key=>room.requests[key]='closed');}
+      else if(command==='revoke' && room.requests[guest]==='accepted'){
+        room.requests[guest]='revoked'; data.rides=data.rides.filter(r=>r.room!==id || r.owner!==guest);
+        notice(guest,'Afterz',room.title,'Your access was withdrawn.',{room:id});
+      }else if(command==='invite' && members.some(m=>m.id===guest)){invite(room,guest);}
+      else return false;
+    }
+    save();return true;
+  }
+  function inboxRows(){
+    return {threads:data.threads.filter(canRead).map(t=>({id:t.id,title:t.title,context:t.context,preview:t.messages.at(-1)?.text||'Party chat'})),
+      notices:data.notices.filter(n=>n.to===actor()).map(n=>({id:n.id,title:n.title,context:n.context,detail:n.detail}))};
+  }
+  function openInboxRow(id,isNotice){
+    if(isNotice){
+      const item=data.notices.find(n=>n.to===actor() && n.id===id);
+      if(!item)return false;
+      openInbox('notif',item.context);return true;
+    }
+    const t=data.threads.find(t=>t.id===id && canRead(t));
+    if(!t)return false;
+    openInbox('msg',t.context,t.id);return true;
+  }
+  window.DemoLandingActivity = {inboxRows,openInboxRow,roomList,createRoom,roomAction,posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
     kitchenChat: () => roomChat(findRoom('kitchen')),
     kitchenAddress: () => eligible(findRoom('kitchen'), actor()) ? findRoom('kitchen').address : ''
   };
