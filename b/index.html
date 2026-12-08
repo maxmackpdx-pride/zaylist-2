@@ -5279,14 +5279,14 @@ What you would help with:
           var seq=++heroFadeSeq;
           if((bannerImg.getAttribute('src')||'')===target){
             if(heroFadeTimer){ clearTimeout(heroFadeTimer); heroFadeTimer=null; }
-            bannerImg.style.opacity='1'; bannerImg.style.transform='scale(1)';
+            bannerImg.style.opacity='1'; bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); /* Afterz rests at its CSS zoom (Dec 8 size fix) — heroFadeTo's inline scale(1) had silently defeated every world's --hero-zoom at rest; only Afterz is wired to it, no other world's rendered size changes */
             return;
           }
-          if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ bannerImg.srcset=heroSrcset(name); bannerImg.src=target; return; }
+          if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ bannerImg.srcset=heroSrcset(name); bannerImg.src=target; bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); return; }
           var begin=function(){
             if(seq!==heroFadeSeq) return; /* a newer world already won */
             bannerImg.style.opacity='0';
-            bannerImg.style.transform='scale(1.04)';
+            bannerImg.style.transform=(name==='afterz' ? 'scale(calc(var(--hero-zoom,1)*1.04))' : 'scale(1.04)');
             if(heroFadeTimer) clearTimeout(heroFadeTimer);
             heroFadeTimer=setTimeout(function(){
               heroFadeTimer=null;
@@ -5294,7 +5294,7 @@ What you would help with:
               bannerImg.srcset=heroSrcset(name);
               bannerImg.src=target;
               bannerImg.style.opacity='1';
-              bannerImg.style.transform='scale(1)';
+              bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)');
             },190);
           };
           var entry=heroPreload(name);
