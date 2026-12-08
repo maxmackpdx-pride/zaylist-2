@@ -626,12 +626,10 @@
       .dock-row{display:flex;align-items:center;gap:6px;position:relative;margin:0 -12px}
       .dock-row .slider{flex:1;min-width:0}
       body.rail-searching .dock-world{opacity:0;pointer-events:none}
-      /* the lip's left slot carries the current stop's name — the
-         design file's lip arrangement: JetBrains Mono 8.5px,
-         letter-spacing .16em, #4a4a55, seated at the lip's left.
-         The centre slot (world name → pull lines → DRAG hint) and
-         the right cluster are this clone's ruled lip and stay. */
-      .lip-stop{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.16em;color:#4a4a55;text-transform:uppercase;white-space:nowrap}
+      /* the lip's left slot sits empty (Tucker, Dec 7): no stop name —
+         nobody needs to be told how open the drawer is. The centre
+         slot (world name → pull lines → DRAG hint) and the right
+         cluster are this clone's ruled lip and stay. */
       /* search takes the rail's spot: tapping Search fades the slider rail
          out and a search box fades in where it sat, in the same slot of
          the bottom chrome. Results come as you type and open UPWARD from
@@ -695,12 +693,12 @@
          the SOUND / HAPTICS pills and their styles were removed — the
          cue layer itself stays ON by default (feelSound / feelHaptics
          below), playing exactly as it did with the pills sitting ON. */
-      /* the wheel takes keyboard focus: a visible ring rides the bar
-         while it is focused, in the active world's token colour */
+      /* the wheel takes keyboard focus but wears NO ring (Tucker,
+         Dec 7: "No arrows" — there is no arrow-key use case here, so
+         the capsule outline the focus drew around the bar goes; the
+         arrow keys themselves still step the wheel while it is focused) */
       .slider:focus{outline:none}
-      .slider:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:999px}
       .gel-top:focus{outline:none}
-      .gel-top:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       .switch-hint{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);padding:2px 0 1px}
       .switch-hint .arr{color:var(--accent);font-size:15px;animation:nudge 1.6s ease-in-out infinite}
       @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
@@ -760,6 +758,11 @@
       .dropmenu{position:absolute;left:0;right:0;top:68px;bottom:0;z-index:5;overflow:hidden;display:none;
         font-family:"Barlow",system-ui,sans-serif}
       .dropmenu.open{display:block}
+      /* mail and alerts sit ABOVE the lip's fade strip (Tucker, Dec 7):
+         the strip hangs 64px below the lip to dissolve scrolled content,
+         and over a dropped panel it read as a shadow falling across the
+         panel's top — these two panels meet the lip clean instead */
+      #inbox,#notifications{z-index:7}
       .dm-scrim{position:absolute;inset:0;background:rgba(3,4,7,.55);opacity:0;transition:opacity .5s cubic-bezier(.22,1,.36,1)}
       .dropmenu.in .dm-scrim{opacity:1}
       .dropmenu.leaving .dm-scrim{opacity:0;transition-duration:.34s;transition-timing-function:cubic-bezier(.55,0,1,.45)}
@@ -874,8 +877,6 @@
       .sheet-content{position:relative;z-index:1;margin:0 -18px;padding:8px 18px 0;
         background:var(--z-oled);
         box-shadow:0 -14px 28px rgba(0,0,0,.4)}
-      .search-zone{padding:0 0 14px}
-      .search-zone .searchbar{margin-top:2px}
       .banner-img{display:block;width:100%;height:auto}
       .part-line{text-align:center;font-size:11px;font-weight:700;letter-spacing:.34em;color:var(--ink-dim);text-transform:uppercase;padding:11px 12px 0}
       .banner-sub{text-align:center;font-size:12.5px;color:var(--ink-faint);margin-top:4px;padding:0 20px}
@@ -1353,7 +1354,7 @@
       /* card-open law: a card grows until it fills the drawer; closing shrinks it back to its slot */
       .openable{transition:height .55s cubic-bezier(.22,1,.3,1),transform .4s,box-shadow .4s}
       .world.has-open>*:not(.fill){display:none !important}
-      .sheet.card-fill .hero,.sheet.card-fill .search-zone{display:none}
+      .sheet.card-fill .hero{display:none}
       .openable.fill{overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgba(0,0,0,.45)}
       .openable.fill .more{display:block}
       .place-card.fill{align-items:flex-start}
@@ -1407,7 +1408,7 @@
       <section class="sheet" id="sheet" aria-label="World sheet">
         <canvas class="gel-top" id="gelTop" tabindex="0" aria-label="Colour bar — slide to switch world, or use the left and right arrow keys"></canvas>
         <div class="handle" id="handle">
-          <div class="lip-group"><span class="lip-stop" id="lipStop">HALF</span></div>
+          <div class="lip-group"></div>
           <div class="grip" id="topGrip" aria-hidden="true">
             <div class="grip-bars"><span></span><span></span></div>
             <div class="grip-label">Drag</div>
@@ -1433,13 +1434,8 @@
           </div>
 
           <div class="sheet-content">
-          <div class="search-zone">
-            <div class="searchbar">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-              <input id="worldSearch" type="search" autocomplete="off" placeholder="Search places, events, neighborhoods" aria-label="Search across all worlds" />
-            </div>
-            <div class="search-results" id="searchResults" role="listbox" aria-label="Cross-world search results"></div>
-          </div>
+          <!-- no search bar on the page (Tucker, Dec 7): search lives in
+               the bottom nav — its icon opens the one cross-world search -->
 
           <!-- ============ THE HUB · THE LOGGED-IN HOME ============ -->
           <div class="world" data-world="hub">
@@ -1689,10 +1685,6 @@ What you would help with:
             <button class="row-card" data-oz-dir><span><span class="t">Fort Stevens State Park</span><div class="m">Astoria area · Oregon coast · Coast · Camping · Go-time LOW TIDE</div></span><span class="tag">77 mi</span><span class="chev">›</span></button>
             
             <div class="sec-title">Directory<span class="sort">385 destinations</span></div>
-            <div class="searchbar" style="margin-bottom:10px">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-              <input id="ozSearch" type="search" autocomplete="off" placeholder="Search name or region…" aria-label="Search the Outzide directory" />
-            </div>
             <div id="ozDir">
               <button class="row-card oz-dir-row" data-oz-dir><span><span class="t">Willamette Park · Portland Launch</span><div class="m">Willamette River · Portland, OR</div></span><span class="tag">2.8 mi</span><span class="chev">›</span></button>
               <button class="row-card oz-dir-row" data-oz-dir><span><span class="t">Sauvie Island</span><div class="m">Collins Beach · Sauvie Island, OR</div></span><span class="tag">19.9 mi</span><span class="chev">›</span></button>
@@ -2081,7 +2073,6 @@ What you would help with:
               <button class="row-card oz-dir-row" data-oz-dir><span><span class="t">Nairn Falls Campground</span><div class="m">Whistler &amp; Sea-to-Sky · BC, Canada</div></span><span class="tag">330.5 mi</span><span class="chev">›</span></button>
               
             </div>
-            <p class="note-line" id="ozDirEmpty" hidden>No destinations match that search.</p>
             <div class="sec-title">The Roads · Rides</div>
             <div class="road-card" data-route="route-home-rooster" data-from="St. Johns" role="button" tabindex="0">
               <div class="road-top"><span class="road-kind">Ridez</span><span class="road-when">Sat · 9:00 AM</span></div>
@@ -2356,10 +2347,6 @@ What you would help with:
               <p><a href="tel:18664887386">The Trevor Project · 866-488-7386</a> — 24/7 crisis counselors for LGBTQ+ young people.</p>
               <p><a href="tel:18775658860">Trans Lifeline · 877-565-8860</a> — trans peer support, run by trans people. Mon–Fri 10am–6pm PT.</p>
               <p><a href="tel:15032355333">Call to Safety · 503-235-5333</a> — Portland 24/7 domestic and sexual violence crisis line. Free and confidential.</p>
-            </div>
-            <div class="searchbar" style="margin:12px 0 10px">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-              <input id="nzSearch" type="search" autocomplete="off" placeholder="Service, organization or phone" aria-label="Find a Needz resource" />
             </div>
             <div class="chips" id="nzCats"><button class="chip on" data-nz-cat="">All resources</button><button class="chip" data-nz-cat="health">Health &amp; Care</button><button class="chip" data-nz-cat="safety">Safety &amp; Basic Needs</button><button class="chip" data-nz-cat="food">Food</button><button class="chip" data-nz-cat="legal">Legal &amp; Advocacy</button><button class="chip" data-nz-cat="youth">Youth &amp; Mentorship</button><button class="chip" data-nz-cat="community">Find Your People</button><button class="chip" data-nz-cat="family">Family, Elders &amp; Culture</button><button class="chip" data-nz-cat="money">Money, Work &amp; Business</button><button class="chip" data-nz-cat="arts">Arts, Funding &amp; Spaces</button><button class="chip" data-nz-cat="mental-health">Mental Health &amp; Peer Support</button><button class="chip" data-nz-cat="harm-reduction">Harm Reduction</button></div>
             <div id="nzList">
@@ -3172,12 +3159,8 @@ What you would help with:
            scroll behaviours below move between half and 75% (and back
            to half) on their own, all on the same smooth snap. */
         var STAGES=['full','tall','browse','peek','hidden'];
-        /* the lip's stop name — the design file names its stops by
-           sheet fraction (PEEK .12 / HALF .5 / WORKING .75 / FULL 1);
-           mapped onto the ruled stages above by sheet position. The
-           hidden stage parks the sheet at the peek position, so it
-           reads PEEK. */
-        var LIP_STOPN={full:'FULL',tall:'WORKING',browse:'HALF',peek:'PEEK',hidden:'PEEK'};
+        /* no stop name on the lip (Tucker, Dec 7): nobody needs to be
+           told how open the drawer is — the lip's left slot sits empty */
         var sheetTop=((appEl&&appEl.clientHeight)||window.innerHeight)*0.50, targetName='browse';
         /* the hero is the drawer's own header, LOCKED as the sheet's background
            layer (position:sticky in the CSS): it never translates with scroll —
@@ -3358,7 +3341,6 @@ What you would help with:
           body.classList.toggle('drawer-full', name==='full');
           chromeEl.classList.add('snap-instant'); sheet.classList.add('snap-instant'); void chromeEl.offsetHeight; /* measure the settled chrome height, not the mid-collapse one */
           targetName=name;
-          var lipStopEl=document.getElementById('lipStop'); if(lipStopEl) lipStopEl.textContent=LIP_STOPN[name]||'';
           sheet.classList.remove('dragging');
           /* bellows bounce between stops: a real stage change rides
              the squash-and-stretch pulse alongside the top overshoot;
@@ -3633,7 +3615,7 @@ What you would help with:
            before anyone swipes to it */
         for(var _hi=0;_hi<order.length;_hi++){ heroPreload(order[_hi]); }
         var partLine=document.getElementById('partLine');
-        var searchInput=document.getElementById('worldSearch');
+        var searchInput=null; /* the page's own search bar is gone (Tucker, Dec 7) — search lives in the bottom nav now */
         var sheetSub=document.getElementById('sheetSub');
         /* ================= GEL WHEEL ENGINE =================
            One wheel, two points of view. A single continuous progress
@@ -7253,7 +7235,6 @@ What you would help with:
              changes size between worlds */
           if(heroBg) heroBg.setAttribute('data-world', name);
           partLine.textContent=w.part;
-          searchInput.placeholder=w.ph;
           hideSearch();
           sheetSub.textContent=w.sub;
           var mt=document.getElementById('mapTagText'); if(mt) mt.textContent=w.mapLabel;
@@ -7422,8 +7403,8 @@ What you would help with:
         /* ARROW KEYS (Claude's prototype, copied): while the wheel
            has focus — either bar, both are the one wheel — ← and →
            step exactly one world at a time through the same spring
-           landing a drag gets, and the focused bar wears the visible
-           focus ring (see .slider:focus-visible / .gel-top:focus-visible).
+           landing a drag gets. No focus ring rides the bar (Tucker,
+           Dec 7: "No arrows" — the ring goes, the keys stay).
            The passing world's name rides the centre slot while the
            wheel travels, and the landing starts the centre sequence,
            exactly as a slide-end does. */
@@ -7442,6 +7423,60 @@ What you would help with:
             else if(e.key==='Home'){ e.preventDefault(); stepWorldByKey(circDelta(0-wrapIdx(Math.round(gel.target)))); }
             else if(e.key==='End'){ e.preventDefault(); stepWorldByKey(circDelta((NW-1)-wrapIdx(Math.round(gel.target)))); }
           });
+        });
+
+        /* HARD SWIPE ANYWHERE IN THE DRAWER (Tucker, Dec 7): a fast,
+           decisive horizontal swipe on the sheet steps the wheel one
+           world — left for next, right for previous, the wheel's own
+           directions — through stepWorldByKey, so the landing, sounds
+           and haptics are the wheel's own. Only a genuinely hard swipe
+           counts: clear horizontal dominance, real distance, real speed.
+           Vertical drawer pulls, content scrolls and soft drifts never
+           reach the thresholds, and swipes that start on the wheel or
+           the lip grip, on a control, in a drop menu, or inside a
+           horizontally scrolling rail keep their own gesture. One
+           swipe, one step, at any drawer stop. */
+        var sheetSwipe=null;
+        function swipeStartsBlocked(target){
+          var el=target;
+          while(el && el!==sheet){
+            if(el.id==='gelTop'||el.id==='handle') return true;
+            if(el.classList && el.classList.contains('dropmenu')) return true;
+            if(el.matches && el.matches('button,a,input,select,textarea,[contenteditable]')) return true;
+            if(el.scrollWidth>el.clientWidth+4){
+              var ox=getComputedStyle(el).overflowX;
+              if(ox==='auto'||ox==='scroll') return true;
+            }
+            el=el.parentElement;
+          }
+          return false;
+        }
+        sheet.addEventListener('pointerdown', function(e){
+          if(!e.isPrimary || sheetSwipe) return;
+          if(gel.dragging || (typeof dragY!=='undefined' && dragY!==null)) return;
+          if(swipeStartsBlocked(e.target)) return;
+          sheetSwipe={id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now(), dead:false};
+        });
+        sheet.addEventListener('pointermove', function(e){
+          if(!sheetSwipe || e.pointerId!==sheetSwipe.id) return;
+          var dx=e.clientX-sheetSwipe.x, dy=e.clientY-sheetSwipe.y;
+          /* vertical took over — a drawer pull or a content scroll:
+             this gesture can never become a world switch */
+          if(Math.abs(dy)>48 && Math.abs(dy)>Math.abs(dx)*0.8) sheetSwipe.dead=true;
+        });
+        sheet.addEventListener('pointercancel', function(e){
+          if(sheetSwipe && e.pointerId===sheetSwipe.id) sheetSwipe=null;
+        });
+        sheet.addEventListener('pointerup', function(e){
+          if(!sheetSwipe || e.pointerId!==sheetSwipe.id) return;
+          var s=sheetSwipe; sheetSwipe=null;
+          if(s.dead || gel.dragging) return;
+          var dx=e.clientX-s.x, dy=e.clientY-s.y, dt=performance.now()-s.t;
+          var adx=Math.abs(dx);
+          if(adx<84) return;                /* real distance */
+          if(adx<Math.abs(dy)*2.4) return;  /* clear horizontal dominance */
+          if(dt>700 || adx/dt<0.5) return;  /* hard means fast */
+          stepWorldByKey(dx<0?1:-1);        /* swipe left = next, right = previous */
         });
 
         /* chips: single-select within a world */
@@ -7515,8 +7550,9 @@ What you would help with:
           {t:'Check in — anonymous',m:'Presence · ZayDark',w:'zaydark'}
         ];
         function hideSearch(){ if(searchResults){ searchResults.classList.remove('show'); searchResults.innerHTML=''; } if(searchInput) searchInput.value=''; }
-        /* one binder for every search bar — the page's own, the drop-in
-           menu's, and the rail's. Results filter live as you type behind
+        /* one binder for every search bar — the drop-in menu's and the
+           rail's (the page's own bar is gone; search lives in the nav).
+           Results filter live as you type behind
            a ~200ms debounce, and each row carries its index so the rows
            stagger in. pick(world, open) decides what a result does: the
            page's results jump straight there; the menu's fly back up
@@ -7543,7 +7579,6 @@ What you would help with:
             timer=setTimeout(render, 200);
           });
         }
-        bindSearch(searchInput, searchResults, function(w,o){ setWorld(w, true); if(o) openLayer(o); });
         var menuSearchInput=document.getElementById('menuSearch');
         var menuSearchResults=document.getElementById('menuSearchResults');
         var searchWorldsEl=document.getElementById('searchWorlds');
@@ -7741,7 +7776,10 @@ What you would help with:
         });
         /* ---------- home, search, mail and alerts live in the dock now;
            about (information) and the avatar stay on the top lip ---------- */
-        document.getElementById('mailBtn').addEventListener('click', function(){ openLayer('inbox'); });
+        /* mail and alerts open at the FULL stop (Tucker, Dec 7): the tap
+           rides the drawer's own snap to full first, then the panel drops
+           in at full height */
+        document.getElementById('mailBtn').addEventListener('click', function(){ snapTo('full'); openLayer('inbox'); });
         /* search on the lip takes the slider rail's spot: the rail fades
            away and a search box fades in where it sat; tapping search
            again sends it back and the rail returns */
@@ -7749,7 +7787,7 @@ What you would help with:
           if(fillState) clearFill();
           if(railOpen) closeRailSearch(); else openRailSearch();
         });
-        document.getElementById('bellBtn').addEventListener('click', function(){ openLayer('notifications'); });
+        document.getElementById('bellBtn').addEventListener('click', function(){ snapTo('full'); openLayer('notifications'); });
         /* count replaces the icon: a notifications or mail count above 0
            turns the lip icon into a solid circle in the page's colour
            with the number centred in it; at 0 the plain line icon stays */
@@ -7883,8 +7921,10 @@ What you would help with:
             });
           });
 
-          /* Needz directory — search + category filter + tap to expand */
-          var nzQ=document.getElementById('nzSearch'), nzCat='';
+          /* Needz directory — category filter + tap to expand (the
+             page's own search bar is gone, Tucker, Dec 7 — search lives
+             in the bottom nav; the category chips still filter here) */
+          var nzQ=null, nzCat='';
           function nzApply(){
             var q=(nzQ&&nzQ.value||'').trim().toLowerCase(), shown=0;
             document.querySelectorAll('.nz-item').forEach(function(it){
@@ -7895,7 +7935,6 @@ What you would help with:
             });
             var em=document.getElementById('nzEmpty'); if(em) em.hidden=shown>0;
           }
-          if(nzQ) nzQ.addEventListener('input', nzApply);
           document.querySelectorAll('[data-nz-cat]').forEach(function(c){
             if(!c.classList.contains('chip')) return;
             c.addEventListener('click', function(){
@@ -7906,17 +7945,6 @@ What you would help with:
           document.querySelectorAll('.nz-item').forEach(function(it){
             var row=it.querySelector('.nz-row'), det=it.querySelector('.nz-detail');
             if(row&&det) row.addEventListener('click', function(){ det.hidden=!det.hidden; });
-          });
-
-          /* Outzide directory search */
-          var ozQ=document.getElementById('ozSearch');
-          if(ozQ) ozQ.addEventListener('input', function(){
-            var q=ozQ.value.trim().toLowerCase(), shown=0;
-            document.querySelectorAll('[data-oz-dir]').forEach(function(r){
-              var vis=!q || r.textContent.toLowerCase().indexOf(q)>-1;
-              r.style.display=vis?'':'none'; if(vis) shown++;
-            });
-            var em=document.getElementById('ozDirEmpty'); if(em) em.hidden=shown>0;
           });
 
           /* Flyer Wall type select — the demo's second filter axis */
