@@ -425,7 +425,7 @@
 
       .place-card{position:relative;display:flex;gap:13px;width:100%;text-align:left;padding:13px 13px 17px;
         border-radius:16px;background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.09);margin-bottom:10px}
-      .place-card .thumb{flex:0 0 62px;height:62px;border-radius:11px}
+      .place-card .thumb{position:relative;flex:0 0 62px;height:62px;border-radius:11px}
       .place-card .t{font-size:16.5px;font-weight:800;line-height:1.15}
       .place-card .m{font-size:12.5px;color:var(--ink-dim);margin-top:3px;line-height:1.35;padding-right:40px}
       .place-card .curb{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 16px 16px;
@@ -957,6 +957,19 @@
       .sr-item .wtag{margin-left:auto;flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
       .sr-none{padding:12px 14px;font-size:13px;color:var(--ink-dim)}
       .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 14px}
+      .tiles>.tile:last-child:nth-child(odd){grid-column:1/-1}
+      .row-card .tag{max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .nz-row>span:first-child{flex:1;min-width:0}
+      .nz-row .t,.nz-row .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .rz-dir{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.09)}
+      .rz-dir-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+      .rz-dir-top .road-kind{font-size:13px}
+      .rz-dir-top .chips{margin-left:auto}
+      .rz-flex{display:flex;gap:12px;align-items:flex-start}
+      .rz-flex .rz-main{flex:1;min-width:0}
+      .rz-mini{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(242,244,242,.22);background:rgba(242,244,242,.05);color:var(--ink);font-weight:700;font-size:12.5px;cursor:pointer}
+      .rz-mini.go{background:var(--accent);color:var(--accent-ink,#f2f4f2);border-color:transparent}
+      .rz-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 13px;border-radius:18px;background:rgba(242,244,242,.045);border:1px solid rgba(242,244,242,.12);border-color:var(--accent-soft);box-shadow:0 0 18px -8px var(--accent),inset 0 0 18px -12px var(--accent);min-height:104px;justify-content:center}
       .tile svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .tile .tl{font-weight:800;letter-spacing:.18em;font-size:13.5px;margin-top:6px;text-transform:uppercase}
@@ -2669,7 +2682,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 9h5l3 8M10 9 8.5 6H6"/></svg><span class="tl">Rides</span><span class="ts">Discover — new rides + carpools</span></button>
               <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ridez · Buddy · Outings · Reviews</span></button>
             </div>
-            <p class="note-line">Buddy is the connection layer — the board's Buddy posts and find-a-buddy inside a spot's card; it never sits as its own category (Tucker, Dec 7, 2026). Categories are tap-and-swap pages: Favorites / Rides / Board. Rides are discovery-first: they surface new rides to find, not flat lists.</p>
+            <p class="note-line">Looking for company out there? Buddy posts live on the board — and inside any spot's card, where you can ask someone to join you. Rides up top are for discovering: new rides and carpools to find, not flat lists.</p>
             <div class="sec-title">Featured Destinations<span class="sort">The demo's featured set</span></div>
             <div class="wide-card" role="button" tabindex="0" data-spot="rooster"><div class="art" style="background:linear-gradient(160deg,#0c2b1e,#14663f 55%,#d97b2f)"></div><div class="scrim"></div><div class="txt"><div class="t">Rooster Rock</div><div class="m">Columbia River · Corbett, OR · 21.5 mi · Beach · Day Use</div><div class="more">Wide-open river days, sandy banks, and a familiar place to find your people. Go-time: GOLDEN HOUR · ~38 min drive.</div></div><button class="heart tr" aria-label="Heart Rooster Rock"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="sauvie"><div class="art" style="background:linear-gradient(160deg,#0a1c33,#1d5a7d 55%,#f2f4f2)"></div><div class="scrim"></div><div class="txt"><div class="t">Sauvie Island</div><div class="m">Collins Beach · Sauvie Island, OR · 19.9 mi · Beach · Day Use</div><div class="more">An island afternoon at Collins Beach. Slow down, settle in, and stay for the river. Go-time: GOLDEN HOUR · ~35 min drive.</div></div><button class="heart tr" aria-label="Heart Sauvie Island"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="silverfalls"><div class="art" style="background:linear-gradient(160deg,#122b12,#3f7d2e 55%,#cfe8ef)"></div><div class="scrim"></div><div class="txt"><div class="t">Silver Falls State Park</div><div class="m">Campground · Trail of Ten Falls · Silverton, OR · 44.1 mi · Camping · Hiking</div><div class="more">Campground · Trail of Ten Falls · Silverton, OR Go-time: EARLY START · ~78 min drive.</div></div><button class="heart tr" aria-label="Heart Silver Falls State Park"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
             <button class="row-card" data-oz-dir><span><span class="t">Bagby Hot Springs</span><div class="m">Mt. Hood National Forest · Hot Spring · Go-time WEEKDAY MORNING</div></span><span class="tag">47 mi</span><span class="chev">›</span></button>
@@ -3136,26 +3149,25 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
           <div class="world" data-world="gigz">
             <div class="tiles">
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Shifts</span><span class="ts">Gigs — who’s hiring, tonight first</span></button>
-              <button class="tile chip" data-gigz-post="gig"></span></button>
-              <button class="tile chip" data-gigz-post="talent"></span></button>
+              <button class="tile chip" data-gigz-post="gig"><svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a3 3 0 0 1 6 0v1.5M3.5 12.5h17"/></svg><span class="tl">Post a Gig</span><span class="ts">I need to hire someone</span></button>
+              <button class="tile chip" data-gigz-post="talent"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span class="tl">Offer a Talent</span><span class="ts">I can be hired</span></button>
               <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gigs + talents</span></button>
             </div>
-            <div class="sec-title">Open Gigs<span class="sort">From the live snapshot · also filed in Placez</span></div>
+            <div class="sec-title">Open Gigs<span class="sort">Tonight first</span></div>
             <div class="road-card"><div class="road-top"><span class="road-kind">Gig</span><span class="road-when">Portland / Remote</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b></div><div class="road-body" style="margin-top:4px">Zaylist is looking for site admins to help during Pride season and beyond.
 
 What you would help with:
 • Review new event submissions and promoter claims before they go live
 • Approve or hold gifting posts when first-time posters need a check
-• Triage moderation requests and site feedback reports
-• K</div><div class="road-meta">Volunteer, community help · Posted by Tucker_PDmAX</div><div class="road-action">Ask for this gig</div></div>
+• Triage moderation requests and site feedback reports</div><div class="road-meta">Volunteer, community help · Posted by Tucker_PDmAX</div><div class="road-action">Ask for this gig</div></div>
             <div class="road-card"><div class="road-top"><span class="road-kind">Gig</span><span class="road-when">Portland / Remote</span></div><div class="road-body"><b>Site Admins Needed: PDX Pride Guide</b></div><div class="road-body" style="margin-top:4px">PDX Pride Guide is looking for site admins to help during Pride season and beyond.
 
 What you would help with:
 • Review new event submissions and promoter claims before they go live
 • Approve or hold gifting posts when first-time posters need a check
-• Triage moderation requests and site feedback rep</div><div class="road-meta">Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
+• Triage moderation requests and site feedback</div><div class="road-meta">Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
             
-            <p class="note-line">On the live demo, Gigz has no shell surface of its own — gigs live in Placez, under Services and Shops, and its wheel stop lands there while the wheel stays on Gigz. The two postings above are the demo's whole gig snapshot. A gig reply in the one inbox confirms a shift.</p>
+            <p class="note-line">Two ways in, and that's the whole world: post a gig when you need someone, offer a talent when you can be hired. Replies land in the one inbox — a confirmed reply confirms the shift.</p>
             <div class="fill" data-boardpage hidden>
     <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
     <div class="sec-title">The Board</div>
@@ -3283,39 +3295,59 @@ What you would help with:
           </div>
           <!-- ============ RIDEZ ============ -->
           <div class="world" data-world="ridez">
-            <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M11 5h8v8"/></svg><span class="tl">Request</span><span class="ts">Works like Uber</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span class="tl">Ride Home</span><span class="ts">The safety ride</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">Carpools</span><span class="ts">Posted rides</span></button>
-              <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ride posts</span></button>
+            <div class="rz-dir" id="rzNeed">
+              <div class="rz-dir-top"><span class="road-kind">I need a ride</span>
+                <div class="chips" role="group" aria-label="Need a ride — when">
+                  <button class="chip on" data-rz-when="now" data-rz-dir="need">Now</button>
+                  <button class="chip" data-rz-when="later" data-rz-dir="need">Later</button>
+                </div>
+              </div>
+              <div data-rz-pane="need-now">
+                <div class="uber-field"><span class="fl">Going</span> Eagle Portland</div>
+                <div class="uber-field"><span class="fl">Departing</span> St. Johns · home</div>
+                <button class="share-btn" id="uberReq" style="width:100%">Request ride</button>
+                <div class="uber-status" id="uberStatus"></div>
+                <div class="road-meta">Matching is simulated in this demo — no real driver is dispatched.</div>
+              </div>
+              <div data-rz-pane="need-later" hidden>
+                <div class="road-body">Post it ahead and a driver claims it — a planned ride, set up before the night, with the countdown running to go-time.</div>
+                <button class="share-btn alt" id="rzNeedLater" style="margin-top:10px;width:100%">Post a ride request</button>
+              </div>
             </div>
-            <div class="sec-title">Incoming Offers<span class="sort">From the live demo</span></div>
+            <div class="rz-dir" id="rzGive">
+              <div class="rz-dir-top"><span class="road-kind">I can give a ride</span>
+                <div class="chips" role="group" aria-label="Give a ride — when">
+                  <button class="chip on" data-rz-when="now" data-rz-dir="give">Now</button>
+                  <button class="chip" data-rz-when="later" data-rz-dir="give">Later</button>
+                </div>
+              </div>
+              <div data-rz-pane="give-now">
+                <div class="road-body">Your car, your route — go live now and get matched with riders near you. Their requests land below, in your offered rides, and in your inbox.</div>
+                <button class="share-btn" id="rzGiveNow" style="margin-top:10px;width:100%">Go live — offer a ride now</button>
+                <div class="uber-status" id="rzGiveStatus"></div>
+              </div>
+              <div data-rz-pane="give-later" hidden>
+                <div class="road-body">Post the ride ahead — that's a carpool. Riders find it in Find a Ride and ask for a seat; you admin it below.</div>
+                <button class="share-btn alt" id="rzGiveLater" style="margin-top:10px;width:100%">Post a ride — carpool</button>
+              </div>
+            </div>
+            <div class="road-card" id="rideHomeCard">
+              <div class="road-top"><span class="road-kind">Ride Home</span><span class="road-when">The safety ride · part of needing a ride</span></div>
+              <div class="road-body">One tap at the end of the night: a vetted driver, a shared trip, straight home from the event — separate from general ride posts.</div>
+              <button class="share-btn alt" id="rideHomeBtn" style="margin-top:10px;width:100%">Get me home safe — from Eagle Portland</button>
+              <div class="uber-status" id="rideHomeStatus"></div>
+            </div>
+            <div class="sec-title">Find a Ride<span class="sort">Offered rides</span></div>
             <div class="road-card" id="rideOfferCard">
-              <div class="road-top"><span class="road-kind">Ride offer · Sample</span><span class="road-when">4 min away</span></div>
+              <div class="road-top"><span class="road-kind">Offered to you</span><span class="road-when">4 min away</span></div>
               <div class="road-body"><b>Alex</b> offered you a ride — Going · Home.</div>
               <div class="glitz-actions" id="rideOfferBtns">
                 <button class="share-btn" id="rideOfferAccept">Accept</button>
                 <button class="share-btn alt" id="rideOfferDecline">Decline</button>
               </div>
               <div class="uber-status" id="rideOfferStatus"></div>
-              <div class="road-meta">The demo's standing offer: the inbox's ride-offer row targets this offer and lands here, ringed. Matching is simulated in its sandbox — no production endpoint.</div>
+              <div class="road-meta">Accept and the trip goes live: the countdown runs, the meeting point reveals, and the ride thread opens in your inbox. Decline always answers — nobody is left hanging.</div>
             </div>
-            <div class="sec-title">Ridez · Request a Ride<span class="sort">Works like Uber</span></div>
-            <div class="uber" id="uberBox">
-              <div class="uber-field"><span class="fl">Going</span> Eagle Portland</div>
-              <div class="uber-field"><span class="fl">Departing</span> St. Johns · home</div>
-              <button class="share-btn" id="uberReq" style="width:100%">Request ride</button>
-              <div class="uber-status" id="uberStatus"></div>
-              <div class="road-meta">Prototype stub: matching is simulated — no real driver is dispatched.</div>
-            </div>
-            <div class="road-card" id="rideHomeCard">
-              <div class="road-top"><span class="road-kind">Ride Home</span><span class="road-when">Safety feature</span></div>
-              <div class="road-body">One tap at the end of the night: a vetted driver, a shared trip, straight home from the event — separate from general ride posts.</div>
-              <button class="share-btn alt" id="rideHomeBtn" style="margin-top:10px;width:100%">Get me home safe — from Eagle Portland</button>
-              <div class="uber-status" id="rideHomeStatus"></div>
-            </div>
-
-            <div class="sec-title">The Roads · Ridez Posts</div>
             <div class="road-card" data-route="route-eagle-home" data-from="Eagle Portland" role="button" tabindex="0">
               <div class="road-top"><span class="road-kind">Ridez</span><span class="road-when">Tonight · 1:45 AM</span></div>
               <div class="road-route"><span class="leg">Going</span> Eagle Portland <span class="arr">→</span> <span class="leg">Departing</span> St. Johns</div>
@@ -3323,12 +3355,41 @@ What you would help with:
               <div class="road-action">Show route</div>
             </div>
             <div class="road-card" data-route="route-cc-sanctuary" data-from="CC Slaughters" role="button" tabindex="0">
-              <div class="road-top"><span class="road-kind">Ridez</span><span class="road-when">Sat · 11:30 PM</span></div>
-              <div class="road-route"><span class="leg">Going</span> CC Slaughters <span class="arr">→</span> <span class="leg">Departing</span> Sanctuary</div>
-              <div class="road-meta">Short hop across downtown · 1 seat. Tap to see the route on the map.</div>
-              <div class="road-action">Show route</div>
+              <div class="rz-flex"><div class="rz-main">
+                <div class="road-top"><span class="road-kind">Ridez · Carpool</span><span class="road-when">Sat · 11:30 PM</span></div>
+                <div class="road-route"><span class="leg">Going</span> CC Slaughters <span class="arr">→</span> <span class="leg">Departing</span> Sanctuary</div>
+                <div class="road-meta">Short hop across downtown · 1 seat. Tap to see the route on the map.</div>
+                <div class="road-action">Show route</div>
+              </div><div class="ws-cdwrap"><div class="ws-label">Leaves in</div><div class="ws-cd" data-cd-ride="2820">--:--:--</div></div></div>
             </div>
-
+            <div class="sec-title">Your Offered Rides<span class="sort">Admin</span></div>
+            <div class="road-card" data-rz-admin>
+              <div class="rz-flex"><div class="rz-main">
+                <div class="road-top"><span class="road-kind">Your ride</span><span class="road-when">Tonight · 1:45 AM</span></div>
+                <div class="road-route"><span class="leg">Going</span> Eagle Portland <span class="arr">→</span> <span class="leg">Departing</span> St. Johns</div>
+                <div class="road-meta">2 seats · <b>Marcus</b> accepted · <b>Sam</b> asked for a seat</div>
+                <div class="rz-btnrow">
+                  <button class="rz-mini go" data-rz-accept>Accept Sam</button>
+                  <button class="rz-mini" data-rz-decline>Decline</button>
+                  <button class="rz-mini" data-rz-edit>Edit ride</button>
+                  <button class="rz-mini" data-rz-cancel>Cancel ride</button>
+                </div>
+                <div class="uber-status" data-rz-status></div>
+              </div><div class="ws-cdwrap"><div class="ws-label">Leaves in</div><div class="ws-cd" data-cd-ride="145">--:--:--</div></div></div>
+            </div>
+            <div class="road-card" data-rz-admin>
+              <div class="rz-flex"><div class="rz-main">
+                <div class="road-top"><span class="road-kind">Your ride · Carpool</span><span class="road-when">Sat · 11:30 PM</span></div>
+                <div class="road-route"><span class="leg">Going</span> CC Slaughters <span class="arr">→</span> <span class="leg">Departing</span> Sanctuary</div>
+                <div class="road-meta">1 seat · No requests yet — it sits in Find a Ride until someone asks.</div>
+                <div class="rz-btnrow">
+                  <button class="rz-mini" data-rz-edit>Edit ride</button>
+                  <button class="rz-mini" data-rz-cancel>Cancel ride</button>
+                </div>
+                <div class="uber-status" data-rz-status></div>
+              </div><div class="ws-cdwrap"><div class="ws-label">Leaves in</div><div class="ws-cd" data-cd-ride="2820">--:--:--</div></div></div>
+            </div>
+            <button class="row-card" data-board-door><span><span class="t">The Board</span><div class="m">Ride posts, carpool notices, the designated-driver bench</div></span><span class="chev">›</span></button>
             <div class="fill" data-boardpage hidden>
     <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
     <div class="sec-title">The Board</div>
@@ -3341,7 +3402,7 @@ What you would help with:
               </div>
             </div>
   </div>
-            <p class="note-line">Ridez has its own map now: request, match, route — Going and Departing are live trip states here, not just labels on a post.</p>
+            <p class="note-line">Going and Departing are live trip states here, not just labels on a post — tap a ride and its route draws on the map behind the sheet.</p>
           </div>
 
           <!-- ============ OUR HOÜZ ============ -->
@@ -10105,6 +10166,16 @@ document.addEventListener("click", function (e) {
       h+='<p class="fc-note">This warning rides with the offer into the inbox thread, and is seen before the meeting point is revealed (Ridez Tree, Branch 13).</p>';
       return formWrap(h,'Request ride');
     },
+    offerRide:function(ctx){
+      var h='<p class="fc-prefill">Offer a ride — a carpool<small>Posted ahead. Riders find it in Find a Ride and ask for a seat; you admin it in Your Offered Rides.</small></p>';
+      h+=field('Departing — from','<input type="text" name="fc-from" placeholder="Neighborhood or venue" required>');
+      h+=field('Going — to','<input type="text" name="fc-to" placeholder="Neighborhood or venue" required>');
+      h+=field('When','<input type="text" name="fc-when" placeholder="e.g. Sat · 11:30 PM" required>');
+      h+=field('Seats offered','<input type="number" name="fc-seats" min="1" max="6" value="2" required>');
+      h+=field('Note for riders','<textarea name="fc-note" placeholder="Anything they should know"></textarea>');
+      h+='<p class="fc-note"><b>Ridez safety warning — part of every offer and every acceptance:</b> Ridez is members helping members — Zaylist doesn\u2019t vet drivers or riders, doesn\u2019t carry insurance for rides, and never takes payment for them. Meet at the meeting point, check the person matches their profile, and trust your gut: you can walk away from any ride, any time, no questions.</p>';
+      return formWrap(h,'Post the ride');
+    },
     afterzEvent:function(ctx){
       return formWrap(afterzFields({standalone:false,eventId:ctx&&ctx.event}),'Post the Afterz');
     },
@@ -10209,6 +10280,7 @@ document.addEventListener("click", function (e) {
   };
   var TITLES={
     ride:['Need a ride',ORANGE],
+    offerRide:['Offer a ride',ORANGE],
     afterzEvent:['Host an Afterz',AFTERZ],
     afterzStandalone:['Host an Afterz',AFTERZ],
     buddy:['Find a buddy',ORANGE],
@@ -10288,6 +10360,7 @@ document.addEventListener("click", function (e) {
   function summaryFor(kind,ctx,form){
     var name=ctxName(ctx);
     if(kind==='ride') return 'Ride request ('+(segVal(form,'direction')||'To')+') for '+(name||'your event / place / spot')+'.';
+    if(kind==='offerRide') return 'Ride posted — it sits in Find a Ride, and you admin it in Your Offered Rides.';
     if(kind==='afterzEvent'){ var e=ev(ctx&&ctx.event); return 'Afterz ('+(segVal(form,'theme')||'Chill')+') following '+(e?e.t:'this event')+'.'; }
     if(kind==='afterzStandalone'){
       var t=form.querySelector('input[name="fc-title"]');
@@ -11224,6 +11297,66 @@ document.addEventListener("click", function (e) {
             rhs.innerHTML='<b>Ride Home requested.</b> A vetted driver is being matched and your trip home is shared with your chosen contact. Prototype stub — no real driver is dispatched.';
             rhs.classList.add('show');
           });
+        })();
+
+        /* ---------- ridez: two asks (need / give) × now or later + offered-rides admin + countdowns ---------- */
+        (function(){
+          var world=document.querySelector('.world[data-world="ridez"]');
+          if(!world) return;
+          world.querySelectorAll('[data-rz-when]').forEach(function(b){
+            b.addEventListener('click', function(){
+              var dir=b.getAttribute('data-rz-dir'), when=b.getAttribute('data-rz-when');
+              world.querySelectorAll('[data-rz-when][data-rz-dir="'+dir+'"]').forEach(function(x){ x.classList.toggle('on', x===b); });
+              world.querySelectorAll('[data-rz-pane]').forEach(function(p){
+                if(p.getAttribute('data-rz-pane').indexOf(dir+'-')===0) p.hidden = p.getAttribute('data-rz-pane')!==dir+'-'+when;
+              });
+            });
+          });
+          var nl=document.getElementById('rzNeedLater');
+          if(nl) nl.addEventListener('click', function(){ if(typeof openForm==='function') openForm('ride'); });
+          var gl=document.getElementById('rzGiveLater');
+          if(gl) gl.addEventListener('click', function(){ if(typeof openForm==='function') openForm('offerRide'); });
+          var gn=document.getElementById('rzGiveNow'), gs=document.getElementById('rzGiveStatus'), live=false;
+          if(gn) gn.addEventListener('click', function(){
+            live=!live;
+            gn.textContent=live?'Live now — tap to go dark':'Go live — offer a ride now';
+            if(gs){ gs.innerHTML=live?'<b>You are live.</b> When a rider near you asks, their request lands in Your Offered Rides below and in your inbox. Matching is simulated in this demo.':''; gs.classList.toggle('show', live); }
+            if(live && typeof snapTo==='function') snapTo('peek');
+          });
+          world.querySelectorAll('[data-rz-admin]').forEach(function(card){
+            var st=card.querySelector('[data-rz-status]');
+            function say(html){ if(st){ st.innerHTML=html; st.classList.add('show'); } }
+            var acc=card.querySelector('[data-rz-accept]'), dec=card.querySelector('[data-rz-decline]');
+            if(acc) acc.addEventListener('click', function(){
+              say('<b>Sam\u2019s seat is confirmed.</b> The meeting point and the countdown are live for both of you — pickup details ride in your ride thread, nowhere else.');
+              acc.style.display='none'; if(dec) dec.style.display='none';
+            });
+            if(dec) dec.addEventListener('click', function(){
+              say('<b>Declined — and Sam gets the answer.</b> A decline always lands; nobody waits on a maybe.');
+              acc.style.display='none'; dec.style.display='none';
+            });
+            var ed=card.querySelector('[data-rz-edit]');
+            if(ed) ed.addEventListener('click', function(){ if(typeof openForm==='function') openForm('offerRide'); });
+            var cx=card.querySelector('[data-rz-cancel]');
+            if(cx) cx.addEventListener('click', function(){
+              say('<b>Ride canceled.</b> Accepted riders and open requests were told in their own threads — nobody waits on a ride that isn\u2019t coming.');
+              cx.textContent='Canceled'; cx.disabled=true;
+            });
+          });
+          /* countdowns on rides — the Eventz countdown component (.ws-cd), same
+             snapshot-anchored tick, keyed to minutes-from-boot per ride */
+          var boot=Date.now();
+          function pad(n){ return (n<10?'0':'')+n; }
+          function tickRz(){
+            world.querySelectorAll('[data-cd-ride]').forEach(function(el){
+              var ms=boot + parseFloat(el.getAttribute('data-cd-ride'))*60000 - Date.now();
+              if(ms<=0){ el.textContent='GO TIME'; el.classList.add('doors'); return; }
+              el.classList.remove('doors');
+              var s=Math.floor(ms/1000);
+              el.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
+            });
+          }
+          tickRz(); setInterval(tickRz, 1000);
         })();
 
         /* ---------- zaydark check-in ---------- */
