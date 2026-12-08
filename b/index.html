@@ -1395,7 +1395,10 @@
 
 /* --- grid: rows of 3 --- */
 .fw-grid{padding-top:14px}
-.fw-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 12px;margin-top:18px}
+.post .ptag2{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;padding:2px 6px;border:1px solid var(--line2);border-radius:99px;color:var(--mut);margin:0 6px 4px 0;vertical-align:2px}
+.fw-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:18px}
+#flyerwall .fx-poster,#flyerwall .fw-submit{min-width:0}
+.fw-grid{padding-left:2px;padding-right:2px}
 .fw-row3:first-child{margin-top:0}
 
 /* --- poster color families the base build doesn't carry (majority-color washes) --- */
@@ -1916,6 +1919,184 @@
 .lk-btn .lk-ico{ font-size:17px; line-height:1; color:var(--lk,#FF7B00); }
 .lk-btn:active{ background:color-mix(in srgb, var(--lk,#FF7B00) 18%, transparent); }
 
+
+/* ================= SCENEZ HUB (Demo B fragment) =================
+   All selectors prefixed sz- (layer hooks: #layer-scenez, #sz*).
+   Demo B tokens only — no raw hex outside this set:
+     ink #F2F4F2 · muted #8D948E · lines #232825 / #2A2E2C ·
+     violet #7B00FF · coral #FF5F6D (Scenez accent, used sparingly:
+     hearts + active states only) · pure black #000000 background.
+   Fonts: Archivo Narrow (display) / Barlow (body) / JetBrains Mono (labels).
+   The base build already carries .inbox / .inbox.full / .inbox-panel /
+   .fw-head / .fw-title / .fw-sub / .mz-close — this file only forces the
+   full-screen panel shape for this layer and styles the sz- pieces. */
+
+/* ---------- full-screen panel (works even if spliced without .full) ---------- */
+#layer-scenez{z-index:32}
+#layer-scenez .sz-panel{top:0;max-height:none;height:100%;border-radius:0;
+  display:flex;flex-direction:column;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 14px);
+  background:#000000;color:#F2F4F2;font-family:"Barlow",sans-serif}
+#layer-scenez .sz-body{flex:1;overflow-y:auto;padding:14px 18px 12px;
+  overscroll-behavior:contain;scrollbar-width:none}
+#layer-scenez .sz-body::-webkit-scrollbar{display:none}
+#layer-scenez .sz-close{flex:0 0 auto}
+
+/* ---------- header ---------- */
+.sz-head{flex:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 12px;
+  border-bottom:1px solid #232825;background:#000000}
+.sz-headrow{display:flex;align-items:flex-start;gap:12px}
+.sz-backbtn{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;
+  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  font-family:"Barlow",sans-serif;font-size:13.5px;font-weight:700}
+.sz-headtitle{flex:1;min-width:0}
+.sz-kicker{font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:#8D948E}
+.sz-title{margin-top:2px}
+.sz-sub{max-width:34ch}
+
+/* ---------- tab bar ---------- */
+.sz-tabs{display:flex;gap:8px;margin-top:14px}
+.sz-tab{flex:1;min-height:44px;border-radius:22px;border:1px solid #2A2E2C;cursor:pointer;
+  background:rgba(242,244,242,.05);color:#F2F4F2;
+  font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+.sz-tab.on{background:#7B00FF;border-color:transparent;color:#F2F4F2}
+.sz-tab:focus-visible,.sz-backbtn:focus-visible,.sz-row:focus-visible,.sz-feat:focus-visible,
+.sz-heart:focus-visible,.sz-joincta:focus-visible,.sz-scenelink:focus-visible{outline:2px solid #FF5F6D;outline-offset:2px}
+
+/* ---------- shared pieces ---------- */
+.sz-view[hidden]{display:none}
+.sz-sectitle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:18px 2px 10px;font-family:"Archivo Narrow",sans-serif;font-size:20px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:#F2F4F2}
+.sz-view .sz-sectitle:first-child{margin-top:2px}
+.sz-sort{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:#8D948E}
+.sz-lede{font-size:13.5px;line-height:1.5;color:#8D948E;margin:0 2px 12px}
+.sz-kindtag{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
+  border:1px solid #7B00FF;color:#F2F4F2;background:rgba(123,0,255,.16);
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase}
+.sz-heart{flex:0 0 auto;width:40px;height:40px;border-radius:50%;cursor:pointer;
+  border:1px solid #2A2E2C;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;padding:0}
+.sz-heart svg{width:19px;height:19px;fill:none;stroke:#F2F4F2;stroke-width:2;stroke-linejoin:round}
+.sz-heart.on{border-color:#FF5F6D}
+.sz-heart.on svg{fill:#FF5F6D;stroke:#FF5F6D}
+.sz-stubnote{border:1px dashed #2A2E2C;border-radius:10px;padding:10px 12px;margin:12px 0 0;
+  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:#8D948E}
+.sz-stubnote[hidden]{display:none}
+.sz-empty{font-size:13.5px;color:#8D948E;margin:8px 2px;line-height:1.5}
+
+/* ---------- featured: hero + counts ---------- */
+.sz-hero{padding:10px 2px 4px}
+.sz-wordmark{font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:64px;
+  line-height:.95;letter-spacing:.08em;color:#F2F4F2}
+.sz-heroline{margin-top:8px;font-size:14px;line-height:1.5;color:#8D948E;max-width:32ch}
+.sz-counts{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 2px}
+.sz-count{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid #2A2E2C;
+  background:rgba(242,244,242,.04);color:#F2F4F2;
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.sz-count b{color:#F2F4F2;font-weight:700}
+.sz-count.sz-count-total{border-color:#7B00FF;background:rgba(123,0,255,.16)}
+
+/* ---------- featured: large cards ---------- */
+.sz-featured{display:flex;flex-direction:column;gap:12px}
+.sz-feat{position:relative;width:100%;text-align:left;cursor:pointer;padding:18px 58px 16px 16px;
+  border-radius:16px;border:1px solid #2A2E2C;border-left:4px solid #7B00FF;
+  background:linear-gradient(160deg,rgba(123,0,255,.20),rgba(242,244,242,.04) 62%);color:#F2F4F2}
+.sz-feat-top{display:flex;align-items:center;gap:9px}
+.sz-feat-name{font-family:"Archivo Narrow",sans-serif;font-size:27px;font-weight:700;line-height:1.05}
+.sz-feat-about{margin-top:8px;font-size:13.5px;line-height:1.5;color:rgba(242,244,242,.82)}
+.sz-feat-meta{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;color:#8D948E;line-height:1.6}
+.sz-feat .sz-heart{position:absolute;top:12px;right:12px}
+
+/* ---------- join CTA (stub) ---------- */
+.sz-joincta{width:100%;min-height:48px;margin-top:18px;border-radius:24px;cursor:pointer;
+  border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:#F2F4F2;
+  font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- directory rows ---------- */
+.sz-directory{display:flex;flex-direction:column;gap:9px}
+.sz-divider{display:flex;align-items:center;gap:10px;margin:14px 2px 4px;
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:#FF5F6D}
+.sz-divider::after{content:"";flex:1;height:1px;background:#232825}
+.sz-divider:first-child{margin-top:2px}
+.sz-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  padding:13px 12px 13px 16px;border-radius:14px;color:#F2F4F2;
+  background:rgba(242,244,242,.05);border:1px solid #232825}
+.sz-row-main{flex:1;min-width:0}
+.sz-row-top{display:flex;align-items:center;gap:9px}
+.sz-row-name{font-size:16.5px;font-weight:700;line-height:1.2}
+.sz-row-about{display:block;margin-top:4px;font-size:12.5px;line-height:1.45;color:#8D948E}
+.sz-row-meta{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:10px;
+  letter-spacing:.1em;text-transform:uppercase;color:#8D948E}
+.sz-chev{flex:0 0 auto;font-size:22px;line-height:1;color:#8D948E}
+
+/* ---------- board posts ---------- */
+.sz-boardlegend{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.sz-board{display:flex;flex-direction:column;gap:10px}
+.sz-post{padding:13px 14px;border-radius:14px;background:rgba(242,244,242,.05);
+  border:1px solid #232825;border-left:4px solid #2A2E2C}
+.sz-post.sz-p-meetup{border-left-color:#7B00FF}
+.sz-post.sz-p-gigz{border-left-color:#FF5F6D}
+.sz-post.sz-p-community{border-left-color:#F2F4F2}
+.sz-posttag{display:inline-block;padding:3px 8px;border-radius:999px;
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:#000000;background:#8D948E}
+.sz-posttag.sz-t-meetup{background:#7B00FF;color:#F2F4F2}
+.sz-posttag.sz-t-gigz{background:#FF5F6D;color:#000000}
+.sz-posttag.sz-t-community{background:#F2F4F2;color:#000000}
+.sz-post-title{display:block;margin-top:9px;font-size:15.5px;font-weight:700;line-height:1.3;color:#F2F4F2}
+.sz-post-body{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#8D948E}
+.sz-post-meta{margin-top:9px;font-size:11.5px;color:#8D948E}
+.sz-scenelink{padding:0;border:0;background:none;cursor:pointer;color:#F2F4F2;
+  font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- scene page ---------- */
+.sz-pageback{min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;margin-bottom:14px;
+  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  font-family:"Barlow",sans-serif;font-size:13.5px;font-weight:700}
+.sz-page-name{font-family:"Archivo Narrow",sans-serif;font-size:38px;font-weight:700;line-height:1.02;color:#F2F4F2}
+.sz-page-top{display:flex;align-items:flex-start;gap:12px}
+.sz-page-topmain{flex:1;min-width:0}
+.sz-page-kindrow{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.sz-page-about{margin-top:12px;font-size:14.5px;line-height:1.55;color:rgba(242,244,242,.85)}
+.sz-facts{margin-top:14px;border:1px solid #232825;border-radius:14px;overflow:hidden}
+.sz-fact{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;background:rgba(242,244,242,.04)}
+.sz-fact + .sz-fact{border-top:1px solid #232825}
+.sz-fact-k{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#8D948E;padding-top:2px}
+.sz-fact-v{font-size:13.5px;font-weight:600;text-align:right;color:#F2F4F2}
+.sz-chatrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  padding:13px 14px;border-radius:14px;color:#F2F4F2;
+  background:rgba(123,0,255,.14);border:1px solid #7B00FF}
+.sz-chatrow-main{flex:1;min-width:0}
+.sz-chatrow-t{display:block;font-size:15px;font-weight:700}
+.sz-chatrow-m{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:#8D948E}
+
+/* ---------- join-by-request states + claim state (Dec 7 rulings, 21:19) ---------- */
+.sz-notifline{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:#8D948E}
+.sz-joinstate{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:14px;
+  border:1px solid #2A2E2C;background:rgba(242,244,242,.04);color:#F2F4F2}
+.sz-joinstate-main{flex:1;min-width:0}
+.sz-joinstate-t{display:block;font-size:15px;font-weight:700}
+.sz-joinstate-m{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:#8D948E}
+.sz-joinstate.sz-is-member{border-color:#7B00FF;background:rgba(123,0,255,.14)}
+.sz-joinstate.sz-is-pending{border-style:dashed}
+.sz-claimbadge{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
+  border:1px solid #2A2E2C;color:#8D948E;background:rgba(242,244,242,.04);
+  font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase}
+.sz-claimbadge.sz-claimed{border-color:#7B00FF;color:#F2F4F2;background:rgba(123,0,255,.16)}
+.sz-claimbtn{min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;flex:0 0 auto;
+  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  font-family:"Barlow",sans-serif;font-size:13px;font-weight:700}
+.sz-claimbtn:focus-visible{outline:2px solid #FF5F6D;outline-offset:2px}
+.sz-chatrow.sz-chatlocked{border-color:#2A2E2C;background:rgba(242,244,242,.04);color:#8D948E}
+.sz-chatrow.sz-chatlocked .sz-chatrow-t{color:#F2F4F2}
+
 </style>
   <style>
       /* ===== INTEGRATION GLUE (Muse, Dec 7 2026): live demo map behind the artifact sheet ===== */
@@ -1998,50 +2179,7 @@
           </div>
 
           <!-- ============ SCENEZ ============ -->
-          <div class="world" data-world="scenez">
-            <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.5 9l5.9.6-4.4 4 1.2 5.8L12 16.4l-5.2 3 1.2-5.8-4.4-4L9.5 9Z"/></svg><span class="tl">Featured</span><span class="ts">The scenes, up front</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tl">Directory</span><span class="ts">Clubs + groups A–Z</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Hearted</span><span class="ts">Your scenes · in the directory</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Scene posts</span></button>
-            </div>
-            <div class="sec-title">Featured Scene<span class="sort">Members first</span></div>
-            <div class="wide-card" role="button" tabindex="0">
-              <div class="art" style="background:linear-gradient(135deg,#3d0a18,#a11230 55%,#ff3355)"></div>
-              <div class="scrim"></div>
-              <div class="txt"><div class="t">Yes Coach</div><div class="m">Party collective · Home rooms: Eagle Portland + Sanctuary · Members + crew</div><div class="more">A scene, not a listing: the collective itself. New members are paired with a veteran — say hi at the door and ask for the crew lead.</div></div>
-              <button class="heart tr" aria-label="Heart this scene"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
-            </div>
-            <div class="wide-card" role="button" tabindex="0">
-              <div class="art" style="background:linear-gradient(135deg,#160b2e,#5b21b6 60%,#c026d3)"></div>
-              <div class="scrim"></div>
-              <div class="txt"><div class="t">Bearracuda</div><div class="m">Bear party crew · Portland chapter · A scene with a door policy and a family</div></div>
-              <button class="heart tr" aria-label="Heart this scene"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
-            </div>
-            <div class="sec-title">Directory of Scenes<span class="sort">From the live directory</span></div>
-            <button class="row-card"><span><span class="t">Bad Girls PDX</span><div class="m">Kinky women&#x27;s group — BDSM Safety &amp; Etiquette class + new member orientation (often at Q Center).</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Bearracuda</span><div class="m">Portland bear dance party / nightlife brand. Events at Nova PDX, Crystal Ballroom, and partner venues — follow</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Black &amp; Beyond the Binary Collective</span><div class="m">Leadership, healing, and safety for Black-African transgender, queer, nonbinary, two-spirit, intersex (TQN2SI+</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Brown Girl Rise</span><div class="m">501(c)(3) radical sisterhood of girls and non-binary youth of the global majority — camps, menstrual kit actio</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Fertile Ground Festival</span><div class="m">Portland platform for new and developing performance work.</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Lavender League</span><div class="m">Portland soccer league for queer women and nonbinary or trans people (200+ members).</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Lesbian Culture Club</span><div class="m">Queer community for lesbians, trans people, nonbinary people, and anyone who feels at home there.</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Oregon Pride in Business</span><div class="m">Business education and networking for LGBTQ+ entrepreneurs.</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">Oregon State Leather Contest</span><div class="m">Largest leather title contest in Oregon since 1997 (formerly Blackout Leather Productions; renamed 2021). Cele</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            <button class="row-card"><span><span class="t">PDX Gaymers</span><div class="m">Queer gamers — screenings, board games, socials.</div></span><span class="tag">Group</span><span class="chev">›</span></button>
-            
-            <div class="sec-title">The Board</div>
-            <div class="board">
-              <div class="board-head"><div class="board-name">Board<span>z</span> · Scenez</div><div class="board-sub">scrolls inside</div></div>
-              <div class="board-scroll">
-                <div class="post"><span class="pin" style="--pin-c:#ff3355"></span><b>Yes Coach is taking winter crew</b>Door, coat check, setup — new members paired with a veteran.<div class="pm">Pinned 2h ago · Yes Coach</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><b>Collar Guard new-member night</b>First Thursday. Come as you are, handlers welcome.<div class="pm">Pinned 5h ago · PDX Collar Guard</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><b>Lost &amp; found lives at the door</b>Harness from last month is still unclaimed at Sanctuary — ask the door crew.<div class="pm">Pinned yesterday</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#3ddc74"></span><b>New collective forming</b>Warehouse DJ crew looking for members, not headliners. All levels.<div class="pm">Pinned yesterday</div></div>
-              </div>
-            </div>
-            <p class="note-line">Scenez is the clubs and groups themselves — who they are, where they meet, how to join. The directory rows above are the live demo's group listings, name and description as the demo serves them. What's on, and when, lives with Events and Placez.</p>
-          </div>
+          <div class="world" data-world="scenez"><div class="sec-title">Scenez<span class="sort">The community hub</span></div><p class="note-line">Scenez is the scenes themselves — clubs, collectives, communities and orgs. It opens as its own full-screen hub: Featured, the directory of scenes, and the board.</p><button class="row-card" id="szDoorBtn"><span><span class="t">Open the Scenez hub</span><div class="m">Featured scenes, the directory, the board, scene pages</div></span><span class="chev">›</span></button></div>
 
 <!-- ============ EVENTZ · PAGE-ONLY WORLD (reached by doors: [data-open-eventz]) ============ -->
           <div class="world" data-world="eventz">
@@ -2134,11 +2272,11 @@
 
               <div class="sec-title">The Board</div>
               <div class="board">
-                <div class="board-head"><div class="board-name">Board<span>z</span> · Eventz</div><div class="board-sub">scrolls inside</div></div>
+                <div class="board-head"><div class="board-name">Board<span>z</span> · Eventz</div><div class="board-sub">Ridez · Mizzed · Gigz</div></div>
                 <div class="board-scroll">
-                  <div class="post"><span class="pin" style="--pin-c:#FF3355"></span><b>Crew call — PDX Rated, Fri Dec 4</b>Door and coat-check help wanted for the night at Nova PDX. Ask at the event.<div class="pm">Pinned 2h ago · Nova PDX</div></div>
-                  <div class="post"><span class="pin" style="--pin-c:#FF8A3D"></span><b>Carpool thread — Hawks PDX tonight</b>Heading to OMEN Wednesdays from the east side? Coordinate in the event card's Carpool door.<div class="pm">Pinned 3h ago · Hawks PDX</div></div>
-                  <div class="post"><span class="pin" style="--pin-c:#3DDC74"></span><b>Free clinic Tuesday — tell a friend</b>The Tuesday Community Health Clinic at Hawks PDX is free and confidential, 5–8 PM.<div class="pm">Pinned yesterday · Hawks PDX</div></div>
+                  <div class="post"><span class="pin" style="--pin-c:#FF3355"></span><span class="ptag2">GIGZ</span><b>Gigz — PDX Rated, Fri Dec 4</b>Door and coat-check help wanted for the night at Nova PDX. Posted from the event’s card.<div class="pm">Pinned 2h ago · Nova PDX</div></div>
+                  <div class="post"><span class="pin" style="--pin-c:#FF8A3D"></span><span class="ptag2">RIDEZ</span><b>Carpool thread — Hawks PDX tonight</b>Heading to OMEN Wednesdays from the east side? Coordinate in the event card's Carpool door.<div class="pm">Pinned 3h ago · Hawks PDX</div></div>
+                  <div class="post"><span class="pin" style="--pin-c:#3DDC74"></span><span class="ptag2">MIZZED</span><b>Mizzed — GENDER GLOW, last Friday</b>You fixed my zipper at coat check and vanished before the lights came up. This board is how it finds you.<div class="pm">Pinned yesterday · Hawks PDX</div></div>
                 </div>
               </div>
               <p class="note-line">Eventz is the events world — every night above is accented in its own flyer's majority color. Saved nights live one tab over, in My Schedule.</p>
@@ -2255,12 +2393,12 @@ What you would help with:
 
   <div class="sec-title">The Board</div>
   <div class="board">
-    <div class="board-head"><div class="board-name">Board<span>z</span> · Placez</div><div class="board-sub">scrolls inside</div></div>
+    <div class="board-head"><div class="board-name">Board<span>z</span> · Placez</div><div class="board-sub">Ridez · Gigz · Mizzed</div></div>
     <div class="board-scroll">
-      <div class="post"><span class="pin" style="--pin-c:#38e1ff"></span><b>Eagle patio heaters are BACK</b>Winter is saved. That is all.<div class="pm">Pinned 1h ago · Eagle Portland</div></div>
-      <div class="post"><span class="pin" style="--pin-c:#ff8a3d"></span><b>Happy hour list updated</b>Four places added, two closed. Check the directory.<div class="pm">Pinned 4h ago</div></div>
-      <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><b>New bartender at CC's</b>Say hi to Marcus, be gentle, tip heavy.<div class="pm">Pinned yesterday</div></div>
-      <div class="post"><span class="pin" style="--pin-c:#c084fc"></span><b>Sanctuary coat check PSA</b>Claim tickets are paper now. Photo yours.<div class="pm">Pinned yesterday</div></div>
+      <div class="post"><span class="pin" style="--pin-c:#38e1ff"></span><span class="ptag2">RIDEZ</span><b>Rides home from Eagle Portland, Friday</b>Designated drivers pinned for the night. Ask inside the place’s card.<div class="pm">Pinned 1h ago · Eagle Portland</div></div>
+      <div class="post"><span class="pin" style="--pin-c:#ff8a3d"></span><span class="ptag2">GIGZ</span><b>Coat check help wanted — Sanctuary</b>Saturday night shift, posted from the place’s card. Claim it in Gigz.<div class="pm">Pinned 4h ago · Sanctuary</div></div>
+      <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><span class="ptag2">MIZZED</span><b>Mizzed — the patio, Tuesday</b>We talked till close at Eagle Portland and I never got your name. The connection board is how this finds you.<div class="pm">Pinned yesterday · Eagle Portland</div></div>
+      <div class="post"><span class="pin" style="--pin-c:#c084fc"></span><span class="ptag2">GIGZ</span><b>Door shifts open — CC Slaughters</b>Two weekend door shifts. Gigz lives inside Placez; the shift list is in the Services &amp; Shops panel.<div class="pm">Pinned yesterday · CC Slaughters</div></div>
     </div>
   </div>
 
@@ -2274,11 +2412,11 @@ What you would help with:
           <div class="world" data-world="outzide">
             <div class="tiles">
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Favorites</span><span class="ts">Your hearted stack</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">People</span><span class="ts">Buddies + plans</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 9h5l3 8M10 9 8.5 6H6"/></svg><span class="tl">Rides</span><span class="ts">Carpools</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Buddy + destination posts</span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">People</span><span class="ts">Discover — new buddies + plans</span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 9h5l3 8M10 9 8.5 6H6"/></svg><span class="tl">Rides</span><span class="ts">Discover — new rides + carpools</span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ridez · Buddy · Outings · Reviews</span></button>
             </div>
-            <p class="note-line">Buddy lives under People, never its own category — the live demo's rule for this world. Categories are tap-and-swap pages: Favorites / People / Rides / Board.</p>
+            <p class="note-line">Buddy lives under People, never its own category — the live demo's rule for this world. Categories are tap-and-swap pages: Favorites / People / Rides / Board. People and Rides are discovery-first: they surface new people and new rides to find, not flat lists.</p>
             <div class="sec-title">Featured Destinations<span class="sort">The demo's featured set</span></div>
             <div class="wide-card" role="button" tabindex="0" data-spot="rooster"><div class="art" style="background:linear-gradient(160deg,#0c2b1e,#14663f 55%,#d97b2f)"></div><div class="scrim"></div><div class="txt"><div class="t">Rooster Rock</div><div class="m">Columbia River · Corbett, OR · 21.5 mi · Beach · Day Use</div><div class="more">Wide-open river days, sandy banks, and a familiar place to find your people. Go-time: GOLDEN HOUR · ~38 min drive.</div></div><button class="heart tr" aria-label="Heart Rooster Rock"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="sauvie"><div class="art" style="background:linear-gradient(160deg,#0a1c33,#1d5a7d 55%,#f2f4f2)"></div><div class="scrim"></div><div class="txt"><div class="t">Sauvie Island</div><div class="m">Collins Beach · Sauvie Island, OR · 19.9 mi · Beach · Day Use</div><div class="more">An island afternoon at Collins Beach. Slow down, settle in, and stay for the river. Go-time: GOLDEN HOUR · ~35 min drive.</div></div><button class="heart tr" aria-label="Heart Sauvie Island"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="silverfalls"><div class="art" style="background:linear-gradient(160deg,#122b12,#3f7d2e 55%,#cfe8ef)"></div><div class="scrim"></div><div class="txt"><div class="t">Silver Falls State Park</div><div class="m">Campground · Trail of Ten Falls · Silverton, OR · 44.1 mi · Camping · Hiking</div><div class="more">Campground · Trail of Ten Falls · Silverton, OR Go-time: EARLY START · ~78 min drive.</div></div><button class="heart tr" aria-label="Heart Silver Falls State Park"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
             <button class="row-card" data-oz-dir><span><span class="t">Bagby Hot Springs</span><div class="m">Mt. Hood National Forest · Hot Spring · Go-time WEEKDAY MORNING</div></span><span class="tag">47 mi</span><span class="chev">›</span></button>
@@ -2292,6 +2430,36 @@ What you would help with:
             <button class="row-card" data-oz-dir><span><span class="t">Mt. Tabor Park Trails</span><div class="m">Portland · Southeast · Trail · Go-time MORNING</div></span><span class="tag">4.1 mi</span><span class="chev">›</span></button>
             <button class="row-card" data-oz-dir><span><span class="t">Fort Stevens State Park</span><div class="m">Astoria area · Oregon coast · Coast · Camping · Go-time LOW TIDE</div></span><span class="tag">77 mi</span><span class="chev">›</span></button>
             
+            
+            <div class="sec-title">Seasons<span class="sort">From the directory's own locations</span></div>
+            <div class="chips oz-season-chips" role="tablist" aria-label="Seasonal collections">
+              <button class="chip on" data-oz-season="winter" role="tab" aria-selected="true">❄ Winter · 8</button>
+              <button class="chip" data-oz-season="coast" role="tab" aria-selected="false">Coast · 10</button>
+            </div>
+            <div data-oz-season-pane="winter">
+              <button class="row-card" data-oz-dir><span><span class="t">Trillium Lake</span><div class="m">Government Camp, OR · OR</div></span><span class="tag">48.8 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Mirror Lake</span><div class="m">Government Camp, OR · OR</div></span><span class="tag">45 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Mt. Hood Skibowl</span><div class="m">Government Camp · OR</div></span><span class="tag">46.3 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Timberline Lodge &amp; Ski Area</span><div class="m">Government Camp · OR</div></span><span class="tag">48.6 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Mt. Hood Meadows</span><div class="m">Mount Hood · OR</div></span><span class="tag">50.8 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Bagby Hot Springs</span><div class="m">Mt. Hood National Forest · Hot Spring · Go-time WEEKDAY MORNING</div></span><span class="tag">47 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Hoodoo Ski Area</span><div class="m">Santiam Pass · OR</div></span><span class="tag">86.1 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">White Pass Ski Area</span><div class="m">White Pass · WA</div></span><span class="tag">99.1 mi</span><span class="chev">›</span></button>
+              <p class="note-line">Winter = snow country: the Government Camp and Mt. Hood rows, the ski areas, the sno-parks and the hot springs — sorted from the directory, nothing added.</p>
+            </div>
+            <div data-oz-season-pane="coast" hidden>
+              <button class="row-card" data-oz-dir><span><span class="t">Cape Lookout State Park</span><div class="m">Camping · Cape Trail · Tillamook, OR · Coast · Camping · Go-time LOW TIDE</div></span><span class="tag">63.1 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Fort Stevens State Park</span><div class="m">Astoria area · Oregon coast · Coast · Camping · Go-time LOW TIDE</div></span><span class="tag">77 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Oswald West State Park</span><div class="m">North coast · Arch Cape, OR</div></span><span class="tag">63.8 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Ecola State Park</span><div class="m">North coast · Cannon Beach, OR</div></span><span class="tag">68.3 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Cape Perpetua Campground</span><div class="m">Oregon Coast · Yachats, OR</div></span><span class="tag">110.2 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Tillicum Beach Campground</span><div class="m">Oregon Coast · Yachats, OR</div></span><span class="tag">105.2 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Drift Creek Falls</span><div class="m">Oregon Coast · Lincoln City, OR</div></span><span class="tag">69.8 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Oregon Dunes National Recreation Area</span><div class="m">Coos, Douglas, Lane County · Oregon</div></span><span class="tag">125.5 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Cape Disappointment State Park</span><div class="m">Lower Columbia coast · Washington</div></span><span class="tag">85.6 mi</span><span class="chev">›</span></button>
+              <button class="row-card" data-oz-dir><span><span class="t">Shore Acres State Park</span><div class="m">South coast · Charleston, OR</div></span><span class="tag">173.2 mi</span><span class="chev">›</span></button>
+              <p class="note-line">Coast = the ocean-coast rows of the directory — Tillamook to Charleston, plus Cape Disappointment. Coast Range rows stay in the full directory; they are not the coast.</p>
+            </div>
             <div class="sec-title">Directory<span class="sort">385 destinations</span></div>
             <div id="ozDir">
               <button class="row-card oz-dir-row" data-oz-dir><span><span class="t">Willamette Park · Portland Launch</span><div class="m">Willamette River · Portland, OR</div></span><span class="tag">2.8 mi</span><span class="chev">›</span></button>
@@ -2696,12 +2864,13 @@ What you would help with:
             </div>
             <div class="sec-title">The Board</div>
             <div class="board">
-              <div class="board-head"><div class="board-name">Board<span>z</span> · Outzide</div><div class="board-sub">scrolls inside</div></div>
+              <div class="board-head"><div class="board-name">Board<span>z</span> · Outzide</div><div class="board-sub">Ridez · Buddy · Outings · Reviews</div></div>
               <div class="board-scroll">
-                <div class="post"><span class="pin" style="--pin-c:#ff6b1a"></span><b>Gorge wind report: CALM Saturday</b>Best beach window in weeks. Carpool thread is open.<div class="pm">Pinned 3h ago · Rooster Rock</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#3ddc74"></span><b>Trail crew Sunday, Forest Park</b>Gloves provided, coffee on us. Meet at the St. Johns bridge end.<div class="pm">Pinned 6h ago</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><b>Snow tires? Trillium this weekend</b>Roads clear, lot is slush by noon. Go early.<div class="pm">Pinned yesterday</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><b>Lost: enamel mug, Rooster Rock</b>Orange, dented, beloved. Check the lost &amp; found post.<div class="pm">Pinned yesterday</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#ff6b1a"></span><span class="ptag2">OUTINGS</span><b>Gorge wind report: CALM Saturday</b>Best beach window in weeks. Carpool thread is open.<div class="pm">Pinned 3h ago · Rooster Rock</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#ff7b00"></span><span class="ptag2">RIDEZ</span><b>Carpool thread — Rooster Rock, Saturday</b>Two seats from St. Johns. Coordinate here, ride out together.<div class="pm">Pinned 2h ago · Rooster Rock</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#3ddc74"></span><span class="ptag2">BUDDY</span><b>Trail day Sunday, Forest Park</b>Gloves provided, coffee on us. Meet at the St. Johns bridge end.<div class="pm">Pinned 6h ago</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><span class="ptag2">REVIEWS</span><b>Snow tires? Trillium this weekend</b>Roads clear, lot is slush by noon. Go early.<div class="pm">Pinned yesterday</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><span class="ptag2">BUDDY</span><b>Lost: enamel mug, Rooster Rock</b>Orange, dented, beloved. Check the lost &amp; found post.<div class="pm">Pinned yesterday</div></div>
               </div>
             </div>
             <p class="note-line">Featured and directory rows are the live demo's destination snapshot — names, regions, distances and go-times as it serves them. In the demo each card opens to a full destination page (Info / Maps / People / More / Nearby tabs, check-ins, buddy marks, waypoint tips); those writes run on its sandbox store, so here the cards carry the demo's front-of-card facts only.</p>
@@ -2777,7 +2946,7 @@ What you would help with:
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 1 0 7 7c0-2-1-3.5-1-3.5S19.5 8 19 10a7 7 0 0 1-7-7Z"/><circle cx="9" cy="11" r="1.3"/><circle cx="14" cy="14" r="1.3"/></svg><span class="tl">ZayDark</span><span class="ts">Presence, anonymous</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Action</span><span class="ts">Nearby, right now</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span class="tl">Check In</span><span class="ts">A dot, never a name</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span class="tl">Needz</span><span class="ts">Supplies + safety</span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span class="tl">Swipez</span><span class="ts">The deck · earned, never sold</span></button>
             </div>
             <div class="sec-title">Presence<span class="sort">The demo's controls</span></div>
             <div class="road-card" id="zdPresence">
@@ -2833,12 +3002,12 @@ What you would help with:
               <div class="road-body">Checked in downtown, into leather and late nights. Presence dot only, same as yours.</div>
               <button class="road-action" id="zdSayHi2">Say hi in The Locker Room</button>
             </div>
-            <div class="sec-title">Needz</div>
-            <button class="row-card" data-goto="needz"><span><span class="t">Free supplies, no questions</span><div class="m">Pickup points named in chat, never addressed on the map</div></span><span class="tag">Needz</span><span class="chev">›</span></button>
+            <div class="sec-title">Swipez</div>
+            <div class="row-card"><span><span class="t">The deck — swipe, match</span><div class="m">8 swipes a day · 5 passes · earned in Eventz and Outzide, never sold. The deck itself is not part of this demo snapshot.</div></span><span class="tag">Swipez</span></div>
             <div class="sec-title">Scenez · Last</div>
             <button class="row-card"><span><span class="t">Yes Coach</span><div class="m">Collective · Home rooms: Eagle Portland + Sanctuary</div></span><span class="tag">Scene</span><span class="chev">›</span></button>
             <button class="row-card"><span><span class="t">PDX Collar Guard</span><div class="m">Group · Meets at CC Slaughters</div></span><span class="tag">Scene</span><span class="chev">›</span></button>
-            <p class="note-line">In ZayDark the order runs ZayDark, Action, Check In, Needz — and Scenez last: the clubs and groups are the way back out to the public world.</p>
+            <p class="note-line">In ZayDark the order runs ZayDark, Action, Check In, Swipez — and Scenez last: the clubs and groups are the way back out to the public world.</p>
           </div>
 
           <!-- ============ MIZZED ============ -->
@@ -3065,7 +3234,7 @@ What you would help with:
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span class="tl">Host</span><span class="ts">Host an Afterz</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tl">Waitlist</span><span class="ts">The list</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">Second Please</span><span class="ts">Ask for a +1</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Room posts</span></button>
+              
             </div>
             <p class="note-line" style="font-family:'JetBrains Mono',monospace;letter-spacing:.14em">DOORS 9 PM – 6 AM</p>
             <div class="road-card" id="afterzHostCard">
@@ -3096,15 +3265,7 @@ What you would help with:
               <button class="share-btn az-ladder" style="margin-top:10px;width:100%">Remind Me</button>
               <div class="uber-status az-note"></div>
             </div>
-                        <div class="sec-title">The Board</div>
-            <div class="board">
-              <div class="board-head"><div class="board-name">Board<span>z</span> · Afterz</div><div class="board-sub">scrolls inside</div></div>
-              <div class="board-scroll">
-                <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><b>The host's word is the door policy</b>If the host says the room is full, the room is full. The list reopens when they say so.<div class="pm">Pinned by the host</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#ff8a3d"></span><b>Second please = ask, don't assume</b>A second is a request, not a plus-one by default. Hosts answer in the inbox.<div class="pm">Pinned yesterday</div></div>
-              </div>
-            </div>
-            <p class="note-line">No ride controls in this room — rides live in Ridez, a few stops back on the slider.</p>
+                        <p class="note-line">No ride controls in this room — rides live in Ridez, a few stops back on the slider.</p>
           </div>
 
           </div><!-- /.sheet-content -->
@@ -3185,6 +3346,9 @@ What you would help with:
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff6b1a">R</span><span><span class="t">Ride offer — Rooster Rock, Saturday</span><div class="m">"I can swing by St. Johns at 9. Got room for the cooler too."</div><div class="src">From Outzide · Ridez</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#8a3dff">H</span><span><span class="t">Sunnyside — house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#0e5a7d">G</span><span><span class="t">Gig reply — door shift, Saturday</span><div class="m">"Your door shift at Sanctuary is confirmed. Arrive 8:30."</div><div class="src">From Events · Gigz</div></span></button>
+            <button class="thread dm-item" style="--i:4"><span class="av" style="background:#7b00ff">YC</span><span><span class="t">Yes Coach — 2 join requests waiting</span><div class="m">Your scene's approvers seat. Requests and approvals land here.</div></span></button>
+            <button class="thread dm-item" style="--i:5"><span class="av" style="background:#ff5f6d">PG</span><span><span class="t">You asked to join PDX Gaymers — request pending</span><div class="m">Waiting on the scene’s approvers. The scene chat unlocks on acceptance.</div></span></button>
+            <button class="thread dm-item" style="--i:6"><span class="av" style="background:#3ddc74;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request — the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
           </div>
           </div>
           <div data-ib-pane="notif" hidden>
@@ -3578,7 +3742,99 @@ What you would help with:
   <div class="fc-foot">Forms drop in from the left. Close by swipe or the X &mdash; a deliberate swipe; unsaved input asks first.</div>
 </div>
 
-      <!-- ================= GLITZ MAP · DIRECTIONS, FULL SCREEN ================= -->
+      <!-- ================= SCENEZ HUB · full-screen layer (Demo B fragment) =================
+     Scenez reimagined as a FULL-SCREEN HUB: a full-screen layer over everything,
+     like the demo's other full-screen layers — NOT a sheet over the map, and NOT
+     the old drawer world (the assembler retires / replaces the drawer-world entry
+     point; this layer is the Scenez surface).
+
+     Scenez is the scenes THEMSELVES as entities: clubs, collectives, communities
+     and orgs. No event framing anywhere in this layer: no dates, no listings,
+     no "what's on" — that lives in Eventz. No group is ever labelled with the
+     word Tucker ruled out for these groups (see scenez-notes.md).
+
+     Structure inside the hub:
+       1. Featured  (first page)  — #szViewFeatured
+       2. Directory (the feed)    — #szViewDirectory  (hearted scenes surface at
+          the top, inside the directory, under a YOUR SCENES divider)
+       3. Board     (subpage)     — #szViewBoard      (MEETUPS / GIGZ / COMMUNITY
+          posts only, each tied back to a scene page)
+       4. Scene page (per entity) — #szViewScene      (rendered by scenez.js)
+
+     All dynamic lists are rendered by scenez.js from its SZ data table.
+     Keep every id/class named in scenez-notes.md — the assembler depends on them. -->
+<div class="inbox full" id="layer-scenez" role="dialog" aria-label="Scenez — clubs, collectives, communities and orgs">
+  <div class="inbox-panel sz-panel">
+
+    <!-- Header row: back/close (data-close) + title + tab bar -->
+    <div class="fw-head sz-head">
+      <div class="sz-headrow">
+        <button class="sz-backbtn" type="button" data-close="layer-scenez" aria-label="Close Scenez hub">&#8249; Back</button>
+        <div class="sz-headtitle">
+          <div class="sz-kicker">Scenez &middot; Part of Zaylist</div>
+          <h2 class="fw-title sz-title" id="szTitle">Scenez</h2>
+        </div>
+      </div>
+      <div class="fw-sub sz-sub">Clubs, collectives, communities and orgs &mdash; the scenes themselves.</div>
+
+      <nav class="sz-tabs" role="tablist" aria-label="Scenez hub">
+        <button class="sz-tab on" type="button" role="tab" aria-selected="true" data-sz-tab="featured" id="szTabFeatured">Featured</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="directory" id="szTabDirectory">Directory</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Board</button>
+      </nav>
+    </div>
+
+    <!-- Scrolling body: one container per view; scenez.js toggles [hidden] -->
+    <div class="sz-body" id="szBody">
+
+      <!-- ============ VIEW 1 · FEATURED (first page) ============ -->
+      <section class="sz-view" id="szViewFeatured" data-sz-view="featured" aria-label="Featured scenes">
+        <div class="sz-hero" aria-hidden="true">
+          <div class="sz-wordmark">SCENEZ</div>
+          <div class="sz-heroline">The scenes themselves &mdash; who they are, where they&rsquo;re based, how to join.</div>
+        </div>
+
+        <div class="sz-counts" id="szCounts" aria-label="Scene counts"><!-- rendered by scenez.js --></div>
+
+        <div class="sz-sectitle">Featured Scenes<span class="sz-sort">Up front</span></div>
+        <div class="sz-featured" id="szFeaturedList"><!-- rendered by scenez.js --></div>
+
+        <button class="sz-joincta" type="button" id="szJoinCta">Join a Scene &mdash; By Request</button>
+        <p class="sz-stubnote" id="szJoinNote" hidden>Joining a scene is a request, not an instant join: open a scene&rsquo;s page and tap &ldquo;Request to join&rdquo; &mdash; the scene&rsquo;s side approves it, and the scene&rsquo;s club chat unlocks only once a request is accepted. Requests and approvals land in your Notifications.</p>
+      </section>
+
+      <!-- ============ VIEW 2 · DIRECTORY (the feed) ============ -->
+      <section class="sz-view" id="szViewDirectory" data-sz-view="directory" aria-label="Directory of scenes" hidden>
+        <div class="sz-sectitle">Directory of Scenes<span class="sz-sort">Every scene</span></div>
+        <p class="sz-lede">Every club, collective, community and org in Scenez. Heart a scene and it moves to the top of this directory, under Your Scenes. Tap a scene to open its page.</p>
+        <div class="sz-directory" id="szDirectoryList"><!-- rendered by scenez.js: YOUR SCENES divider + hearted rows first, then all scenes --></div>
+      </section>
+
+      <!-- ============ VIEW 3 · BOARD (subpage of the hub) ============ -->
+      <section class="sz-view" id="szViewBoard" data-sz-view="board" aria-label="Scenez board" hidden>
+        <div class="sz-sectitle">The Board<span class="sz-sort">Scene posts</span></div>
+        <p class="sz-lede">Posts from the scenes themselves. Three kinds only: meetups a group posts for itself, gigs a group posts, and community posts &mdash; a group speaking as itself.</p>
+        <div class="sz-boardlegend" aria-hidden="true">
+          <span class="sz-posttag sz-t-meetup">Meetups</span>
+          <span class="sz-posttag sz-t-gigz">Gigz</span>
+          <span class="sz-posttag sz-t-community">Community</span>
+        </div>
+        <div class="sz-board" id="szBoardList"><!-- rendered by scenez.js --></div>
+      </section>
+
+      <!-- ============ VIEW 4 · SCENE PAGE (per entity) ============ -->
+      <section class="sz-view" id="szViewScene" data-sz-view="scene" aria-label="Scene page" hidden>
+        <div id="szScenePage"><!-- rendered by scenez.js: one scene, its posts, its meetups, its club chat stub --></div>
+      </section>
+
+    </div>
+
+    <button class="mz-close sz-close" type="button" data-close="layer-scenez">Back</button>
+  </div>
+</div>
+
+
+        <!-- ================= GLITZ MAP · DIRECTIONS, FULL SCREEN ================= -->
       <div class="inbox full" id="glitzmap" role="dialog" aria-label="Glitz Map — directions">
         <div class="inbox-panel">
           <div class="fw-head">
@@ -7481,7 +7737,7 @@ What you would help with:
              while a finger drives, gel.dragging keeps the follow
              live exactly as before. */
           var idx=wrapIdx(Math.round(gel.disp));
-          if(order[idx]!==current && (gel.dragging || Math.abs(gel.target-gel.disp)<=0.5)){ feelTick(idx); setWorld(order[idx], true); } /* his onPass: one tick per world crossed while scrubbing */
+          if(order[idx]!==current && (gel.dragging || (Math.abs(gel.target-gel.disp)<=0.5 && (order.indexOf(current)>=0 || idx!==gel.pageAnchor)))){ feelTick(idx); setWorld(order[idx], true); } /* his onPass: one tick per world crossed while scrubbing */
           setMapProgress(gel.disp);
           /* landing: motion dies out on a stop → one pulse */
           var moving=gel.dragging || Math.abs(gel.vel)>0.35 || Math.abs(gel.target-gel.disp)>0.03;
@@ -7938,6 +8194,7 @@ What you would help with:
           var prevWorldName=current;
           current=name;
           gel.worldBuilt=true;
+          gel.pageAnchor=(order.indexOf(name)<0) ? wrapIdx(Math.round(gel.target)) : -1; /* page-only worlds (Eventz): the resting stop must not stomp the door-opened world */
           /* no cue on the change itself in his source: the pass tick fires in the gel frame's centre-crossing (his onPass) and the per-world arrival fires on landing (his onSettle) */
           clearFill();
           /* Scenez and Glitz are drawer worlds like the others:
@@ -8534,7 +8791,7 @@ What you would help with:
         if(ticketBtn){
           var tkDown=0, tkLong=false;
           window.addEventListener('load', function(){
-            var tkToday=0; Object.keys(EV).forEach(function(k){ if(EV[k].chip==='TONIGHT'||EV[k].chip==='TODAY') tkToday++; });
+            var tkToday=(typeof window.__evToday==='number') ? window.__evToday : 2;
             var tkCount=document.getElementById('ticketCount');
             if(tkCount) tkCount.textContent=tkToday;
             ticketBtn.setAttribute('aria-label','Flyer Wall — '+tkToday+' events today');
@@ -9972,6 +10229,423 @@ document.addEventListener("click", function (e) {
 
   window.renderSchedule();
 })();
+
+        /* Demo B fix pass: expose today's event count to the main script
+           (EV is scoped to this IIFE) and a hook the Scenez hub uses to
+           drop join/approval rows into the inbox Notifications pane. */
+        window.__evToday=(function(){ var n=0; Object.keys(EV).forEach(function(k){ var c=EV[k].chip||''; if(c==='TONIGHT'||c==='TODAY') n++; }); return n; })();
+        document.addEventListener('click', function(e){
+          var chip=e.target && e.target.closest ? e.target.closest('[data-oz-season]') : null; if(!chip) return;
+          var oz=chip.closest('[data-world="outzide"]'); if(!oz) return;
+          var which=chip.getAttribute('data-oz-season');
+          oz.querySelectorAll('[data-oz-season]').forEach(function(c){ var on=c===chip; c.classList.toggle('on', on); c.setAttribute('aria-selected', on?'true':'false'); });
+          oz.querySelectorAll('[data-oz-season-pane]').forEach(function(p){ p.hidden=p.getAttribute('data-oz-season-pane')!==which; });
+        });
+        window.__addNotification=function(title, body){ if(title && typeof title==='object'){ body=title.body; title=title.title; }
+          var items=document.querySelector('[data-ib-pane="notif"] .dm-items'); if(!items) return;
+          var b=document.createElement('button'); b.className='thread dm-item'; b.style.setProperty('--i', items.children.length);
+          b.innerHTML='<span class="av" style="background:#7b00ff">S</span><span><span class="t"></span><div class="m"></div></span>';
+          b.querySelector('.t').textContent=title; b.querySelector('.m').textContent=body;
+          items.appendChild(b);
+        };
+
+/* ================= SCENEZ HUB (Demo B fragment) =================
+   Full-screen hub layer #layer-scenez. Exposes:
+     window.openScenez(view)   view: "featured" (default) | "directory" |
+                               "board" | "scene:<scene-id>" | "<scene-id>"
+     window.closeScenezHub()
+   Everything is guarded: a missing demo global (openLayer / closeLayer)
+   never throws — the layer falls back to toggling its own .open class.
+
+   Data honesty: scenes, kinds, home bases and about lines are exactly the
+   brief's table. Members are unknown for every scene and render as a dash.
+   No dates are invented; the only recurring-day wording is PDX Collar
+   Guard's new-member night, "First Thursday", carried from the existing
+   demo board. Sample board posts use only the scenes below and the facts
+   in their about / home lines. */
+(function(){
+  "use strict";
+
+  /* ---------------- data: the scenes themselves ---------------- */
+  var SZ_SCENES=[
+    {id:"yes-coach", name:"Yes Coach", kind:"Collective", featured:true,
+     home:"Eagle Portland + Sanctuary", homeLabel:"Home rooms: Eagle Portland + Sanctuary",
+     about:"Party collective. The Locker Room monthly at Eagle Portland.", members:null, join:"member", claim:"claimed"},
+    {id:"pdx-collar-guard", name:"PDX Collar Guard", kind:"Community", featured:true,
+     home:"CC Slaughters", homeLabel:"Meets at CC Slaughters",
+     about:"Portland pup/gear community. Gear Night and RUFF at CC Slaughters.", members:null},
+    {id:"pdx-pah", name:"PDX PAH", kind:"Community", featured:true,
+     home:"Eagle Portland", homeLabel:"Eagle Portland",
+     about:"Portland pets and handlers. GAYMENIGHT at Eagle Portland.", members:null},
+    {id:"bad-girls", name:"Bad Girls", kind:"Community", featured:false,
+     home:null, homeLabel:null,
+     about:"Portland group behind Bad Girls Munch and Full Moon Friday.", members:null},
+    {id:"oregon-state-leather", name:"Oregon State Leather", kind:"Org", featured:false,
+     home:null, homeLabel:null,
+     about:"Oregon's leather titleholder and community organization.", members:null},
+    {id:"portland-leather-alliance", name:"Portland Leather Alliance", kind:"Org", featured:true,
+     home:null, homeLabel:null,
+     about:"Portland leather organization running classes and community education.", members:null, claim:"claimed"},
+    {id:"klip-klop-productions", name:"Klip Klop Productions", kind:"Collective", featured:false,
+     home:null, homeLabel:null,
+     about:"Themed queer-rave production outfit.", members:null},
+    {id:"pdx-gaymers", name:"PDX Gaymers", kind:"Community", featured:false,
+     home:null, homeLabel:null,
+     about:"Queer gamers \u2014 screenings, board games, socials.", members:null, join:"pending"}
+  ];
+
+  /* ---------------- data: board posts (MEETUPS / GIGZ / COMMUNITY only) ---------------- */
+  var SZ_POSTS=[
+    {scene:"pdx-collar-guard", type:"meetup", typeLabel:"Meetup",
+     title:"New-member night \u2014 First Thursday",
+     body:"PDX Collar Guard meets at CC Slaughters. New-member night is the group's own meetup post: come as you are and meet the community first."},
+    {scene:"pdx-pah", type:"meetup", typeLabel:"Meetup",
+     title:"Pets and handlers meetup",
+     body:"PDX PAH is Portland pets and handlers, based at Eagle Portland \u2014 GAYMENIGHT is the group's night there."},
+    {scene:"pdx-gaymers", type:"meetup", typeLabel:"Meetup",
+     title:"Screenings, board games, socials",
+     body:"PDX Gaymers' own meetup post: queer gamers getting together for screenings, board games and socials."},
+    {scene:"klip-klop-productions", type:"gigz", typeLabel:"Gigz",
+     title:"Gig post \u2014 production help",
+     body:"Klip Klop Productions is a themed queer-rave production outfit, posting a gig to this board. Details live on the collective's scene page."},
+    {scene:"yes-coach", type:"community", typeLabel:"Community",
+     title:"The Locker Room is our monthly",
+     body:"Yes Coach speaking as itself: a party collective with home rooms at Eagle Portland and Sanctuary. The Locker Room runs monthly at Eagle Portland."},
+    {scene:"portland-leather-alliance", type:"community", typeLabel:"Community",
+     title:"Classes and community education",
+     body:"Portland Leather Alliance speaking as itself: the org runs classes and community education, and posts its notices here."},
+    {scene:"bad-girls", type:"community", typeLabel:"Community",
+     title:"Munch and Full Moon Friday",
+     body:"Bad Girls speaking as itself: the Portland group behind Bad Girls Munch and Full Moon Friday."},
+    {scene:"oregon-state-leather", type:"community", typeLabel:"Community",
+     title:"Titleholder and community notices",
+     body:"Oregon State Leather speaking as itself: Oregon's leather titleholder and community organization posts its notices here."}
+  ];
+
+  var layer=document.getElementById("layer-scenez");
+  if(!layer) return;
+
+  var hearts=new Set();          /* hearted scene ids — in-memory for the demo session */
+  /* Join-by-request states, seeded from the snapshot (data join field):
+     Yes Coach = member, PDX Gaymers = pending, everything else = none.
+     A tap on "Request to join" moves a scene to "pending" locally only —
+     nothing ever auto-accepts. Claim states likewise come from the data
+     (claim field): Portland Leather Alliance + Yes Coach = claimed. */
+  var joinStates={}, claimStates={};
+  SZ_SCENES.forEach(function(s){
+    joinStates[s.id]=s.join||"none";
+    claimStates[s.id]=s.claim||"unclaimed";
+  });
+  var currentView="featured";
+  var currentScene=null;
+
+  function byId(id){ return document.getElementById(id); }
+  function sceneById(id){
+    for(var i=0;i<SZ_SCENES.length;i++) if(SZ_SCENES[i].id===id) return SZ_SCENES[i];
+    return null;
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function heartBtn(scene, extraClass){
+    var on=hearts.has(scene.id);
+    return '<button type="button" class="sz-heart'+(extraClass?" "+extraClass:"")+(on?" on":"")+'"'+
+      ' data-sz-heart="'+esc(scene.id)+'" aria-pressed="'+(on?"true":"false")+'"'+
+      ' aria-label="Heart '+esc(scene.name)+'">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>';
+  }
+  function kindTag(scene){ return '<span class="sz-kindtag">'+esc(scene.kind)+'</span>'; }
+  function homeLine(scene){ return scene.homeLabel ? esc(scene.homeLabel) : "Home base \u2014"; }
+  function membersLine(scene){ return scene.members==null ? "\u2014" : String(scene.members); }
+
+  /* ---------------- featured view ---------------- */
+  function renderCounts(){
+    var el=byId("szCounts"); if(!el) return;
+    var kinds={Club:0,Collective:0,Community:0,Org:0};
+    SZ_SCENES.forEach(function(s){ if(kinds[s.kind]!=null) kinds[s.kind]++; });
+    el.innerHTML=
+      '<span class="sz-count sz-count-total">Scenes <b>'+SZ_SCENES.length+'</b></span>'+
+      '<span class="sz-count">Clubs <b>'+kinds.Club+'</b></span>'+
+      '<span class="sz-count">Collectives <b>'+kinds.Collective+'</b></span>'+
+      '<span class="sz-count">Communities <b>'+kinds.Community+'</b></span>'+
+      '<span class="sz-count">Orgs <b>'+kinds.Org+'</b></span>'+
+      '<span class="sz-count">Members <b>\u2014</b></span>';
+  }
+  function renderFeatured(){
+    var el=byId("szFeaturedList"); if(!el) return;
+    el.innerHTML=SZ_SCENES.filter(function(s){ return s.featured; }).map(function(s){
+      return '<article class="sz-feat" data-sz-open-scene="'+esc(s.id)+'" role="button" tabindex="0" aria-label="Open '+esc(s.name)+'">'+
+        '<div class="sz-feat-top">'+kindTag(s)+'</div>'+
+        '<div class="sz-feat-name">'+esc(s.name)+'</div>'+
+        '<div class="sz-feat-about">'+esc(s.about)+'</div>'+
+        '<div class="sz-feat-meta">'+homeLine(s)+' &middot; Members '+membersLine(s)+'</div>'+
+        heartBtn(s)+
+      '</article>';
+    }).join("");
+  }
+
+  /* ---------------- directory view (favorites first, inside the directory) ---------------- */
+  function directoryRow(s){
+    return '<div class="sz-row" data-sz-open-scene="'+esc(s.id)+'" role="button" tabindex="0" aria-label="Open '+esc(s.name)+'">'+
+      '<span class="sz-row-main"><span class="sz-row-top"><span class="sz-row-name">'+esc(s.name)+'</span>'+kindTag(s)+'</span>'+
+      '<span class="sz-row-about">'+esc(s.about)+'</span>'+
+      '<span class="sz-row-meta">'+homeLine(s)+'</span></span>'+
+      heartBtn(s)+
+      '<span class="sz-chev" aria-hidden="true">\u203A</span></div>';
+  }
+  function renderDirectory(){
+    var el=byId("szDirectoryList"); if(!el) return;
+    var hearted=SZ_SCENES.filter(function(s){ return hearts.has(s.id); });
+    var rest=SZ_SCENES.filter(function(s){ return !hearts.has(s.id); });
+    var html="";
+    if(hearted.length){
+      html+='<div class="sz-divider">Your Scenes</div>'+hearted.map(directoryRow).join("");
+      html+='<div class="sz-divider" style="color:#8D948E">All Scenes</div>'+rest.map(directoryRow).join("");
+    }else{
+      html+='<p class="sz-empty">No hearted scenes yet \u2014 heart a scene below and it surfaces here, at the top of the directory, under Your Scenes.</p>';
+      html+=rest.map(directoryRow).join("");
+    }
+    el.innerHTML=html;
+  }
+
+  /* ---------------- board view ---------------- */
+  function postCard(p, showScene){
+    var s=sceneById(p.scene);
+    var meta=showScene && s
+      ? '<div class="sz-post-meta">Posted by <button type="button" class="sz-scenelink" data-sz-open-scene="'+esc(s.id)+'">'+esc(s.name)+'</button> &middot; '+esc(s.kind)+'</div>'
+      : "";
+    return '<article class="sz-post sz-p-'+esc(p.type)+'">'+
+      '<span class="sz-posttag sz-t-'+esc(p.type)+'">'+esc(p.typeLabel)+'</span>'+
+      '<span class="sz-post-title">'+esc(p.title)+'</span>'+
+      '<span class="sz-post-body">'+esc(p.body)+'</span>'+meta+'</article>';
+  }
+  function renderBoard(){
+    var el=byId("szBoardList"); if(!el) return;
+    el.innerHTML=SZ_POSTS.map(function(p){ return postCard(p,true); }).join("");
+  }
+
+  /* ---------------- scene page: join-by-request + claim blocks ---------------- */
+  function joinBlock(s){
+    var st=joinStates[s.id]||"none";
+    var inner="";
+    if(st==="member"){
+      inner='<div class="sz-joinstate sz-is-member"><span class="sz-joinstate-main">'+
+        '<span class="sz-joinstate-t">Member \u2014 chat unlocked</span>'+
+        '<span class="sz-joinstate-m">Your request was accepted. The club chat below is open to you.</span></span></div>';
+    }else if(st==="pending"){
+      inner='<div class="sz-joinstate sz-is-pending"><span class="sz-joinstate-main">'+
+        '<span class="sz-joinstate-t">Request pending</span>'+
+        '<span class="sz-joinstate-m">Waiting on the scene&rsquo;s approvers.</span></span></div>'+
+        '<p class="sz-stubnote">Stub &mdash; approval happens on the scene&rsquo;s side. This demo never auto-accepts a request.</p>';
+    }else{
+      inner='<button type="button" class="sz-joincta" data-sz-request-join="'+esc(s.id)+'">Request to Join</button>';
+    }
+    return '<div class="sz-sectitle">Join This Scene<span class="sz-sort">By request</span></div>'+inner+
+      '<p class="sz-notifline">Requests and approvals land in your Notifications.</p>';
+  }
+  function claimBlock(s){
+    var claimed=(claimStates[s.id]==="claimed");
+    var badge='<span class="sz-claimbadge'+(claimed?" sz-claimed":"")+'">'+(claimed?"Claimed":"Unclaimed")+'</span>';
+    var entry=claimed ? "" :
+      '<button type="button" class="sz-claimbtn" data-sz-claim>Claim This Scene</button>';
+    var note=claimed ? "" :
+      '<p class="sz-stubnote" data-sz-claim-note hidden>Stub &mdash; a claim goes through verification, modeled on production&rsquo;s claim pattern for events and listings. No verification UI is faked here, and the scene stays Unclaimed until a real claim clears.</p>';
+    return '<div class="sz-sectitle">Claim<span class="sz-sort">Scene page</span></div>'+
+      '<div class="sz-joinstate"><span class="sz-joinstate-main">'+
+      '<span class="sz-joinstate-t">'+(claimed?"Claimed":"Unclaimed")+'</span>'+
+      '<span class="sz-joinstate-m">'+(claimed?"This scene&rsquo;s page has been claimed.":"Run this scene? Claim its page.")+'</span></span>'+
+      badge+entry+'</div>'+note;
+  }
+  function chatBlock(s){
+    var member=(joinStates[s.id]==="member");
+    if(member){
+      return '<div class="sz-sectitle">Club Chat<span class="sz-sort">Unlocked</span></div>'+
+        '<button type="button" class="sz-chatrow" data-sz-chat>'+
+          '<span class="sz-chatrow-main"><span class="sz-chatrow-t">Club chat</span>'+
+          '<span class="sz-chatrow-m">Opens the scene&rsquo;s room in the inbox.</span></span>'+
+          '<span class="sz-chev" aria-hidden="true">\u203A</span></button>'+
+        '<p class="sz-stubnote" data-sz-chat-note hidden>Stub &mdash; club rooms are real in the 2.0 model, but no chat UI is built in this demo fragment. In the full build this row opens the scene&rsquo;s room in the one inbox.</p>';
+    }
+    return '<div class="sz-sectitle">Club Chat<span class="sz-sort">Locked</span></div>'+
+      '<button type="button" class="sz-chatrow sz-chatlocked" data-sz-chat aria-disabled="true">'+
+        '<span class="sz-chatrow-main"><span class="sz-chatrow-t">Club chat \u2014 locked</span>'+
+        '<span class="sz-chatrow-m">Chat unlocks when your request is accepted.</span></span></button>'+
+      '<p class="sz-stubnote" data-sz-chat-note hidden>Locked &mdash; the scene&rsquo;s club chat opens only to accepted members. Request to join above; approval happens on the scene&rsquo;s side.</p>';
+  }
+
+  /* ---------------- scene page ---------------- */
+  function renderScene(id){
+    var s=sceneById(id); var host=byId("szScenePage"); if(!s||!host) return;
+    currentScene=id;
+    var posts=SZ_POSTS.filter(function(p){ return p.scene===id; });
+    var meetups=posts.filter(function(p){ return p.type==="meetup"; });
+    host.innerHTML=
+      '<button type="button" class="sz-pageback" data-sz-back>\u2039 Directory</button>'+
+      '<div class="sz-page-top"><div class="sz-page-topmain">'+
+        '<div class="sz-page-name">'+esc(s.name)+'</div>'+
+        '<div class="sz-page-kindrow">'+kindTag(s)+
+          '<span class="sz-claimbadge'+(claimStates[s.id]==="claimed"?" sz-claimed":"")+'">'+(claimStates[s.id]==="claimed"?"Claimed":"Unclaimed")+'</span>'+
+        '</div>'+
+      '</div>'+heartBtn(s)+'</div>'+
+      '<p class="sz-page-about">'+esc(s.about)+'</p>'+
+      '<div class="sz-facts">'+
+        '<div class="sz-fact"><span class="sz-fact-k">Kind</span><span class="sz-fact-v">'+esc(s.kind)+'</span></div>'+
+        '<div class="sz-fact"><span class="sz-fact-k">Home base</span><span class="sz-fact-v">'+(s.home?esc(s.home):"\u2014")+'</span></div>'+
+        '<div class="sz-fact"><span class="sz-fact-k">Members</span><span class="sz-fact-v">'+membersLine(s)+'</span></div>'+
+        '<div class="sz-fact"><span class="sz-fact-k">Claim</span><span class="sz-fact-v">'+(claimStates[s.id]==="claimed"?"Claimed":"Unclaimed")+'</span></div>'+
+      '</div>'+
+      joinBlock(s)+
+      claimBlock(s)+
+      chatBlock(s)+
+      '<div class="sz-sectitle">Meetups<span class="sz-sort">From the board</span></div>'+
+      (meetups.length ? meetups.map(function(p){ return postCard(p,false); }).join("")
+                      : '<p class="sz-empty">\u2014 No meetup post on the board right now.</p>')+
+      '<div class="sz-sectitle">Board Posts<span class="sz-sort">This scene</span></div>'+
+      (posts.length ? posts.map(function(p){ return postCard(p,false); }).join("")
+                    : '<p class="sz-empty">\u2014 Nothing posted yet.</p>');
+  }
+
+  /* Notifications plug: join requests belong in the inbox Notifications tab.
+     The fragment cannot edit the inbox — if the assembler exposes
+     window.__addNotification, call it (guarded); otherwise skip silently. */
+  function notifyJoinRequest(s){
+    try{
+      if(typeof window.__addNotification==="function"){
+        window.__addNotification({
+          title:"Join request sent \u2014 "+s.name,
+          body:"Waiting on the scene's approvers. Approvals land here."
+        });
+      }
+    }catch(e){ /* notifications are a plug, never a blocker */ }
+  }
+
+  function renderAll(){ renderCounts(); renderFeatured(); renderDirectory(); renderBoard(); }
+
+  /* ---------------- view switching ---------------- */
+  var VIEW_IDS={featured:"szViewFeatured", directory:"szViewDirectory", board:"szViewBoard", scene:"szViewScene"};
+  function showView(view){
+    if(!VIEW_IDS[view]) view="featured";
+    currentView=view;
+    Object.keys(VIEW_IDS).forEach(function(k){
+      var el=byId(VIEW_IDS[k]); if(el) el.hidden = (k!==view);
+    });
+    layer.querySelectorAll("[data-sz-tab]").forEach(function(t){
+      var on=t.getAttribute("data-sz-tab")===view;
+      t.classList.toggle("on",on); t.setAttribute("aria-selected",on?"true":"false");
+    });
+    var body=byId("szBody"); if(body) body.scrollTop=0;
+  }
+
+  /* ---------------- open / close ---------------- */
+  function openLayerSafe(){
+    if(typeof window.openLayer==="function"){ window.openLayer("layer-scenez"); }
+    else if(typeof openLayer==="function"){ openLayer("layer-scenez"); }
+    else layer.classList.add("open");
+  }
+  function closeLayerSafe(){
+    if(typeof window.closeLayer==="function"){ window.closeLayer("layer-scenez"); }
+    else if(typeof closeLayer==="function"){ closeLayer("layer-scenez"); }
+    else layer.classList.remove("open");
+  }
+  window.openScenez=function(view){
+    renderAll();
+    if(typeof view==="string" && view.indexOf("scene:")===0){
+      var sid=view.slice(6); if(sceneById(sid)){ renderScene(sid); showView("scene"); }
+      else showView("featured");
+    }else if(typeof view==="string" && sceneById(view)){
+      renderScene(view); showView("scene");
+    }else{
+      showView(view||"featured");
+    }
+    openLayerSafe();
+  };
+  window.closeScenezHub=function(){ closeLayerSafe(); };
+
+  /* ---------------- wiring (delegated, so re-renders keep working) ---------------- */
+  layer.querySelectorAll("[data-sz-tab]").forEach(function(t){
+    t.addEventListener("click",function(){ showView(t.getAttribute("data-sz-tab")); });
+  });
+  var joinCta=byId("szJoinCta");
+  if(joinCta) joinCta.addEventListener("click",function(){
+    var n=byId("szJoinNote"); if(n) n.hidden=!n.hidden;
+  });
+
+  layer.addEventListener("click",function(ev){
+    var heart=ev.target.closest ? ev.target.closest("[data-sz-heart]") : null;
+    if(heart){
+      ev.stopPropagation();
+      var hid=heart.getAttribute("data-sz-heart");
+      if(hearts.has(hid)) hearts.delete(hid); else hearts.add(hid);
+      renderAll();
+      if(currentView==="scene" && currentScene) renderScene(currentScene);
+      return;
+    }
+    if(ev.target.closest && ev.target.closest("[data-sz-back]")){ showView("directory"); return; }
+    if(ev.target.closest && ev.target.closest("[data-sz-chat]")){
+      var cn=layer.querySelector("[data-sz-chat-note]"); if(cn) cn.hidden=!cn.hidden; return;
+    }
+    var reqJoin=ev.target.closest ? ev.target.closest("[data-sz-request-join]") : null;
+    if(reqJoin){
+      var rs=sceneById(reqJoin.getAttribute("data-sz-request-join"));
+      if(rs && joinStates[rs.id]==="none"){
+        joinStates[rs.id]="pending";       /* local only — never auto-accepts */
+        notifyJoinRequest(rs);
+        renderScene(rs.id);                /* pending block carries the stub note */
+      }
+      return;
+    }
+    if(ev.target.closest && ev.target.closest("[data-sz-claim]")){
+      var cn2=layer.querySelector("[data-sz-claim-note]"); if(cn2) cn2.hidden=!cn2.hidden; return;
+    }
+    var opener=ev.target.closest ? ev.target.closest("[data-sz-open-scene]") : null;
+    if(opener){
+      var oid=opener.getAttribute("data-sz-open-scene");
+      if(sceneById(oid)){ renderScene(oid); showView("scene"); }
+      return;
+    }
+    /* The demo's global [data-close] binding only covers elements present at
+       its own load time; handle this layer's own close buttons here too. */
+    var closer=ev.target.closest ? ev.target.closest('[data-close="layer-scenez"]') : null;
+    if(closer){ ev.stopPropagation(); window.closeScenezHub(); }
+  });
+  layer.addEventListener("keydown",function(ev){
+    if(ev.key!=="Enter" && ev.key!==" ") return;
+    var opener=ev.target.closest ? ev.target.closest("[data-sz-open-scene]") : null;
+    if(opener && !ev.target.closest("[data-sz-heart]")){
+      ev.preventDefault();
+      var oid=opener.getAttribute("data-sz-open-scene");
+      if(sceneById(oid)){ renderScene(oid); showView("scene"); }
+    }
+  });
+
+  renderAll();
+
+  /* ---------------- fallback auto-open ----------------
+     Primary path: the assembler wires the Scenez wheel stop to
+     window.openScenez(). Fallback: if the scenez drawer world becomes
+     active (its .world gains .active) and the hub is not open, open it. */
+  try{
+    var world=document.querySelector('.world[data-world="scenez"]');
+    if(world && typeof MutationObserver!=="undefined"){
+      var mo=new MutationObserver(function(){
+        if(world.classList.contains("active") && !layer.classList.contains("open")){
+          window.openScenez("featured");
+        }
+      });
+      mo.observe(world,{attributes:true,attributeFilter:["class"]});
+    }
+  }catch(e){ /* fallback only — never throw */ }
+})();
+
+        /* Scenez hub door (retired drawer world): the placeholder's
+           button re-opens the hub; the hub's own MutationObserver also
+           opens it whenever the Scenez world becomes active. */
+        document.addEventListener('click', function(e){
+          var b=e.target && e.target.closest ? e.target.closest('#szDoorBtn') : null;
+          if(b && window.openScenez) openScenez('featured');
+        });
         })();
 
         /* ---------- flyer wall: filters, live count, load more, the pile ---------- */
