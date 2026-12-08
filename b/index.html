@@ -816,7 +816,7 @@
          size as the wheel slides. Per-world framing lives in the
          --hero-zoom / object-fit rules below — framing and scaling
          of the existing artwork only, nothing regenerated. */
-      .hero-media{position:relative;height:clamp(84px,11vh,100px);overflow:hidden;
+      .hero-media{position:relative;height:clamp(126px,16.7vh,148px);overflow:hidden;
         display:flex;align-items:center;justify-content:center;background:#000}
       /* the shared vignette: every header's edges taper and fade
          into the drawer's OLED black on ALL sides — left and right
@@ -828,6 +828,18 @@
           linear-gradient(90deg,#000 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 86%,#000 100%),
           linear-gradient(180deg,#000 0%,rgba(0,0,0,0) 15%,rgba(0,0,0,0) 78%,#000 100%),
           radial-gradient(118% 92% at 50% 46%,rgba(0,0,0,0) 60%,rgba(0,0,0,.52) 100%)}
+      .hero[data-world="placez"]{--hero-zoom:.94}
+      .hero[data-world="eventz"]{--hero-zoom:.95}
+      .hero[data-world="zaydark"]{--hero-zoom:1.15}
+      .hero[data-world="afterz"]{--hero-zoom:1.02}
+      .hero[data-world="gigz"]{--hero-zoom:1.15}
+      .hero[data-world="glitz"]{--hero-zoom:1.06}
+      .hero[data-world="mizzed"]{--hero-zoom:1}
+      .hero[data-world="needz"]{--hero-zoom:1}
+      .hero[data-world="houz"]{--hero-zoom:.87}
+      .hero[data-world="outzide"]{--hero-zoom:1}
+      .hero[data-world="ridez"]{--hero-zoom:1.06}
+      .hero[data-world="scenez"]{--hero-zoom:1}
       .hero .banner-img{width:100%;height:100%;object-fit:contain;object-position:50% 28.6%;
         transform:scale(var(--hero-zoom,1));background:#000}
       /* TEXT ALIGNMENT (Tucker, Dec 1): every hero's TEXT now
@@ -2242,8 +2254,6 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
             <div class="hero-media">
               <img class="banner-img" id="bannerImg" src="assets/banner-placez.webp" srcset="assets/banner-placez-660.webp 660w, assets/banner-placez.webp 1320w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
             </div>
-            <div class="part-line" id="partLine">Placez + Events · Part of Zaylist</div>
-            <div class="banner-sub" id="sheetSub">Places and the nights that happen in them — directory, events, rides, board.</div>
           </div>
 
           <div class="sheet-content">
@@ -8503,9 +8513,7 @@ What you would help with:
              keys off this attribute — the header box itself never
              changes size between worlds */
           if(heroBg) heroBg.setAttribute('data-world', name);
-          partLine.textContent=w.part;
           hideSearch();
-          sheetSub.textContent=w.sub;
           var mt=document.getElementById('mapTagText'); if(mt) mt.textContent=w.mapLabel;
           if(name!=='glitz'){ body.classList.remove('glitz-awake'); var gl=document.getElementById('layer-glitz'); if(gl) gl.classList.remove('awake'); }
           document.querySelectorAll('.world').forEach(function(p){ p.classList.toggle('active', p.dataset.world===name); });
