@@ -3755,7 +3755,7 @@ What you would help with:
               <button class="share-btn" id="afterzHost" style="margin-top:10px;width:100%">Host an Afterz</button>
               <div class="uber-status" id="afterzHostStatus"></div>
               <div class="road-meta" style="margin-top:12px">YOUR NIGHT — VINYL &amp; VERMOUTH · 9 OF 12 IN · 2 REQUESTS WAITING · 1 ON THE WAITLIST</div>
-              <button class="share-btn alt" data-az-scroll="azConsole" style="margin-top:8px;width:100%">Work the door</button>
+              <button class="share-btn alt" data-az-scroll="azConsole" style="margin-top:8px;width:100%">Manage Zay'list</button>
             </div>
             <div class="sec-title">Tonight<span class="sort">Live until 6 AM</span></div>
             <div class="road-card">
@@ -3853,8 +3853,8 @@ What you would help with:
               <div class="uber-status az-note"></div>
             </div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">You're in</span><span class="road-when">Kitchen Table Cards · Tonight</span></div>
-              <div class="road-body"><b>Kitchen Table Cards</b> — accepted. The exact address stays behind your yes until you open it here.</div>
+              <div class="road-top"><span class="road-kind">You're on Zay'list</span><span class="road-when">Kitchen Table Cards · Tonight</span></div>
+              <div class="road-body"><b>Kitchen Table Cards</b> — you're on Zay'list. The exact address stays behind your yes until you open it here.</div>
               <div class="az-more" hidden>
                 <button class="share-btn" data-az-loc style="margin-top:10px;width:100%">See the exact location</button>
                 <div class="uber-status az-loc-note"></div>
@@ -3881,9 +3881,9 @@ What you would help with:
               <div class="road-top"><span class="road-kind">Reminder</span><span class="road-when">Saturday</span></div>
               <div class="road-body"><b>Sunrise Kitchen</b> — reminder set. It lands in your inbox before doors.</div>
             </div>
-            <div class="sec-title" id="azConsole">Your door — Vinyl &amp; Vermouth</div>
+            <div class="sec-title" id="azConsole">Manage Zay'list — Vinyl &amp; Vermouth</div>
             <div class="road-card">
-              <div class="road-top"><span class="road-kind">Host console</span><span class="road-when">9 of 12 in · 3 spots left</span></div>
+              <div class="road-top"><span class="road-kind">Manage Zay'list</span><span class="road-when">9 of 12 in · 3 spots left</span></div>
               <div class="road-meta">REQUESTS</div>
               <div class="road-body" style="margin-top:6px"><b>Dev</b> — wants in · ZayDark profile · +1: no</div>
               <div style="display:flex;gap:8px;margin-top:8px">
@@ -4037,7 +4037,7 @@ What you would help with:
             <div class="road-top"><span class="road-kind">Afterz · Your door</span><span class="road-when">Vinyl &amp; Vermouth · Tonight</span></div>
             <div class="road-body"><b>Dev</b> asked for a spot at your night · ZayDark profile · +1: no. The exact address stays hidden unless you say yes.</div>
             <div style="display:flex;gap:8px;margin-top:10px">
-              <button class="share-btn" data-dec-accept="Accepted — Dev was told in their inbox, the exact location revealed to them, and the party chat opened. 10 of 12 in." style="flex:1">Accept</button>
+              <button class="share-btn" data-dec-accept="Accepted — Dev is on Zay'list: told in their inbox, the exact location revealed to them, and the party chat opened. 10 of 12 in." style="flex:1">Accept</button>
               <button class="share-btn alt" data-dec-decline style="flex:1">Decline</button>
             </div>
             <div class="az-kind" hidden>
@@ -11739,7 +11739,7 @@ document.addEventListener("click", function (e) {
             }
             if((b = e.target.closest('[data-az-wait]'))){ b.disabled = true; b.textContent = 'On the waitlist'; azNote(b, '.az-note', 'You\u2019re on the list. A spot opens only when the host pulls from it.'); return; }
             if((b = e.target.closest('[data-az-remind]'))){ b.disabled = true; b.textContent = 'Reminder set'; azNote(b, '.az-note', 'Set — it lands in your inbox before doors.'); return; }
-            if((b = e.target.closest('[data-az-accept]'))){ b.disabled = true; b.textContent = 'In'; azNote(b, '.az-door-note', 'In — they were told in their inbox, and the exact location just revealed to them.'); return; }
+            if((b = e.target.closest('[data-az-accept]'))){ b.disabled = true; b.textContent = 'On Zay\u2019list'; azNote(b, '.az-door-note', 'On Zay\u2019list — they were told in their inbox, and the exact location just revealed to them.'); return; }
             if((b = e.target.closest('[data-az-decline]'))){
               var kind = b.parentElement.nextElementSibling;
               if(kind && kind.classList.contains('az-kind')) kind.hidden = false;
