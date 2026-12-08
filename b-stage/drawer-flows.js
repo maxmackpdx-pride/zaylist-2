@@ -1,0 +1,436 @@
+/* Navigation for the browser-local Demo B drawers. Keep the originating drawer mounted. */
+(() => {
+  "use strict";
+  const storeKey = "zaylist.demo-b.flows.v1";
+  const routes = new Map(),
+    frames = new Map();
+  const flowWorlds = [
+    "hub",
+    "hub",
+    "hub",
+    "hub",
+    "hub",
+    "eventz",
+    "eventz",
+    "eventz",
+    "eventz",
+    "eventz",
+    "hub",
+    "hub",
+    "placez",
+    "placez",
+    "scenez",
+    "hub",
+    "mizzed",
+    "glitz",
+    "glitz",
+    "gigz",
+    "houz",
+    "houz",
+    "outzide",
+    "outzide",
+    "outzide",
+    "placez",
+    "ridez",
+    "afterz",
+    "needz",
+    "placez",
+    "hub",
+    "hub",
+    "hub",
+    "hub",
+    "hub",
+    "hub",
+    "placez",
+    "hub",
+    "hub",
+  ];
+  const names = {
+    houz: "Our Haüz",
+    hub: "Hub",
+    glitz: "Glitz",
+    eventz: "Eventz",
+    placez: "Placez",
+    outzide: "Outzide",
+    mizzed: "Mizzed",
+    gigz: "Gigz",
+    scenez: "Scenez",
+    ridez: "Ridez",
+    afterz: "Afterz",
+    needz: "NEEDZ",
+  };
+  const colors = {
+    hub: "#f2f4f2",
+    placez: "#f2f4f2",
+    eventz: "#f2f4f2",
+    outzide: "#ff7b00",
+    houz: "#00ffff",
+    mizzed: "#ff1fa0",
+    scenez: "#79a8ff",
+    glitz: "#d4af37",
+    gigz: "#b591ff",
+    ridez: "#ff993f",
+    afterz: "#ffdd00",
+    needz: "#9af07d",
+  };
+  const grant = {
+    G32: ["owner", "admin", "fullaccess", "keyholder"],
+    G33: ["owner"],
+    G34: ["owner", "admin", "fullaccess", "keyholder"],
+    G35: ["qsearch"],
+    G39: ["owner"],
+  };
+  const pov = () => document.body.dataset.pov || "user";
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(storeKey)) || {};
+    } catch {
+      return {};
+    }
+  };
+  const data = read();
+  const actor = () => data.sessionUserByPov?.[pov()] || pov();
+  const role = () => (actor() === pov() ? pov() : "user");
+  const allowed = (id) => !grant[id] || grant[id].includes(role());
+  function save() {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify(data));
+      return true;
+    } catch {
+      notify(
+        "Browser storage is full or unavailable. Changes last for this visit.",
+      );
+      return false;
+    }
+  }
+  const h = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const dialog = document.createElement("dialog");
+  dialog.className = "flow-sheet";
+  dialog.setAttribute("aria-labelledby", "flowTitle");
+  dialog.innerHTML =
+    '<header class="flow-head"><button type="button" data-flow-back aria-label="Back">‹ Back</button><span data-flow-world></span><button type="button" data-flow-close aria-label="Close drawer">Close</button></header><div class="flow-scroll"><h1 id="flowTitle" tabindex="-1"></h1><section class="flow-content"></section></div><div class="flow-discard" hidden><strong>Discard your changes?</strong><div><button type="button" data-flow-keep>Keep editing</button><button type="button" data-flow-discard>Discard draft</button></div></div><p class="flow-toast" role="status" hidden></p>';
+  document.body.append(dialog);
+  let content = dialog.querySelector(".flow-content");
+  const scroller = dialog.querySelector(".flow-scroll"),
+    heading = dialog.querySelector("h1");
+  let current = null,
+    origin = null,
+    pending = null,
+    toastTimer = null,
+    historyMove = false;
+  function notify(text) {
+    const line = dialog.querySelector(".flow-toast");
+    clearTimeout(toastTimer);
+    line.textContent = text;
+    line.hidden = false;
+    toastTimer = setTimeout(() => {
+      line.hidden = true;
+    }, 4500);
+  }
+  const shared = {
+    G03: ["member"],
+    G06: ["scope", "date", "type", "age", "admission", "q"],
+    G07: ["event", "occurrence"],
+    G09: ["event", "occurrence"],
+    G13: ["id"],
+    G14: ["id"],
+    G15: ["id"],
+    G16: ["id"],
+    G17: ["id"],
+    G18: ["id"],
+    G19: ["id"],
+    G20: ["id"],
+    G21: ["id"],
+    G23: ["id"],
+    G24: ["id"],
+    G25: ["id", "day"],
+    G29: ["resource"],
+    G36: ["topic"],
+  };
+  function link(id, params = {}) {
+    const u = new URL(location.pathname, location.origin);
+    u.searchParams.set("flow", id);
+    for (const k of Object.hasOwn(shared, id) ? shared[id] : [])
+      if (typeof params[k] === "string" || typeof params[k] === "number")
+        u.searchParams.set(k, String(params[k]).slice(0, 200));
+    return u;
+  }
+  function registration(id, route) {
+    if (routes.has(id)) throw Error("Duplicate drawer " + id);
+    routes.set(id, route);
+  }
+  function render(focus = false) {
+    if (!current) return;
+    const frame = current;
+    const searchField =
+      !focus &&
+      frame.id === "G30" &&
+      content.contains(document.activeElement) &&
+      document.activeElement.matches('input[name="q"]')
+        ? document.activeElement
+        : null;
+    const selection = searchField && [
+      searchField.selectionStart,
+      searchField.selectionEnd,
+    ];
+    const route = routes.get(frame.id);
+    const world = flowWorlds[Number(frame.id.slice(1)) - 1] || "hub";
+    dialog.style.setProperty("--flow-accent", colors[world]);
+    dialog.querySelector("[data-flow-world]").textContent =
+      names[world] + " · Demo B";
+    heading.textContent =
+      route && allowed(frame.id) ? route.title : "Unavailable";
+    const nextRoot = document.createElement("section");
+    nextRoot.className = "flow-content";
+    content.replaceWith(nextRoot);
+    content = nextRoot;
+    dialog.querySelector(".flow-toast").hidden = true;
+    frame.dirty = false;
+    if (!route || !allowed(frame.id))
+      content.textContent =
+        "This view is unavailable for the selected demo member.";
+    else
+      route.render({
+        root: content,
+        data,
+        save,
+        go: open,
+        back,
+        close,
+        refresh: () => {
+          if (current === frame) render();
+        },
+        role: role(),
+        user: actor(),
+        params: frame.params,
+        notify,
+        h,
+        openThread: (thread, title, options = {}) =>
+          open("G05", { ...options, thread, title }),
+        shareUrl: (id, params) => link(id, params).href,
+      });
+    if (selection) {
+      const field = content.querySelector('input[name="q"]');
+      if (field) {
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(...selection);
+      }
+    }
+    if (focus) {
+      scroller.scrollTop = frame.scroll || 0;
+      heading.focus({ preventScroll: true });
+    }
+  }
+  function focusKey(el) {
+    return el instanceof Element
+      ? [
+          el.tagName,
+          el.getAttribute("name"),
+          el.getAttribute("aria-label"),
+          el.textContent.trim(),
+        ].join("|")
+      : "";
+  }
+  function open(id, params = {}) {
+    if (!routes.has(id)) {
+      notify("This view is unavailable.");
+      return;
+    }
+    if (!current) {
+      frames.clear();
+      origin = document.activeElement;
+      dialog.showModal();
+    } else {
+      current.scroll = scroller.scrollTop;
+      current.focus = document.activeElement;
+      current.focusKey = focusKey(current.focus);
+      current.identity = actor();
+    }
+    const frame = {
+      key: crypto.randomUUID(),
+      id,
+      params,
+      depth: (current?.depth || 0) + 1,
+      scroll: 0,
+    };
+    current = frame;
+    frames.set(frame.key, frame);
+    history.pushState({ demoFlow: frame.key }, "", link(id, params));
+    render(true);
+  }
+  function end() {
+    current = null;
+    if (dialog.open) dialog.close();
+    origin?.focus?.({ preventScroll: true });
+    clearTimeout(toastTimer);
+    pending = null;
+    dialog.querySelector(".flow-discard").hidden = true;
+    content.replaceChildren();
+  }
+  function confirm(action) {
+    if (!current?.dirty) {
+      action();
+      return;
+    }
+    pending = action;
+    dialog.querySelector(".flow-discard").hidden = false;
+    dialog.querySelector("[data-flow-keep]").focus();
+  }
+  function move(delta) {
+    if (historyMove) return;
+    historyMove = true;
+    history.go(delta);
+  }
+  function back() {
+    if (current) confirm(() => move(-1));
+  }
+  function close() {
+    if (current) confirm(() => move(-current.depth));
+  }
+  function restored(event) {
+    historyMove = false;
+    const next = frames.get(event.state?.demoFlow);
+    if (next) {
+      if (!dialog.open) dialog.showModal();
+      current = next;
+      render(true);
+      if (next.identity === actor() && next.focusKey) {
+        const match = [
+          ...content.querySelectorAll("button,a,input,select,textarea"),
+        ].find((el) => focusKey(el) === next.focusKey);
+        match?.focus({ preventScroll: true });
+      }
+    } else end();
+  }
+  window.addEventListener("popstate", (event) => {
+    if (current?.dirty && !historyMove) {
+      const leaving = current;
+      history.pushState(
+        { demoFlow: leaving.key },
+        "",
+        link(leaving.id, leaving.params),
+      );
+      confirm(() => move(-1));
+      return;
+    }
+    restored(event);
+  });
+  function dismissPrompt() {
+    dialog.querySelector(".flow-discard").hidden = true;
+    pending = null;
+  }
+  dialog.querySelector("[data-flow-keep]").onclick = () => {
+    dismissPrompt();
+    content.querySelector("input,textarea,select,button")?.focus();
+  };
+  dialog.querySelector("[data-flow-discard]").onclick = () => {
+    const action = pending;
+    dismissPrompt();
+    if (current) current.dirty = false;
+    action?.();
+  };
+  dialog.querySelector("[data-flow-back]").onclick = back;
+  dialog.querySelector("[data-flow-close]").onclick = close;
+  dialog.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    if (pending) dismissPrompt();
+    else back();
+  });
+  dialog.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (pending) dismissPrompt();
+      else back();
+    }
+  });
+  scroller.addEventListener("input", (e) => {
+    if (
+      current &&
+      e.target.closest("form") &&
+      !["G06","G14","G26","G29","G30"].includes(current.id) &&
+      !e.target.matches("[type=search]")
+    )
+      current.dirty = true;
+  });
+  scroller.addEventListener(
+    "submit",
+    () => {
+      if (current) current.dirty = false;
+    },
+    true,
+  );
+  document.addEventListener("demo:afterz-pov", () => {
+    if (current) {
+      current.dirty = false;
+      dismissPrompt();
+      render(true);
+    }
+    document
+      .querySelectorAll("[data-flow-entry]")
+      .forEach((el) => (el.hidden = !allowed(el.dataset.flowEntry)));
+  });
+  window.addEventListener("storage", (event) => {
+    if (event.key !== storeKey || !event.newValue) return;
+    const latest = read();
+    Object.keys(data).forEach((key) => delete data[key]);
+    Object.assign(data, latest);
+    if (current && !current.dirty) render();
+  });
+  function start() {
+    const u = new URL(location.href),
+      id = u.searchParams.get("flow");
+    if (!id) return;
+    const params = {};
+    for (const key of Object.hasOwn(shared, id) ? shared[id] : [])
+      if (u.searchParams.has(key))
+        params[key] = u.searchParams.get(key).slice(0, 200);
+    u.searchParams.delete("flow");
+    for (const k of Object.hasOwn(shared, id) ? shared[id] : [])
+      u.searchParams.delete(k);
+    history.replaceState(null, "", u);
+    const world = flowWorlds[Number(id.slice(1)) - 1];
+    if (world) window.__setWorld?.(world, true);
+    if (routes.has(id)) open(id, params);
+    else open("G38", { missing: true });
+  }
+  window.DemoFlows = {
+    register: registration,
+    refresh: () => {
+      if (current && !current.dirty) render();
+    },
+    open,
+    back,
+    close,
+    allowed,
+    start,
+    user: actor,
+    role,
+    link,
+    hasDraft: () => !!current?.dirty,
+    openRoomInbox: (tab = "msg") => {
+      document.getElementById("mailBtn").click();
+      window.ibShowTab?.(tab);
+    },
+    get params() {
+      return current?.params;
+    },
+    get current() {
+      return current?.id;
+    },
+    get ids() {
+      return [...routes.keys()];
+    },
+  };
+})();
