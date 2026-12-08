@@ -562,19 +562,13 @@
     c.page.addEventListener("input", (e) => {
       if (e.target.name !== "q") return;
       clearTimeout(searchTimer);
-      const form = e.target.form,
-        cursor = e.target.selectionStart;
+      // A catalogue response can repaint this form before the debounce expires.
+      // Capture edits now so every later render sees the query the member typed.
+      Object.assign(c.p, Object.fromEntries(new FormData(e.target.form)), {
+        limit: 40,
+      });
       searchTimer = setTimeout(() => {
-        if (!c.active() || document.activeElement !== form.elements.q) return;
-        Object.assign(c.p, Object.fromEntries(new FormData(form)), {
-          limit: 40,
-        });
-        c.refresh();
-        const next = c.root.querySelector("input[name=q]");
-        if (next) {
-          next.focus({ preventScroll: true });
-          next.setSelectionRange(cursor, cursor);
-        }
+        if (c.active()) c.refresh();
       }, 280);
     });
     let result = c.form(

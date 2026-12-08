@@ -66,8 +66,7 @@
   const stampKey = "demo-b.offline-edition";
   async function rememberEdition() {
     try {
-      const cache = await caches.open("zaylist-demo-b-20261208-flows-1");
-      const response = await cache.match(new URL("./", location.href));
+      const response = await caches.match(new URL("./", location.href));
       const savedAt = response?.headers.get("date");
       if (savedAt)
         localStorage.setItem(stampKey, new Date(savedAt).toISOString());

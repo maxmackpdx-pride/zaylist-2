@@ -173,6 +173,17 @@
   function render(focus = false) {
     if (!current) return;
     const frame = current;
+    const searchField =
+      !focus &&
+      frame.id === "G30" &&
+      content.contains(document.activeElement) &&
+      document.activeElement.matches('input[name="q"]')
+        ? document.activeElement
+        : null;
+    const selection = searchField && [
+      searchField.selectionStart,
+      searchField.selectionEnd,
+    ];
     const route = routes.get(frame.id);
     const world = flowWorlds[Number(frame.id.slice(1)) - 1] || "hub";
     dialog.style.setProperty("--flow-accent", colors[world]);
@@ -209,6 +220,13 @@
           open("G05", { ...options, thread, title }),
         shareUrl: (id, params) => link(id, params).href,
       });
+    if (selection) {
+      const field = content.querySelector('input[name="q"]');
+      if (field) {
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(...selection);
+      }
+    }
     if (focus) {
       scroller.scrollTop = frame.scroll || 0;
       heading.focus({ preventScroll: true });
@@ -341,6 +359,7 @@
     if (
       current &&
       e.target.closest("form") &&
+      !["G06","G14","G26","G29","G30"].includes(current.id) &&
       !e.target.matches("[type=search]")
     )
       current.dirty = true;

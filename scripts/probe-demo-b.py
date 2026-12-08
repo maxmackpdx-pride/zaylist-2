@@ -16,6 +16,22 @@ def verify(page):
     expect(page.locator(".world[data-world]")).to_have_count(13)
     flow_ids = page.evaluate("DemoFlows.ids.slice().sort()")
     assert flow_ids == [f"G{n:02}" for n in range(1, 40)]
+    # Hold catalogue responses until after typing to exercise the cold-load handoff.
+    page.evaluate("""() => {
+      const fetchOriginal = window.fetch;
+      const ready = new Promise(resolve => window.releaseSearchCatalog = resolve);
+      window.fetch = (...args) => String(args[0]).includes('../data/')
+        ? ready.then(() => fetchOriginal(...args)) : fetchOriginal(...args);
+    }""")
+    page.locator("#searchBtn").click()
+    search = page.get_by_label("Search across rooms")
+    search.fill("Locker Room")
+    page.evaluate("releaseSearchCatalog()")
+    expect(page.locator(".flow-content").get_by_role("button", name="The Locker Room")).to_be_visible()
+    expect(search).to_have_value("Locker Room")
+    expect(search).to_be_focused()
+    page.get_by_role("button", name="Close drawer").click()
+    expect(page.locator(".flow-sheet")).to_be_hidden()
     roles = {"G11": "promoter", "G32": "admin", "G33": "owner",
              "G34": "fullaccess", "G35": "qsearch", "G39": "owner"}
     for route in flow_ids:
