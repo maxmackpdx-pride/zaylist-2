@@ -2140,6 +2140,36 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       #liveMap .maplibregl-ctrl-attrib a{color:rgba(242,244,242,.55)}
       #liveMap .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.5}
     </style>
+  <style>
+      /* ===== HAÜZ MATCHING (Batch C, Dec 7 2026 — inventory #51 built in):
+         matched lookers + a listing as co-anchor; the per-person share is
+         the only money figure shown — nobody's budget is ever displayed.
+         A nudge is an offer, not an approval: silence closes it forever,
+         and the off switch lives with the Matches area. ===== */
+      .hz-match{position:relative;padding:13px 13px 17px;border-radius:16px;background:rgba(0,255,255,.05);border:1px solid rgba(0,255,255,.3);margin-bottom:10px;overflow:hidden}
+      .hz-match-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+      .hz-match-kind{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#00ffff}
+      .hz-match-state{font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+      .hz-match-t{font-size:16.5px;font-weight:800;line-height:1.15;margin-top:5px}
+      .hz-match-figs{font-size:12.5px;color:var(--ink-dim);margin-top:4px;line-height:1.45}
+      .hz-match-figs b{color:var(--ink)}
+      .hz-who{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}
+      .hz-who-row{display:flex;gap:10px;align-items:center}
+      .hz-who-row .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:0 0 auto}
+      .hz-who-row .t{font-size:13.5px;font-weight:700}
+      .hz-who-row .m{font-size:12px;color:var(--ink-dim);line-height:1.3}
+      .hz-who-row.open-seat{opacity:.8}
+      .hz-who-row.open-seat .av{background:transparent;border:1.5px dashed rgba(0,255,255,.55);color:#00ffff}
+      .hz-match .curb{position:absolute;left:0;right:0;bottom:0;height:4px}
+      .hz-match-note{font-size:12px;color:var(--ink-faint);line-height:1.45;margin-top:10px}
+      .hz-nudge-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:16px;background:rgba(242,244,242,.045);border:1px solid rgba(242,244,242,.1);margin-bottom:10px}
+      .hz-nudge-row .t{font-size:14px;font-weight:800}
+      .hz-nudge-row .m{font-size:12px;color:var(--ink-dim);line-height:1.35;margin-top:2px}
+      .hz-switch{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(0,255,255,.5);background:rgba(0,255,255,.12);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;min-height:34px}
+      .hz-switch .hz-knob{width:9px;height:9px;border-radius:50%;background:#00ffff}
+      .hz-switch[aria-checked="false"]{border-color:rgba(242,244,242,.25);background:rgba(242,244,242,.06)}
+      .hz-switch[aria-checked="false"] .hz-knob{background:var(--ink-faint)}
+    </style>
   </head>
   <body>
     <div class="app" id="app">
@@ -3256,6 +3286,39 @@ What you would help with:
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span class="tl">Building</span><span class="ts">Form a house</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span class="tl">Managed</span><span class="ts">Houses you run</span></button>
             </div>
+            <div class="sec-title" id="hzMatches">Matches<span class="sort">From your Looking post</span></div>
+            <div class="hz-match" id="hzMatchFull">
+              <div class="hz-match-top"><span class="hz-match-kind">Building a house · Matched group</span><span class="hz-match-state">Full match</span></div>
+              <div class="hz-match-t">You + 2 others fit this 3BR</div>
+              <p class="hz-match-figs">3 bed / 2 bath · Alberta, NE Portland · <b>$800 each</b> on the $2,400/mo listing · Aug 1 works for all three — inside everyone&rsquo;s budget.</p>
+              <div class="hz-who">
+                <div class="hz-who-row"><span class="av" style="background:#00ffff;color:#032527">You</span><span><span class="t">Your Looking post</span><div class="m">Northeast · Aug 1 · shared house</div></span></div>
+                <div class="hz-who-row"><span class="av" style="background:#38b6ff;color:#032527">N</span><span><span class="t">Nurse relocating in August</span><div class="m">Looking post · North, Northeast · Aug 1</div></span></div>
+                <div class="hz-who-row"><span class="av" style="background:#7df9ff;color:#032527">B</span><span><span class="t">Barista with a cat</span><div class="m">Looking post · Northeast · Aug 1</div></span></div>
+              </div>
+              <button class="share-btn" id="hzAskChat" style="width:100%">Ask to chat</button>
+              <button class="share-btn alt" id="hzCombinedAsk" style="width:100%;margin-top:8px">Aim one combined ask at the listing</button>
+              <div class="uber-status" id="hzMatchStatus"></div>
+              <p class="hz-match-note">The share is the only money figure anyone sees — nobody&rsquo;s budget is ever shown, to anyone. A group chat forms only when everyone says yes.</p>
+              <div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div>
+            </div>
+            <div class="hz-match">
+              <div class="hz-match-top"><span class="hz-match-kind">Building a house · Forming</span><span class="hz-match-state">2 of 3 matched</span></div>
+              <div class="hz-match-t">One more needed in Southeast</div>
+              <p class="hz-match-figs">3 bed / 1 bath · SE Division · <b>$700 each</b> on the $2,100/mo listing · mid-August — one seat still open.</p>
+              <div class="hz-who">
+                <div class="hz-who-row"><span class="av" style="background:#38b6ff;color:#032527">L</span><span><span class="t">Line cook, Southeast</span><div class="m">Looking post · Southeast · Mid-August</div></span></div>
+                <div class="hz-who-row"><span class="av" style="background:#7df9ff;color:#032527">C</span><span><span class="t">Caf&eacute; manager, near Division</span><div class="m">Looking post · Southeast · Mid-August</div></span></div>
+                <div class="hz-who-row open-seat"><span class="av">?</span><span><span class="t">One more looker</span><div class="m">This group completes the moment a third compatible post lands</div></span></div>
+              </div>
+              <p class="hz-match-note">A partial group is progress, not a promise. If a post in it closes, the group dissolves quietly — nobody ever gets a &ldquo;your match fell through&rdquo; note.</p>
+              <div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div>
+            </div>
+            <div class="hz-nudge-row">
+              <span><span class="t">Match nudges</span><div class="m">Suggested introductions land in your Notifications. Silence always closes one — a nudge is never re-sent.</div></span>
+              <button class="hz-switch" id="hzNudgeSwitch" role="switch" aria-checked="true"><span class="hz-knob"></span><span id="hzNudgeSwitchTxt">On</span></button>
+            </div>
+            <p class="note-line" id="hzNudgeState">Your Ha&uuml;z nudge setting: on — the suggested introduction is waiting in your Notifications. Turn it off and it goes with the setting.</p>
             <div class="sec-title">The Housing Map<span class="sort">Cyan blueprint</span></div>
             <div class="hz-map" role="img" aria-label="Our Haüz housing map — coverage: Portland, Salem, Glenwood and The Dalles; solid black beyond the coverage boundary">
               <span class="hz-city" style="left:16%;top:22%">Portland</span>
@@ -3268,13 +3331,18 @@ What you would help with:
             <p class="note-line">The Our Haüz map from the live build: cyan blueprint styling, coverage Portland, Salem, Glenwood and The Dalles — solid black beyond the boundary. Only "Looking for housing" posts get approximate waypoints; each pin previews the seeker's blurb, and tapping opens the full post. Above is the map's coverage, drawn in this page's own chrome; the demo's map itself is a native map surface.</p>
             <div class="sec-title">Houses &amp; Rooms<span class="sort">From the live snapshot</span></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Sunny room in a queer household off SE Division</div><div class="m">Offering · Sunnyside · $900/mo · 3 bed · 1 bath · Move-in Flexible · Southeast</div><div class="more">Bright room in a chill, queer-run house. We share meals sometimes, keep things low-key, and love a good porch hang. Come as you are.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
-            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Nurse moving to Portland in August, looking for a room</div><div class="m">Looking · Budget $850/mo · Aug 1, some flex · North, Northeast</div><div class="more">Relocating for a hospital job and hoping to land somewhere queer and welcoming. Clean, easygoing, love to cook for a house. Open to forming a HAÜS if the people are right.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
-            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Building a queer household, looking for 2 more</div><div class="m">Forming · Wildrose · Seeking 2 more · Southeast, Northeast</div><div class="more">Two of us ready to sign a lease together and find a bigger place as a household. Looking for two more people who want chosen family, not just roommates.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Nurse moving to Portland in August, looking for a room</div><div class="m">Looking · Budget $850/mo · Aug 1, some flex · North, Northeast</div><div class="more">Relocating for a hospital job and hoping to land somewhere queer and welcoming. Clean, easygoing, love to cook for a house. Open to forming a HAÜS if the people are right.</div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Barista with a cat, looking for one room</div><div class="m">Looking for a room · Northeast · Aug 1 · Cat in tow</div><div class="more">Day-shift barista, quiet at home; the cat is elderly and unbothered. Hoping for a shared house near Alberta or Williams.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Building a queer household, looking for 2 more</div><div class="m">Forming · Wildrose · Seeking 2 more · Southeast, Northeast</div><div class="more">Two of us ready to sign a lease together and find a bigger place as a household. Looking for two more people who want chosen family, not just roommates.</div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">3 bed / 2 bath in NE Portland — Alberta</div><div class="m">Listing · Rose City Flats · $2,400/mo · 3 bed · 2 bath · Move-in Aug 1 · Northeast</div><div class="more">Whole top floor near Alberta: big kitchen, laundry in unit, small yard. Listed by the property team — one household application for the whole home.</div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Line cook looking for a room in Southeast</div><div class="m">Looking for a room · Southeast · Mid-August · Night owl</div><div class="more">Kitchen hours, home late, sleeps in. Clean, pays on time, brings home bread.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Café manager, looking in Southeast near Division</div><div class="m">Looking for a room · Southeast · Mid-August · Early riser</div><div class="more">Keeps a calm house and loves a shared Sunday reset. Open to forming a household with the right two people.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">3 bed / 1 bath house off SE Division</div><div class="m">Listing · $2,100/mo · 3 bed · 1 bath · Move-in Mid-August · Southeast</div><div class="more">Single-story house with garden beds out back and a garage for bikes. Listed whole — bring your household, or form one.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">1 bed / 1 bath in NE Portland, available now</div><div class="m">Managed · Rose City Flats · $1,450/mo · 1 bed · 1 bath · Move-in Now · Northeast</div><div class="more">Updated one-bedroom near Alberta with a private patio. Managed by a verified, affirming property team. Tour and apply on our site.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
             
             <div class="sec-title">House Chats</div>
             <button class="row-card" data-open-layer="inbox"><span><span class="t">Sunnyside — house chat</span><div class="m">Dishes rota, porch light, guests — replies land in the one inbox</div></span><span class="tag">Inbox</span><span class="chev">›</span></button>
-            <p class="note-line">Our Haüz is location first — the houses sit on the housing map. The four listings above are the live demo's housing snapshot: an offering, a looking post, a forming house, and a managed unit. Conversations live in the one inbox.</p>
+            <p class="note-line">Our Haüz is location first — the houses sit on the housing map. The listings above are the live demo&rsquo;s housing snapshot: an offering, looking posts, a forming house, managed units, and the listings the matches above are built on. Conversations live in the one inbox.</p>
           </div>
 
           <!-- ============ NEEDZ ============ -->
@@ -3514,6 +3582,7 @@ What you would help with:
           <div data-ib-pane="notif" hidden>
           <p class="dm-sub">Alerts from the worlds — live nights, ready passes, rooms opening. Replies live in Messages, in this same inbox.</p>
           <div class="dm-items">
+            <button class="thread dm-item" id="hzNudgeItem" style="--i:0"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Our Haüz — a match: you + 2 others fit a 3BR</span><div class="m">3 bed in Alberta, NE Portland · $800 each on the $2,400/mo listing · Aug 1 works for all three. Tap in to see the match and ask to chat — or do nothing: silence closes this, and it is never sent again.</div><div class="src">From Our Haüz · Matches</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:0"><span class="av" style="background:#f2f4f2;color:#0c0c0f">●</span><span><span class="t">Live now — The Locker Room</span><div class="m">Yes Coach monthly at Eagle Portland, going now till close.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff7b00">R</span><span><span class="t">Tonight, 11 PM — RUFF, late set</span><div class="m">CC Slaughters · PDX Collar Guard's night, late half.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#ffdd00;color:#191304">H</span><span><span class="t">Your pass is ready</span><div class="m">Yes Coach — Anniversary Night guest pass is in the Hub, ready to scan.</div><div class="src">The Hub · Passes</div></span><span class="unread">1</span></button>
@@ -11173,6 +11242,49 @@ document.addEventListener("click", function (e) {
       if(zi) zi.addEventListener('click',function(){map.zoomIn();});
       if(zo) zo.addEventListener('click',function(){map.zoomOut();});
       if(loc) loc.addEventListener('click',function(){map.easeTo(view);});
+    })();
+    </script>
+    <script>
+    /* ===== Batch C (Dec 7, 2026): Haüz matching — ask-to-chat out of the
+       formed group, the combined ask at the listing, the nudge's off
+       switch, and the Notifications nudge leading back to the match.
+       Silence needs no code: an untouched nudge simply stays unanswered. */
+    (function(){
+      function status(txt){
+        var el=document.getElementById('hzMatchStatus');
+        if(el){ el.textContent=txt; el.style.display='block'; }
+      }
+      var ask=document.getElementById('hzAskChat');
+      if(ask) ask.addEventListener('click', function(){
+        status('Ask-to-chat sent to both lookers. The thread opens when they accept — a group chat forms only on a mutual yes.');
+      });
+      var comb=document.getElementById('hzCombinedAsk');
+      if(comb) comb.addEventListener('click', function(){
+        status('Combined ask aimed at the Rose City Flats listing — the manager sees one household asking, not three strangers bidding.');
+      });
+      var sw=document.getElementById('hzNudgeSwitch');
+      var state=document.getElementById('hzNudgeState');
+      var nudgeItem=document.getElementById('hzNudgeItem');
+      window.__hzNudges=true;
+      function setNudges(on){
+        window.__hzNudges=on;
+        if(sw){ sw.setAttribute('aria-checked', on?'true':'false');
+          var t=document.getElementById('hzNudgeSwitchTxt'); if(t) t.textContent=on?'On':'Off'; }
+        if(nudgeItem) nudgeItem.style.display=on?'':'none';
+        if(state) state.textContent=on
+          ? 'Your Haüz nudge setting: on — the suggested introduction is waiting in your Notifications. Turn it off and it goes with the setting.'
+          : 'Your Haüz nudge setting: off — no suggested introductions, and the one in Notifications is withdrawn. Your posts still stand; nothing is sent.';
+      }
+      if(sw) sw.addEventListener('click', function(){ setNudges(!window.__hzNudges); });
+      if(nudgeItem) nudgeItem.addEventListener('click', function(){
+        var closeBtn=document.querySelector('#inbox .dm-close');
+        if(closeBtn) closeBtn.click();
+        if(typeof window.__setWorld==='function') window.__setWorld('houz', true);
+        setTimeout(function(){
+          var m=document.getElementById('hzMatches');
+          if(m) m.scrollIntoView({block:'start'});
+        }, 700);
+      });
     })();
     </script>
   </body>
