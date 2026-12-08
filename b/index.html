@@ -838,7 +838,7 @@
       .hero[data-world="placez"]{--hero-zoom:0.9;--hero-ox:50%;--hero-oy:54%}
       .hero[data-world="eventz"]{--hero-zoom:0.815625;--hero-ox:50%;--hero-oy:53%}
       .hero[data-world="zaydark"]{--hero-zoom:1.04062;--hero-ox:49%;--hero-oy:52%}
-      .hero[data-world="afterz"]{--hero-zoom:1.2375;--hero-ox:50%;--hero-oy:52%} /* Dec 8: Tucker — "Afterz too small": the artwork carries 40% internal black top-padding and a wide, low scene; measured against Placez at 390px its content block rendered ~28% shorter. 1.4 crops into the artwork inside the same shared box — box height and every other world untouched */
+      .hero[data-world="afterz"]{--hero-zoom:1.4;--hero-ox:50%;--hero-oy:52%} /* Dec 8: Tucker — "Afterz too small": the artwork carries 40% internal black top-padding and a wide, low scene; measured against Placez at 390px its content block rendered ~28% shorter. 1.4 crops into the artwork inside the same shared box — box height and every other world untouched */
       .hero[data-world="gigz"]{--hero-zoom:0.871875;--hero-ox:50%;--hero-oy:53%}
       .hero[data-world="glitz"]{--hero-zoom:0.9;--hero-ox:50%;--hero-oy:57%}
       .hero[data-world="mizzed"]{--hero-zoom:1.125;--hero-ox:50%;--hero-oy:57%}
@@ -2825,6 +2825,8 @@ textarea.f-in{min-height:74px;resize:vertical}
               <button class="mini-f" data-open-event="baddies" style="background:linear-gradient(160deg,#0f5f6e,#06222a)"><span class="mf-in"><span class="mf-t">Baddies Night</span><span class="mf-m" style="display:block">Dec 12</span></span></button>
             </div>
 
+            <div data-evz-pane="events">
+            <div data-evz-sec="featured">
             <div class="sec-title">Featured events</div>
             <div class="ev-card">
               <button class="ev-head" data-open-event="locker"><span style="flex:1;min-width:0"><span class="t">The Locker Room</span><span class="m" style="display:block">Yes Coach monthly · Eagle Portland · Tonight 9 PM – 2 AM</span>
@@ -2837,7 +2839,18 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button class="rsvp-btn" data-form="hostafterz">Afterz</button>
               </div>
             </div>
+            </div>
+            <div data-evz-sec="tonight">
             <div class="sec-title">Tonight</div>
+<div class="ws-card" data-ev="257" role="button" tabindex="0" style="--mc:#FF8A3D" aria-label="Open OMEN Wednesdays at Hawks PDX">
+                  <div class="ws-main">
+                    <span class="ws-chip">Tonight</span>
+                    <div class="ws-t">OMEN Wednesdays! (M4M)</div>
+                    <div class="ws-m">Hawks PDX · 3:00 PM · Door fee · 18+</div>
+                  </div>
+                  <div class="ws-cdwrap"><div class="ws-label">Starts in</div><div class="ws-cd" data-cd="257">--:--:--</div></div>
+                  <button class="heart tr" aria-label="Heart OMEN Wednesdays"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
+                </div>
             <div class="ev-card">
               <button class="ev-head" data-open-event="ruff"><span style="flex:1;min-width:0"><span class="t">RUFF — late set</span><span class="m" style="display:block">PDX Collar Guard · CC Slaughters · 11 PM</span></span>
                 <span class="ev-when-chip" style="color:#8a3dff">Flyer violet</span></button>
@@ -2847,6 +2860,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button class="rsvp-btn" data-goto-world="ridez">Find a ride</button>
               </div>
             </div>
+            </div>
+            <div data-evz-sec="week">
             <div class="sec-title">This week</div>
             <div class="ev-card">
               <button class="ev-head" data-ev="257"><span style="flex:1;min-width:0"><span class="t">OMEN</span><span class="m" style="display:block">Hawks PDX · Saturday 9 PM · Demo event</span></span>
@@ -2857,6 +2872,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button class="rsvp-btn" data-goto-world="ridez">Find a ride</button>
               </div>
             </div>
+            </div>
+            <div data-evz-sec="weekend">
             <div class="sec-title">Weekend</div>
             <div class="ev-card">
               <button class="ev-head" data-open-event="sauvie"><span style="flex:1;min-width:0"><span class="t">Sauvie Island River Day</span><span class="m" style="display:block">Outzide × Eventz · Collins Beach · Saturday 10 AM</span></span>
@@ -2866,6 +2883,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button class="rsvp-btn" data-rsvp>Save to schedule</button>
               </div>
             </div>
+            </div>
+            <div data-evz-sec="ahead">
             <div class="sec-title">Plan ahead</div>
             <div class="ev-card">
               <button class="ev-head" data-open-event="baddies"><span style="flex:1;min-width:0"><span class="t">Baddies Night</span><span class="m" style="display:block">QT PDX Events · CC Slaughters · Dec 12 — first edition since Nov 14</span></span>
@@ -2876,6 +2895,8 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
 
+            </div>
+          </div>
             <div class="sec-title">My Schedule <span class="sort">Mine · this week</span></div>
             <div class="segtabs"><button class="on" data-mine="mine">Mine</button><button data-mine="all">All</button></div>
             <div class="cal-week" id="calWeek"></div>
@@ -2952,7 +2973,13 @@ textarea.f-in{min-height:74px;resize:vertical}
               <span class="pf-chev">›</span>
             </div>
 
-            <div class="sec-title">Directory <span class="sort">A–Z · open now first</span></div>
+                          <div class="pf-card" data-place="hawks">
+                <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
+                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">335 SE 99th Ave</span>
+                  <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff3355">D</span><span class="fav" style="background:#ffd23d">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+<div class="sec-title">Directory <span class="sort">A–Z · open now first</span></div>
             <div id="pzDirectory"></div>
             <button class="textlink" id="pzFullDir">Full directory ›</button>
 
@@ -3017,6 +3044,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="sec-title">Public outings</div>
+            <section id="outzidePublicOutings" hidden aria-label="Public outings"></section>
             <div class="db-card" data-expand role="button" tabindex="0">
               <span class="ck">Outzide × Eventz · Sat <span class="chev">›</span></span>
               <span class="ct" style="display:block;margin-top:5px">Sauvie Island River Day</span>
@@ -3074,6 +3102,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <span class="btnrow"><span class="mini-btn2 go" data-open-inbox>Ask about it — Inbox</span></span></span>
               </div>
             </div>
+            <div id="landingGigPosts"></div>
             <div data-seg-pane="talent" hidden>
               <div class="sec-title" style="margin-top:2px">Featured talent</div>
               <div class="folio-card" data-expand role="button" tabindex="0">
@@ -3096,6 +3125,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 </span>
               </div>
               <div class="folio-detail" data-nz-detail hidden><span class="kv" style="padding-top:0"><span>Completed gigs</span><b>22 gigs</b></span><span class="btnrow" style="margin:10px 0 0"><span class="mini-btn2 go" data-open-inbox>Contact talent</span><span class="mini-btn2" data-open-board="gigz">Board post</span></span></div>
+              <div id="landingTalentPosts"></div>
               <div class="db-card">
                 <span class="ck">Filled means filled</span>
                 <p style="font-size:13.5px;line-height:1.55;color:var(--ink-dim);margin:8px 0 0">When a gig fills, it stops taking new inquiries — and answers the people already in. No ghosting, by design.</p>
@@ -3443,6 +3473,22 @@ textarea.f-in{min-height:74px;resize:vertical}
               <span class="xbody"><span class="btnrow"><button class="mini-btn2 go" data-ask data-ask-done="Seat requested — pickup details after approval.">Request a seat</button></span><span class="db-status" data-status></span></span>
             </div>
 
+            <div id="landingRideOffers"></div>
+<div class="road-card" id="rideOfferCard">
+              <div class="road-top"><span class="road-kind">Offered to you</span><span class="road-when">4 min away</span></div>
+              <div class="road-body"><b>Alex</b> offered you a ride — Going · Home.</div>
+              <div class="glitz-actions" id="rideOfferBtns">
+                <button class="share-btn" id="rideOfferAccept">Accept</button>
+                <button class="share-btn alt" id="rideOfferDecline">Decline</button>
+              </div>
+              <div class="uber-status" id="rideOfferStatus"></div>
+              <div class="rz-warn" id="rideOfferWarn" hidden style="border:1px solid #ff7b00;border-radius:12px;padding:10px 12px;margin-top:10px">
+                <div class="road-meta" style="color:#ff7b00">RIDEZ SAFETY — READ BEFORE THE MEETING POINT</div>
+                <div class="road-body" style="margin-top:6px">Ridez is neighbors helping neighbors — it isn’t a taxi, a delivery service, or a dating feature, and Zaylist doesn’t vet drivers, inspect cars, or guarantee anyone’s behavior. Meet in a public, well-lit place, tell someone where you’re going, and trust your gut: if a ride feels wrong at any point, don’t get in — or get out — and find another way home. Nobody from Zaylist will ever ask you to pay outside the app or share financial information.</div>
+                <div class="road-meta" style="margin-top:8px">MEETING POINT — THE PIN YOU SHARED WITH ALEX, NOW LIVE IN YOUR RIDE THREAD</div>
+              </div>
+              <div class="road-meta">Accept and the trip goes live: the countdown runs, the meeting point reveals, and the ride thread opens in your inbox. Decline always answers — nobody is left hanging.</div>
+            </div>
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Your request · Ride Home</span><span class="road-when">Tonight</span></div>
               <div class="road-route">Eagle Portland <span class="arr">→</span> St. Johns</div>
@@ -3450,6 +3496,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="sec-title" id="rzNeeded">Rides needed</div>
+            <div id="landingRideRequests"></div>
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Needed · Tonight</span><span class="road-when">1:45 AM</span></div>
               <div class="road-route">Eagle Portland <span class="arr">→</span> St. Johns</div>
@@ -3470,6 +3517,25 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div class="kv" style="margin-top:8px"><span>Tip Sam (driver)</span><b>@sam-drives · Venmo</b></div>
             </div>
 
+            <div class="road-card" data-rz-admin>
+              <div class="rz-flex"><div class="rz-main">
+                <div class="road-top"><span class="road-kind">Your ride</span><span class="road-when">Tonight · 1:45 AM</span></div>
+                <div class="road-route"><span class="leg">Going</span> Eagle Portland <span class="arr">→</span> <span class="leg">Departing</span> St. Johns</div>
+                <div class="road-meta">2 seats · <b>Marcus</b> accepted · <b>Sam</b> asked for a seat</div>
+                <div class="rz-btnrow">
+                  <button class="rz-mini go" data-rz-accept>Accept Sam</button>
+                  <button class="rz-mini" data-rz-decline>Decline</button>
+                  <button class="rz-mini" data-rz-edit>Edit ride</button>
+                  <button class="rz-mini" data-rz-cancel>Cancel ride</button>
+                </div>
+                <div class="uber-status" data-rz-status></div>
+                <div class="rz-warn" hidden style="border:1px solid #ff7b00;border-radius:12px;padding:10px 12px;margin-top:10px">
+                  <div class="road-meta" style="color:#ff7b00">RIDEZ SAFETY — READ BEFORE THE MEETING POINT</div>
+                  <div class="road-body" style="margin-top:6px">Ridez is neighbors helping neighbors — it isn’t a taxi, a delivery service, or a dating feature, and Zaylist doesn’t vet drivers, inspect cars, or guarantee anyone’s behavior. Meet in a public, well-lit place, tell someone where you’re going, and trust your gut: if a ride feels wrong at any point, don’t get in — or get out — and find another way home. Nobody from Zaylist will ever ask you to pay outside the app or share financial information.</div>
+                  <div class="road-meta" style="margin-top:8px">MEETING POINT — EAGLE PORTLAND FRONT DOOR, UNDER THE SIGN</div>
+                </div>
+              </div><div class="ws-cdwrap"><div class="ws-label">Leaves in</div><div class="ws-cd" data-cd-ride="145">--:--:--</div></div></div>
+            </div>
             <div class="sec-title">The Board <span class="sort">Ridez board</span></div>
             <button class="db-card" data-open-board="ridez">
               <span class="ck">Ride Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
@@ -3650,6 +3716,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">My VIP list <span class="sort">Always invited</span></div>
             <div class="db-card">
               <div class="lfrow" style="margin-top:0"><span class="faces"><span class="fav" style="background:#ffdd00">R</span><span class="fav" style="background:#ff8a3d">K</span><span class="fav" style="background:#3ddc74">J</span><span class="fav" style="background:#3d9bff">D</span><span class="fav more">+8</span></span><span style="font-size:12.5px;color:var(--ink-dim)">12 people never wait on a request</span></div>
+              <div id="landingVips"></div>
             </div>
 
             <div class="sec-title">Host view <span class="sort">Tonight's window</span></div>
@@ -3661,7 +3728,47 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="host-detail" data-nz-detail hidden><span class="kv" style="padding-top:0"><span>Waitlist</span><b>Two ahead of you</b></span></div>
 
             <div class="db-card" data-open-inbox data-ib="notif" role="button" tabindex="0"><span class="ck">Yours</span><span class="ct" style="display:block;margin-top:5px">My requests</span><span class="cm">Your asks and their answers live in Inbox — one record, everywhere.</span></div>
-             <div class="sec-title">Invited <span class="sort">1 on your list</span></div>
+             <div id="landingHostedRooms"></div>
+            <div class="sec-title">Invited <span class="sort">1 on your list</span></div>
+            <div id="landingInvitations"></div>
+            <p id="landingNoInvites" class="activity-empty" hidden>No invitations yet. You can request a spot in Upcoming.</p>
+            <div class="road-card" id="azRoofMine" hidden></div>
+<div class="road-card" id="landingKitchenCard" tabindex="-1" hidden>
+              <div class="road-top"><span class="road-kind">You're on Zay<span style="color:#FFDD00">'</span>list</span><span class="road-when">Kitchen Table Cards · Tonight</span></div>
+              <div class="road-body"><b>Kitchen Table Cards</b> — you're on Zay<span style="color:#FFDD00">'</span>list. The exact address stays behind your yes until you open it here.</div>
+              <div class="az-more" hidden>
+                <button class="share-btn" data-az-loc style="margin-top:10px;width:100%">See the exact location</button>
+                <div class="uber-status az-loc-note"></div>
+                <div class="road-meta" style="margin-top:10px">WHO'S COMING — PROFILES: DEV · SAM · JULES · + 5 MORE · YOU SHOW AS YOUR ZAYLIST PROFILE</div>
+                <button class="share-btn alt" data-az-chat style="margin-top:8px;width:100%">Party chat</button>
+                <div class="road-meta" style="margin-top:12px">RIDES — THE GATHERING'S OWN LAYER</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button class="share-btn alt" data-az-ride="offer" style="flex:1">Offer a ride</button>
+                  <button class="share-btn alt" data-az-ride="need" style="flex:1">Need a ride</button>
+                </div>
+                <div class="az-ride-form" hidden>
+                  <input class="fc-input" data-az-ride-field="from" type="text" aria-label="Departure area" required placeholder="From — area or cross-streets" style="margin-top:8px">
+                  <input class="fc-input" data-az-ride-field="seats" type="number" min="1" max="6" required aria-label="Number of seats" placeholder="Seats" style="margin-top:8px">
+                  <input class="fc-input" data-az-ride-field="tip" type="text" placeholder="Tip handles (optional)" style="margin-top:8px">
+                  <button class="share-btn" data-az-ride-post style="margin-top:8px;width:100%">Post it to this gathering</button>
+                </div>
+                <div class="uber-status az-ride-note" aria-live="polite"></div><div id="landingKitchenRides"></div>
+                <button class="share-btn alt" data-az-leave style="margin-top:10px;width:100%">Leave this Afterz</button>
+                <div class="uber-status az-leave-note"></div>
+              </div>
+              <button class="share-btn alt" data-az-expand style="margin-top:10px;width:100%">Open your night</button>
+            </div>
+<div class="road-card" id="landingSunriseReminder" hidden>
+              <div class="road-top"><span class="road-kind">Reminder</span><span class="road-when">Saturday</span></div>
+              <div class="road-body"><b>Sunrise Kitchen</b> — reminder set. It lands in your inbox before doors.</div>
+            </div>
+<div class="road-card">
+              <div class="road-top"><span class="road-kind">Tonight's map</span><span class="road-when">Beams, not pins</span></div>
+              <div class="road-body">Afterz runs 9 PM to 6 AM Pacific — the map behind the sheet is tonight. In the daytime this strip is cards; no beams burn in daylight.</div>
+              <div id="azRoofBeam" hidden class="road-meta" style="margin-top:8px">ROOFTOP WIND-DOWN · SE PORTLAND — YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY</div>
+              <div class="road-meta" id="landingKitchenBeam" hidden>KITCHEN TABLE CARDS · INNER SE — YOU'RE IN; YOUR BEAM CAN LAND ON THE BUILDING</div>
+              <div class="road-meta">VELVET ROPE · DOWNTOWN — FULL; ITS BEAM SHOWS TO ITS OWN AUDIENCE ONLY</div>
+            </div>
             <div class="db-card" data-expand role="button" tabindex="0">
               <span class="ck">Invited · Rooftop <span class="chev">›</span></span>
               <span class="ct" style="display:block;margin-top:5px">Rooftop Wind-Down</span>
@@ -3693,6 +3800,23 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="sec-title">Upcoming invites</div>
+<div class="road-card">
+              <div class="road-top"><span class="road-kind">Chill vibes</span><span class="road-when">Hosted by M. · Tonight, after OMEN</span></div>
+              <div class="road-body"><b>Rooftop Wind-Down</b> — SE Portland · Closes 6 AM</div>
+              <div class="road-meta">NUDITY: NO · SEX-POSITIVE: NO</div>
+              <div id="azRoofSpots" class="road-meta az-spots">5 SPOTS LEFT</div>
+              <div class="az-more" hidden>
+                <div class="road-body" style="margin-top:8px">Records and a slow comedown on a rooftop with blankets. Linked event: OMEN at Hawks PDX — the room opens when it lets out.</div>
+                <div class="road-meta">PLEASE BRING — ICE · CUPS</div>
+                <div class="road-meta">HOUSE NOTES — SHOES OFF AT THE DOOR · QUIET AFTER 2</div>
+                <div class="road-meta">YOU'LL HEAR BACK EITHER WAY — A YES OR A KIND NO, BEFORE DOORS</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn" id="azRoofAsk" style="flex:1">Get on the Zay<span style="color:#FFDD00">'</span>list</button>
+                <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
+              </div>
+              <div id="azRoofNote" class="uber-status az-note" aria-live="polite"></div>
+            </div>
             <div class="db-card" data-expand role="button" tabindex="0">
               <span class="ck">Sat · Kitchen <span class="chev">›</span></span>
               <span class="ct" style="display:block;margin-top:5px">Sunrise Kitchen</span>
@@ -11901,7 +12025,7 @@ document.addEventListener("click", function (e) {
         /* ---------- ridez, like uber: request → match → route ---------- */
         (function(){
           var btn=document.getElementById('uberReq');
-          btn.addEventListener('click', function(){ openForm('ride',{rideBoard:'now'}); });
+          if(btn) btn.addEventListener('click', function(){ openForm('ride',{rideBoard:'now'}); });
           var rh=document.getElementById('rideHomeBtn'), rhs=document.getElementById('rideHomeStatus');
           if(rh) rh.addEventListener('click', function(){
             rhs.innerHTML='<b>Ride Home requested.</b> This is a demo request. No driver has been dispatched.';
@@ -12401,7 +12525,6 @@ document.addEventListener('click', function(e){
 });
 </script>
 <script src="./afterz-demo.js"></script>
-<script src="./world-landings.js"></script>
 <script src="./world-activity.js"></script>
 <script src="./outings.js"></script>
 <script src="./outing-card.js"></script>
