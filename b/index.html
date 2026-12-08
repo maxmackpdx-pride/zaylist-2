@@ -899,6 +899,12 @@
       .banner-img{display:block;width:100%;height:auto}
       .part-line{text-align:center;font-size:11px;font-weight:700;letter-spacing:.34em;color:var(--ink-dim);text-transform:uppercase;padding:4px 12px 0}
       .banner-sub{text-align:center;font-size:12.5px;color:var(--ink-faint);margin-top:4px;padding:0 20px}
+      /* HUB TITLE (regression fix, Dec 8): batch 15 removed these lines from
+         every world, but Hub has no graphic in the family header set — the
+         lines were its only title. They render on Hub only; the other 12
+         worlds keep the batch-15 treatment. */
+      .hero .part-line,.hero .banner-sub{display:none}
+      .hero[data-world="hub"] .part-line,.hero[data-world="hub"] .banner-sub{display:block}
       .slider{height:auto;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:0}
       .stops{position:static;display:flex;justify-content:space-between;padding:0 0 9px}
       .stop{flex:0 1 auto;min-height:36px;padding:4px 1px;border-radius:0}
@@ -2272,6 +2278,8 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
             <div class="hero-media">
               <img class="banner-img" id="bannerImg" src="assets/banner-placez.webp" srcset="assets/banner-placez-660.webp 660w, assets/banner-placez.webp 1320w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
             </div>
+            <div class="part-line" id="partLine">Placez + Events · Part of Zaylist</div>
+            <div class="banner-sub" id="sheetSub">Places and the nights that happen in them — directory, events, rides, board.</div>
           </div>
 
           <div class="sheet-content">
@@ -8935,7 +8943,9 @@ What you would help with:
              keys off this attribute — the header box itself never
              changes size between worlds */
           if(heroBg) heroBg.setAttribute('data-world', name);
+          if(partLine) partLine.textContent=w.part;
           hideSearch();
+          if(sheetSub) sheetSub.textContent=w.sub;
           var mt=document.getElementById('mapTagText'); if(mt) mt.textContent=w.mapLabel;
           if(name!=='glitz'){ body.classList.remove('glitz-awake'); var gl=document.getElementById('layer-glitz'); if(gl) gl.classList.remove('awake'); }
           document.querySelectorAll('.world').forEach(function(p){ p.classList.toggle('active', p.dataset.world===name); });
