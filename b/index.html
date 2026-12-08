@@ -9821,13 +9821,13 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           /* Directory categories operate on the original expandable resource rows. */
           var categorySelect=document.getElementById('landingNeedCategory');
-          categorySelect.addEventListener('change', function(){
+          if(categorySelect) categorySelect.addEventListener('change', function(){
             var shown=0;
             document.querySelectorAll('.nz-item').forEach(function(item){
               item.hidden=!!categorySelect.value && !item.dataset.nzCat.split(' ').includes(categorySelect.value);
               if(!item.hidden) shown++;
             });
-            document.getElementById('nzEmpty').hidden=shown>0;
+            (document.getElementById('nzEmpty')||{}).hidden=shown>0;
           });
           document.querySelectorAll('.nz-item').forEach(function(it){
             var row=it.querySelector('.nz-row'), det=it.querySelector('.nz-detail');
@@ -11922,9 +11922,9 @@ document.addEventListener("click", function (e) {
               });
             });
           });
-          document.getElementById('rzNeedLater').addEventListener('click',function(){ openForm('ride',{rideBoard:'later'}); });
-          document.getElementById('rzGiveLater').addEventListener('click',function(){ openForm('offerRide',{rideBoard:'later'}); });
-          document.getElementById('rzGiveNow').addEventListener('click',function(){ openForm('offerRide',{rideBoard:'now'}); });
+          (document.getElementById('rzNeedLater')||{addEventListener:function(){}}).addEventListener('click',function(){ openForm('ride',{rideBoard:'later'}); });
+          (document.getElementById('rzGiveLater')||{addEventListener:function(){}}).addEventListener('click',function(){ openForm('offerRide',{rideBoard:'later'}); });
+          (document.getElementById('rzGiveNow')||{addEventListener:function(){}}).addEventListener('click',function(){ openForm('offerRide',{rideBoard:'now'}); });
           world.querySelectorAll('[data-rz-admin]').forEach(function(card){
             var st=card.querySelector('[data-rz-status]');
             function say(html){ if(st){ st.innerHTML=html; st.classList.add('show'); } }
@@ -12086,8 +12086,8 @@ document.addEventListener("click", function (e) {
               st.classList.add('show');
               return;
             }
-            document.getElementById('zdGateForm').hidden=true;
-            document.getElementById('zdGateDone').hidden=false;
+            (document.getElementById('zdGateForm')||{}).hidden=true;
+            (document.getElementById('zdGateDone')||{}).hidden=false;
           });
           if(decline) decline.addEventListener('click', function(){ if(typeof setWorld==='function') setWorld('placez', true); });
           var cc=document.getElementById('zdCreateChat');
@@ -12189,7 +12189,7 @@ document.addEventListener("click", function (e) {
 
         /* ---------- afterz: host an afterz + second please ---------- */
         (function(){
-          document.getElementById('afterzHost').addEventListener('click', function(){
+          (document.getElementById('afterzHost')||{addEventListener:function(){}}).addEventListener('click', function(){
             var timing=document.querySelector('input[name="host-timing"]:checked').value;
             openForm('afterzStandalone',{hostTiming:timing});
           });
@@ -12396,7 +12396,7 @@ document.addEventListener("click", function (e) {
 document.addEventListener('click', function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-hz-post]'):null;
   if(!b||!window.openForm) return;
-  var type=document.getElementById('landingHousingType').value;
+  var type=(document.getElementById('landingHousingType')||{value:''}).value;
   window.openForm('hauzPost', {type:type || null});
 });
 </script>
