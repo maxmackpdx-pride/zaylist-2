@@ -4679,7 +4679,7 @@ What you would help with:
            default; his toggleSound unlocks audio then flips silently, his
            toggleHaptics just flips. Where the browser cannot play a half — no
            vibrate on iOS Safari or desktop — the call stays and no-ops there. */
-        var feelSound=true, feelHaptics=true;
+        const feelSound=true, feelHaptics=true; /* ALWAYS ON (Tucker, Dec 8, 2026): sounds and haptics are always on in the demo — no toggle, no muted/off state, and nothing anywhere assigns these. */
         var feelAC=null, feelMaster=null;
         function feelUnlock(){
           if(!feelAC){
@@ -4689,11 +4689,17 @@ What you would help with:
             feelMaster=feelAC.createGain(); feelMaster.gain.value=0.5;
             var comp=feelAC.createDynamicsCompressor();
             feelMaster.connect(comp); comp.connect(feelAC.destination);
+            /* iOS unlock: resume() alone can leave the context running-but-
+               silent on iOS Safari — a silent buffer played inside the
+               gesture is what actually opens audio there. One sample into
+               the destination: silent by construction. */
+            try{ var sb=feelAC.createBuffer(1,1,22050), ss=feelAC.createBufferSource(); ss.buffer=sb; ss.connect(feelAC.destination); ss.start(0); }catch(e){}
           }
-          if(feelAC.state==='suspended') feelAC.resume();
+          if(feelAC.state!=='running'){ try{ feelAC.resume(); }catch(e){} }
         }
         function feelReady(){ return feelAC && feelAC.state==='running'; }
         function feelTone(o){
+          if(!feelAC) return;
           var f=(o.f===undefined?440:o.f), f2=(o.f2===undefined?null:o.f2), type=o.type||'sine',
               t=o.t||0, dur=(o.dur===undefined?0.2:o.dur), vol=(o.vol===undefined?0.2:o.vol),
               attack=(o.attack===undefined?0.004:o.attack);
@@ -4710,6 +4716,7 @@ What you would help with:
         /* Flicker buzz: a mains-hum square wave, amplitude-chopped like a tube
            failing, with a crackle of noise. (His comment, his code.) */
         function feelFlickerBuzz(o){
+          if(!feelAC) return;
           var t=o.t||0, dur=(o.dur===undefined?0.5:o.dur), vol=(o.vol===undefined?0.12:o.vol);
           var osc=feelAC.createOscillator(), g=feelAC.createGain(), bq=feelAC.createBiquadFilter();
           var t0=feelAC.currentTime+t;
@@ -4728,7 +4735,7 @@ What you would help with:
         }
         /* The slide sound while scrubbing (kept as you liked it). — his tick, verbatim */
         function feelTick(index){
-          if(feelSound && feelReady()) feelTone({f:1500+index*45, f2:700, type:'triangle', dur:0.035, vol:0.06});
+          if(feelSound){ feelUnlock(); feelTone({f:1500+index*45, f2:700, type:'triangle', dur:0.035, vol:0.06}); } /* resume-at-cue: if iOS dropped the context back to suspended/interrupted, wake it now; a tone scheduled mid-resume still sounds when the resume lands — the old feelReady() gate dropped that cue entirely (the silence Tucker hit) */
           if(feelHaptics){ try{ navigator.vibrate && navigator.vibrate(6); }catch(e){} }
         }
         /* Arrivals: plain, short, one or two notes each, all in the same family. — his LAND table, verbatim.
@@ -4750,7 +4757,7 @@ What you would help with:
         };
         var FEEL_LAND_BUZZ={ zaydark:[30,40,30], needz:[22,120,18] };
         function feelLand(key){
-          if(feelSound && feelReady() && FEEL_LAND[key]) FEEL_LAND[key]();
+          if(feelSound){ feelUnlock(); if(FEEL_LAND[key]) FEEL_LAND[key](); } /* resume-at-cue, same as the tick */
           if(feelHaptics){ try{ navigator.vibrate && navigator.vibrate(FEEL_LAND_BUZZ[key]||12); }catch(e){} }
         }
         function feelStop(){
@@ -4759,11 +4766,20 @@ What you would help with:
         /* the sound module is unlocked on the first user gesture (pointerdown
            or key) — browsers block audio before that (his HANDOFF, wiring 2) */
         document.addEventListener('pointerdown', function(){ feelUnlock(); }, {passive:true});
+        document.addEventListener('touchstart', function(){ feelUnlock(); }, {passive:true});
         document.addEventListener('keydown', function(){ feelUnlock(); });
-        /* the demo's SOUND / HAPTICS toggle pills were removed from the
-           chrome (Tucker, Dec 7) and their wiring with them — feelSound
-           and feelHaptics stay true above, so the cute sounds and the
-           buzzes play exactly as they did with the pills sitting ON. */
+        /* ALWAYS ON (Tucker, Dec 8, 2026 — "make sure sounds and
+           haptics always on"): the demo's SOUND / HAPTICS toggle pills
+           were removed from the chrome (Dec 7) and their wiring with
+           them; the flags are constants now, so no code path can leave
+           audio or haptics disabled. Wake behavior: the context is
+           created on the first pointerdown/touchstart/keydown anywhere
+           (with the silent-buffer iOS unlock), the listeners stay live
+           so every later tap re-resumes a suspended/interrupted context,
+           and every cue (tick/land) attempts a resume itself before it
+           schedules. Haptics: every cue's vibrate call stays wired;
+           iOS Safari exposes no vibrate API, so the calls no-op there —
+           nothing is faked. */
         function panString(prog, mz){
           var wp=wrapProg(prog);
           var i=Math.floor(wp); if(i>NW-1)i=NW-1;
