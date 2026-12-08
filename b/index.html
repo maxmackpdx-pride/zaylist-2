@@ -618,11 +618,10 @@
          line (see BLACK GLASS CHROME above). The wheel keeps this
          clone's ruled 56px track and locked gel play — the file's
          40px row height was not taken (see the report). */
-      .dock-bar{height:3px;flex:none;background:linear-gradient(90deg,var(--top-prev) 0%,var(--top-prev) calc(var(--top-l,13%) * .55),var(--top-cur,var(--accent)) var(--top-l,13%),var(--top-cur,var(--accent)) var(--top-r,87%),var(--top-next) calc(100% - (100% - var(--top-r,87%)) * .55),var(--top-next) 100%)}
-      .dock-row{display:flex;align-items:center;gap:6px}
+      .dock-row{display:flex;align-items:center;gap:6px;position:relative;margin:0 -12px}
       .dock-row .slider{flex:1;min-width:0}
-      .dock-world{width:74px;flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.18em;color:var(--accent);white-space:nowrap;overflow:hidden;transition:color .5s,opacity .3s ease}
-      .dock-act{width:74px;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;background:none;border:0;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#a7a7b0;white-space:nowrap;padding:0;transition:opacity .3s ease}
+      .dock-world{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:2;width:74px;flex:none;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.18em;color:var(--accent);white-space:nowrap;overflow:hidden;transition:color .5s,opacity .3s ease}
+      .dock-act{position:absolute;right:12px;top:0;bottom:0;z-index:2;width:74px;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:flex-end;background:none;border:0;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.1em;color:#a7a7b0;white-space:nowrap;padding:0;transition:opacity .3s ease}
       body.rail-searching .dock-world,body.rail-searching .dock-act{opacity:0;pointer-events:none}
       /* the lip's left slot carries the current stop's name — the
          design file's lip arrangement: JetBrains Mono 8.5px,
@@ -2504,7 +2503,6 @@ What you would help with:
 
       <!-- ================= BOTTOM CHROME · SLIDER LOCKED ABOVE THE DOCK ================= -->
       <div class="chrome" id="chrome">
-        <div class="dock-bar" aria-hidden="true"></div>
         <div class="slider-bar">
           <div class="dock-row">
             <span class="dock-world" id="dockWorld">PLACEZ</span>
