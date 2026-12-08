@@ -2106,7 +2106,8 @@
 #eventcard .fw-body{padding:0}
 .evc-card{border:none;border-radius:0;background:transparent;padding:0 18px 6px;margin:0}
 .evc-poster{border:none;border-radius:0;margin:0 -18px 12px}
-#ticketBtn .count-disc{display:flex}
+body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes ticketWiggle{0%,100%{transform:rotate(0deg)}3%{transform:rotate(-8deg)}6%{transform:rotate(6deg)}9%{transform:rotate(-4deg)}12%{transform:rotate(2deg)}15%,96%{transform:rotate(0deg)}}
 /* poster interior fit at the 3-up column (~115px) */
 #flyerwall .fx-poster{padding:20px 8px 8px}
 #flyerwall .fx-name{font-size:15px;line-height:1.08}
@@ -3373,7 +3374,7 @@ What you would help with:
           <div class="docknav">
             <button class="nav-btn" id="homeBtn" aria-label="Home — the Zaylist homepage globe, logged out"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
             <button class="nav-btn" id="searchBtn" aria-label="Search — across all worlds"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
-            <button class="nav-btn has-count" id="ticketBtn" aria-label="Flyer Wall — 2 events today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13.5 7.5v1.6M13.5 11.2v1.6M13.5 14.9v1.6"/></svg><span class="count-disc" id="ticketCount" data-count="2" aria-hidden="true">2</span></button>
+            <button class="nav-btn has-count" id="ticketBtn" aria-label="Flyer Wall — 2 events today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13.5 7.5v1.6M13.5 11.2v1.6M13.5 14.9v1.6"/></svg></button>
             <button class="nav-btn has-count" id="mailBtn" aria-label="Mail — 4 unread — open the one inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span class="count-disc" data-count="4" aria-hidden="true">4</span></button>
           </div>
         </nav>
@@ -8875,9 +8876,20 @@ What you would help with:
           var tkDown=0, tkLong=false;
           window.addEventListener('load', function(){
             var tkToday=(typeof window.__evToday==='number') ? window.__evToday : 2;
-            var tkCount=document.getElementById('ticketCount');
-            if(tkCount) tkCount.textContent=tkToday;
+            if(tkToday>0) document.body.classList.add('ticket-wiggle');
             ticketBtn.setAttribute('aria-label','Flyer Wall — '+tkToday+' events today');
+            /* the wiggle stops once today's events have been viewed:
+               the wall opened, or any event card opened */
+            var wigObs=new MutationObserver(function(){
+              var fw=document.getElementById('flyerwall'), ec=document.getElementById('eventcard');
+              if((fw&&fw.classList.contains('open'))||(ec&&ec.classList.contains('open'))){
+                document.body.classList.remove('ticket-wiggle');
+              }
+            });
+            ['flyerwall','eventcard'].forEach(function(id){
+              var el=document.getElementById(id);
+              if(el) wigObs.observe(el,{attributes:true,attributeFilter:['class']});
+            });
           });
           ticketBtn.addEventListener('pointerdown', function(){ tkDown=Date.now(); tkLong=false;
             setTimeout(function(){ if(tkDown && Date.now()-tkDown>=540){ tkLong=true; openLayer('flyerwall'); if(window.fwScrollToSubmit) setTimeout(window.fwScrollToSubmit, 450); } }, 560);
