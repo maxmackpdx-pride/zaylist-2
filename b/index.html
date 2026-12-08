@@ -3337,11 +3337,12 @@ What you would help with:
           <!-- ============ OUR HOÜZ ============ -->
           <div class="world" data-world="houz">
             <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">Join</span><span class="ts">Rooms open now</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span class="tl">Looking</span><span class="ts">Post what you need</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span class="tl">Building</span><span class="ts">Form a house</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span class="tl">Managed</span><span class="ts">Houses you run</span></button>
+              <button class="tile chip on" data-hz-type="Room for rent"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">Room for rent</span><span class="ts">Rooms open now</span></button>
+              <button class="tile chip" data-hz-type="Looking for a room"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><span class="tl">Looking for a room</span><span class="ts">Post what you need</span></button>
+              <button class="tile chip" data-hz-type="Building a house"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span class="tl">Building a house</span><span class="ts">Form a house</span></button>
+              <button class="tile chip" data-hz-type="Listings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg><span class="tl">Listings</span><span class="ts">Whole places, listed</span></button>
             </div>
+            <button class="share-btn" id="hzPostBtn" data-hz-post type="button" style="width:100%;margin:2px 0 14px">+ Post in Our Ha&uuml;z</button>
             <div class="sec-title" id="hzMatches">Matches<span class="sort">From your Looking post</span></div>
             <div class="hz-match" id="hzMatchFull">
               <div class="hz-match-top"><span class="hz-match-kind">Building a house · Matched group</span><span class="hz-match-state">Full match</span></div>
@@ -3387,7 +3388,7 @@ What you would help with:
             <p class="note-line">The Our Haüz map from the live build: cyan blueprint styling, coverage Portland, Salem, Glenwood and The Dalles — solid black beyond the boundary. Only "Looking for housing" posts get approximate waypoints; each pin previews the seeker's blurb, and tapping opens the full post. Above is the map's coverage, drawn in this page's own chrome; the demo's map itself is a native map surface.</p>
             <div class="sec-title">Houses &amp; Rooms<span class="sort">From the live snapshot</span></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Sunny room in a queer household off SE Division</div><div class="m">Offering · Sunnyside · $900/mo · 3 bed · 1 bath · Move-in Flexible · Southeast</div><div class="more">Bright room in a chill, queer-run house. We share meals sometimes, keep things low-key, and love a good porch hang. Come as you are.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
-            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Nurse moving to Portland in August, looking for a room</div><div class="m">Looking · Budget $850/mo · Aug 1, some flex · North, Northeast</div><div class="more">Relocating for a hospital job and hoping to land somewhere queer and welcoming. Clean, easygoing, love to cook for a house. Open to forming a HAÜS if the people are right.</div></div>
+            <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Nurse moving to Portland in August, looking for a room</div><div class="m">Looking for a room · Aug 1, some flex · North, Northeast</div><div class="more">Relocating for a hospital job and hoping to land somewhere queer and welcoming. Clean, easygoing, love to cook for a house. Open to forming a HAÜS if the people are right.</div></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Barista with a cat, looking for one room</div><div class="m">Looking for a room · Northeast · Aug 1 · Cat in tow</div><div class="more">Day-shift barista, quiet at home; the cat is elderly and unbothered. Hoping for a shared house near Alberta or Williams.</div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div><button class="heart br" aria-label="Heart this listing"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button><div class="curb" style="background:linear-gradient(90deg,#00ffff,#38b6ff,#7df9ff)"></div></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">Building a queer household, looking for 2 more</div><div class="m">Forming · Wildrose · Seeking 2 more · Southeast, Northeast</div><div class="more">Two of us ready to sign a lease together and find a bigger place as a household. Looking for two more people who want chosen family, not just roommates.</div></div>
             <div class="place-card" role="button" tabindex="0"><div class="thumb" style="background:linear-gradient(135deg,#062a2e,#0e7d86)"></div><div><div class="t">3 bed / 2 bath in NE Portland — Alberta</div><div class="m">Listing · Rose City Flats · $2,400/mo · 3 bed · 2 bath · Move-in Aug 1 · Northeast</div><div class="more">Whole top floor near Alberta: big kitchen, laundry in unit, small yard. Listed by the property team — one household application for the whole home.</div></div>
@@ -10162,6 +10163,18 @@ document.addEventListener("click", function (e) {
       h+='<label class="fc-check"><input type="checkbox" name="fc-pg13" required><span>I keep it PG-13 — the Gigz house rule (Forms Branch 5).</span></label>';
       return formWrap(h,'Post it');
     },
+    hauzPost:function(ctx){
+      var types=['Looking for a room','Room for rent','Building a house','Listings'];
+      if(ctx&&ctx.type&&types.indexOf(ctx.type)>0){ types=[ctx.type].concat(types.filter(function(t){return t!==ctx.type;})); }
+      var h='<p class="fc-prefill">Our Ha&uuml;z<small>Four kinds of post, nothing else. Joining is something you do inside a post — never a button out here.</small></p>';
+      h+='<div class="fc-field"><span>This post is</span>'+seg('htype',types,true)+'</div>';
+      h+=field('Area','<input type="text" name="fc-area" required placeholder="Neighbourhood or town — posts pin to the area, never an address">');
+      h+=field('When','<input type="text" name="fc-when" placeholder="Aug 1, mid-August, flexible…">');
+      h+=field('Your budget — matching only','<input type="text" name="fc-budget" placeholder="Used to match you. Never shown on your post, to anyone.">');
+      h+=field('Details','<textarea name="fc-details" placeholder="The place, the people, the deal — say it plain"></textarea>');
+      h+='<p class="fc-note">Area first: your exact address stays private until you accept someone. Asking for a deposit or fees before a viewing gets the post flagged.</p>';
+      return formWrap(h,'Post it');
+    },
     checkin:function(ctx){
       var h='<p class="fc-prefill">Check in<small>'+esc(spotName(ctx&&ctx.spot)||'This spot')+'</small></p>';
       h+=field('Date','<input type="date" name="fc-date" required>');
@@ -10195,6 +10208,7 @@ document.addEventListener("click", function (e) {
     rsvp:['RSVP','#FF3355'],
     mizzedPost:['Post a Mizzed connection','#FF5F6D'],
     gigzPost:['Post in Gigz','#7B00FF'],
+    hauzPost:['Post in Our Haüz','#00FFFF'],
     checkin:['Check in','#FF7B00'],
     claimCommunity:['Claim this scene','#2E5BFF'],
     createCommunity:['Create a community','#2E5BFF']
@@ -10281,6 +10295,7 @@ document.addEventListener("click", function (e) {
     if(kind==='checkin') return 'Checked in at '+(spotName(ctx&&ctx.spot)||'this spot')+' — you’re in its location chat.';
     if(kind==='claimCommunity') return 'Claim sent for '+((ctx&&ctx.scene)||'this scene')+' — verification comes first.';
     if(kind==='createCommunity') return 'Community created — its scene page opens in Scenez.';
+    if(kind==='hauzPost') return 'Posted in Our Haüz as “'+(segVal(form,'htype')||'Looking for a room')+'” — your budget stays private; only a per-person share ever shows, inside a match.';
     return 'Form posted.';
   }
 
@@ -11457,6 +11472,17 @@ document.addEventListener("click", function (e) {
   window.__setPov=setPov;
   setPov("user");
 })();
+</script>
+<script>
+/* ============ Haüz Post CTA (Batch B) ============
+   The world's action is POST, not Join: the CTA opens the hauzPost
+   form with the type seg preselected from the active type tile. */
+document.addEventListener('click', function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-hz-post]'):null;
+  if(!b||!window.openForm) return;
+  var on=document.querySelector('[data-world="houz"] .tile.on');
+  window.openForm('hauzPost', {type:on?on.getAttribute('data-hz-type'):null});
+});
 </script>
 </body>
 </html>
