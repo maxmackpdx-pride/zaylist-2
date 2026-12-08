@@ -1949,8 +1949,6 @@
 }
 .fc-discard button.danger{ background:var(--fc-accent,#FF7B00); border-color:transparent; color:#050506; }
 
-/* conditional Sex Party block */
-.fc-sexparty[hidden]{ display:none; }
 
 /* ============================================================
    LOCKED AREA — canonical .lk-* (owned HERE; Placez defers)
@@ -3498,6 +3496,11 @@ What you would help with:
                 <button class="share-btn alt" id="rideOfferDecline">Decline</button>
               </div>
               <div class="uber-status" id="rideOfferStatus"></div>
+              <div class="rz-warn" id="rideOfferWarn" hidden style="border:1px solid #ff7b00;border-radius:12px;padding:10px 12px;margin-top:10px">
+                <div class="road-meta" style="color:#ff7b00">RIDEZ SAFETY — READ BEFORE THE MEETING POINT</div>
+                <div class="road-body" style="margin-top:6px">Ridez is neighbors helping neighbors — it isn’t a taxi, a delivery service, or a dating feature, and Zaylist doesn’t vet drivers, inspect cars, or guarantee anyone’s behavior. Meet in a public, well-lit place, tell someone where you’re going, and trust your gut: if a ride feels wrong at any point, don’t get in — or get out — and find another way home. Nobody from Zaylist will ever ask you to pay outside the app or share financial information.</div>
+                <div class="road-meta" style="margin-top:8px">MEETING POINT — THE PIN YOU SHARED WITH ALEX, NOW LIVE IN YOUR RIDE THREAD</div>
+              </div>
               <div class="road-meta">Accept and the trip goes live: the countdown runs, the meeting point reveals, and the ride thread opens in your inbox. Decline always answers — nobody is left hanging.</div>
             </div>
             <div class="road-card" data-route="route-eagle-home" data-from="Eagle Portland" role="button" tabindex="0">
@@ -3817,7 +3820,7 @@ What you would help with:
               <div class="road-top"><span class="road-kind">Cuddle puddle</span><span class="road-when">Hosted by D. · Tonight</span></div>
               <div class="road-body"><b>Velvet Rope</b> — Downtown · Closes 6 AM</div>
               <div class="road-meta">NUDITY: YES · SEX-POSITIVE: YES</div>
-              <div class="road-meta">THIS AFTERZ IS FOR: GAY MEN</div>
+              <div class="road-meta">AUDIENCE: GAY MEN — THE HOST'S PICK</div>
               <div class="road-meta az-spots">FULL — NO LONGER TAKING REQUESTS</div>
               <div class="az-more" hidden>
                 <div class="road-body" style="margin-top:8px">Consent is the whole architecture. A yes to one thing is a yes to that thing only. Anyone can stop anything at any time, no reason owed. The host can end the night for anyone at any time. If somebody can't clearly consent, they don't participate — full stop.</div>
@@ -4028,15 +4031,61 @@ What you would help with:
           </div>
           </div>
           <div data-ib-pane="notif" hidden>
-          <p class="dm-sub">Alerts from the worlds — live nights, ready passes, rooms opening. Replies live in Messages, in this same inbox.</p>
+          <p class="dm-sub">Notifications — everything you follow, plus anything that needs a yes or no. One decision, two views: what you settle here is the same record the other side sees in their asks.</p>
+          <div class="sec-title">Needs your answer<span class="sort" id="nyaCount">4 waiting</span></div>
+          <div class="road-card dec-card">
+            <div class="road-top"><span class="road-kind">Afterz · Your door</span><span class="road-when">Vinyl &amp; Vermouth · Tonight</span></div>
+            <div class="road-body"><b>Dev</b> asked for a spot at your night · ZayDark profile · +1: no. The exact address stays hidden unless you say yes.</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="share-btn" data-dec-accept="Accepted — Dev was told in their inbox, the exact location revealed to them, and the party chat opened. 10 of 12 in." style="flex:1">Accept</button>
+              <button class="share-btn alt" data-dec-decline style="flex:1">Decline</button>
+            </div>
+            <div class="az-kind" hidden>
+              <div class="road-meta" style="margin-top:8px">THE KIND NO — EDIT IT, OR SEND IT AS IT STANDS</div>
+              <textarea class="fc-input" rows="2" style="margin-top:6px">Thanks for asking — this one's not the right fit. Have a good night out there.</textarea>
+              <button class="share-btn" data-dec-sendno style="margin-top:8px;width:100%">Send the no</button>
+            </div>
+            <div class="uber-status dec-status"></div>
+          </div>
+          <div class="road-card dec-card">
+            <div class="road-top"><span class="road-kind">Ridez · Your ride</span><span class="road-when">Tonight · 1:45 AM</span></div>
+            <div class="road-body"><b>Sam</b> asked for a seat — Eagle Portland → St. Johns. The safety warning rides on your acceptance, above the meeting point.</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="share-btn" data-dec-accept="Accepted — Sam's seat is confirmed. The warning went out on the acceptance, and the meeting point revealed below it in the ride thread." style="flex:1">Accept Sam</button>
+              <button class="share-btn alt" data-dec-decline="Declined — Sam was told, kindly and at once. The seat stays open in Find a Ride." style="flex:1">Decline</button>
+            </div>
+            <div class="uber-status dec-status"></div>
+          </div>
+          <div class="road-card dec-card">
+            <div class="road-top"><span class="road-kind">Our Haüz · Your post</span><span class="road-when">Looking for a room</span></div>
+            <div class="road-body"><b>Rae</b> answered your Looking post — a room off SE Division, $900/mo, and your areas and move-in window overlap.</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="share-btn" data-dec-accept="Chat opened — the Sunnyside conversation lives in Messages now, one row, like every chat." style="flex:1">Start the chat</button>
+              <button class="share-btn alt" data-dec-decline="Passed — Rae was told kindly. Your post stays up." style="flex:1">Pass</button>
+            </div>
+            <div class="uber-status dec-status"></div>
+          </div>
+          <div class="road-card dec-card">
+            <div class="road-top"><span class="road-kind">Scenez · Approver seat</span><span class="road-when">Yes Coach</span></div>
+            <div class="road-body"><b>Two people</b> asked to join Yes Coach. You're an approver for this scene — on a yes, the club room unlocks for them in this inbox.</div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="share-btn" data-dec-accept="Approved — both were told, and the Yes Coach club room unlocked for them. No duplicate rows: the room they open from Scenez is this one." style="flex:1">Approve both</button>
+              <button class="share-btn alt" data-dec-decline="Declined — both were told. The scene stays request-only." style="flex:1">Decline</button>
+            </div>
+            <div class="uber-status dec-status"></div>
+          </div>
+          <div class="sec-title">Your asks<span class="sort">Live status</span></div>
+          <div class="row-card"><span><span class="t">Rooftop Wind-Down — you asked M. for a spot</span><div class="m">Afterz · Sent tonight · You'll get an answer either way</div></span><span class="tag" data-ask-status="az">Pending</span></div>
+          <div class="row-card"><span><span class="t">Alex's ride — Eagle Portland → St. Johns, 1:45 AM</span><div class="m">Ridez · The warning shows before the meeting point, on acceptance</div></span><span class="tag" data-ask-status="ride">Offered to you</span></div>
+          <div class="row-card"><span><span class="t">Haüz match — 3BR in Alberta, with 2 others</span><div class="m">Our Haüz · The nudge below is the same record</div></span><span class="tag" data-ask-status="hauz">Waiting</span></div>
+          <div class="row-card"><span><span class="t">PDX Gaymers — you asked to join</span><div class="m">Scenez · Waiting on the scene's approvers · The scene chat unlocks on acceptance</div></span><span class="tag" data-ask-status="scenez">Pending</span></div>
+          <div class="sec-title">Activity</div>
           <div class="dm-items">
             <button class="thread dm-item" id="hzNudgeItem" style="--i:0"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Our Haüz — a match: you + 2 others fit a 3BR</span><div class="m">3 bed in Alberta, NE Portland · $800 each on the $2,400/mo listing · Aug 1 works for all three. Tap in to see the match and ask to chat — or do nothing: silence closes this, and it is never sent again.</div><div class="src">From Our Haüz · Matches</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:0"><span class="av" style="background:#f2f4f2;color:#0c0c0f">●</span><span><span class="t">Live now — The Locker Room</span><div class="m">Yes Coach monthly at Eagle Portland, going now till close.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff7b00">R</span><span><span class="t">Tonight, 11 PM — RUFF, late set</span><div class="m">CC Slaughters · PDX Collar Guard's night, late half.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#ffdd00;color:#191304">H</span><span><span class="t">Your pass is ready</span><div class="m">Yes Coach — Anniversary Night guest pass is in the Hub, ready to scan.</div><div class="src">The Hub · Passes</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Room opening in December</span><div class="m">Sunnyside — sunny room in a queer household off SE Division, $900/mo. Details in Our Haüz.</div><div class="src">Our Haüz · Houses &amp; Rooms</div></span><span class="unread">1</span></button>
-<button class="thread dm-item" style="--i:4"><span class="av" style="background:#7b00ff">YC</span><span><span class="t">Yes Coach — 2 join requests waiting</span><div class="m">Your scene's approvers seat. Requests and approvals land here.</div></span></button>
-            <button class="thread dm-item" style="--i:5"><span class="av" style="background:#ff5f6d">PG</span><span><span class="t">You asked to join PDX Gaymers — request pending</span><div class="m">Waiting on the scene’s approvers. The scene chat unlocks on acceptance.</div></span></button>
             <button class="thread dm-item" style="--i:6"><span class="av" style="background:#3ddc74;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request — the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
           </div>
           </div>
@@ -9632,7 +9681,7 @@ What you would help with:
           /* Ridez standing offer — accept / decline, as the demo runs it */
           var roBtns=document.getElementById('rideOfferBtns'), roSt=document.getElementById('rideOfferStatus');
           var roA=document.getElementById('rideOfferAccept'), roD=document.getElementById('rideOfferDecline');
-          if(roA) roA.addEventListener('click', function(){ if(roBtns) roBtns.style.display='none'; if(roSt){ roSt.innerHTML='<b>Accepted</b> — Alex is on the way (simulated).'; roSt.classList.add('show'); } });
+          if(roA) roA.addEventListener('click', function(){ if(roBtns) roBtns.style.display='none'; var rw=document.getElementById('rideOfferWarn'); if(rw) rw.hidden=false; if(window.__askSet) window.__askSet('ride','Accepted'); if(roSt){ roSt.innerHTML='<b>Accepted.</b> The safety warning rides on this acceptance — it sits above the meeting point, here and in your ride thread.'; roSt.classList.add('show'); } });
           if(roD) roD.addEventListener('click', function(){ if(roBtns) roBtns.style.display='none'; if(roSt){ roSt.innerHTML='Declined — the offer was dismissed.'; roSt.classList.add('show'); } });
 
           /* Afterz ladder — Remind Me → I Want To Come → You're In */
@@ -10420,10 +10469,9 @@ document.addEventListener("click", function (e) {
     h+='<div class="fc-field"><span>Please bring</span><div class="fc-chips" data-chips="bring">'
       +BRING.map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
       +'</div><input type="text" name="fc-bring-own" placeholder="Add your own item"></div>';
-    /* audience / profile-mode / photo / cohost fields — formerly theme-gated;
-       the theme is gone and what gates them now is an open decision, so they
-       stand ungated in the flow (flagged in the batch report). */
-    h+='<div class="fc-sexparty" id="fcSexParty">'
+    /* audience / profile-mode / photo / cohost fields — ungated, in the
+       normal form flow (H-1 open decision: nothing gates them). */
+    h+=''
       +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
       +'<fieldset class="fc-pick"><legend>Who\u2019s coming shows as</legend>'
       +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles"><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
@@ -10435,7 +10483,7 @@ document.addEventListener("click", function (e) {
         'A cohost is a safety feature — they hold the door with you and get the same door powers once they accept.')
       +''
       +'<label class="fc-check"><input type="checkbox" name="fc-18host" required><span>I\u2019m 18+ and I take responsibility for this room: I work the door, every request gets an answer, and the address goes out only on acceptance.</span></label>'
-      +'</div>';
+      +'';
     if(opts.standalone){
       h+='<label class="fc-toggle"><span>Vibe glow — waypoint glow on the invite (optional)</span><input type="checkbox" name="fc-glow"></label>'
         +'<p class="fc-note">Hosting needs an active account and an 18+ self-confirmation.</p>'
@@ -10644,16 +10692,11 @@ document.addEventListener("click", function (e) {
         var group=form.querySelectorAll('input[name="'+n+'"]');
         if(group.length && !form.querySelector('input[name="'+n+'"]:checked')){
           var anyReq=false; group.forEach(function(g){ if(g.required) anyReq=true; });
-          /* nudity pick is required; Sex Party picks are required only while visible */
-          var visible=group[0].closest('.fc-sexparty') ? !group[0].closest('.fc-sexparty').hidden : true;
-          if((anyReq||n==='fc-nudity') && visible) missing.push(group[0]);
+          if(anyReq||n==='fc-nudity') missing.push(group[0]);
         }
       });
-      var sp=document.getElementById('fcSexParty');
-      if(sp && !sp.hidden){
-        var host18=form.querySelector('input[name="fc-18host"]');
-        if(host18 && !host18.checked) missing.push(host18);
-      }
+      var host18=form.querySelector('input[name="fc-18host"]');
+      if(host18 && !host18.checked) missing.push(host18);
       if(missing.length){ missing[0].focus(); missing[0].scrollIntoView({block:'center'}); return; }
       var summary=summaryFor(kind,ctx,form);
       dirty=false;
@@ -11050,7 +11093,9 @@ document.addEventListener("click", function (e) {
      toggle never fires underneath the form. */
   window.__applyRsvp=function(id, wasOn){
     if(id==null) return; id=String(id);
-    if(!rsvpSet.has(id)) rsvpSet.add(id);
+    /* rsvpSet is a plain object keyed by event id (title as value) — the
+       Set-style calls that were here (.has/.add) threw on every submit */
+    if(!rsvpSet[id]) rsvpSet[id]=(typeof EV!=='undefined' && EV && EV[id])?EV[id].t:id;
     if(typeof syncRsvp==='function') syncRsvp(id);
     if(typeof renderStrip==='function') renderStrip();
     if(typeof renderSchedule==='function') renderSchedule();
@@ -11064,14 +11109,14 @@ document.addEventListener("click", function (e) {
     var g=e.target.closest?e.target.closest('[data-evc-going],#evcSched,.evc-save2'):null;
     if(g){ e.preventDefault(); e.stopPropagation();
       var id=g.getAttribute('data-ev'); if(id==null && typeof curEv!=='undefined') id=curEv;
-      if(id!=null && window.openForm) window.openForm('rsvp',{event:id,on:rsvpSet.has(String(id))});
+      if(id!=null && window.openForm) window.openForm('rsvp',{event:id,on:!!rsvpSet[String(id)]});
       return; }
   },true);
   document.addEventListener('click',function(e){
     var rm=e.target.closest?e.target.closest('[data-rsvp-remove]'):null;
     if(rm){
       if(typeof curEv!=='undefined' && curEv!=null){ var id=String(curEv);
-        if(rsvpSet.has(id)){ rsvpSet.delete(id);
+        if(rsvpSet[id]){ delete rsvpSet[id];
           if(typeof syncRsvp==='function') syncRsvp(id);
           if(typeof renderStrip==='function') renderStrip();
           if(typeof renderSchedule==='function') renderSchedule();
@@ -11688,7 +11733,7 @@ document.addEventListener("click", function (e) {
               return;
             }
             if((b = e.target.closest('[data-az-req]'))){
-              if(b.dataset.armed){ b.disabled = true; b.textContent = 'Request sent'; azNote(b, '.az-note', 'Sent. The host decides — you get an answer either way, in your inbox.'); }
+              if(b.dataset.armed){ b.disabled = true; b.textContent = 'Request sent'; azNote(b, '.az-note', 'Sent. The host decides — you get an answer either way, in your inbox.'); var rc = b.closest('.road-card'); if(window.__askSet && rc && rc.textContent.indexOf('Rooftop Wind-Down') > -1) window.__askSet('az', 'Request sent'); }
               else { b.dataset.armed = '1'; b.textContent = 'Tap again — confirm you\u2019re 18+ and send'; azNote(b, '.az-note', 'Afterz is 18+. One more tap sends the request.'); }
               return;
             }
@@ -11730,6 +11775,44 @@ document.addEventListener("click", function (e) {
             var s = document.getElementById('giftzClaimStatus');
             if(s) s.textContent = 'Claimed — it is held for you for 24 hours to arrange pickup. The exact spot stays between you and the giver.';
           });
+        })();
+
+        /* ---------- outzide directory rows for the 3 carded spots open their card ---------- */
+        document.addEventListener('click', function(e){
+          var r = e.target.closest ? e.target.closest('[data-oz-dir]') : null;
+          if(!r || r.hasAttribute('data-spot')) return;
+          var t = ((r.querySelector('.t') || {}).textContent || '').trim();
+          var map = { 'Rooster Rock': 'rooster', 'Sauvie Island': 'sauvie', 'Silver Falls State Park': 'silverfalls' };
+          var id = map[t];
+          if(id && typeof window.renderSpot === 'function'){ window.renderSpot(id); if(typeof openLayer === 'function') openLayer('spotcard'); }
+        });
+
+        /* ---------- inbox decision layer (needs your answer / your asks) ---------- */
+        (function(){
+          function remaining(){ return document.querySelectorAll('.dec-card:not(.settled)').length; }
+          function counts(){ var n=remaining(); var c=document.getElementById('nyaCount'); if(c) c.textContent = n ? (n+' waiting') : 'All settled'; }
+          function settle(card, text){
+            if(!card || card.classList.contains('settled')) return;
+            card.classList.add('settled');
+            card.querySelectorAll('[data-dec-accept],[data-dec-decline]').forEach(function(b){ b.disabled=true; b.style.display='none'; });
+            var kind=card.querySelector('.az-kind'); if(kind) kind.hidden=true;
+            var st=card.querySelector('.dec-status');
+            if(st){ st.innerHTML=text+'<br><span class="road-meta">RECEIPT — SETTLED JUST NOW · BOTH SIDES SEE THIS OUTCOME</span>'; st.classList.add('show'); }
+            counts();
+          }
+          document.addEventListener('click', function(e){
+            var b;
+            if((b=e.target.closest('[data-dec-accept]'))){ settle(b.closest('.dec-card'), '<b>Yes.</b> '+b.getAttribute('data-dec-accept')); return; }
+            if((b=e.target.closest('[data-dec-decline]'))){
+              var card=b.closest('.dec-card'); var kind=card && card.querySelector('.az-kind');
+              if(kind){ kind.hidden=false; }
+              else settle(card, '<b>No.</b> '+b.getAttribute('data-dec-decline'));
+              return;
+            }
+            if((b=e.target.closest('[data-dec-sendno]'))){ settle(b.closest('.dec-card'), '<b>No.</b> Declined — the kind line went to their inbox.'); return; }
+          });
+          window.__askSet=function(id, text){ var t=document.querySelector('[data-ask-status="'+id+'"]'); if(t) t.textContent=text; };
+          counts();
         })();
 
         /* ---------- zaydark four views + gate + party + swipe (batch E) ---------- */
