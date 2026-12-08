@@ -1420,6 +1420,13 @@
       btn("Back", c.refresh),
     );
   }
+  function photoPresenter(flow) {
+    if (flow === "G21") return window.DemoHauzPhotos;
+    if (flow === "G18" || flow === "G19") return window.DemoGlitzPhotos;
+  }
+  function photoCard(node, record) {
+    return photoPresenter(record.flow)?.list(node, record) || node;
+  }
   function composer(c, flow, existing) {
     const { s, host, user, role } = c,
       cfg = boards[flow],
@@ -1444,6 +1451,7 @@
         (k) => k !== "Managed" || role === "propmanager",
       );
       if (!kinds.includes(draft.kind)) draft.kind = kinds[0];
+      if (flow === "G21") window.DemoHauzPhotos?.accent(host, draft);
       const kindPicker = selector(
         draft.kind,
         kinds,
@@ -1624,18 +1632,17 @@
       const rec = { ...draft };
       delete rec.upload;
       const pic = photoNode(rec.photo, rec.title);
+      const preview = article(
+        pic,
+        title(rec.title),
+        note(
+          [rec.kind, rec.area, rec.price, rec.pay].filter(Boolean).join(" · "),
+        ),
+        note(rec.description),
+      );
       host.replaceChildren(
         tag("Public preview"),
-        article(
-          pic,
-          title(rec.title),
-          note(
-            [rec.kind, rec.area, rec.price, rec.pay]
-              .filter(Boolean)
-              .join(" · "),
-          ),
-          note(rec.description),
-        ),
+        photoCard(preview, { ...rec, flow }),
       );
       if (paused) {
         host.append(
@@ -1711,6 +1718,7 @@
         btn("Back to " + cfg.name, () => c.go(p.flow, {})),
       ),
     );
+    photoPresenter(p.flow)?.detail(host, p);
     if (p.flow === "G16") {
       add(
         host,
@@ -2149,10 +2157,13 @@
       records,
       filters,
       (p, filters) =>
-        listRow(
-          p.title,
-          [p.kind, p.area, statusOf(p)].filter(Boolean).join(" · "),
-          () => same(c, { id: p.id, filters }),
+        photoCard(
+          listRow(
+            p.title,
+            [p.kind, p.area, statusOf(p)].filter(Boolean).join(" · "),
+            () => same(c, { id: p.id, filters }),
+          ),
+          p,
         ),
       toolbar,
     );
@@ -2209,10 +2220,13 @@
     if (!records.length) c.host.append(note("No posts here yet."));
     for (const p of records)
       c.host.append(
-        listRow(
-          p.title,
-          (boards[p.flow]?.name || "Boardz") + " · " + statusOf(p),
-          () => c.go(p.flow, { id: p.id }),
+        photoCard(
+          listRow(
+            p.title,
+            (boards[p.flow]?.name || "Boardz") + " · " + statusOf(p),
+            () => c.go(p.flow, { id: p.id }),
+          ),
+          p,
         ),
       );
   });

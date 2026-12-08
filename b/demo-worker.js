@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261208-vips-3";
+const edition = "zaylist-demo-b-20261208-photos-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -13,6 +13,17 @@ const files = [
   "./member-events.css",
   "./community-flows.js",
   "./community-flows.css",
+  "./hauz-photo-pass.js",
+  "./hauz-photo-pass.css",
+  "./glitz-photo-pass.js",
+  "./glitz-photo-pass.css",
+  "./glitz-photos/demo-items-atlas.png",
+  "../hausing/demo/room-forming.jpg",
+  "../hausing/demo/room-offering.jpg",
+  "../hausing/demo/unit-managed.jpg",
+  "../sellz/demo/leather-harness.webp",
+  "../sellz/demo/walnut-stools.webp",
+  "../sellz/demo/queer-zines.webp",
   "./mobility-ops.js",
   "./mobility-ops.css",
   "./outings.js",
