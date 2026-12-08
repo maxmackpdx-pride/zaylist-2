@@ -2097,6 +2097,34 @@
 .sz-chatrow.sz-chatlocked{border-color:#2A2E2C;background:rgba(242,244,242,.04);color:#8D948E}
 .sz-chatrow.sz-chatlocked .sz-chatrow-t{color:#F2F4F2}
 
+
+/* Frameless open cards (Tucker, Dec 7, 21:25): an open card lives INSIDE
+   the drawer and fills it like a drawer page — no outer frame, no accent
+   border shell, no layer header duplicating the card's own title. */
+#eventcard .fw-head,#placecard .fw-head,#spotcard .fw-head{display:none}
+#eventcard .inbox-panel,#placecard .inbox-panel,#spotcard .inbox-panel{background:#050506}
+#eventcard .fw-body{padding:0}
+.evc-card{border:none;border-radius:0;background:transparent;padding:0 18px 6px;margin:0}
+.evc-poster{border:none;border-radius:0;margin:0 -18px 12px}
+#ticketBtn .count-disc{display:flex}
+/* poster interior fit at the 3-up column (~115px) */
+#flyerwall .fx-poster{padding:20px 8px 8px}
+#flyerwall .fx-name{font-size:15px;line-height:1.08}
+#flyerwall .fx-venue{font-size:10px;line-height:1.3}
+#flyerwall .fx-date{font-size:8.5px}
+#flyerwall .fx-starts{font-size:8.5px;padding:2px 5px;margin-top:5px}
+#flyerwall .fx-counters{gap:8px;font-size:9px;padding-top:5px;margin-top:6px}
+#flyerwall .fx-foot{padding-right:34px}
+#flyerwall .fx-tag{font-size:8.5px;padding:3px 5px}
+#flyerwall .fx-poster.has-ribbon{padding-left:21px}
+#flyerwall .fx-heart{width:30px;height:30px}
+#flyerwall .fx-heart svg{width:16px;height:16px}
+.sz-ripple{position:absolute;left:0;right:0;top:70px;height:0;pointer-events:none;z-index:5}
+.sz-ripple span{position:absolute;top:0;font-size:22px;color:#FF3355;opacity:0}
+.sz-ripple .r1{left:16%}.sz-ripple .r2{left:42%;color:#2E5BFF}.sz-ripple .r3{left:66%}.sz-ripple .r4{left:86%;color:#2E5BFF}
+.sz-ripple.play span{animation:szRip 1.5s ease-out forwards}
+.sz-ripple.play .r2{animation-delay:.12s}.sz-ripple.play .r3{animation-delay:.24s}.sz-ripple.play .r4{animation-delay:.36s}
+@keyframes szRip{0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:.95}100%{opacity:0;transform:translateY(-46px) scale(1.5)}}
 </style>
   <style>
       /* ===== INTEGRATION GLUE (Muse, Dec 7 2026): live demo map behind the artifact sheet ===== */
@@ -2332,6 +2360,36 @@
   </div>
   <p class="note-line">Placez is places only — the bars, clubs, cafes and shops themselves. The nights that happen in them live in Eventz; tap a place to pull up its card, where its events, its map and a ride to or from it all live.</p>
 
+  
+  <div class="sec-title">Discover<span class="sort">Find a place you didn’t have in mind</span></div>
+  <div class="chips pz-disc-chips" role="tablist" aria-label="Discover Placez">
+    <button class="chip on" data-pz-disc="food" role="tab" aria-selected="true">Food</button>
+    <button class="chip" data-pz-disc="shops" role="tab" aria-selected="false">Shops</button>
+    <button class="chip" data-pz-disc="todo" role="tab" aria-selected="false">Things to do</button>
+  </div>
+  <div data-pz-disc-pane="food">
+    <p class="note-line">Eat somewhere new — picks from the Restaurants directory. The full list stays in the directory below.</p>
+    <button class="row-card" data-place="kann"><span><span class="t">Kann</span><div class="m">548 SE Ash St · SE Portland</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="the-sports-bra"><span><span class="t">The Sports Bra</span><div class="m">2512 NE Broadway · NE Portland</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="mis-tacones"><span><span class="t">Mis Tacones</span><div class="m">1670 NE Killingsworth St · NE Portland</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="tin-shed-garden-cafe"><span><span class="t">Tin Shed Garden Cafe</span><div class="m">1438 NE Alberta St · NE Alberta</div></span><span class="tag">cafe</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="hunny-beez"><span><span class="t">Hunny Beez</span><div class="m">1434 SW Park Ave · Downtown</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+  </div>
+  <div data-pz-disc-pane="shops" hidden>
+    <p class="note-line">Shops and services worth finding — picks from Services &amp; Shops.</p>
+    <button class="row-card" data-place="backstory-books-and-yarn"><span><span class="t">Backstory Books &amp; Yarn</span><div class="m">SE Hawthorne</div></span><span class="tag">shop</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="arium-botanicals"><span><span class="t">Arium Botanicals</span><div class="m">Eliot</div></span><span class="tag">shop</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="best-coast-barber-co"><span><span class="t">Best Coast Barber Co.</span><div class="m">Downtown</div></span><span class="tag">service</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="black-hole-body-piercing-and-tattoo"><span><span class="t">Black Hole Body Piercing &amp; Tattoo</span><div class="m">Portland / Beaverton</div></span><span class="tag">service</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="enjoy-co-hair-studio"><span><span class="t">Enjoy Co. Hair Studio</span><div class="m">Central Eastside</div></span><span class="tag">service</span><span class="chev">›</span></button>
+  </div>
+  <div data-pz-disc-pane="todo" hidden>
+    <p class="note-line">Go somewhere — the featured rooms, plus the theatre.</p>
+    <button class="row-card" data-place="alberta"><span><span class="t">Alberta Rose Theatre</span><div class="m">3000 NE Alberta St · Alberta Arts District</div></span><span class="chev">›</span></button>
+    <button class="row-card" data-place="eagle"><span><span class="t">Eagle Portland</span><div class="m">Featured place · Portland</div></span><span class="tag">venue</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="ccs"><span><span class="t">CC Slaughters</span><div class="m">Featured place · Portland</div></span><span class="tag">venue</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="sanctuary"><span><span class="t">Sanctuary Club</span><div class="m">Featured place · Portland</div></span><span class="tag">venue</span><span class="chev">›</span></button>
+  </div>
   <div class="sec-title">Featured Places<span class="sort">From the live directory</span></div>
   <div class="wide-card" role="button" tabindex="0" data-place="eagle"><div class="art" style="background:linear-gradient(135deg,#101623,#31435f)"></div><div class="scrim"></div><div class="txt"><div class="t">Eagle Portland</div><div class="m">835 N Lombard St · N Portland</div></div><button class="heart tr" aria-label="Heart Eagle Portland"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
   <div class="wide-card" role="button" tabindex="0" data-place="ccs"><div class="art" style="background:linear-gradient(135deg,#0d2136,#0e5a7d)"></div><div class="scrim"></div><div class="txt"><div class="t">CC Slaughters</div><div class="m">219 NW Davis St · Old Town</div></div><button class="heart tr" aria-label="Heart CC Slaughters"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
@@ -2379,13 +2437,16 @@
     <button class="row-card" data-place="enjoy-co-hair-studio"><span><span class="t">Enjoy Co. Hair Studio</span><div class="m">Central Eastside</div></span><span class="tag">service</span><span class="chev">›</span></button>
     <button class="row-card" data-place="everybodys-bodywork"><span><span class="t">Everybody’s Bodywork</span><div class="m">Roseway</div></span><span class="tag">service</span><span class="chev">›</span></button>
 
-    <div class="sec-title" style="color:var(--tok-gigz)">Gigz<span class="sort">In Placez, as the demo files them</span></div>
-    <div class="road-card"><div class="road-top"><span class="road-kind">Gigz</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b> — Zaylist is looking for site admins to help during Pride season and beyond.
+    <div class="sec-title" style="color:var(--tok-gigz)">Gigz<span class="sort">Two directions: gigs hiring · talents offering</span></div>
+    <div class="row-card" data-gigz-post="gig" role="button" tabindex="0"><span><span class="t">Post a Gig</span><div class="m">I have a gig — I need to hire someone.</div></span><span class="tag">Gigz</span></div>
+    <div class="row-card" data-gigz-post="talent" role="button" tabindex="0"><span><span class="t">Post a Talent</span><div class="m">I have a talent — I could be hired for it.</div></span><span class="tag">Gigz</span></div>
+    <p class="stub-note">Gigz is exactly these two directions. The doors open the Gigz composer — a drop-in form from the left (Forms Branch 5), PG-13 checkbox required.</p>
+    <div class="road-card"><div class="road-top"><span class="road-kind">GIG — HIRING</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b> — Zaylist is looking for site admins to help during Pride season and beyond.
 
 What you would help with:
 • Review new event submissions and promoter claims before they go live
 • Appro</div><div class="road-meta">Portland / Remote · Volunteer, community help · Posted by Tucker_PDmAX</div><div class="road-action">Ask for this gig</div></div>
-    <div class="road-card"><div class="road-top"><span class="road-kind">Gigz</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: PDX Pride Guide</b> — PDX Pride Guide is looking for site admins to help during Pride season and beyond.
+    <div class="road-card"><div class="road-top"><span class="road-kind">GIG — HIRING</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: PDX Pride Guide</b> — PDX Pride Guide is looking for site admins to help during Pride season and beyond.
 
 What you would help with:
 • Review new event submissions and promoter claims before they go live</div><div class="road-meta">Portland / Remote · Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
@@ -2879,10 +2940,10 @@ What you would help with:
           <!-- ============ GIGZ ============ -->
           <div class="world" data-world="gigz">
             <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Shifts</span><span class="ts">Open gigs, tonight first</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">Post a Gig</span><span class="ts">Crew calls + shifts</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">Crew</span><span class="ts">People you run with</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gig posts</span></button>
+              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Shifts</span><span class="ts">Gigs — who’s hiring, tonight first</span></button>
+              <button class="tile chip" data-gigz-post="gig"></span></button>
+              <button class="tile chip" data-gigz-post="talent"></span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gigs + talents</span></button>
             </div>
             <div class="sec-title">Open Gigs<span class="sort">From the live snapshot · also filed in Placez</span></div>
             <div class="road-card"><div class="road-top"><span class="road-kind">Gig</span><span class="road-when">Portland / Remote</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b></div><div class="road-body" style="margin-top:4px">Zaylist is looking for site admins to help during Pride season and beyond.
@@ -2904,9 +2965,9 @@ What you would help with:
             <div class="board">
               <div class="board-head"><div class="board-name">Board<span>z</span> · Gigz</div><div class="board-sub">scrolls inside</div></div>
               <div class="board-scroll">
-                <div class="post"><span class="pin" style="--pin-c:#d4ff00"></span><b>Confirmed means confirmed</b>A gig reply in the inbox is the booking — if your shift is confirmed there, it's yours. Arrive when it says.<div class="pm">Pinned by Gigz</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><b>Door bench is deep this month</b>Three new door people paired with veterans for the big nights on the Flyer Wall.<div class="pm">Pinned yesterday</div></div>
-                <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><b>Can't make your shift?</b>Post it back here first — someone on the crew list will take it, and the host hears it from you, not the door.<div class="pm">Pinned yesterday</div></div>
+                <div class="post"><span class="pin" style="--pin-c:#7b00ff"></span><span class="ptag2">TALENT</span><b>Talent — door &amp; coat check, weekends</b>Experienced door and coat-check hand, free weekend nights. Replies land in the inbox.<div class="pm">Pinned 1h ago</div></div></div>
+                <div class="post"><span class="pin" style="--pin-c:#d4ff00"></span><span class="ptag2">TALENTS</span><b>Door bench is deep this month</b>Three new door people paired with veterans for the big nights on the Flyer Wall. Post your talent and get paired.<div class="pm">Pinned yesterday</div></div></div>
+                <div class="post"><span class="pin" style="--pin-c:#ff5f6d"></span><span class="ptag2">GIG</span><b>Gig — door shift up for grabs, Friday</b>Can’t make your shift? Post it back here as a gig — someone picks it up, and the host hears it from the board first.<div class="pm">Pinned yesterday</div></div></div>
               </div>
             </div>
           </div>
@@ -3346,9 +3407,7 @@ What you would help with:
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff6b1a">R</span><span><span class="t">Ride offer — Rooster Rock, Saturday</span><div class="m">"I can swing by St. Johns at 9. Got room for the cooler too."</div><div class="src">From Outzide · Ridez</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#8a3dff">H</span><span><span class="t">Sunnyside — house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#0e5a7d">G</span><span><span class="t">Gig reply — door shift, Saturday</span><div class="m">"Your door shift at Sanctuary is confirmed. Arrive 8:30."</div><div class="src">From Events · Gigz</div></span></button>
-            <button class="thread dm-item" style="--i:4"><span class="av" style="background:#7b00ff">YC</span><span><span class="t">Yes Coach — 2 join requests waiting</span><div class="m">Your scene's approvers seat. Requests and approvals land here.</div></span></button>
-            <button class="thread dm-item" style="--i:5"><span class="av" style="background:#ff5f6d">PG</span><span><span class="t">You asked to join PDX Gaymers — request pending</span><div class="m">Waiting on the scene’s approvers. The scene chat unlocks on acceptance.</div></span></button>
-            <button class="thread dm-item" style="--i:6"><span class="av" style="background:#3ddc74;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request — the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
+            
           </div>
           </div>
           <div data-ib-pane="notif" hidden>
@@ -3358,6 +3417,9 @@ What you would help with:
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff7b00">R</span><span><span class="t">Tonight, 11 PM — RUFF, late set</span><div class="m">CC Slaughters · PDX Collar Guard's night, late half.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#ffdd00;color:#191304">H</span><span><span class="t">Your pass is ready</span><div class="m">Yes Coach — Anniversary Night guest pass is in the Hub, ready to scan.</div><div class="src">The Hub · Passes</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Room opening in December</span><div class="m">Sunnyside — sunny room in a queer household off SE Division, $900/mo. Details in Our Haüz.</div><div class="src">Our Haüz · Houses &amp; Rooms</div></span><span class="unread">1</span></button>
+<button class="thread dm-item" style="--i:4"><span class="av" style="background:#7b00ff">YC</span><span><span class="t">Yes Coach — 2 join requests waiting</span><div class="m">Your scene's approvers seat. Requests and approvals land here.</div></span></button>
+            <button class="thread dm-item" style="--i:5"><span class="av" style="background:#ff5f6d">PG</span><span><span class="t">You asked to join PDX Gaymers — request pending</span><div class="m">Waiting on the scene’s approvers. The scene chat unlocks on acceptance.</div></span></button>
+            <button class="thread dm-item" style="--i:6"><span class="av" style="background:#3ddc74;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request — the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
           </div>
           </div>
           <div data-ib-pane="you" hidden>
@@ -3498,7 +3560,7 @@ What you would help with:
             <span class="fx-starts">Starts in · Tonight 3 PM</span>
             <div class="fx-foot">
               <div class="fx-tags"><span class="fx-tag">Share</span><span class="fx-tag price">18+</span></div>
-              <div class="fx-counters"><span>Gigz <b>—</b></span><span>Carpool <b>—</b></span></div>
+              <div class="fx-counters"><span>Gigz <b>—</b></span><span>Carpool <b>1</b></span></div>
             </div>
             <button class="heart fx-heart" aria-label="Heart OMEN Wednesdays! (M4M)"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
           </article>
@@ -3550,7 +3612,7 @@ What you would help with:
             <span class="fx-starts">Starts in · Fri Dec 4 · 9 PM</span>
             <div class="fx-foot">
               <div class="fx-tags"><span class="fx-tag">Share</span><span class="fx-tag price">21+</span></div>
-              <div class="fx-counters"><span>Gigz <b>—</b></span><span>Carpool <b>—</b></span></div>
+              <div class="fx-counters"><span>Gigz <b>1</b></span><span>Carpool <b>—</b></span></div>
             </div>
             <button class="heart fx-heart" aria-label="Heart PDX Rated"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
           </article>
@@ -3785,7 +3847,7 @@ What you would help with:
     </div>
 
     <!-- Scrolling body: one container per view; scenez.js toggles [hidden] -->
-    <div class="sz-body" id="szBody">
+    <div class="sz-body" id="szBody"><div class="sz-ripple" aria-hidden="true"><span class="r1">♥</span><span class="r2">♥</span><span class="r3">♥</span><span class="r4">♥</span></div>
 
       <!-- ============ VIEW 1 · FEATURED (first page) ============ -->
       <section class="sz-view" id="szViewFeatured" data-sz-view="featured" aria-label="Featured scenes">
@@ -9002,11 +9064,11 @@ What you would help with:
 
           /* ---------- opened event card (the demo's card-open law) ---------- */
           var EV={
-            '257':{t:'OMEN Wednesdays! (M4M)',v:'Hawks PDX',w:'Wed, Dec 2, 2026 · 3:00 PM',chip:'TONIGHT',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,d:'Wednesday evening male-only gathering with Oregon Men Enjoying Naturism, focused on naturism and community. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '257':{t:'OMEN Wednesdays! (M4M)',v:'Hawks PDX',w:'Wed, Dec 2, 2026 · 3:00 PM',chip:'TONIGHT',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,cp:1,d:'Wednesday evening male-only gathering with Oregon Men Enjoying Naturism, focused on naturism and community. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
             '256':{t:'Midweek Hump',v:'Hawks PDX',w:'Wed, Dec 2, 2026 · 10:00 AM',chip:'TODAY',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,d:'Tuesday and Wednesday membership special: double long-term memberships for the same price. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
             '147':{t:'Thursdays Men4Men / Karaoke',v:'Hawks PDX',w:'Thu, Dec 3, 2026 · 10:00 AM',chip:'TOMORROW',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ffd23d',mc:'#FFD23D',gigz:null,d:'Men4Men 10 a.m.–4 p.m. for people who identify as more masculine. All genders and expressions welcome 4 p.m.–2 a.m. Karaoke on the south patio 7–11 p.m.'},
             '258':{t:'GENDER GLOW Fridays!',v:'Hawks PDX',w:'Fri, Dec 4, 2026 · 2:00 PM',chip:'FRI · DEC 4',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff3355',mc:'#FF3355',gigz:null,d:'Friday LGBTQIA2S+ mixer with karaoke, blacklight and glow sticks. Queer and questioning guests welcome. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '428':{t:'PDX Rated',v:'Nova PDX',w:'Fri, Dec 4, 2026 · 9:00 PM',chip:'FRI · DEC 4',adm:'Ticketed',age:'21_PLUS',addr:'722 E Burnside St, Portland, OR 97214',tape:'#ff3355',mc:'#FF3355',gigz:null,d:'Queer-inclusive BDSM and clothing-optional EDM dance party at Nova PDX. Ages 21+. Check the organizer for current admission and event rules.'},
+            '428':{t:'PDX Rated',v:'Nova PDX',w:'Fri, Dec 4, 2026 · 9:00 PM',chip:'FRI · DEC 4',adm:'Ticketed',age:'21_PLUS',addr:'722 E Burnside St, Portland, OR 97214',tape:'#ff3355',mc:'#FF3355',gigz:1,d:'Queer-inclusive BDSM and clothing-optional EDM dance party at Nova PDX. Ages 21+. Check the organizer for current admission and event rules.'},
             '259':{t:'TranSocial',v:'Hawks PDX',w:'Sat, Dec 5, 2026 · 10:00 AM',chip:'SAT · DEC 5',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3d9bff',mc:'#3D9BFF',gigz:null,d:'First Saturday: day and night gathering centering trans-identified guests and their friends. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
             '260':{t:'Bi Sundays & Nude Yoga',v:'Hawks PDX',w:'Sun, Dec 6, 2026 · 10:00 AM',chip:'SUN · DEC 6',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#c084fc',mc:'#FF8A3D',gigz:null,d:'Sunday gathering for bisexual, pansexual and gender-expansive community. Includes courtyard nude yoga; yoga time unconfirmed. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
             '148':{t:'Tuesday Community Health Clinic',v:'Hawks PDX',w:'Tue, Dec 8, 2026 · 5:00 PM',chip:'TUE · DEC 8',adm:'Free',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3ddc74',mc:'#3DDC74',gigz:null,d:'Free, confidential STI testing, Tuesdays 5–8 p.m. Free testing; confirm clinic access requirements with Hawks.'},
@@ -9047,7 +9109,7 @@ function renderEv(id){
   var EVC_MC={'257':'#FF8A3D','256':'#FF8A3D','147':'#FFD23D','258':'#FF3355','428':'#FF3355','259':'#3D9BFF','260':'#FF8A3D','148':'#3DDC74','129':'#8A3DFF'};
   var mc=e.mc||EVC_MC[id]||'#F2F4F2';
   var gigz=(typeof e.gigz!=='undefined')?e.gigz:null; /* this snapshot: every entry null */
-  var gigzTxt=(typeof gigz==='number')?String(gigz):'—';
+  var gigzTxt=(typeof gigz==='number')?String(gigz):'—';var cpTxt=(typeof e.cp==='number')?String(e.cp):'—';
   var ageTxt=(e.age==='21_PLUS')?'21+':'18+';
 
   /* ---- card-local state (lives on the function object; survives re-renders) ---- */
@@ -9187,7 +9249,7 @@ function renderEv(id){
   +'<div class="evc-stubline" data-evc-stubline hidden></div>'
   +'</div>'
   +'<div class="evc-counters"><button class="fw-counter" style="--ce:var(--tok-gigz)" data-evc-gigz>GIGZ · '+gigzTxt+'</button>'
-  +'<button class="fw-counter" style="--ce:var(--tok-orange)" data-evc-carpool>CARPOOL · —</button></div>'
+  +'<button class="fw-counter" style="--ce:var(--tok-orange)" data-evc-carpool>CARPOOL · '+cpTxt+'</button></div>'
 
   /* 8 — Attendance */
   +'<h3 class="evc-h">Attendance</h3>'
@@ -9503,6 +9565,7 @@ function renderPlace(id, srcEl) {
     + '<button class="lk-btn" style="--lk:var(--tok-orange)" data-lk-ride>Need a ride to or from here<small>Ridez, asked from this place — no wheel turn</small></button>'
     + '<button class="lk-btn" style="--lk:var(--tok-mizzed)" data-lk-mizzed>Post a Mizzed<small>Missed someone here? Say it in Mizzed</small></button>'
     + '<button class="lk-btn" style="--lk:var(--tok-gigz)" data-lk-site>Venue website<small>The place\'s own site</small></button>'
+    + '<button class="lk-btn" style="--lk:#2E5BFF" data-lk-chat>Location chat<small>One room for this place — joined by checking in</small></button>'
     + "</div>"
     + '<div class="stub-note" data-lk-note hidden></div>'
     + "</div>";
@@ -9541,8 +9604,13 @@ function renderPlace(id, srcEl) {
 
   var mz = body.querySelector("[data-lk-mizzed]");
   if (mz) mz.addEventListener("click", function () {
-    closeLayer("placecard");
-    setWorld("mizzed", true);
+    if (typeof openForm === "function") { openForm("mizzedPost", { place: id }); }
+    else { closeLayer("placecard"); setWorld("mizzed", true); }
+  });
+
+  var chat = body.querySelector("[data-lk-chat]");
+  if (chat) chat.addEventListener("click", function () {
+    showNote("<b>Location chat —</b> one room per place, joined by checking in here (Rev 16 Placez note 3: the chat door on a place card opens that place's location chat). The room itself is not part of this demo snapshot.");
   });
 
   var site = body.querySelector("[data-lk-site]");
@@ -9612,7 +9680,10 @@ document.addEventListener("click", function (e) {
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="buddy"><span class="lk-ico" aria-hidden="true">◎</span>Find a buddy</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="host"><span class="lk-ico" aria-hidden="true">▲</span>Host an outing here</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="ride"><span class="lk-ico" aria-hidden="true">➤</span>Need a ride to this spot</button>'
-      +'</div></div>';
+      +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="checkin"><span class="lk-ico" aria-hidden="true">✓</span>Check in here</button>'
+      +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="chat"><span class="lk-ico" aria-hidden="true">»</span>Location chat</button>'
+      +'</div></div>'
+      +'<div class="stub-note" data-sp-note hidden></div>';
     b.querySelectorAll('[data-sp-act]').forEach(function(btn){
       btn.addEventListener('click',function(){
         if(typeof openForm!=='function') return;
@@ -9620,6 +9691,8 @@ document.addEventListener("click", function (e) {
         if(act==='buddy') openForm('buddy',{spot:id});
         else if(act==='host') openForm('hostOuting',{spot:id});
         else if(act==='ride') openForm('ride',{spot:id});
+        else if(act==='checkin') openForm('checkin',{spot:id});
+        else if(act==='chat'){ var n=b.querySelector('[data-sp-note]'); if(n){ n.innerHTML='<b>Location chat —</b> one room per place, joined by checking in (the door above). The room itself is not part of this demo snapshot.'; n.hidden=false; } }
       });
     });
   }
@@ -9717,6 +9790,7 @@ document.addEventListener("click", function (e) {
   }
   function afterzFields(opts){
     var h='';
+    h+='<p class="fc-note"><b>Consent is the whole night.</b> Anything can be stopped by anyone at any time, no reason needed, no hard feelings. That is the rule of the house, and the host enforces it.</p>';
     if(opts.standalone){
       h+=field('Title','<input type="text" name="fc-title" placeholder="Name the gathering" required>');
       var evOpts='<option value="">Link-only gathering — no parent event</option>';
@@ -9726,6 +9800,8 @@ document.addEventListener("click", function (e) {
     } else {
       var e=ev(opts.eventId);
       h+='<p class="fc-prefill">Event it follows<small>'+(e?esc(e.t+' · '+e.w+' · '+e.v):'This event')+' — supplied by the event card, locked.</small></p>';
+      h+='<label class="fc-toggle"><span>Wide invite — everyone at the linked event is invited</span><input type="checkbox" name="fc-wideinvite" checked></label>';
+      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite — automatically and silently. Your Always Invited list jumps waitlists and full houses.</p>';
     }
     /* theme pick — Chill/Cozy/Sex Party are Tucker's; Keep Dancing/Sunrise are drafts */
     h+='<div class="fc-field"><span>Theme — what kind of night is it?</span>'
@@ -9736,6 +9812,7 @@ document.addEventListener("click", function (e) {
       +'<button type="button" data-seg-val="Keep Dancing">Keep Dancing (draft)</button>'
       +'<button type="button" data-seg-val="Sunrise">Sunrise (draft)</button>'
       +'</div><div class="fc-help">Pick the night you\u2019re actually hosting. Guests request against the theme.</div></div>';
+    h+='<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from ZayDark’s audience list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>';
     var days=next3Days().map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
     h+=field('Date — within the 3-day window','<select name="fc-date">'+days+'</select>',
       'An Afterz can be posted up to 3 days in advance; the pick stops there.');
@@ -9747,7 +9824,7 @@ document.addEventListener("click", function (e) {
     h+=field('Exact address','<input type="password" name="fc-address" autocomplete="off" placeholder="Street address" required>',
       'Private — revealed only when you\u2019re accepted.');
     h+=field('Description','<textarea name="fc-desc" placeholder="What the night is"></textarea>');
-    h+=field('House notes','<textarea name="fc-notes" placeholder="House rules — about the night, never about people"></textarea>');
+    h+=field('House rules','<textarea name="fc-notes" placeholder="About the night — supplies, phones, what is open and what is off limits — never about kinds of people"></textarea>');
     /* Please bring */
     h+='<div class="fc-field"><span>Please bring</span><div class="fc-chips" data-chips="bring">'
       +BRING.map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
@@ -9762,7 +9839,7 @@ document.addEventListener("click", function (e) {
       +'<label><input type="radio" name="fc-photos" value="Policy stated in house notes"><span><b>Policy stated in house notes</b></span></label></fieldset>'
       +field('Cohost (optional)','<input type="text" name="fc-cohost" placeholder="Cohost\u2019s name or handle">',
         'A cohost is a safety feature on a Sex Party night.')
-      +'<p class="fc-note">Consent is the whole night. Anything can be stopped by anyone at any time, no reason needed, no hard feelings — that\u2019s the rule of the house, and the host enforces it.</p>'
+      +''
       +'<label class="fc-check"><input type="checkbox" name="fc-18host" required><span>I\u2019m 18+ and I take responsibility for this room: I work the door, every request gets an answer, and the address goes out only on acceptance.</span></label>'
       +'</div>';
     if(opts.standalone){
@@ -9772,6 +9849,7 @@ document.addEventListener("click", function (e) {
         +'<p class="fc-note">Sex Positive and Nudity OK are independent settings — either, both, or neither.</p>'
         +'<p class="fc-note">Hosting needs an active account and an 18+ self-confirmation.</p>'
         +'<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I confirm I\u2019m 18+ and this account is active and mine.</span></label>'
+        +'<p class="fc-note">Your Always Invited list jumps waitlists and full houses.</p>'
         +'<p class="fc-note">A link-only gathering circulates by your share link only and closes at the next 6 AM Pacific.</p>';
     }
     return h;
@@ -9786,7 +9864,8 @@ document.addEventListener("click", function (e) {
       h+=field('Pickup area','<input type="text" name="fc-pickup" placeholder="Neighborhood or cross streets" required>');
       h+=field('Seats needed','<input type="number" name="fc-seats" min="1" max="6" value="1" required>');
       h+=field('Note for the driver','<textarea name="fc-note" placeholder="Anything they should know"></textarea>');
-      h+='<p class="fc-note">Ridez safety: share your trip with a contact; plates are revealed 1 hour before pickup. (Demo copy — the approved safety-warning line\u2019s gist.)</p>';
+      h+='<p class="fc-note"><b>Ridez safety warning — part of every offer and every acceptance:</b> Ridez is members helping members — Zaylist doesn’t vet drivers or riders, doesn’t carry insurance for rides, and never takes payment for them. Meet at the meeting point, check the person matches their profile, and trust your gut: you can walk away from any ride, any time, no questions.</p>';
+      h+='<p class="fc-note">This warning rides with the offer into the inbox thread, and is seen before the meeting point is revealed (Ridez Tree, Branch 13).</p>';
       return formWrap(h,'Request ride');
     },
     afterzEvent:function(ctx){
@@ -9822,6 +9901,61 @@ document.addEventListener("click", function (e) {
       h+=field('The plan','<textarea name="fc-plan" placeholder="Route, pace, turnaround, what to bring"></textarea>');
       h+='<p class="fc-note">First meet at the trailhead or somewhere public; tell someone your plan. As host, you\u2019re responsible for the plan.</p>';
       return formWrap(h,'Post the outing');
+    },
+    rsvp:function(ctx){
+      var e=ev(ctx&&ctx.event);
+      var h='<p class="fc-prefill">RSVP for<small>'+(e?esc(e.t+' · '+e.w+' · '+e.v):'This event')+'</small></p>';
+      h+='<p class="fc-note">Pick a vibe, then choose how you show up. Event chat stays open for 8 hours.</p>';
+      h+='<div class="fc-field"><span>Your vibe</span>'+seg('vibe',['Just watching','Meeting people','Here to dance','Open to the night'],true)+'</div>';
+      h+='<fieldset class="fc-pick"><legend>Show as</legend>'
+        +'<label><input type="radio" name="fc-vis" value="Public" checked><span><b>Public (@username)</b><small>Others going can see who you are</small></span></label>'
+        +'<label><input type="radio" name="fc-vis" value="Friends only"><span><b>Friends only</b><small>Only your friends see you on the list</small></span></label>'
+        +'<label><input type="radio" name="fc-vis" value="Anonymous"><span><b>Anonymous</b><small>You count, but your name stays off the list</small></span></label></fieldset>';
+      h+='<label class="fc-toggle"><span>Remind me about this event’s Afterz</span><input type="checkbox" name="fc-afterz-remind"></label>';
+      h+='<p class="fc-note">Afterz reminders set at RSVP are how people find the Afterz that follows this event.</p>';
+      if(ctx&&ctx.on) h+='<button type="button" class="fc-done" data-rsvp-remove>REMOVE ME</button>';
+      return formWrap(h,(ctx&&ctx.on)?'UPDATE VIBE':'CONFIRM ATTENDANCE');
+    },
+    mizzedPost:function(ctx){
+      var h='<p class="fc-prefill">Post a Mizzed connection<small>'+esc(ctxName(ctx)||'Where did you spot them?')+'</small></p>';
+      h+=field('Spotted at','<input type="text" name="fc-spotat" placeholder="Place, event, corner — where it happened" required>');
+      h+='<div class="fc-field"><span>World</span>'+seg('mworld',['Eventz','Placez','Outzide','Afterz','ZayDark'],true)+'</div>';
+      h+=field('The connection','<textarea name="fc-msg" maxlength="400" required placeholder="Say what you’d say if you saw them again"></textarea>','400 characters max — the Mizzed composer.');
+      h+='<label class="fc-toggle"><span>Share my name with this post</span><input type="checkbox" name="fc-sharename"></label>';
+      return formWrap(h,'Post the connection');
+    },
+    gigzPost:function(ctx){
+      var talent=ctx&&ctx.type==='talent';
+      var opts=talent?['Looking for work','Posting a gig']:['Posting a gig','Looking for work'];
+      var h='<p class="fc-prefill">Gigz<small>Two directions only: a gig that needs someone, or a talent that can be hired.</small></p>';
+      h+='<div class="fc-field"><span>I am</span>'+seg('gtype',opts,true)+'</div>';
+      h+=field('Title','<input type="text" name="fc-title" required placeholder="Say it plain — door help Friday, DJ for hire">');
+      h+=field('Details','<textarea name="fc-details" placeholder="What, where, when — and what it pays or trades"></textarea>');
+      h+='<label class="fc-check"><input type="checkbox" name="fc-pg13" required><span>I keep it PG-13 — the Gigz house rule (Forms Branch 5).</span></label>';
+      return formWrap(h,'Post it');
+    },
+    checkin:function(ctx){
+      var h='<p class="fc-prefill">Check in<small>'+esc(spotName(ctx&&ctx.spot)||'This spot')+'</small></p>';
+      h+=field('Date','<input type="date" name="fc-date" required>');
+      h+='<p class="fc-note">Checking in joins this place’s location chat — one room per place, and the room lives on the place page (Forms Branch 7 · chat map v2).</p>';
+      h+='<p class="fc-note">First meet at the trailhead or somewhere public; tell someone your plan.</p>';
+      return formWrap(h,'Check in');
+    },
+    claimCommunity:function(ctx){
+      var h='<p class="fc-prefill">Claim this scene<small>'+esc((ctx&&ctx.scene)||'This scene')+'</small></p>';
+      h+=field('You are claiming for','<input type="text" name="fc-org" required placeholder="Your role with the community">');
+      h+=field('Contact','<input type="text" name="fc-contact" required placeholder="Email or handle the scene already uses">');
+      h+='<p class="fc-note">Claims are verified against the real community before the page changes hands — modeled on production’s claim pattern. The claim state shows on the scene page; the scene stays Unclaimed until a claim clears.</p>';
+      return formWrap(h,'Send the claim');
+    },
+    createCommunity:function(){
+      var h='';
+      h+=field('Community name','<input type="text" name="fc-name" required placeholder="The club, collective, community or org">');
+      h+='<div class="fc-field"><span>It is a</span>'+seg('ckind',['Club','Collective','Community','Org'],true)+'</div>';
+      h+=field('Home base','<input type="text" name="fc-home" placeholder="Venue or neighborhood — optional">');
+      h+=field('About','<textarea name="fc-about" placeholder="What the scene is, in its own words"></textarea>');
+      h+='<p class="fc-note">The scene gets its own page in Scenez: about, members, its board posts, its meetups, its club chat.</p>';
+      return formWrap(h,'Create the scene');
     }
   };
   var TITLES={
@@ -9829,7 +9963,13 @@ document.addEventListener("click", function (e) {
     afterzEvent:['Host an Afterz',AFTERZ],
     afterzStandalone:['Host an Afterz',AFTERZ],
     buddy:['Find a buddy',ORANGE],
-    hostOuting:['Host an outing',ORANGE]
+    hostOuting:['Host an outing',ORANGE],
+    rsvp:['RSVP','#FF3355'],
+    mizzedPost:['Post a Mizzed connection','#FF5F6D'],
+    gigzPost:['Post in Gigz','#7B00FF'],
+    checkin:['Check in','#FF7B00'],
+    claimCommunity:['Claim this scene','#2E5BFF'],
+    createCommunity:['Create a community','#2E5BFF']
   };
 
   /* ---------- wiring inside a rendered form ---------- */
@@ -9907,6 +10047,12 @@ document.addEventListener("click", function (e) {
     }
     if(kind==='buddy') return 'Buddy ask for '+(spotName(ctx&&ctx.spot)||'this spot')+'.';
     if(kind==='hostOuting') return 'Outing at '+(spotName(ctx&&ctx.spot)||'this spot')+' — '+(segVal(form,'difficulty')||'Easy')+'.';
+    if(kind==='rsvp'){ var vv=form.querySelector('input[name="fc-vis"]:checked'); if(window.__applyRsvp) window.__applyRsvp(ctx&&ctx.event, !!(ctx&&ctx.on)); return ((ctx&&ctx.on)?'Vibe updated':'You’re on the list')+' — shown as '+((vv&&vv.value)||'Public')+'.'; }
+    if(kind==='mizzedPost') return 'Mizzed connection posted — it lands in the Mizzed feed.';
+    if(kind==='gigzPost') return 'Gigz post live in Placez — '+(segVal(form,'gtype')||'Posting a gig')+'.';
+    if(kind==='checkin') return 'Checked in at '+(spotName(ctx&&ctx.spot)||'this spot')+' — you’re in its location chat.';
+    if(kind==='claimCommunity') return 'Claim sent for '+((ctx&&ctx.scene)||'this scene')+' — verification comes first.';
+    if(kind==='createCommunity') return 'Community created — its scene page opens in Scenez.';
     return 'Form posted.';
   }
 
@@ -10235,6 +10381,14 @@ document.addEventListener("click", function (e) {
            drop join/approval rows into the inbox Notifications pane. */
         window.__evToday=(function(){ var n=0; Object.keys(EV).forEach(function(k){ var c=EV[k].chip||''; if(c==='TONIGHT'||c==='TODAY') n++; }); return n; })();
         document.addEventListener('click', function(e){
+          var dchip=e.target && e.target.closest ? e.target.closest('[data-pz-disc]') : null;
+          if(dchip){
+            var pz=dchip.closest('[data-world="placez"]'); if(!pz) return;
+            var dw=dchip.getAttribute('data-pz-disc');
+            pz.querySelectorAll('[data-pz-disc]').forEach(function(c){ var on=c===dchip; c.classList.toggle('on', on); c.setAttribute('aria-selected', on?'true':'false'); });
+            pz.querySelectorAll('[data-pz-disc-pane]').forEach(function(p){ p.hidden=p.getAttribute('data-pz-disc-pane')!==dw; });
+            return;
+          }
           var chip=e.target && e.target.closest ? e.target.closest('[data-oz-season]') : null; if(!chip) return;
           var oz=chip.closest('[data-world="outzide"]'); if(!oz) return;
           var which=chip.getAttribute('data-oz-season');
@@ -10248,6 +10402,44 @@ document.addEventListener("click", function (e) {
           b.querySelector('.t').textContent=title; b.querySelector('.m').textContent=body;
           items.appendChild(b);
         };
+
+  /* doc-review plugs (Forms Tree): RSVP is a form; Gigz composer doors;
+     Scenez claim/create are forms. Capture phase so the card's own RSVP
+     toggle never fires underneath the form. */
+  window.__applyRsvp=function(id, wasOn){
+    if(id==null) return; id=String(id);
+    if(!rsvpSet.has(id)) rsvpSet.add(id);
+    if(typeof syncRsvp==='function') syncRsvp(id);
+    if(typeof renderStrip==='function') renderStrip();
+    if(typeof renderSchedule==='function') renderSchedule();
+    if(typeof curEv!=='undefined' && curEv!=null && String(curEv)===id && typeof renderEv==='function') renderEv(id);
+  };
+  document.addEventListener('click',function(e){
+    var cl=e.target.closest?e.target.closest('[data-sz-claim]'):null;
+    if(cl){ e.stopPropagation(); if(window.openForm) window.openForm('claimCommunity',{}); return; }
+    var cr=e.target.closest?e.target.closest('[data-sz-create]'):null;
+    if(cr){ e.stopPropagation(); if(window.openForm) window.openForm('createCommunity',{}); return; }
+    var g=e.target.closest?e.target.closest('[data-evc-going],#evcSched,.evc-save2'):null;
+    if(g){ e.preventDefault(); e.stopPropagation();
+      var id=g.getAttribute('data-ev'); if(id==null && typeof curEv!=='undefined') id=curEv;
+      if(id!=null && window.openForm) window.openForm('rsvp',{event:id,on:rsvpSet.has(String(id))});
+      return; }
+  },true);
+  document.addEventListener('click',function(e){
+    var rm=e.target.closest?e.target.closest('[data-rsvp-remove]'):null;
+    if(rm){
+      if(typeof curEv!=='undefined' && curEv!=null){ var id=String(curEv);
+        if(rsvpSet.has(id)){ rsvpSet.delete(id);
+          if(typeof syncRsvp==='function') syncRsvp(id);
+          if(typeof renderStrip==='function') renderStrip();
+          if(typeof renderSchedule==='function') renderSchedule();
+          if(typeof renderEv==='function') renderEv(id); } }
+      if(window.closeForm) window.closeForm(true);
+      return; }
+    var gp=e.target.closest?e.target.closest('[data-gigz-post]'):null;
+    if(gp && window.openForm){ window.openForm('gigzPost',{type:gp.getAttribute('data-gigz-post')}); }
+  });
+
 
 /* ================= SCENEZ HUB (Demo B fragment) =================
    Full-screen hub layer #layer-scenez. Exposes:
@@ -10407,7 +10599,7 @@ document.addEventListener("click", function (e) {
       html+='<p class="sz-empty">No hearted scenes yet \u2014 heart a scene below and it surfaces here, at the top of the directory, under Your Scenes.</p>';
       html+=rest.map(directoryRow).join("");
     }
-    el.innerHTML=html;
+    el.innerHTML=html+'<button type="button" class="sz-row" data-sz-create><span class="sz-row-main"><span class="sz-row-top"><span class="sz-row-name">Create a community</span></span><span class="sz-row-about">Start a scene page for a club, collective, community or org</span><span class="sz-row-meta">A drop-in form — Forms Branch 6</span></span></button>';
   }
 
   /* ---------------- board view ---------------- */
@@ -10549,8 +10741,14 @@ document.addEventListener("click", function (e) {
     else if(typeof closeLayer==="function"){ closeLayer("layer-scenez"); }
     else layer.classList.remove("open");
   }
+  function szArrive(){
+    try{ document.documentElement.style.setProperty("--top-cur","#2E5BFF"); }catch(e){}
+    var rp=layer.querySelector(".sz-ripple");
+    if(rp){ rp.classList.remove("play"); void rp.offsetWidth; rp.classList.add("play"); }
+  }
   window.openScenez=function(view){
     renderAll();
+    szArrive();
     if(typeof view==="string" && view.indexOf("scene:")===0){
       var sid=view.slice(6); if(sceneById(sid)){ renderScene(sid); showView("scene"); }
       else showView("featured");
