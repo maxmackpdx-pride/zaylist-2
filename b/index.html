@@ -2437,19 +2437,6 @@
     <button class="row-card" data-place="enjoy-co-hair-studio"><span><span class="t">Enjoy Co. Hair Studio</span><div class="m">Central Eastside</div></span><span class="tag">service</span><span class="chev">›</span></button>
     <button class="row-card" data-place="everybodys-bodywork"><span><span class="t">Everybody’s Bodywork</span><div class="m">Roseway</div></span><span class="tag">service</span><span class="chev">›</span></button>
 
-    <div class="sec-title" style="color:var(--tok-gigz)">Gigz<span class="sort">Two directions: gigs hiring · talents offering</span></div>
-    <div class="row-card" data-gigz-post="gig" role="button" tabindex="0"><span><span class="t">Post a Gig</span><div class="m">I have a gig — I need to hire someone.</div></span><span class="tag">Gigz</span></div>
-    <div class="row-card" data-gigz-post="talent" role="button" tabindex="0"><span><span class="t">Post a Talent</span><div class="m">I have a talent — I could be hired for it.</div></span><span class="tag">Gigz</span></div>
-    <p class="stub-note">Gigz is exactly these two directions. The doors open the Gigz composer — a drop-in form from the left (Forms Branch 5), PG-13 checkbox required.</p>
-    <div class="road-card"><div class="road-top"><span class="road-kind">GIG — HIRING</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b> — Zaylist is looking for site admins to help during Pride season and beyond.
-
-What you would help with:
-• Review new event submissions and promoter claims before they go live
-• Appro</div><div class="road-meta">Portland / Remote · Volunteer, community help · Posted by Tucker_PDmAX</div><div class="road-action">Ask for this gig</div></div>
-    <div class="road-card"><div class="road-top"><span class="road-kind">GIG — HIRING</span><span class="road-when">Open call</span></div><div class="road-body"><b>Site Admins Needed: PDX Pride Guide</b> — PDX Pride Guide is looking for site admins to help during Pride season and beyond.
-
-What you would help with:
-• Review new event submissions and promoter claims before they go live</div><div class="road-meta">Portland / Remote · Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
   </div>
 
   <div class="sec-title">The Board</div>
@@ -3842,6 +3829,7 @@ What you would help with:
       <nav class="sz-tabs" role="tablist" aria-label="Scenez hub">
         <button class="sz-tab on" type="button" role="tab" aria-selected="true" data-sz-tab="featured" id="szTabFeatured">Featured</button>
         <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="directory" id="szTabDirectory">Directory</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="feed" id="szTabFeed">Feed</button>
         <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Board</button>
       </nav>
     </div>
@@ -3873,6 +3861,10 @@ What you would help with:
       </section>
 
       <!-- ============ VIEW 3 · BOARD (subpage of the hub) ============ -->
+      <section class="sz-view" id="szViewFeed" data-sz-view="feed" aria-label="Scenez feed" hidden>
+        <p class="sz-feed-note">Posts from your clubs — the scenes speaking as themselves. The Directory is the scenes; this is what they post.</p>
+        <div class="sz-board" id="szFeedList"><!-- rendered by scenez.js --></div>
+      </section>
       <section class="sz-view" id="szViewBoard" data-sz-view="board" aria-label="Scenez board" hidden>
         <div class="sz-sectitle">The Board<span class="sz-sort">Scene posts</span></div>
         <p class="sz-lede">Posts from the scenes themselves. Three kinds only: meetups a group posts for itself, gigs a group posts, and community posts &mdash; a group speaking as itself.</p>
@@ -9564,6 +9556,7 @@ function renderPlace(id, srcEl) {
   html += '<div class="lk-area"><div class="lk-line"></div><div class="lk-row">'
     + '<button class="lk-btn" style="--lk:var(--tok-orange)" data-lk-ride>Need a ride to or from here<small>Ridez, asked from this place — no wheel turn</small></button>'
     + '<button class="lk-btn" style="--lk:var(--tok-mizzed)" data-lk-mizzed>Post a Mizzed<small>Missed someone here? Say it in Mizzed</small></button>'
+    + '<button class="lk-btn" style="--lk:var(--tok-gigz)" data-lk-gigz>Gigz at this place<small>A gig or a talent, attached to this place — Gigz lives in cards and on the board</small></button>'
     + '<button class="lk-btn" style="--lk:var(--tok-gigz)" data-lk-site>Venue website<small>The place\'s own site</small></button>'
     + '<button class="lk-btn" style="--lk:#2E5BFF" data-lk-chat>Location chat<small>One room for this place — joined by checking in</small></button>'
     + "</div>"
@@ -9606,6 +9599,12 @@ function renderPlace(id, srcEl) {
   if (mz) mz.addEventListener("click", function () {
     if (typeof openForm === "function") { openForm("mizzedPost", { place: id }); }
     else { closeLayer("placecard"); setWorld("mizzed", true); }
+  });
+
+  var gigz = body.querySelector("[data-lk-gigz]");
+  if (gigz) gigz.addEventListener("click", function () {
+    if (typeof openForm === "function") { openForm("gigzPost", { place: id }); }
+    else showNote("<b>Stub —</b> the Gigz composer (a drop-in form) opens here. Nothing was sent.");
   });
 
   var chat = body.querySelector("[data-lk-chat]");
@@ -10713,10 +10712,14 @@ document.addEventListener("click", function (e) {
     }catch(e){ /* notifications are a plug, never a blocker */ }
   }
 
-  function renderAll(){ renderCounts(); renderFeatured(); renderDirectory(); renderBoard(); }
+  function renderFeed(){
+    var el=byId("szFeedList"); if(!el) return;
+    el.innerHTML=SZ_POSTS.map(function(p){ return postCard(p,true); }).join("");
+  }
+  function renderAll(){ renderCounts(); renderFeatured(); renderDirectory(); renderFeed(); renderBoard(); }
 
   /* ---------------- view switching ---------------- */
-  var VIEW_IDS={featured:"szViewFeatured", directory:"szViewDirectory", board:"szViewBoard", scene:"szViewScene"};
+  var VIEW_IDS={featured:"szViewFeatured", directory:"szViewDirectory", feed:"szViewFeed", board:"szViewBoard", scene:"szViewScene"};
   function showView(view){
     if(!VIEW_IDS[view]) view="featured";
     currentView=view;
