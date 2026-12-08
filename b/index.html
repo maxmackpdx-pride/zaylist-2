@@ -2126,6 +2126,11 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 .sz-ripple.play span{animation:szRip 1.5s ease-out forwards}
 .sz-ripple.play .r2{animation-delay:.12s}.sz-ripple.play .r3{animation-delay:.24s}.sz-ripple.play .r4{animation-delay:.36s}
 @keyframes szRip{0%{opacity:0;transform:translateY(10px) scale(.5)}25%{opacity:.95}100%{opacity:0;transform:translateY(-46px) scale(1.5)}}
+#layer-scenez.sz-host{position:relative;z-index:auto}
+#layer-scenez.sz-host .sz-panel{height:auto;max-height:none;position:static;display:block;padding:0;background:transparent}
+#layer-scenez.sz-host .sz-body{overflow:visible;flex:none;padding:4px 0 4px}
+#layer-scenez.sz-host .fw-head{background:transparent;padding:2px 0 8px}
+#layer-scenez.sz-host .sz-ripple{top:6px}
 </style>
   <style>
       /* ===== INTEGRATION GLUE (Muse, Dec 7 2026): live demo map behind the artifact sheet ===== */
@@ -2208,7 +2213,73 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
           </div>
 
           <!-- ============ SCENEZ ============ -->
-          <div class="world" data-world="scenez"><div class="sec-title">Scenez<span class="sort">The community hub</span></div><p class="note-line">Scenez is the scenes themselves — clubs, collectives, communities and orgs. It opens as its own full-screen hub: Featured, the directory of scenes, and the board.</p><button class="row-card" id="szDoorBtn"><span><span class="t">Open the Scenez hub</span><div class="m">Featured scenes, the directory, the board, scene pages</div></span><span class="chev">›</span></button></div>
+          <div class="world" data-world="scenez">
+<div class="sz-host" id="layer-scenez">
+  <div class="sz-panel">
+
+    <!-- Header row: back/close (data-close) + title + tab bar -->
+    <div class="fw-head sz-head">
+      <div class="sz-headrow">
+
+      <nav class="sz-tabs" role="tablist" aria-label="Scenez hub">
+        <button class="sz-tab on" type="button" role="tab" aria-selected="true" data-sz-tab="featured" id="szTabFeatured">Featured</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="directory" id="szTabDirectory">Directory</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="feed" id="szTabFeed">Feed</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Board</button>
+      </nav>
+    </div>
+
+    <!-- Scrolling body: one container per view; scenez.js toggles [hidden] -->
+    <div class="sz-body" id="szBody"><div class="sz-ripple" aria-hidden="true"><span class="r1">♥</span><span class="r2">♥</span><span class="r3">♥</span><span class="r4">♥</span></div>
+
+      <!-- ============ VIEW 1 · FEATURED (first page) ============ -->
+      <section class="sz-view" id="szViewFeatured" data-sz-view="featured" aria-label="Featured scenes">
+        <div class="sz-hero" aria-hidden="true">
+          <div class="sz-wordmark">SCENEZ</div>
+          <div class="sz-heroline">The scenes themselves &mdash; who they are, where they&rsquo;re based, how to join.</div>
+        </div>
+
+        <div class="sz-counts" id="szCounts" aria-label="Scene counts"><!-- rendered by scenez.js --></div>
+
+        <div class="sz-sectitle">Featured Scenes<span class="sz-sort">Up front</span></div>
+        <div class="sz-featured" id="szFeaturedList"><!-- rendered by scenez.js --></div>
+
+        <button class="sz-joincta" type="button" id="szJoinCta">Join a Scene &mdash; By Request</button>
+        <p class="sz-stubnote" id="szJoinNote" hidden>Joining a scene is a request, not an instant join: open a scene&rsquo;s page and tap &ldquo;Request to join&rdquo; &mdash; the scene&rsquo;s side approves it, and the scene&rsquo;s club chat unlocks only once a request is accepted. Requests and approvals land in your Notifications.</p>
+      </section>
+
+      <!-- ============ VIEW 2 · DIRECTORY (the feed) ============ -->
+      <section class="sz-view" id="szViewDirectory" data-sz-view="directory" aria-label="Directory of scenes" hidden>
+        <div class="sz-sectitle">Directory of Scenes<span class="sz-sort">Every scene</span></div>
+        <p class="sz-lede">Every club, collective, community and org in Scenez. Heart a scene and it moves to the top of this directory, under Your Scenes. Tap a scene to open its page.</p>
+        <div class="sz-directory" id="szDirectoryList"><!-- rendered by scenez.js: YOUR SCENES divider + hearted rows first, then all scenes --></div>
+      </section>
+
+      <!-- ============ VIEW 3 · BOARD (subpage of the hub) ============ -->
+      <section class="sz-view" id="szViewFeed" data-sz-view="feed" aria-label="Scenez feed" hidden>
+        <p class="sz-feed-note">Posts from your clubs — the scenes speaking as themselves. The Directory is the scenes; this is what they post.</p>
+        <div class="sz-board" id="szFeedList"><!-- rendered by scenez.js --></div>
+      </section>
+      <section class="sz-view" id="szViewBoard" data-sz-view="board" aria-label="Scenez board" hidden>
+        <div class="sz-sectitle">The Board<span class="sz-sort">Scene posts</span></div>
+        <p class="sz-lede">Posts from the scenes themselves. Three kinds only: meetups a group posts for itself, gigs a group posts, and community posts &mdash; a group speaking as itself.</p>
+        <div class="sz-boardlegend" aria-hidden="true">
+          <span class="sz-posttag sz-t-meetup">Meetups</span>
+          <span class="sz-posttag sz-t-gigz">Gigz</span>
+          <span class="sz-posttag sz-t-community">Community</span>
+        </div>
+        <div class="sz-board" id="szBoardList"><!-- rendered by scenez.js --></div>
+      </section>
+
+      <!-- ============ VIEW 4 · SCENE PAGE (per entity) ============ -->
+      <section class="sz-view" id="szViewScene" data-sz-view="scene" aria-label="Scene page" hidden>
+        <div id="szScenePage"><!-- rendered by scenez.js: one scene, its posts, its meetups, its club chat stub --></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+          </div>
 
 <!-- ============ EVENTZ · PAGE-ONLY WORLD (reached by doors: [data-open-eventz]) ============ -->
           <div class="world" data-world="eventz">
@@ -2299,7 +2370,10 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
                 <button class="row-card evz-row" data-ev="129" style="--mc:#8A3DFF"><span><span class="t">CumUnion Portland</span><div class="m">Steam Portland · Sat, Dec 12, 2026 · 10:00 PM · 18+</div></span><span class="tag">Door fee</span><span class="chev">›</span></button>
               </div>
 
-              <div class="sec-title">The Board</div>
+              <button class="row-card" data-board-door><span><span class="t">The Board</span><div class="m">Ridez · Mizzed · Gigz — this world’s board, behind this door</div></span><span class="chev">›</span></button>
+  <div class="fill" data-boardpage hidden>
+    <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
+    <div class="sec-title">The Board</div>
               <div class="board">
                 <div class="board-head"><div class="board-name">Board<span>z</span> · Eventz</div><div class="board-sub">Ridez · Mizzed · Gigz</div></div>
                 <div class="board-scroll">
@@ -2308,6 +2382,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
                   <div class="post"><span class="pin" style="--pin-c:#3DDC74"></span><span class="ptag2">MIZZED</span><b>Mizzed — GENDER GLOW, last Friday</b>You fixed my zipper at coat check and vanished before the lights came up. This board is how it finds you.<div class="pm">Pinned yesterday · Hawks PDX</div></div>
                 </div>
               </div>
+  </div>
               <p class="note-line">Eventz is the events world — every night above is accented in its own flyer's majority color. Saved nights live one tab over, in My Schedule.</p>
             </div>
 
@@ -2357,7 +2432,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Favorites</span><span class="ts">Your hearted stack</span></button>
     <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.5a6.5 6.5 0 0 1 6.5 6.3C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></svg><span class="tl">Directory</span><span class="ts">Every place, one list</span></button>
     <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 9l1.2-4h13.6L20 9M4 9h16M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9M9.5 20v-5h5v5"/></svg><span class="tl">Services &amp; Shops</span><span class="ts">Shops + services</span></button>
-    <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">The Board</span><span class="ts">Member posts</span></button>
+    <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">The Board</span><span class="ts">Member posts</span></button>
   </div>
   <p class="note-line">Placez is places only — the bars, clubs, cafes and shops themselves. The nights that happen in them live in Eventz; tap a place to pull up its card, where its events, its map and a ride to or from it all live.</p>
 
@@ -2469,7 +2544,9 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 
   </div>
 
-  <div class="sec-title">The Board</div>
+  <div class="fill" data-boardpage hidden>
+    <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
+    <div class="sec-title">The Board</div>
   <div class="board">
     <div class="board-head"><div class="board-name">Board<span>z</span> · Placez</div><div class="board-sub">Ridez · Gigz · Mizzed</div></div>
     <div class="board-scroll">
@@ -2478,6 +2555,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       <div class="post"><span class="pin" style="--pin-c:#ffd23d"></span><span class="ptag2">MIZZED</span><b>Mizzed — the patio, Tuesday</b>We talked till close at Eagle Portland and I never got your name. The connection board is how this finds you.<div class="pm">Pinned yesterday · Eagle Portland</div></div>
       <div class="post"><span class="pin" style="--pin-c:#c084fc"></span><span class="ptag2">GIGZ</span><b>Door shifts open — CC Slaughters</b>Two weekend door shifts. Gigz lives inside Placez; the shift list is in the Services &amp; Shops panel.<div class="pm">Pinned yesterday · CC Slaughters</div></div>
     </div>
+  </div>
   </div>
 
   <div class="sec-title">Eventz</div>
@@ -2492,7 +2570,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Favorites</span><span class="ts">Your hearted stack</span></button>
               
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 9h5l3 8M10 9 8.5 6H6"/></svg><span class="tl">Rides</span><span class="ts">Discover — new rides + carpools</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ridez · Buddy · Outings · Reviews</span></button>
+              <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ridez · Buddy · Outings · Reviews</span></button>
             </div>
             <p class="note-line">Buddy is the connection layer — the board's Buddy posts and find-a-buddy inside a spot's card; it never sits as its own category (Tucker, Dec 7, 2026). Categories are tap-and-swap pages: Favorites / Rides / Board. Rides are discovery-first: they surface new rides to find, not flat lists.</p>
             <div class="sec-title">Featured Destinations<span class="sort">The demo's featured set</span></div>
@@ -2940,7 +3018,9 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
               <span class="spot-stamp">Spotted at · Rooster Rock — east beach</span>
               <div class="road-action">Light it on the map</div>
             </div>
-            <div class="sec-title">The Board</div>
+            <div class="fill" data-boardpage hidden>
+    <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
+    <div class="sec-title">The Board</div>
             <div class="board">
               <div class="board-head"><div class="board-name">Board<span>z</span> · Outzide</div><div class="board-sub">Ridez · Buddy · Outings · Reviews</div></div>
               <div class="board-scroll">
@@ -2951,6 +3031,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
                 <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><span class="ptag2">BUDDY</span><b>Lost: enamel mug, Rooster Rock</b>Orange, dented, beloved. Check the lost &amp; found post.<div class="pm">Pinned yesterday</div></div>
               </div>
             </div>
+  </div>
             <p class="note-line">Featured and directory rows are the live demo's destination snapshot — names, regions, distances and go-times as it serves them. In the demo each card opens to a full destination page (Info / Maps / More / Nearby tabs, check-ins, buddy marks, waypoint tips); those writes run on its sandbox store, so here the cards carry the demo's front-of-card facts only.</p>
           </div>
 
@@ -2960,7 +3041,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg><span class="tl">Find Shifts</span><span class="ts">Gigs — who’s hiring, tonight first</span></button>
               <button class="tile chip" data-gigz-post="gig"></span></button>
               <button class="tile chip" data-gigz-post="talent"></span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gigs + talents</span></button>
+              <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Gigs + talents</span></button>
             </div>
             <div class="sec-title">Open Gigs<span class="sort">From the live snapshot · also filed in Placez</span></div>
             <div class="road-card"><div class="road-top"><span class="road-kind">Gig</span><span class="road-when">Portland / Remote</span></div><div class="road-body"><b>Site Admins Needed: Zaylist</b></div><div class="road-body" style="margin-top:4px">Zaylist is looking for site admins to help during Pride season and beyond.
@@ -2978,17 +3059,16 @@ What you would help with:
 • Triage moderation requests and site feedback rep</div><div class="road-meta">Volunteer — community help · Posted by Tucker</div><div class="road-action">Ask for this gig</div></div>
             
             <p class="note-line">On the live demo, Gigz has no shell surface of its own — gigs live in Placez, under Services and Shops, and its wheel stop lands there while the wheel stays on Gigz. The two postings above are the demo's whole gig snapshot. A gig reply in the one inbox confirms a shift.</p>
-            <div class="sec-title">The Board</div>
+            <div class="fill" data-boardpage hidden>
+    <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
+    <div class="sec-title">The Board</div>
             <div class="board">
               <div class="board-head"><div class="board-name">Board<span>z</span> · Gigz</div><div class="board-sub">scrolls inside</div></div>
               <div class="board-scroll">
                 <div class="post"><span class="pin" style="--pin-c:#7b00ff"></span><span class="ptag2">TALENT</span><b>Talent — door &amp; coat check, weekends</b>Experienced door and coat-check hand, free weekend nights. Replies land in the inbox.<div class="pm">Pinned 1h ago</div></div></div>
                 <div class="post"><span class="pin" style="--pin-c:#d4ff00"></span><span class="ptag2">TALENTS</span><b>Door bench is deep this month</b>Three new door people paired with veterans for the big nights on the Flyer Wall. Post your talent and get paired.<div class="pm">Pinned yesterday</div></div></div>
+  </div>
                 <div class="post"><span class="pin" style="--pin-c:#ff5f6d"></span><span class="ptag2">GIG</span><b>Gig — door shift up for grabs, Friday</b>Can’t make your shift? Post it back here as a gig — someone picks it up, and the host hears it from the board first.<div class="pm">Pinned yesterday</div></div></div>
-              </div>
-            </div>
-          </div>
-
           <!-- ============ GLITZ MARKET ============ -->
           <div class="world" data-world="glitz">
             <div class="tiles">
@@ -3110,7 +3190,7 @@ What you would help with:
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M11 5h8v8"/></svg><span class="tl">Request</span><span class="ts">Works like Uber</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span class="tl">Ride Home</span><span class="ts">The safety ride</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">Carpools</span><span class="ts">Posted rides</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ride posts</span></button>
+              <button class="tile chip" data-board-door><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ride posts</span></button>
             </div>
             <div class="sec-title">Incoming Offers<span class="sort">From the live demo</span></div>
             <div class="road-card" id="rideOfferCard">
@@ -3152,7 +3232,9 @@ What you would help with:
               <div class="road-action">Show route</div>
             </div>
 
-            <div class="sec-title">The Board</div>
+            <div class="fill" data-boardpage hidden>
+    <button class="row-card" data-boardback><span><span class="t">← Back</span><div class="m">Back to the main page</div></span></button>
+    <div class="sec-title">The Board</div>
             <div class="board">
               <div class="board-head"><div class="board-name">Board<span>z</span> · Ridez</div><div class="board-sub">scrolls inside</div></div>
               <div class="board-scroll">
@@ -3161,6 +3243,7 @@ What you would help with:
                 <div class="post"><span class="pin" style="--pin-c:#3ddc74"></span><b>Ride Home is not a favor, it is a system</b>Drivers are vetted, trips are shared. Use it like you mean it.<div class="pm">Pinned yesterday</div></div>
               </div>
             </div>
+  </div>
             <p class="note-line">Ridez has its own map now: request, match, route — Going and Departing are live trip states here, not just labels on a post.</p>
           </div>
 
@@ -3416,7 +3499,7 @@ What you would help with:
           <div class="ib-tabs" role="tablist" aria-label="Inbox sections">
             <button class="ib-tab on" data-ib-tab="msg" role="tab">Messages</button>
             <button class="ib-tab" data-ib-tab="notif" role="tab">Notifications</button>
-            <button class="ib-tab" data-ib-tab="you" role="tab">You</button>
+            
           </div>
           <div data-ib-pane="msg">
           <div class="dm-items">
@@ -3842,80 +3925,7 @@ What you would help with:
 
      All dynamic lists are rendered by scenez.js from its SZ data table.
      Keep every id/class named in scenez-notes.md — the assembler depends on them. -->
-<div class="inbox full" id="layer-scenez" role="dialog" aria-label="Scenez — clubs, collectives, communities and orgs">
-  <div class="inbox-panel sz-panel">
 
-    <!-- Header row: back/close (data-close) + title + tab bar -->
-    <div class="fw-head sz-head">
-      <div class="sz-headrow">
-        <button class="sz-backbtn" type="button" data-close="layer-scenez" aria-label="Close Scenez hub">&#8249; Back</button>
-        <div class="sz-headtitle">
-          <div class="sz-kicker">Scenez &middot; Part of Zaylist</div>
-          <h2 class="fw-title sz-title" id="szTitle">Scenez</h2>
-        </div>
-      </div>
-      <div class="fw-sub sz-sub">Clubs, collectives, communities and orgs &mdash; the scenes themselves.</div>
-
-      <nav class="sz-tabs" role="tablist" aria-label="Scenez hub">
-        <button class="sz-tab on" type="button" role="tab" aria-selected="true" data-sz-tab="featured" id="szTabFeatured">Featured</button>
-        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="directory" id="szTabDirectory">Directory</button>
-        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="feed" id="szTabFeed">Feed</button>
-        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Board</button>
-      </nav>
-    </div>
-
-    <!-- Scrolling body: one container per view; scenez.js toggles [hidden] -->
-    <div class="sz-body" id="szBody"><div class="sz-ripple" aria-hidden="true"><span class="r1">♥</span><span class="r2">♥</span><span class="r3">♥</span><span class="r4">♥</span></div>
-
-      <!-- ============ VIEW 1 · FEATURED (first page) ============ -->
-      <section class="sz-view" id="szViewFeatured" data-sz-view="featured" aria-label="Featured scenes">
-        <div class="sz-hero" aria-hidden="true">
-          <div class="sz-wordmark">SCENEZ</div>
-          <div class="sz-heroline">The scenes themselves &mdash; who they are, where they&rsquo;re based, how to join.</div>
-        </div>
-
-        <div class="sz-counts" id="szCounts" aria-label="Scene counts"><!-- rendered by scenez.js --></div>
-
-        <div class="sz-sectitle">Featured Scenes<span class="sz-sort">Up front</span></div>
-        <div class="sz-featured" id="szFeaturedList"><!-- rendered by scenez.js --></div>
-
-        <button class="sz-joincta" type="button" id="szJoinCta">Join a Scene &mdash; By Request</button>
-        <p class="sz-stubnote" id="szJoinNote" hidden>Joining a scene is a request, not an instant join: open a scene&rsquo;s page and tap &ldquo;Request to join&rdquo; &mdash; the scene&rsquo;s side approves it, and the scene&rsquo;s club chat unlocks only once a request is accepted. Requests and approvals land in your Notifications.</p>
-      </section>
-
-      <!-- ============ VIEW 2 · DIRECTORY (the feed) ============ -->
-      <section class="sz-view" id="szViewDirectory" data-sz-view="directory" aria-label="Directory of scenes" hidden>
-        <div class="sz-sectitle">Directory of Scenes<span class="sz-sort">Every scene</span></div>
-        <p class="sz-lede">Every club, collective, community and org in Scenez. Heart a scene and it moves to the top of this directory, under Your Scenes. Tap a scene to open its page.</p>
-        <div class="sz-directory" id="szDirectoryList"><!-- rendered by scenez.js: YOUR SCENES divider + hearted rows first, then all scenes --></div>
-      </section>
-
-      <!-- ============ VIEW 3 · BOARD (subpage of the hub) ============ -->
-      <section class="sz-view" id="szViewFeed" data-sz-view="feed" aria-label="Scenez feed" hidden>
-        <p class="sz-feed-note">Posts from your clubs — the scenes speaking as themselves. The Directory is the scenes; this is what they post.</p>
-        <div class="sz-board" id="szFeedList"><!-- rendered by scenez.js --></div>
-      </section>
-      <section class="sz-view" id="szViewBoard" data-sz-view="board" aria-label="Scenez board" hidden>
-        <div class="sz-sectitle">The Board<span class="sz-sort">Scene posts</span></div>
-        <p class="sz-lede">Posts from the scenes themselves. Three kinds only: meetups a group posts for itself, gigs a group posts, and community posts &mdash; a group speaking as itself.</p>
-        <div class="sz-boardlegend" aria-hidden="true">
-          <span class="sz-posttag sz-t-meetup">Meetups</span>
-          <span class="sz-posttag sz-t-gigz">Gigz</span>
-          <span class="sz-posttag sz-t-community">Community</span>
-        </div>
-        <div class="sz-board" id="szBoardList"><!-- rendered by scenez.js --></div>
-      </section>
-
-      <!-- ============ VIEW 4 · SCENE PAGE (per entity) ============ -->
-      <section class="sz-view" id="szViewScene" data-sz-view="scene" aria-label="Scene page" hidden>
-        <div id="szScenePage"><!-- rendered by scenez.js: one scene, its posts, its meetups, its club chat stub --></div>
-      </section>
-
-    </div>
-
-    <button class="mz-close sz-close" type="button" data-close="layer-scenez">Back</button>
-  </div>
-</div>
 
 
         <!-- ================= GLITZ MAP · DIRECTIONS, FULL SCREEN ================= -->
@@ -4055,7 +4065,7 @@ What you would help with:
            circular: progress is an unbounded float, world indices
            are taken modulo the wheel, and every distance is the
            short way around. */
-        var order=['hub','placez','afterz','outzide','zaydark','mizzed','ridez','houz','needz','gigz','glitz','scenez'];
+        var order=['hub','placez','afterz','outzide','zaydark','mizzed','ridez','houz','needz','gigz','glitz','scenez','eventz'];
         var NW=order.length;
         function wrapProg(p){ var w=p%NW; return w<0?w+NW:w; }
         function wrapIdx(i){ var w=i%NW; return w<0?w+NW:w; }
@@ -8259,7 +8269,8 @@ What you would help with:
         }
         /* ROOM MEMORY (live demo, Dec 2 — "remember each room on the wheel"): the outgoing room's scroll is saved below and the incoming room's restored, so a room reopens where you left it instead of restarting at the top. Sub-state (Placez category, Needz filter, wall filter) lives in the DOM and persists on its own. First visit to a room starts at the top. */
         var roomMemory={};
-        function setWorld(name, fromSlider){
+        window.__setWorld=setWorld;
+  function setWorld(name, fromSlider){
           syncDockRow(name);
           /* REBOOT GUARD: one landing can be announced twice — the
              gel frame's centre-crossing and the slide-end fallback
@@ -8278,6 +8289,7 @@ What you would help with:
           var prevWorldName=current;
           current=name;
           gel.worldBuilt=true;
+          if(name==='eventz'&&window.__evzArrive)window.__evzArrive();
           gel.pageAnchor=(order.indexOf(name)<0) ? wrapIdx(Math.round(gel.target)) : -1; /* page-only worlds (Eventz): the resting stop must not stomp the door-opened world */
           /* no cue on the change itself in his source: the pass tick fires in the gel frame's centre-crossing (his onPass) and the per-world arrival fires on landing (his onSettle) */
           clearFill();
@@ -10193,6 +10205,7 @@ document.addEventListener("click", function (e) {
     if(arrivalTimer) clearTimeout(arrivalTimer);
     arrivalTimer = setTimeout(function(){ ov.classList.remove('play'); }, 1500);
   }
+  window.__evzArrive=playArrival;
 
   function switchEvzTab(which){
     document.querySelectorAll('[data-evz-tab]').forEach(function(b){
@@ -10478,6 +10491,16 @@ document.addEventListener("click", function (e) {
       return; }
     var gp=e.target.closest?e.target.closest('[data-gigz-post]'):null;
     if(gp && window.openForm){ window.openForm('gigzPost',{type:gp.getAttribute('data-gigz-post')}); }
+  });
+  /* boards live behind their doors (Tucker, Dec 7, 21:50): the main page
+     carries the door, the board lives behind it — every world */
+  document.addEventListener('click',function(e){
+    var d=e.target.closest?e.target.closest('[data-board-door]'):null;
+    if(d){ var w=d.closest('.world'); if(!w) return; var p=w.querySelector('[data-boardpage]');
+      if(p){ p.hidden=false; w.classList.add('has-open'); var ss=document.getElementById('sheetScroll'); if(ss)ss.scrollTop=0; } return; }
+    var b=e.target.closest?e.target.closest('[data-boardback]'):null;
+    if(b){ var w2=b.closest('.world'); if(!w2) return; var p2=w2.querySelector('[data-boardpage]');
+      if(p2){ p2.hidden=true; w2.classList.remove('has-open'); } return; }
   });
   /* Placez discovery: the area line follows the live map (Apple Maps model) */
   (function(){
@@ -10783,15 +10806,11 @@ document.addEventListener("click", function (e) {
 
   /* ---------------- open / close ---------------- */
   function openLayerSafe(){
-    if(typeof window.openLayer==="function"){ window.openLayer("layer-scenez"); }
-    else if(typeof openLayer==="function"){ openLayer("layer-scenez"); }
-    else layer.classList.add("open");
+    /* Scenez lives in the drawer now (Dec 7, 21:46): opening the hub means
+       going to the Scenez world — the hub is that world's page. */
+    if(typeof window.__setWorld==="function"){ window.__setWorld("scenez"); }
   }
-  function closeLayerSafe(){
-    if(typeof window.closeLayer==="function"){ window.closeLayer("layer-scenez"); }
-    else if(typeof closeLayer==="function"){ closeLayer("layer-scenez"); }
-    else layer.classList.remove("open");
-  }
+  function closeLayerSafe(){ /* a drawer world is left by the wheel, not a close */ }
   function szArrive(){
     try{ document.documentElement.style.setProperty("--top-cur","#2E5BFF"); }catch(e){}
     var rp=layer.querySelector(".sz-ripple");
