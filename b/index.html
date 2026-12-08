@@ -3769,7 +3769,7 @@ What you would help with:
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Tonight's map</span><span class="road-when">Beams, not pins</span></div>
               <div class="road-body">Afterz runs 9 PM to 6 AM Pacific — the map behind the sheet is tonight. In the daytime this strip is cards; no beams burn in daylight.</div>
-              <div class="road-meta" style="margin-top:8px">ROOFTOP WIND-DOWN · SE PORTLAND — YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY</div>
+              <div id="azRoofBeam" hidden class="road-meta" style="margin-top:8px">ROOFTOP WIND-DOWN · SE PORTLAND — YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY</div>
               <div class="road-meta">KITCHEN TABLE CARDS · INNER SE — YOU'RE IN; YOUR BEAM CAN LAND ON THE BUILDING</div>
               <div class="road-meta">VELVET ROPE · DOWNTOWN — FULL; ITS BEAM SHOWS TO ITS OWN AUDIENCE ONLY</div>
             </div>
@@ -3778,18 +3778,18 @@ What you would help with:
               <div class="road-top"><span class="road-kind">Chill vibes</span><span class="road-when">Hosted by M. · Tonight, after OMEN</span></div>
               <div class="road-body"><b>Rooftop Wind-Down</b> — SE Portland · Closes 6 AM</div>
               <div class="road-meta">NUDITY: NO · SEX-POSITIVE: NO</div>
-              <div class="road-meta az-spots">5 SPOTS LEFT</div>
+              <div id="azRoofSpots" class="road-meta az-spots">5 SPOTS LEFT</div>
               <div class="az-more" hidden>
-                <div class="road-body" style="margin-top:8px">Records and a slow comedown on a rooftop with blankets. Linked event: OMEN at Holocene — the room opens when it lets out.</div>
+                <div class="road-body" style="margin-top:8px">Records and a slow comedown on a rooftop with blankets. Linked event: OMEN at Hawks PDX — the room opens when it lets out.</div>
                 <div class="road-meta">PLEASE BRING — ICE · CUPS</div>
                 <div class="road-meta">HOUSE NOTES — SHOES OFF AT THE DOOR · QUIET AFTER 2</div>
                 <div class="road-meta">YOU'LL HEAR BACK EITHER WAY — A YES OR A KIND NO, BEFORE DOORS</div>
               </div>
               <div style="display:flex;gap:8px;margin-top:10px">
-                <button class="share-btn" data-az-req style="flex:1">Get on the Zay<span style="color:#FFDD00">'</span>list</button>
+                <button class="share-btn" id="azRoofAsk" style="flex:1">Get on the Zay<span style="color:#FFDD00">'</span>list</button>
                 <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
               </div>
-              <div class="uber-status az-note"></div>
+              <div id="azRoofNote" class="uber-status az-note" aria-live="polite"></div>
             </div>
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Music</span><span class="road-when">Hosted by J. + K. · Tonight</span></div>
@@ -3850,10 +3850,7 @@ What you would help with:
               <button class="share-btn" data-az-req style="margin-top:10px;width:100%">RSVP — get on the Zay<span style="color:#FFDD00">'</span>list</button>
               <div class="uber-status az-note"></div>
             </div>
-            <div class="road-card">
-              <div class="road-top"><span class="road-kind">Pending</span><span class="road-when">Sent tonight</span></div>
-              <div class="road-body"><b>Rooftop Wind-Down</b> — request sent. M. decides; you'll get an answer either way, before doors.</div>
-            </div>
+            <div class="road-card" id="azRoofMine" hidden></div>
             <div class="road-card">
               <div class="road-top"><span class="road-kind">Waitlisted</span><span class="road-when">Basement Listening Room</span></div>
               <div class="road-body">You're on the list. Nobody walks in off the waitlist — a spot opens only when the hosts pull from it.</div>
@@ -4009,6 +4006,7 @@ What you would help with:
           </div>
           <div data-ib-pane="msg">
           <div class="dm-items">
+            <div id="azRoofRoom" hidden></div>
             <button class="thread dm-item" style="--i:0"><span class="av" style="background:#ff3355">M</span><span><span class="t">Mizzed reply — Eagle Portland post</span><div class="m">"That was me by the pool table. Red hanky, guilty. Coffee?"</div><div class="src">From Placez · Mizzed Connections</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff6b1a">R</span><span><span class="t">Ride offer — Rooster Rock, Saturday</span><div class="m">"I can swing by St. Johns at 9. Got room for the cooler too."</div><div class="src">From Outzide · Ridez</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#8a3dff">H</span><span><span class="t">Sunnyside — house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
@@ -4041,6 +4039,7 @@ What you would help with:
           <div data-ib-pane="notif" hidden>
           <p class="dm-sub">Notifications — everything you follow, plus anything that needs a yes or no. One decision, two views: what you settle here is the same record the other side sees in their asks.</p>
           <div class="sec-title">Needs your answer<span class="sort" id="nyaCount">4 waiting</span></div>
+          <div id="azRoofQueue" hidden></div>
           <div class="road-card dec-card">
             <div class="road-top"><span class="road-kind">Afterz · Your door</span><span class="road-when">Vinyl &amp; Vermouth · Tonight</span></div>
             <div class="road-body"><b>Dev</b> asked for a spot at your night · ZayDark profile · +1: no. The exact address stays hidden unless you say yes.</div>
@@ -4083,7 +4082,7 @@ What you would help with:
             <div class="uber-status dec-status"></div>
           </div>
           <div class="sec-title">Your asks<span class="sort">Live status</span></div>
-          <div class="row-card"><span><span class="t">Rooftop Wind-Down — you asked M. for a spot</span><div class="m">Afterz · Sent tonight · You'll get an answer either way</div></span><span class="tag" data-ask-status="az">Pending</span></div>
+          <div class="row-card" id="azRoofYourAsk" hidden><span><span class="t">Rooftop Wind-Down — you asked M. for a spot</span><div class="m">Afterz · Sent tonight · You'll get an answer either way</div></span><span class="tag" >Pending</span></div>
           <div class="row-card"><span><span class="t">Alex's ride — Eagle Portland → St. Johns, 1:45 AM</span><div class="m">Ridez · The warning shows before the meeting point, on acceptance</div></span><span class="tag" data-ask-status="ride">Offered to you</span></div>
           <div class="row-card"><span><span class="t">Haüz match — 3BR in Alberta, with 2 others</span><div class="m">Our Haüz · The nudge below is the same record</div></span><span class="tag" data-ask-status="hauz">Waiting</span></div>
           <div class="row-card"><span><span class="t">PDX Gaymers — you asked to join</span><div class="m">Scenez · Waiting on the scene's approvers · The scene chat unlocks on acceptance</div></span><span class="tag" data-ask-status="scenez">Pending</span></div>
@@ -9995,8 +9994,9 @@ function renderEv(id){
   evcBody.querySelectorAll('[data-evc-gigz]').forEach(function(g){
     g.addEventListener('click', function(){ closeLayer('eventcard'); setWorld('gigz', true); });
   });
+  function openEventCarpool(){ doorForm('ride', {event:id}, 'Ridez — the ride form isn\'t in this build yet; the ask would open here, for this event.'); }
   var cp=evcBody.querySelector('[data-evc-carpool]');
-  if(cp) cp.addEventListener('click', function(){ closeLayer('eventcard'); setWorld('ridez', true); });
+  if(cp) cp.addEventListener('click', openEventCarpool);
 
   evcBody.querySelectorAll('[data-evc-host-msg]').forEach(function(b){
     b.addEventListener('click', function(){ closeLayer('eventcard'); openDrop('inbox'); });
@@ -10010,7 +10010,7 @@ function renderEv(id){
       var k=b.getAttribute('data-lk');
       if(k==='tickets') setStub('Tickets — the official ticket link isn\'t in the demo\'s data; the button stands where the link will sit.');
       else if(k==='venueweb') setStub('Venue website — no venue URL is in the demo\'s data; the button stands where the link will sit.');
-      else if(k==='ride') doorForm('ride', {event:id}, 'Ridez — the ride form isn\'t in this build yet; the ask would open here, for this event.');
+      else if(k==='ride') openEventCarpool();
       else if(k==='share') doorForm('ride', {event:id, share:true}, 'Ride share — the ride form isn\'t in this build yet; the share ask would open here, for this event.');
       else if(k==='afterz') doorForm('afterzEvent', {event:id}, 'Host an Afterz — the Afterz form isn\'t in this build yet; hosting for this event would open here.');
       else if(k==='maps'){
@@ -12129,6 +12129,7 @@ document.addEventListener("click", function (e) {
     var meta=STOPS.filter(function(s){return s[0]===stop;})[0];
     nameEl.textContent=meta?meta[1]:stop;
     document.body.setAttribute("data-pov", stop);
+    document.dispatchEvent(new Event("demo:afterz-pov"));
     document.querySelectorAll("[data-pov-show]").forEach(function(el){
       var ok=el.getAttribute("data-pov-show").split(/\s+/).indexOf(stop)>-1;
       el.style.display=ok?"":"none";
@@ -12160,5 +12161,6 @@ document.addEventListener('click', function(e){
   window.openForm('hauzPost', {type:on?on.getAttribute('data-hz-type'):null});
 });
 </script>
+<script src="./afterz-demo.js"></script>
 </body>
 </html>
