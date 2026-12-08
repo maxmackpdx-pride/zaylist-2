@@ -95,7 +95,7 @@
     user: "Dev",
     guest: "Sam",
     promoter: "M.",
-    talent: "Door & coat-check talent",
+    talent: "River",
     doorstaff: "R.",
     venueowner: "J. + K.",
     owner: "Tucker",
@@ -1274,6 +1274,42 @@
       return paragraph(
         "Gatherings are unavailable. Reopen Afterz to try again.",
       );
+    if (p.view === "vips") {
+      const people = api.vipList();
+      return section(
+        "My VIP list",
+        paragraph(
+          "These people are automatically invited when you host a gathering.",
+        ) +
+          c.form(
+            '<fieldset class="mo-vip-list"><legend>People</legend>' +
+              people
+                .map(
+                  (person) =>
+                    "<label><span>" +
+                    h(person.name) +
+                    '</span><input type="checkbox" name="vip-' +
+                    h(person.id) +
+                    '"' +
+                    (person.selected ? " checked" : "") +
+                    "></label>",
+                )
+                .join("") +
+              "</fieldset>",
+            "Save VIP list",
+            (values) => {
+              const selected = people
+                .filter((person) => values["vip-" + person.id] === "on")
+                .map((person) => person.id);
+              if (!api.setVIPs(c.user, selected)) {
+                c.msg("Your account changed. Open your VIP list again.");
+                return;
+              }
+              c.back();
+            },
+          ),
+      );
+    }
     const rooms = api.roomList();
     const act = (id, cmd, guest) => {
       const done = api.roomAction(id, cmd, guest);
@@ -1335,19 +1371,21 @@
               ["invite", "nearby", "event", "public"],
               draft.audience,
             ) +
-            field(
-              "Invite a demo guest",
-              "guest",
-              [
-                "user",
-                "guest",
-                "promoter",
-                "talent",
-                "doorstaff",
-                "venueowner",
-              ].filter((x) => x !== c.user),
-              draft.invited?.[0],
-            ) +
+            '<label>Invite a guest<select name="guest">' +
+            api
+              .vipList()
+              .map(
+                (person) =>
+                  '<option value="' +
+                  h(person.id) +
+                  '"' +
+                  (person.id === draft.invited?.[0] ? " selected" : "") +
+                  ">" +
+                  h(person.name) +
+                  "</option>",
+              )
+              .join("") +
+            "</select></label>" +
             field(
               "Follows event",
               "event",

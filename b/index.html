@@ -902,13 +902,7 @@
         box-shadow:0 -14px 28px rgba(0,0,0,.4)}
       .banner-img{display:block;width:100%;height:auto}
       .part-line{text-align:center;font-size:11px;font-weight:700;letter-spacing:.34em;color:var(--ink-dim);text-transform:uppercase;padding:4px 12px 0}
-      .banner-sub{text-align:center;font-size:12.5px;color:var(--ink-faint);margin-top:4px;padding:0 20px}
-      /* HUB TITLE (regression fix, Dec 8): batch 15 removed these lines from
-         every world, but Hub has no graphic in the family header set — the
-         lines were its only title. They render on Hub only; the other 12
-         worlds keep the batch-15 treatment. */
-      .hero .part-line,.hero .banner-sub{display:none}
-      .hero[data-world="hub"] .part-line,.hero[data-world="hub"] .banner-sub{display:block}
+
       .slider{height:auto;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:0}
       .stops{position:static;display:flex;justify-content:space-between;padding:0 0 9px}
       .stop{flex:0 1 auto;min-height:36px;padding:4px 1px;border-radius:0}
@@ -2609,8 +2603,6 @@ textarea.f-in{min-height:74px;resize:vertical}
 .ol-title{font-family:"Barlow Condensed",sans-serif;font-size:31px;font-weight:700;line-height:1.02;letter-spacing:.01em}
 .ol-sub{font-size:13px;color:var(--ink-dim);margin-top:4px;line-height:1.5}
 
-/* tree: tagline shows under the logo on every world */
-.hero .part-line,.hero .banner-sub{display:block}
 </style>
 </head>
   <body>
@@ -2665,8 +2657,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="hero-media">
               <img class="banner-img" id="bannerImg" src="assets/banner-placez.webp" srcset="assets/banner-placez-660.webp 660w, assets/banner-placez.webp 1320w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
             </div>
-            <div class="part-line" id="partLine">Placez + Events · Part of Zaylist</div>
-            <div class="banner-sub" id="sheetSub">Places and the nights that happen in them — directory, events, rides, board.</div>
+
           </div>
 
           <div class="sheet-content">
@@ -3256,7 +3247,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           <!-- ============ ZAYDARK ============ -->
           <div class="world" data-world="zaydark">
-            <div id="zdGate">
+            <div id="zdGate" hidden>
               <div class="db-card">
                 <span class="ck">Private entry · 18+</span>
                 <span class="ct" style="display:block;margin-top:6px">ZayDark is adults only</span>
@@ -3271,7 +3262,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="db-status" data-status id="zdGateStatus"></div>
               </div>
             </div>
-            <div id="zdMain" hidden>
+            <div id="zdMain">
               <div class="zd-views" role="tablist" aria-label="ZayDark views">
                 <button class="on" data-zd-view="map">Map</button>
                 <button data-zd-view="grid">Grid</button>
@@ -3719,9 +3710,9 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="sec-title">My VIP list <span class="sort">Always invited</span></div>
-            <div class="db-card">
-              <div class="lfrow" style="margin-top:0"><span class="faces"><span class="fav" style="background:#ffdd00">R</span><span class="fav" style="background:#ff8a3d">K</span><span class="fav" style="background:#3ddc74">J</span><span class="fav" style="background:#3d9bff">D</span><span class="fav more">+8</span></span><span style="font-size:12.5px;color:var(--ink-dim)">12 people never wait on a request</span></div>
-              <div id="landingVips"></div>
+            <div class="db-card" id="afterzVipCard">
+              <div id="landingVips" class="afterz-vip-summary" aria-live="polite"></div>
+              <div class="btnrow"><button type="button" class="mini-btn2" id="afterzEditVips">Edit VIP list</button></div>
             </div>
 
             <div class="sec-title">Host view <span class="sort">Tonight's window</span></div>
@@ -4125,7 +4116,7 @@ textarea.f-in{min-height:74px;resize:vertical}
       <div class="inbox full" id="mizzed" role="dialog" aria-label="Mizzed Connections — all of them, everywhere">
         <div class="inbox-panel">
           <img class="banner-img" src="assets/banner-mizzed.webp" srcset="assets/banner-mizzed-660.webp 660w, assets/banner-mizzed.webp 1320w" sizes="100vw" alt="Mizzed — section banner artwork" loading="lazy" decoding="async" />
-          <div class="part-line">Mizzed · Part of Zaylist</div>
+
           <div class="mz-body">
             <p class="note-line" style="margin-top:10px">Every Mizzed post from every world, one continuous board. Tap a post's stamp to go to the world it came from.</p>
             <div class="board">
@@ -4346,7 +4337,7 @@ textarea.f-in{min-height:74px;resize:vertical}
       <div class="inbox full" id="eventcard" role="dialog" aria-label="Opened event">
         <div class="inbox-panel">
           <div class="fw-head">
-            <div class="part-line" style="padding:0;text-align:left">Event · Part of Zaylist</div>
+
             <h2 class="fw-title" id="evcTitle">Event</h2>
             <div class="fw-sub" id="evcWhen"></div>
           </div>
@@ -4735,7 +4726,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 <div class="inbox full" id="placecard" role="dialog" aria-label="Opened place">
   <div class="inbox-panel">
     <div class="fw-head">
-      <div class="part-line" style="padding:0;text-align:left">Place · Part of Zaylist</div>
+
       <h2 class="fw-title" id="plcTitle">Place</h2>
       <div class="fw-sub" id="plcSub"></div>
     </div>
@@ -4758,7 +4749,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 <div class="inbox full" id="spotcard" role="dialog" aria-label="Opened Outzide spot">
   <div class="inbox-panel">
     <div class="fw-head">
-      <div class="part-line" style="padding:0;text-align:left">Outzide &middot; Part of Zaylist</div>
+
       <h2 class="fw-title" id="spTitle">Spot</h2>
       <div class="fw-sub" id="spSub"></div>
     </div>
@@ -4926,19 +4917,19 @@ textarea.f-in{min-height:74px;resize:vertical}
         });
 
         var WORLDS={
-          hub:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'The Hub — your passes, scanning, redemption. The logged-in home.',x:-6,y:-12,s:1.03,label:'Hub',slot:'Hub',part:'The Hub · Part of Zaylist',ph:'Search your passes',mapLabel:'The Hub · your passes · the logged-in home'},
-          placez:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'Places — directory, featured, the board. Gigs live here too, in violet.',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',part:'Placez · Part of Zaylist',ph:'Search places, neighborhoods',mapLabel:'Placez map · places & their people · always behind'},
-          afterz:{accent:'#ffdd00',soft:'rgba(255,221,0,.15)',ink:'#191304',sub:'Afterz — the room after the night. Hosted, host-admitted, waitlist + Second please.',x:0,y:-30,s:1.05,label:'Afterz',slot:'Afterz',part:'Afterz · Part of Zaylist',ph:'Search the room, the waitlist',mapLabel:'Afterz map · the room, after hours · always behind'},
-          outzide:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#1d0e00',sub:'Destinations, people, rides, the board.',x:16,y:14,s:.94,label:'Outzide',slot:'Outzide',part:'Outzide · Part of Zaylist',ph:'Search parks, trails, swim spots',mapLabel:'Outzide map · gorge, trails, high country · always behind'},
-          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',sub:'A free Sniffies, with a lot more — your ZayDark profile or anonymous, presence, chatrooms, no addresses.',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',part:'ZayDark · Part of Zaylist',ph:'Search rooms — never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
-          mizzed:{accent:'#ff1fa0',soft:'rgba(255,31,160,.15)',ink:'#f2f4f2',sub:'Missed connections — every post from every world, one continuous board.',x:8,y:6,s:1.05,label:'Mizzed',slot:'Mizzed',part:'Mizzed · Part of Zaylist',ph:'Search missed connections',mapLabel:'Mizzed map · spotted posts, lit on the one map · always behind'},
-          ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#f2f4f2',sub:'Rides that work like Uber — request, match, route. Plus Ride Home.',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',part:'Ridez · Part of Zaylist',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
-          houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',sub:'Our Haüz — houses and rooms, location first. Join, looking, building, managed.',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',part:'Our Haüz · Part of Zaylist',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
-          needz:{accent:'#2bff00',soft:'rgba(43,255,0,.14)',ink:'#14240a',sub:'Help, sorted with you — food, a place to stay, health care, care & support.',x:-4,y:16,s:1.0,label:'Needz',slot:'Needz',part:'Needz · Part of Zaylist',ph:'Search food, housing, health, care',mapLabel:'Needz map · help, sorted with you · always behind'},
-          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',sub:'Gigz — freelance work and talent: project briefs and portfolios. Post a brief, offer your talent, get hired. Confirmed.',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',part:'Gigz · Part of Zaylist',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
-          glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',sub:'Glitz Market — Artitz, Giftz, Sellz. Map wakes when a location is shared.',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',part:'Glitz Market · Part of Zaylist',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
-          scenez:{accent:'#0066ff',accent2:'#f2f4f2',soft:'rgba(0,102,255,.16)',ink:'#f2f4f2',sub:'Clubs and groups — the scenes themselves. Featured, directory, board.',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',part:'Scenez · Part of Zaylist',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
-          eventz:{accent:'#f2f4f2',accent2:'#7b00ff',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'Eventz — every event, one world. What\'s Next, the week, My Schedule.',x:-10,y:-18,s:1.04,label:'Eventz',slot:'Eventz',part:'Eventz · Part of Zaylist',ph:'Search events, venues, nights',mapLabel:'Eventz map · every night, one map · always behind'}
+          hub:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:-6,y:-12,s:1.03,label:'Hub',slot:'Hub',ph:'Search your passes',mapLabel:'The Hub · your passes · the logged-in home'},
+          placez:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',ph:'Search places, neighborhoods',mapLabel:'Placez map · places & their people · always behind'},
+          afterz:{accent:'#ffdd00',soft:'rgba(255,221,0,.15)',ink:'#191304',x:0,y:-30,s:1.05,label:'Afterz',slot:'Afterz',ph:'Search the room, the waitlist',mapLabel:'Afterz map · the room, after hours · always behind'},
+          outzide:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#1d0e00',x:16,y:14,s:.94,label:'Outzide',slot:'Outzide',ph:'Search parks, trails, swim spots',mapLabel:'Outzide map · gorge, trails, high country · always behind'},
+          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',ph:'Search rooms — never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
+          mizzed:{accent:'#ff1fa0',soft:'rgba(255,31,160,.15)',ink:'#f2f4f2',x:8,y:6,s:1.05,label:'Mizzed',slot:'Mizzed',ph:'Search missed connections',mapLabel:'Mizzed map · spotted posts, lit on the one map · always behind'},
+          ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#f2f4f2',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
+          houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
+          needz:{accent:'#2bff00',soft:'rgba(43,255,0,.14)',ink:'#14240a',x:-4,y:16,s:1.0,label:'Needz',slot:'Needz',ph:'Search food, housing, health, care',mapLabel:'Needz map · help, sorted with you · always behind'},
+          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
+          glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
+          scenez:{accent:'#0066ff',accent2:'#f2f4f2',soft:'rgba(0,102,255,.16)',ink:'#f2f4f2',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
+          eventz:{accent:'#f2f4f2',accent2:'#7b00ff',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:-10,y:-18,s:1.04,label:'Eventz',slot:'Eventz',ph:'Search events, venues, nights',mapLabel:'Eventz map · every night, one map · always behind'}
         };
         /* THE WHEEL — the Hub plus eleven worlds, one continuous loop,
            no ends: the Hub sits before Placez, so after Scenez the
@@ -5600,9 +5591,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         /* warm the cache: every world's banner loads and decodes
            before anyone swipes to it */
         for(var _hi=0;_hi<order.length;_hi++){ heroPreload(order[_hi]); }
-        var partLine=document.getElementById('partLine');
         var searchInput=null; /* the page's own search bar is gone (Tucker, Dec 7) — search lives in the bottom nav now */
-        var sheetSub=document.getElementById('sheetSub');
         /* ================= GEL WHEEL ENGINE =================
            One wheel, two points of view. A single continuous progress
            drives both bars: the bottom slider shows 5 worlds across,
@@ -9239,9 +9228,7 @@ textarea.f-in{min-height:74px;resize:vertical}
              keys off this attribute — the header box itself never
              changes size between worlds */
           if(heroBg) heroBg.setAttribute('data-world', name);
-          if(partLine) partLine.textContent=w.part;
           hideSearch();
-          if(sheetSub) sheetSub.textContent=w.sub;
           var mt=document.getElementById('mapTagText'); if(mt) mt.textContent=w.mapLabel;
           if(name!=='glitz'){ body.classList.remove('glitz-awake'); var gl=document.getElementById('layer-glitz'); if(gl) gl.classList.remove('awake'); }
           document.querySelectorAll('.world').forEach(function(p){ p.classList.toggle('active', p.dataset.world===name); });
@@ -11247,8 +11234,7 @@ document.addEventListener("click", function (e) {
     try{
       if(typeof WORLDS !== 'undefined' && !WORLDS.eventz){
         WORLDS.eventz = {accent:'#F2F4F2', soft:'rgba(242,244,242,.14)', ink:'#0C0C0F',
-          sub:'Eventz — every night in one place, each in its flyer\u2019s own color. My Schedule lives here too.',
-          x:0, y:0, s:1.0, label:'Eventz', slot:'Eventz', part:'Eventz · Part of Zaylist',
+          x:0, y:0, s:1.0, label:'Eventz', slot:'Eventz',
           ph:'Search events, venues, nights', mapLabel:'Eventz map · the nights, on the one map · always behind'};
       }
     }catch(e){}

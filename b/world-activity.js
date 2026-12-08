@@ -7,7 +7,7 @@
     {id: 'user', name: 'Dev', area: 'SE Portland', events: ['257', '428']},
     {id: 'guest', name: 'Sam', area: 'NE Portland', events: ['257', '259']},
     {id: 'promoter', name: 'M.', area: 'SE Portland', events: ['257', '258']},
-    {id: 'talent', name: 'Door & coat-check talent', area: 'SE Portland', events: ['428']},
+    {id: 'talent', name: 'River', area: 'SE Portland', events: ['428']},
     {id: 'venueowner', name: 'J. + K.', area: 'SE Portland', events: []},
     {id: 'doorstaff', name: 'R.', area: 'NE Portland', events: []},
     {id: 'owner', name: 'Tucker', area: 'North Portland', events: []}
@@ -150,28 +150,43 @@
     return area.toLowerCase().replace(/north\s*east/g,'ne').replace(/south\s*east/g,'se')
       .replace(/north\s*west/g,'nw').replace(/south\s*west/g,'sw').replace(/\b(inner|outer|portland)\b/g,'').replace(/[^a-z0-9]/g,'');
   }
+  function vipList() {
+    const id=actor();
+    if (id==='visitor') return [];
+    const selected=new Set(Array.isArray(data.vips[id]) ? data.vips[id] : []);
+    return members.filter(member=>member.id!==id).map(member=>({id:member.id,name:member.name,selected:selected.has(member.id)}));
+  }
+  function setVIPs(person, selected) {
+    if (actor()==='visitor' || person!==actor() || !Array.isArray(selected)) return false;
+    const eligible=new Set(vipList().map(member=>member.id));
+    data.vips[person]=[...new Set(selected)].filter(id=>eligible.has(id));
+    save();
+    return true;
+  }
   function renderVIPs() {
-    const list = byId('landingVips');
-    if (!list) return;
+    const list=byId('landingVips'), edit=byId('afterzEditVips');
+    if (!list || !edit) return;
     list.replaceChildren();
-    const id = actor();
-    members.filter(member => member.id !== id).forEach(member => {
-      const label = element('label', null, 'activity-vip');
-      const check = element('input');
-      check.type = 'checkbox';
-      check.checked = (data.vips[id] || []).includes(member.id);
-      check.addEventListener('change', () => {
-        if (actor() !== id) return;
-        const vips = new Set(data.vips[id] || []);
-        if (check.checked) vips.add(member.id); else vips.delete(member.id);
-        data.vips[id] = [...vips];
-        save();
-        list.querySelector('[value="' + member.id + '"]')?.focus({preventScroll: true});
-      });
-      check.value = member.id;
-      label.append(check, member.name);
-      list.append(label);
+    const visitor=actor()==='visitor';
+    edit.textContent=visitor?'Sign in':'Edit VIP list';
+    edit.onclick=()=>window.DemoFlows?.open('G28',{view:'vips'});
+    if(visitor){list.append(element('p','Sign in to keep a VIP list.','afterz-vip-copy'));return;}
+    const selected=vipList().filter(member=>member.selected);
+    if (!selected.length) {
+      list.append(element('p','Add people to invite whenever you host.','afterz-vip-copy'));
+      return;
+    }
+    const top=element('div',null,'lfrow');
+    top.style.marginTop='0';
+    const faces=element('span',null,'faces');
+    faces.setAttribute('aria-hidden','true');
+    selected.slice(0,4).forEach(member=>{
+      const face=element('span',member.name.charAt(0),'fav');
+      face.style.background='var(--accent)';face.style.color='#0c0c0f';faces.append(face);
     });
+    if(selected.length>4)faces.append(element('span','+'+(selected.length-4),'fav more'));
+    top.append(faces,element('strong',selected.length+(selected.length===1?' VIP':' VIPs')));
+    list.append(top,element('p',selected.map(member=>member.name).join(', '),'afterz-vip-copy'));
   }
   function addRide(room, kind) {
     if (!eligible(room, actor())) return;
@@ -561,7 +576,7 @@
     if(!t)return false;
     openInbox('msg',t.context,t.id);return true;
   }
-  window.DemoLandingActivity = {inboxRows,openInboxRow,roomList,createRoom,roomAction,posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
+  window.DemoLandingActivity = {vipList,setVIPs,inboxRows,openInboxRow,roomList,createRoom,roomAction,posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
     kitchenChat: () => roomChat(findRoom('kitchen')),
     kitchenAddress: () => eligible(findRoom('kitchen'), actor()) ? findRoom('kitchen').address : ''
   };

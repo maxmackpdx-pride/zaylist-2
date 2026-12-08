@@ -307,7 +307,7 @@
               user: "Tucker",
               promoter: "Event promoter",
               doorstaff: "Door staff",
-              talent: "Talent",
+              talent: "River",
             }[id] || id,
           bio: "",
           ring: "Spectrum",
@@ -320,6 +320,11 @@
           private: false,
         },
       });
+    if (
+      id === "talent" &&
+      ["Talent", "Door & coat-check talent"].includes(s.people[id].name)
+    )
+      s.people[id].name = "River";
     return s.people[id];
   }
   function allEvents(s) {
