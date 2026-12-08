@@ -3185,7 +3185,7 @@ What you would help with:
           <div class="world" data-world="glitz">
             <div class="tiles">
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span class="tl">Artitz</span><span class="ts">Makers + originals</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14.5h16M12 10c-4.5 0-5.5-4.5-3-5.5C11 3.7 12 6 12 10Zm0 0c4.5 0 5.5-4.5 3-5.5C13 3.7 12 6 12 10Z"/></svg><span class="tl">Gifts</span><span class="ts">Wrapped + delivered</span></button>
+              <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10"/><path d="M12 10v10M4 14.5h16M12 10c-4.5 0-5.5-4.5-3-5.5C11 3.7 12 6 12 10Zm0 0c4.5 0 5.5-4.5 3-5.5C13 3.7 12 6 12 10Z"/></svg><span class="tl">Giftz</span><span class="ts">Free · claim + pickup</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9Z"/><circle cx="8.5" cy="8.5" r="1.6"/></svg><span class="tl">Sellz</span><span class="ts">Gear, vintage, handmade</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tl">Sell Yours</span><span class="ts">List in 2 minutes</span></button>
             </div>
@@ -3204,8 +3204,14 @@ What you would help with:
               </div>
               <div class="road-meta">No location is shared until you tap. In this prototype the tap simulates the share.</div>
             </div>
-            <div class="sec-title">Gifts &amp; Sellz</div>
-            <button class="row-card"><span><span class="t">Gift wrap + hand delivery</span><div class="m">Gifts · Same-day in central Portland</div></span><span class="tag">Gifts</span><span class="chev">›</span></button>
+            <div class="sec-title">Giftz &amp; Sellz</div>
+            <div class="road-card" id="giftzClaimCard">
+              <div class="road-top"><span class="road-kind">Giftz · Free</span><span class="road-when">Inner SE</span></div>
+              <div class="road-body"><b>Kitchen starter kit — free.</b> Pots, pans, utensils and a cutting board from a move-out. Claim it and it is held for you — nothing is sold here.</div>
+              <button class="share-btn" id="giftzClaim" style="margin-top:10px;width:100%">Claim it</button>
+              <div class="uber-status" id="giftzClaimStatus"></div>
+            </div>
+            <button class="row-card"><span><span class="t">Gift wrap + hand delivery</span><div class="m">Giftz · Same-day in central Portland</div></span><span class="tag">Giftz</span><span class="chev">›</span></button>
             <button class="row-card"><span><span class="t">Sell yours — list in 2 minutes</span><div class="m">Sellz · Art, gear, vintage, handmade</div></span><span class="tag">Sellz</span><span class="chev">›</span></button>
             <p class="note-line">The three Sellz listings are the live demo's market snapshot, prices and pickup terms as it serves them. Directions work both ways: you going to them, or them coming to you — same Glitz map, same route line, opposite direction.</p>
           </div>
@@ -3590,43 +3596,178 @@ What you would help with:
           </div>
 
           <!-- ============ AFTERZ ============ -->
-          <div class="world" data-world="afterz">
-            <div class="tiles">
-              <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg><span class="tl">Host</span><span class="ts">Host an Afterz</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tl">Waitlist</span><span class="ts">The list</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">Second Please</span><span class="ts">Ask for a +1</span></button>
-              
-            </div>
-            <p class="note-line" style="font-family:'JetBrains Mono',monospace;letter-spacing:.14em">DOORS 9 PM – 6 AM</p>
+                    <div class="world" data-world="afterz">
+            <p class="note-line" style="font-family:'JetBrains Mono',monospace;letter-spacing:.14em">DOORS 9 PM – 6 AM · THE ROOM AFTER THE NIGHT</p>
             <div class="road-card" id="afterzHostCard">
               <div class="road-top"><span class="road-kind">Host an Afterz</span><span class="road-when">Your room, your door</span></div>
-              <div class="road-body">Open your room after the night ends — no parent event needed. Start here and the form asks the rest: theme, area, capacity, your door. You set the list and you work the door — admission is the host's call, always. Nobody walks in off the waitlist.</div>
+              <div class="road-body">Open your room after the night ends — no parent event needed. The form asks the rest: theme, area, capacity, your door. You set the list and you work the door — admission is the host's call, always.</div>
               <button class="share-btn" id="afterzHost" style="margin-top:10px;width:100%">Host an Afterz</button>
               <div class="uber-status" id="afterzHostStatus"></div>
+              <div class="road-meta" style="margin-top:12px">YOUR NIGHT — VINYL &amp; VERMOUTH · 9 OF 12 IN · 2 REQUESTS WAITING · 1 ON THE WAITLIST</div>
+              <button class="share-btn alt" data-az-scroll="azConsole" style="margin-top:8px;width:100%">Work the door</button>
             </div>
-            <p class="note-line"><b>Sample rooms</b> — Afterz has no public production feed; the live demo runs these three sample rooms with its Remind → Want → In ladder, and the full room as Waitlist with Second Please.</p>
-            <div class="road-card" data-az-room>
-              <div class="road-top"><span class="road-kind">Afterz room</span><span class="road-when">Hosted by M.</span></div>
-              <div class="road-body"><b>Rooftop Wind-Down</b></div>
+            <div class="sec-title">Tonight<span class="sort">Live until 6 AM</span></div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Tonight's map</span><span class="road-when">Beams, not pins</span></div>
+              <div class="road-body">Afterz runs 9 PM to 6 AM Pacific — the map behind the sheet is tonight. In the daytime this strip is cards; no beams burn in daylight.</div>
+              <div class="road-meta" style="margin-top:8px">ROOFTOP WIND-DOWN · SE PORTLAND — YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY</div>
+              <div class="road-meta">KITCHEN TABLE CARDS · INNER SE — YOU'RE IN; YOUR BEAM CAN LAND ON THE BUILDING</div>
+              <div class="road-meta">VELVET ROPE · DOWNTOWN — FULL; ITS BEAM SHOWS TO ITS OWN AUDIENCE ONLY</div>
+            </div>
+            <div class="sec-title">Upcoming nights<span class="sort">Up to 3 days out · area only</span></div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Chill</span><span class="road-when">Hosted by M. · Tonight, after OMEN</span></div>
+              <div class="road-body"><b>Rooftop Wind-Down</b> — SE Portland · Closes 6 AM</div>
               <div class="road-meta az-spots">5 SPOTS LEFT</div>
-              <button class="share-btn az-ladder" style="margin-top:10px;width:100%">Remind Me</button>
+              <div class="az-more" hidden>
+                <div class="road-body" style="margin-top:8px">Records and a slow comedown on a rooftop with blankets. Linked event: OMEN at Holocene — the room opens when it lets out.</div>
+                <div class="road-meta">PLEASE BRING — ICE · CUPS</div>
+                <div class="road-meta">HOUSE NOTES — SHOES OFF AT THE DOOR · QUIET AFTER 2</div>
+                <div class="road-meta">YOU'LL HEAR BACK EITHER WAY — A YES OR A KIND NO, BEFORE DOORS</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn" data-az-req style="flex:1">Request a spot</button>
+                <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
+              </div>
               <div class="uber-status az-note"></div>
             </div>
-            <div class="road-card" data-az-room>
-              <div class="road-top"><span class="road-kind">Afterz room</span><span class="road-when">Hosted by J. + K.</span></div>
-              <div class="road-body"><b>Basement Listening Room</b></div>
-              <div class="road-meta az-spots">FULL</div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Cozy</span><span class="road-when">Hosted by J. + K. · Tonight</span></div>
+              <div class="road-body"><b>Basement Listening Room</b> — Inner SE · Closes 6 AM</div>
+              <div class="road-meta az-spots">FULL — AT MAX: REQUEST ONLY</div>
+              <div class="az-more" hidden>
+                <div class="road-body" style="margin-top:8px">One album at a time, start to finish, no skips. The room is at its max — requests still come in and the hosts decide case by case.</div>
+                <div class="road-meta">PLEASE BRING — A RECORD YOU LOVE</div>
+                <div class="road-meta">HOUSE NOTES — PHONES AWAY DURING SIDES</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn" data-az-req style="flex:1">Request a spot</button>
+                <button class="share-btn alt" data-az-wait style="flex:1">Join the waitlist</button>
+                <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
+              </div>
+              <div class="uber-status az-note"></div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Sunrise</span><span class="road-when">Hosted by R. · Saturday night</span></div>
+              <div class="road-body"><b>Sunrise Kitchen</b> — NE Portland · Coffee at first light</div>
+              <div class="road-meta az-spots">7 SPOTS LEFT</div>
+              <div class="az-more" hidden>
+                <div class="road-body" style="margin-top:8px">The night ends in a kitchen: coffee, toast, and the walk home in daylight. Opens late Saturday, runs to sunrise.</div>
+                <div class="road-meta">PLEASE BRING — BREAD OR PASTRIES</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn" data-az-req style="flex:1">Request a spot</button>
+                <button class="share-btn alt" data-az-remind style="flex:1">Remind me</button>
+                <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
+              </div>
+              <div class="uber-status az-note"></div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Sex Party</span><span class="road-when">Hosted by D. · Tonight</span></div>
+              <div class="road-body"><b>Velvet Rope</b> — Downtown · Closes 6 AM</div>
+              <div class="road-meta">THIS AFTERZ IS FOR: GAY MEN</div>
+              <div class="road-meta az-spots">FULL — NO LONGER TAKING REQUESTS</div>
+              <div class="az-more" hidden>
+                <div class="road-body" style="margin-top:8px">Consent is the whole architecture. A yes to one thing is a yes to that thing only. Anyone can stop anything at any time, no reason owed. The host can end the night for anyone at any time. If somebody can't clearly consent, they don't participate — full stop.</div>
+                <div class="road-meta">WHO'S COMING SHOWS AS: ZAYDARK PROFILES</div>
+                <div class="road-meta">PHOTO POLICY — NO PHOTOS</div>
+                <div class="road-meta">THE HOST OWNS THE ROOM: VETTING, THE DOOR, AND EVERY CALL INSIDE IT. ZAYLIST RUNS THE SOFTWARE, NOT THE PARTY.</div>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="share-btn alt" data-az-wait style="flex:1">Join the waitlist</button>
+                <button class="share-btn alt" data-az-expand style="flex:0 0 auto">More</button>
+              </div>
+              <div class="uber-status az-note"></div>
+            </div>
+            <div class="sec-title">My Afterz</div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Invitation</span><span class="road-when">Wide invite · from J. + K.</span></div>
+              <div class="road-body"><b>Basement Listening Room</b> — you're invited. An invite admits nobody: you RSVP like everyone else, and the hosts work their door.</div>
+              <div class="road-meta">YOU'RE ON THIS HOST'S ALWAYS INVITED LIST — IT JUMPS WAITLISTS AND FULL HOUSES.</div>
+              <button class="share-btn" data-az-req style="margin-top:10px;width:100%">RSVP — request a spot</button>
+              <div class="uber-status az-note"></div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Pending</span><span class="road-when">Sent tonight</span></div>
+              <div class="road-body"><b>Rooftop Wind-Down</b> — request sent. M. decides; you'll get an answer either way, before doors.</div>
+            </div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Waitlisted</span><span class="road-when">Basement Listening Room</span></div>
+              <div class="road-body">You're on the list. Nobody walks in off the waitlist — a spot opens only when the hosts pull from it.</div>
               <button class="share-btn alt az-second" data-second style="margin-top:10px;width:100%">Second please</button>
               <div class="uber-status az-note"></div>
             </div>
-            <div class="road-card" data-az-room>
-              <div class="road-top"><span class="road-kind">Afterz room</span><span class="road-when">Hosted by R.</span></div>
-              <div class="road-body"><b>Kitchen Table Cards</b></div>
-              <div class="road-meta az-spots">7 SPOTS LEFT</div>
-              <button class="share-btn az-ladder" style="margin-top:10px;width:100%">Remind Me</button>
-              <div class="uber-status az-note"></div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">You're in</span><span class="road-when">Kitchen Table Cards · Tonight</span></div>
+              <div class="road-body"><b>Kitchen Table Cards</b> — accepted. The exact address stays behind your yes until you open it here.</div>
+              <div class="az-more" hidden>
+                <button class="share-btn" data-az-loc style="margin-top:10px;width:100%">See the exact location</button>
+                <div class="uber-status az-loc-note"></div>
+                <div class="road-meta" style="margin-top:10px">WHO'S COMING — PROFILES: DEV · SAM · JULES · + 5 MORE · YOU SHOW AS YOUR ZAYLIST PROFILE</div>
+                <button class="share-btn alt" data-az-chat style="margin-top:8px;width:100%">Party chat</button>
+                <div class="road-meta" style="margin-top:12px">RIDES — THE GATHERING'S OWN LAYER</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button class="share-btn alt" data-az-ride="offer" style="flex:1">Offer a ride</button>
+                  <button class="share-btn alt" data-az-ride="need" style="flex:1">Need a ride</button>
+                </div>
+                <div class="az-ride-form" hidden>
+                  <input class="fc-input" data-az-ride-field="from" type="text" placeholder="From — area or cross-streets" style="margin-top:8px">
+                  <input class="fc-input" data-az-ride-field="seats" type="text" placeholder="Seats" style="margin-top:8px">
+                  <input class="fc-input" data-az-ride-field="tip" type="text" placeholder="Tip handles (optional)" style="margin-top:8px">
+                  <button class="share-btn" data-az-ride-post style="margin-top:8px;width:100%">Post it to this gathering</button>
+                </div>
+                <div class="uber-status az-ride-note"></div>
+                <button class="share-btn alt" data-az-leave style="margin-top:10px;width:100%">Leave this Afterz</button>
+                <div class="uber-status az-leave-note"></div>
+              </div>
+              <button class="share-btn alt" data-az-expand style="margin-top:10px;width:100%">Open your night</button>
             </div>
-                        <p class="note-line">No ride controls in this room — rides live in Ridez, a few stops back on the slider.</p>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Reminder</span><span class="road-when">Saturday</span></div>
+              <div class="road-body"><b>Sunrise Kitchen</b> — reminder set. It lands in your inbox before doors.</div>
+            </div>
+            <div class="sec-title" id="azConsole">Your door — Vinyl &amp; Vermouth</div>
+            <div class="road-card">
+              <div class="road-top"><span class="road-kind">Host console</span><span class="road-when">9 of 12 in · 3 spots left</span></div>
+              <div class="road-meta">REQUESTS</div>
+              <div class="road-body" style="margin-top:6px"><b>Dev</b> — wants in · ZayDark profile · +1: no</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="share-btn" data-az-accept style="flex:1">Accept</button>
+                <button class="share-btn alt" data-az-decline style="flex:1">Decline</button>
+              </div>
+              <div class="az-kind" hidden>
+                <div class="road-meta" style="margin-top:8px">THE KIND NO — EDIT IT, OR SEND IT AS IT STANDS</div>
+                <textarea class="fc-input" rows="2" style="margin-top:6px">Thanks for asking — this one's not the right fit. Have a good night out there.</textarea>
+                <button class="share-btn" data-az-sendno style="margin-top:8px;width:100%">Send the no</button>
+              </div>
+              <div class="uber-status az-door-note"></div>
+              <div class="road-body" style="margin-top:12px"><b>Sam</b> — wants in · ZayDark profile · +1: yes (one guest)</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <button class="share-btn" data-az-accept style="flex:1">Accept</button>
+                <button class="share-btn alt" data-az-decline style="flex:1">Decline</button>
+              </div>
+              <div class="az-kind" hidden>
+                <div class="road-meta" style="margin-top:8px">THE KIND NO — EDIT IT, OR SEND IT AS IT STANDS</div>
+                <textarea class="fc-input" rows="2" style="margin-top:6px">Thanks for asking — this one's not the right fit. Have a good night out there.</textarea>
+                <button class="share-btn" data-az-sendno style="margin-top:8px;width:100%">Send the no</button>
+              </div>
+              <div class="uber-status az-door-note"></div>
+              <div class="road-meta" style="margin-top:12px">WAITLIST — 1 WAITING</div>
+              <div class="road-body" style="margin-top:6px"><b>Jules</b> — on the list since 10:40 PM</div>
+              <button class="share-btn alt" data-az-invite-wl style="margin-top:8px;width:100%">Invite from the waitlist</button>
+              <div class="uber-status az-wl-note"></div>
+              <div class="road-meta" style="margin-top:12px">ROSTER — REMOVING SOMEONE ENDS THEIR ACCESS NOW AND TELLS THEM PRIVATELY; NO REASON IS PUBLISHED.</div>
+              <div class="road-body" style="margin-top:6px"><b>Kit</b> — in since 11:05 PM <button class="share-btn alt" data-az-remove style="margin-left:8px;padding:4px 12px">Remove</button></div>
+              <div class="uber-status az-rm-note"></div>
+              <div class="road-meta" style="margin-top:12px">CHANGED THE ADDRESS? ACCEPTED GUESTS MUST RECONFIRM BEFORE THE NEW LOCATION REVEALS TO THEM.</div>
+              <button class="share-btn alt" data-az-reconfirm style="margin-top:8px;width:100%">Send reconfirmation</button>
+              <div class="uber-status az-rc-note"></div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="share-btn alt" data-az-edit style="flex:1">Edit the night</button>
+                <button class="share-btn alt" data-az-cancel style="flex:1">Cancel the night</button>
+              </div>
+              <div class="uber-status az-mg-note"></div>
+            </div>
           </div>
 
           </div><!-- /.sheet-content -->
@@ -4287,7 +4428,7 @@ What you would help with:
           houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',sub:'Our Haüz — houses and rooms, location first. Join, looking, building, managed.',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',part:'Our Haüz · Part of Zaylist',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
           needz:{accent:'#2bff00',soft:'rgba(43,255,0,.14)',ink:'#14240a',sub:'Help, sorted with you — food, a place to stay, health care, care & support.',x:-4,y:16,s:1.0,label:'Needz',slot:'Needz',part:'Needz · Part of Zaylist',ph:'Search food, housing, health, care',mapLabel:'Needz map · help, sorted with you · always behind'},
           gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',sub:'Gigz — shifts and crew calls for the night: door, setup, coat check, barback. Post a shift, pick it up, get confirmed.',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',part:'Gigz · Part of Zaylist',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
-          glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',sub:'Glitz Market — Artitz, Gifts, Sellz. Map wakes when a location is shared.',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',part:'Glitz Market · Part of Zaylist',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
+          glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',sub:'Glitz Market — Artitz, Giftz, Sellz. Map wakes when a location is shared.',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',part:'Glitz Market · Part of Zaylist',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
           scenez:{accent:'#0066ff',accent2:'#f2f4f2',soft:'rgba(0,102,255,.16)',ink:'#f2f4f2',sub:'Clubs and groups — the scenes themselves. Featured, directory, board.',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',part:'Scenez · Part of Zaylist',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
           eventz:{accent:'#f2f4f2',accent2:'#7b00ff',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',sub:'Eventz — every event, one world. What\'s Next, the week, My Schedule.',x:-10,y:-18,s:1.04,label:'Eventz',slot:'Eventz',part:'Eventz · Part of Zaylist',ph:'Search events, venues, nights',mapLabel:'Eventz map · every night, one map · always behind'}
         };
@@ -10104,16 +10245,15 @@ document.addEventListener("click", function (e) {
       h+='<label class="fc-toggle"><span>Wide invite — everyone at the linked event is invited</span><input type="checkbox" name="fc-wideinvite" checked></label>';
       h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite — automatically and silently. Your Always Invited list jumps waitlists and full houses.</p>';
     }
-    /* theme pick — Chill/Cozy/Sex Party are Tucker's; Keep Dancing/Sunrise are drafts */
+    /* theme pick — all five themes stand (Dec 1, 2026 decisions pass) */
     h+='<div class="fc-field"><span>Theme — what kind of night is it?</span>'
       +'<div class="fc-seg" data-seg="theme" role="group" aria-label="Theme">'
       +'<button type="button" data-seg-val="Chill" class="on">Chill</button>'
       +'<button type="button" data-seg-val="Cozy">Cozy</button>'
+      +'<button type="button" data-seg-val="Keep Dancing">Keep Dancing</button>'
+      +'<button type="button" data-seg-val="Sunrise">Sunrise</button>'
       +'<button type="button" data-seg-val="Sex Party">Sex Party</button>'
-      +'<button type="button" data-seg-val="Keep Dancing">Keep Dancing (draft)</button>'
-      +'<button type="button" data-seg-val="Sunrise">Sunrise (draft)</button>'
       +'</div><div class="fc-help">Pick the night you\u2019re actually hosting. Guests request against the theme.</div></div>';
-    h+='<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from ZayDark’s audience list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>';
     var days=next3Days().map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
     h+=field('Date — within the 3-day window','<select name="fc-date">'+days+'</select>',
       'An Afterz can be posted up to 3 days in advance; the pick stops there.');
@@ -10132,6 +10272,7 @@ document.addEventListener("click", function (e) {
       +'</div><input type="text" name="fc-bring-own" placeholder="Add your own item"></div>';
     /* Sex Party extras (Branch 5) — shown only when theme = Sex Party */
     h+='<div class="fc-sexparty" id="fcSexParty" hidden>'
+      +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Sex Party nights only — the other themes carry no audience pick. Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
       +'<fieldset class="fc-pick"><legend>Who\u2019s coming shows as</legend>'
       +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles"><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
       +'<label><input type="radio" name="fc-showsas" value="ZayDark profiles"><span><b>ZayDark profiles</b><small>Everyone comes as their ZayDark self for the night.</small></span></label></fieldset>'
@@ -11360,6 +11501,66 @@ document.addEventListener("click", function (e) {
             });
           }
           tickRz(); setInterval(tickRz, 1000);
+        })();
+
+        /* ---------- afterz revamp + giftz claim (batch D) ---------- */
+        (function(){
+          function azNote(btn, sel, txt){ var card = btn.closest('.road-card'); var n = card && card.querySelector(sel); if(n) n.textContent = txt; }
+          document.addEventListener('click', function(e){
+            var b;
+            if((b = e.target.closest('[data-az-expand]'))){
+              var card = b.closest('.road-card'); var more = card && card.querySelector('.az-more');
+              if(more){ var open = more.hidden; more.hidden = !open; if(b.textContent === 'More' || b.textContent === 'Less') b.textContent = open ? 'Less' : 'More'; else if(b.textContent === 'Open your night') b.textContent = open ? 'Close' : 'Open your night'; }
+              return;
+            }
+            if((b = e.target.closest('[data-az-scroll]'))){
+              var t = document.getElementById(b.getAttribute('data-az-scroll'));
+              if(t) t.scrollIntoView({behavior:'smooth', block:'start'});
+              return;
+            }
+            if((b = e.target.closest('[data-az-req]'))){
+              if(b.dataset.armed){ b.disabled = true; b.textContent = 'Request sent'; azNote(b, '.az-note', 'Sent. The host decides — you get an answer either way, in your inbox.'); }
+              else { b.dataset.armed = '1'; b.textContent = 'Tap again — confirm you\u2019re 18+ and send'; azNote(b, '.az-note', 'Afterz is 18+. One more tap sends the request.'); }
+              return;
+            }
+            if((b = e.target.closest('[data-az-wait]'))){ b.disabled = true; b.textContent = 'On the waitlist'; azNote(b, '.az-note', 'You\u2019re on the list. A spot opens only when the host pulls from it.'); return; }
+            if((b = e.target.closest('[data-az-remind]'))){ b.disabled = true; b.textContent = 'Reminder set'; azNote(b, '.az-note', 'Set — it lands in your inbox before doors.'); return; }
+            if((b = e.target.closest('[data-az-accept]'))){ b.disabled = true; b.textContent = 'In'; azNote(b, '.az-door-note', 'In — they were told in their inbox, and the exact location just revealed to them.'); return; }
+            if((b = e.target.closest('[data-az-decline]'))){
+              var kind = b.parentElement.nextElementSibling;
+              if(kind && kind.classList.contains('az-kind')) kind.hidden = false;
+              return;
+            }
+            if((b = e.target.closest('[data-az-sendno]'))){ b.disabled = true; b.textContent = 'Sent'; azNote(b, '.az-door-note', 'Declined — the kind line went to their inbox.'); return; }
+            if((b = e.target.closest('[data-az-invite-wl]'))){ b.disabled = true; b.textContent = 'Invited'; azNote(b, '.az-wl-note', 'Invited from the waitlist — the spot is held for their answer.'); return; }
+            if((b = e.target.closest('[data-az-remove]'))){ b.disabled = true; b.textContent = 'Removed'; azNote(b, '.az-rm-note', 'Removed — told privately, no reason published. Their access ended now.'); return; }
+            if((b = e.target.closest('[data-az-reconfirm]'))){ b.disabled = true; b.textContent = 'Sent'; azNote(b, '.az-rc-note', 'Reconfirmation sent — the new location reveals to each guest only when they reconfirm.'); return; }
+            if((b = e.target.closest('[data-az-cancel]'))){
+              if(b.dataset.armed){ b.disabled = true; b.textContent = 'Canceled'; azNote(b, '.az-mg-note', 'Canceled — invitees, accepted guests, pending requests and the waitlist were all told in their inboxes. The listing and its beam are gone.'); }
+              else { b.dataset.armed = '1'; b.textContent = 'Tap again to cancel'; azNote(b, '.az-mg-note', 'Canceling tells everyone — invitees, accepted, pending, waitlisted.'); }
+              return;
+            }
+            if((b = e.target.closest('[data-az-edit]'))){ if(typeof openForm === 'function') openForm('afterzStandalone'); return; }
+            if((b = e.target.closest('[data-az-loc]'))){ b.disabled = true; b.textContent = 'Location open'; azNote(b, '.az-loc-note', 'Exact address shown to you only — it never appears on the card, the beam, or anywhere public.'); return; }
+            if((b = e.target.closest('[data-az-chat]'))){ if(typeof openDrop === 'function') openDrop('inbox'); return; }
+            if((b = e.target.closest('[data-az-ride]'))){
+              var card3 = b.closest('.road-card'); var f = card3 && card3.querySelector('.az-ride-form');
+              if(f){ f.hidden = false; var post = f.querySelector('[data-az-ride-post]'); if(post) post.textContent = b.getAttribute('data-az-ride') === 'offer' ? 'Post the ride offer' : 'Post the ride request'; }
+              return;
+            }
+            if((b = e.target.closest('[data-az-ride-post]'))){
+              b.disabled = true; b.textContent = 'Posted';
+              azNote(b, '.az-ride-note', 'Posted to this gathering only — nobody outside it sees it. The safety warning rides on the offer and on the acceptance, before any meeting point shows.');
+              return;
+            }
+            if((b = e.target.closest('[data-az-leave]'))){ b.disabled = true; b.textContent = 'Left'; azNote(b, '.az-leave-note', 'You left — your spot freed and your access to the location and chat ended.'); return; }
+          });
+          var giftzClaim = document.getElementById('giftzClaim');
+          if(giftzClaim) giftzClaim.addEventListener('click', function(){
+            giftzClaim.disabled = true; giftzClaim.textContent = 'Claimed — held for you';
+            var s = document.getElementById('giftzClaimStatus');
+            if(s) s.textContent = 'Claimed — it is held for you for 24 hours to arrange pickup. The exact spot stays between you and the giver.';
+          });
         })();
 
         /* ---------- zaydark check-in ---------- */
