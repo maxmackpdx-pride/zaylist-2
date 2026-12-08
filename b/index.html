@@ -2361,11 +2361,12 @@
   <p class="note-line">Placez is places only — the bars, clubs, cafes and shops themselves. The nights that happen in them live in Eventz; tap a place to pull up its card, where its events, its map and a ride to or from it all live.</p>
 
   
-  <div class="sec-title">Discover<span class="sort">Find a place you didn’t have in mind</span></div>
-  <div class="chips pz-disc-chips" role="tablist" aria-label="Discover Placez">
-    <button class="chip on" data-pz-disc="food" role="tab" aria-selected="true">Food</button>
-    <button class="chip" data-pz-disc="shops" role="tab" aria-selected="false">Shops</button>
-    <button class="chip" data-pz-disc="todo" role="tab" aria-selected="false">Things to do</button>
+  <div class="sec-title">Discover — from the map<span class="sort">Apple Maps style · the map leads</span></div>
+  <div class="row-card"><span><span class="t">This area of the map</span><div class="m" id="pzAreaLine">The map behind the drawer is holding this area — this list is what it holds.</div><div class="m">32 places in the directory · 3 featured · every card opens its place</div></span><span class="tag">map</span></div>
+  <div class="chips pz-disc-chips" role="tablist" aria-label="Discover Placez by kind">
+    <button class="chip on" type="button" role="tab" aria-selected="true" data-pz-disc="food">Food</button>
+    <button class="chip" type="button" role="tab" aria-selected="false" data-pz-disc="shops">Shops</button>
+    <button class="chip" type="button" role="tab" aria-selected="false" data-pz-disc="todo">Things to do</button>
   </div>
   <div data-pz-disc-pane="food">
     <p class="note-line">Eat somewhere new — picks from the Restaurants directory. The full list stays in the directory below.</p>
@@ -2390,6 +2391,34 @@
     <button class="row-card" data-place="ccs"><span><span class="t">CC Slaughters</span><div class="m">Featured place · Portland</div></span><span class="tag">venue</span><span class="chev">›</span></button>
     <button class="row-card" data-place="sanctuary"><span><span class="t">Sanctuary Club</span><div class="m">Featured place · Portland</div></span><span class="tag">venue</span><span class="chev">›</span></button>
   </div>
+  <div class="sec-title">Collections<span class="sort">Guides for this area</span></div>
+  <div class="chips pz-disc-chips" role="tablist" aria-label="Placez collections">
+    <button class="chip" type="button" role="tab" aria-selected="false" data-pz-disc="coll-coffee">Coffee first</button>
+    <button class="chip" type="button" role="tab" aria-selected="false" data-pz-disc="coll-body">Books, body &amp; ink</button>
+    <button class="chip" type="button" role="tab" aria-selected="false" data-pz-disc="coll-dinner">Dinner &amp; drinks</button>
+  </div>
+    <div class="pz-disc-pane" data-pz-disc-pane="coll-coffee" hidden>
+    <button class="row-card" data-place="speed-o-cappuccino"><span><span class="t">Speed-o Cappuccino</span><div class="m">1015 SE Stark St · Portland</div></span><span class="tag">cafe</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="either-or"><span><span class="t">Either/Or</span><div class="m">4003 N Williams Ave · N Portland</div></span><span class="tag">cafe</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="coffee-beer"><span><span class="t">Coffee Beer</span><div class="m">4142 SE 42nd Ave · Portland</div></span><span class="tag">cafe</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="gigis-cafe"><span><span class="t">GiGi&#x27;s Cafe</span><div class="m">6320 SW Capitol Hwy · SW Portland</div></span><span class="tag">cafe</span><span class="chev">›</span></button>
+    <p class="note-line">A collection, not a category — coffee first, pulled from the same directory.</p>
+  </div>
+    <div class="pz-disc-pane" data-pz-disc-pane="coll-body" hidden>
+    <button class="row-card" data-place="backstory-books-and-yarn"><span><span class="t">Backstory Books &amp; Yarn</span><div class="m">SE Hawthorne</div></span><span class="tag">shop</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="everybodys-bodywork"><span><span class="t">Everybody’s Bodywork</span><div class="m">Roseway</div></span><span class="tag">service</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="black-hole-body-piercing-and-tattoo"><span><span class="t">Black Hole Body Piercing &amp; Tattoo</span><div class="m">Portland / Beaverton</div></span><span class="tag">service</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="birdhouse-tattoo-noble"><span><span class="t">Birdhouse Tattoo · Noble</span><div class="m">Northeast Portland</div></span><span class="tag">service</span><span class="chev">›</span></button>
+    <p class="note-line">Books, bodywork and ink — a guides-style grouping of places already in the directory.</p>
+  </div>
+    <div class="pz-disc-pane" data-pz-disc-pane="coll-dinner" hidden>
+    <button class="row-card" data-place="kann"><span><span class="t">Kann</span><div class="m">548 SE Ash St · SE Portland</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="q-restaurant-and-bar"><span><span class="t">Q Restaurant &amp; Bar</span><div class="m">828 SW 2nd Ave · Downtown</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="friendship-kitchen"><span><span class="t">Friendship Kitchen</span><div class="m">2333 NE Glisan St · Portland</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <button class="row-card" data-place="pizza-thief"><span><span class="t">Pizza Thief</span><div class="m">2610 NW Vaughn St, Portland, OR 97210 · Slabtown</div></span><span class="tag">restaurant</span><span class="chev">›</span></button>
+    <p class="note-line">Dinner & drinks — the collection view of the restaurant rows.</p>
+  </div>
+  <p class="note-line">Discovery is the map's layer: categories and collections surface what the area in view holds. The directory underneath stays the complete listing.</p>
   <div class="sec-title">Featured Places<span class="sort">From the live directory</span></div>
   <div class="wide-card" role="button" tabindex="0" data-place="eagle"><div class="art" style="background:linear-gradient(135deg,#101623,#31435f)"></div><div class="scrim"></div><div class="txt"><div class="t">Eagle Portland</div><div class="m">835 N Lombard St · N Portland</div></div><button class="heart tr" aria-label="Heart Eagle Portland"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
   <div class="wide-card" role="button" tabindex="0" data-place="ccs"><div class="art" style="background:linear-gradient(135deg,#0d2136,#0e5a7d)"></div><div class="scrim"></div><div class="txt"><div class="t">CC Slaughters</div><div class="m">219 NW Davis St · Old Town</div></div><button class="heart tr" aria-label="Heart CC Slaughters"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
@@ -2460,11 +2489,11 @@
           <div class="world" data-world="outzide">
             <div class="tiles">
               <button class="tile chip on"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg><span class="tl">Favorites</span><span class="ts">Your hearted stack</span></button>
-              <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S14 16 14.6 19M15.5 14.7c2.3.2 4 1.6 4.5 4.3"/></svg><span class="tl">People</span><span class="ts">Discover — new buddies + plans</span></button>
+              
               <button class="tile chip"><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17 10 9h5l3 8M10 9 8.5 6H6"/></svg><span class="tl">Rides</span><span class="ts">Discover — new rides + carpools</span></button>
               <button class="tile chip"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="10" r="1.6"/><path d="M8 16h8"/></svg><span class="tl">Board</span><span class="ts">Ridez · Buddy · Outings · Reviews</span></button>
             </div>
-            <p class="note-line">Buddy lives under People, never its own category — the live demo's rule for this world. Categories are tap-and-swap pages: Favorites / People / Rides / Board. People and Rides are discovery-first: they surface new people and new rides to find, not flat lists.</p>
+            <p class="note-line">Buddy is the connection layer — the board's Buddy posts and find-a-buddy inside a spot's card; it never sits as its own category (Tucker, Dec 7, 2026). Categories are tap-and-swap pages: Favorites / Rides / Board. Rides are discovery-first: they surface new rides to find, not flat lists.</p>
             <div class="sec-title">Featured Destinations<span class="sort">The demo's featured set</span></div>
             <div class="wide-card" role="button" tabindex="0" data-spot="rooster"><div class="art" style="background:linear-gradient(160deg,#0c2b1e,#14663f 55%,#d97b2f)"></div><div class="scrim"></div><div class="txt"><div class="t">Rooster Rock</div><div class="m">Columbia River · Corbett, OR · 21.5 mi · Beach · Day Use</div><div class="more">Wide-open river days, sandy banks, and a familiar place to find your people. Go-time: GOLDEN HOUR · ~38 min drive.</div></div><button class="heart tr" aria-label="Heart Rooster Rock"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="sauvie"><div class="art" style="background:linear-gradient(160deg,#0a1c33,#1d5a7d 55%,#f2f4f2)"></div><div class="scrim"></div><div class="txt"><div class="t">Sauvie Island</div><div class="m">Collins Beach · Sauvie Island, OR · 19.9 mi · Beach · Day Use</div><div class="more">An island afternoon at Collins Beach. Slow down, settle in, and stay for the river. Go-time: GOLDEN HOUR · ~35 min drive.</div></div><button class="heart tr" aria-label="Heart Sauvie Island"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div><div class="wide-card" role="button" tabindex="0" data-spot="silverfalls"><div class="art" style="background:linear-gradient(160deg,#122b12,#3f7d2e 55%,#cfe8ef)"></div><div class="scrim"></div><div class="txt"><div class="t">Silver Falls State Park</div><div class="m">Campground · Trail of Ten Falls · Silverton, OR · 44.1 mi · Camping · Hiking</div><div class="more">Campground · Trail of Ten Falls · Silverton, OR Go-time: EARLY START · ~78 min drive.</div></div><button class="heart tr" aria-label="Heart Silver Falls State Park"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button></div>
             <button class="row-card" data-oz-dir><span><span class="t">Bagby Hot Springs</span><div class="m">Mt. Hood National Forest · Hot Spring · Go-time WEEKDAY MORNING</div></span><span class="tag">47 mi</span><span class="chev">›</span></button>
@@ -2921,7 +2950,7 @@
                 <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><span class="ptag2">BUDDY</span><b>Lost: enamel mug, Rooster Rock</b>Orange, dented, beloved. Check the lost &amp; found post.<div class="pm">Pinned yesterday</div></div>
               </div>
             </div>
-            <p class="note-line">Featured and directory rows are the live demo's destination snapshot — names, regions, distances and go-times as it serves them. In the demo each card opens to a full destination page (Info / Maps / People / More / Nearby tabs, check-ins, buddy marks, waypoint tips); those writes run on its sandbox store, so here the cards carry the demo's front-of-card facts only.</p>
+            <p class="note-line">Featured and directory rows are the live demo's destination snapshot — names, regions, distances and go-times as it serves them. In the demo each card opens to a full destination page (Info / Maps / More / Nearby tabs, check-ins, buddy marks, waypoint tips); those writes run on its sandbox store, so here the cards carry the demo's front-of-card facts only.</p>
           </div>
 
           <!-- ============ GIGZ ============ -->
@@ -10438,6 +10467,13 @@ document.addEventListener("click", function (e) {
     var gp=e.target.closest?e.target.closest('[data-gigz-post]'):null;
     if(gp && window.openForm){ window.openForm('gigzPost',{type:gp.getAttribute('data-gigz-post')}); }
   });
+  /* Placez discovery: the area line follows the live map (Apple Maps model) */
+  (function(){
+    var DIST=[['Downtown',-122.681,45.515],['the Pearl District',-122.684,45.529],['Alberta Arts District',-122.647,45.559],['Mississippi Ave',-122.676,45.555],['Hawthorne / Division',-122.631,45.512],['the Central Eastside',-122.657,45.515],['the Lloyd District',-122.660,45.531],['Hollywood',-122.620,45.537],['Sellwood',-122.653,45.464],['St. Johns',-122.755,45.590]];
+    function nearest(c){ var best='Portland', bd=1e9; DIST.forEach(function(d){ var dx=(d[1]-c.lng)*0.85, dy=d[2]-c.lat, q=dx*dx+dy*dy; if(q<bd){ bd=q; best=d[0]; } }); return best; }
+    function upd(){ var el=document.getElementById('pzAreaLine'); var m=window.__liveMap; if(!el||!m||!m.getCenter) return; try{ var c=m.getCenter(); el.textContent='Centered on '+nearest(c)+' — the map behind the drawer is holding this area, and this list is what it holds. Pan the map and the area follows.'; }catch(e){} }
+    var tries=0; var iv=setInterval(function(){ tries++; if(window.__liveMap&&window.__liveMap.getCenter){ clearInterval(iv); upd(); try{ window.__liveMap.on('moveend',upd); }catch(e){} } else if(tries>40) clearInterval(iv); },500);
+  })();
 
 
 /* ================= SCENEZ HUB (Demo B fragment) =================
