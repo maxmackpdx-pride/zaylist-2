@@ -687,18 +687,10 @@
       @keyframes rail-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
       @keyframes rail-out{to{opacity:0;transform:translateY(6px)}}
       .dock{padding:calc(var(--edge-gap) * .4) 18px calc(env(safe-area-inset-bottom,0px) + 14px)}
-      /* ============ DEMO CUE TOGGLES (Claude's prototype, copied) ============
-         SOUND and HAPTICS sit under the dock as demo controls, both ON
-         by default, exactly as his prototype presents them: two quiet
-         pills that read SOUND ON / HAPTICS ON and flip to OFF. They
-         gate the cue layer below — sound off is silent, haptics off
-         never vibrates — and nothing else in the chrome moves. */
-      .cue-toggles{display:flex;justify-content:center;gap:8px;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 10px)}
-      .cue-toggle{min-height:30px;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
-        background:rgba(255,255,255,.05);color:var(--ink);font-family:"Archivo Narrow",sans-serif;
-        font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
-      .cue-toggle[aria-pressed="false"]{color:var(--ink-faint);border-color:rgba(255,255,255,.1)}
-      .cue-toggle:active{transform:scale(.96)}
+      /* the demo cue toggles are GONE from the chrome (Tucker, Dec 7):
+         the SOUND / HAPTICS pills and their styles were removed — the
+         cue layer itself stays ON by default (feelSound / feelHaptics
+         below), playing exactly as it did with the pills sitting ON. */
       /* the wheel takes keyboard focus: a visible ring rides the bar
          while it is focused, in the active world's token colour */
       .slider:focus{outline:none}
@@ -1027,6 +1019,27 @@
          shrink (2px ÷ .665 ≈ 3.01px local = the same 2px on screen) */
       body.apps-hidden .handle .avatar-t{transform:translateY(3.01px)}
       body.apps-hidden .handle .avatar-btn::before{opacity:0}
+      /* full-screen condense (Tucker, Dec 7): at the FULL stop only, the
+         lip at the top and the icon row at the bottom give a little more
+         of themselves to the room inside. The lip's padding drops to the
+         stripped-lip measure the apps-hidden state already uses (7px top
+         / 9px bottom); the dock's row shortens — 58px targets to 46px,
+         24px glyphs to 21px, tighter padding. Nothing in either row
+         changes, only its size in this one state; at every other stop
+         both sit at their full size. The sizes ride .45s eases alongside
+         the sheet's own motion, and snapTo seats the drawer-full class
+         before it measures (the apps-hidden pattern above), with
+         snap-instant extended to the lip and the nav row, so stops are
+         always measured at the chrome size they will rest with. */
+      .handle{transition:gap .45s ease,padding .45s cubic-bezier(.22,1,.3,1)}
+      .nav-btn{transition:min-height .45s cubic-bezier(.22,1,.3,1)}
+      .nav-btn svg{transition:stroke .5s,width .45s cubic-bezier(.22,1,.3,1),height .45s cubic-bezier(.22,1,.3,1)}
+      body.drawer-full .handle{padding-top:7px;padding-bottom:9px}
+      body.drawer-full .chrome .dock{padding-top:3px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+      body.drawer-full .chrome .nav-btn{min-height:46px}
+      body.drawer-full .chrome .nav-btn svg{width:21px;height:21px}
+      .sheet.snap-instant .handle{transition:none}
+      .chrome.snap-instant .nav-btn,.chrome.snap-instant .nav-btn svg{transition:none}
       /* hub passes + owner desk */
       .pass{display:flex;gap:13px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.17);margin-bottom:10px}
       .pass .qr{flex:0 0 76px;height:76px;background:#fff;border-radius:10px;padding:7px}
@@ -2528,10 +2541,6 @@ What you would help with:
             <button class="nav-btn has-count" id="mailBtn" aria-label="Mail — 4 unread — open the one inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span class="count-disc" data-count="4" aria-hidden="true">4</span></button>
           </div>
         </nav>
-        <div class="cue-toggles" role="group" aria-label="Demo sound and haptics">
-          <button class="cue-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
-          <button class="cue-toggle" id="hapticsToggle" aria-pressed="true">HAPTICS ON</button>
-        </div>
       </div>
 
       <!-- ZayDark steam overlay — above the scrollable area and its hero header -->
@@ -3108,24 +3117,10 @@ What you would help with:
            or key) — browsers block audio before that (his HANDOFF, wiring 2) */
         document.addEventListener('pointerdown', function(){ feelUnlock(); }, {passive:true});
         document.addEventListener('keydown', function(){ feelUnlock(); });
-        /* the demo's SOUND / HAPTICS toggles — both ON by default, as his
-           Wheel Demo ships them; toggleSound unlocks first, then flips
-           silently; toggleHaptics only flips (his renderVals, verbatim) */
-        (function(){
-          var sBtn=document.getElementById('soundToggle');
-          var hBtn=document.getElementById('hapticsToggle');
-          if(sBtn) sBtn.addEventListener('click', function(){
-            feelUnlock();
-            feelSound=!feelSound;
-            sBtn.setAttribute('aria-pressed', feelSound?'true':'false');
-            sBtn.textContent=feelSound?'SOUND ON':'SOUND OFF';
-          });
-          if(hBtn) hBtn.addEventListener('click', function(){
-            feelHaptics=!feelHaptics;
-            hBtn.setAttribute('aria-pressed', feelHaptics?'true':'false');
-            hBtn.textContent=feelHaptics?'HAPTICS ON':'HAPTICS OFF';
-          });
-        })();
+        /* the demo's SOUND / HAPTICS toggle pills were removed from the
+           chrome (Tucker, Dec 7) and their wiring with them — feelSound
+           and feelHaptics stay true above, so the cute sounds and the
+           buzzes play exactly as they did with the pills sitting ON. */
         function panString(prog, mz){
           var wp=wrapProg(prog);
           var i=Math.floor(wp); if(i>NW-1)i=NW-1;
@@ -3354,7 +3349,11 @@ What you would help with:
              toggle the class first so the chrome height (and so the closed
              top) is measured in the state we're snapping into */
           body.classList.toggle('apps-hidden', name==='hidden');
-          chromeEl.classList.add('snap-instant'); void chromeEl.offsetHeight; /* measure the settled chrome height, not the mid-collapse one */
+          /* same toggle-first pattern for the full stop's condensed lip
+             and dock (Tucker, Dec 7): seat drawer-full before measuring,
+             so stops are measured at the chrome size they rest with */
+          body.classList.toggle('drawer-full', name==='full');
+          chromeEl.classList.add('snap-instant'); sheet.classList.add('snap-instant'); void chromeEl.offsetHeight; /* measure the settled chrome height, not the mid-collapse one */
           targetName=name;
           var lipStopEl=document.getElementById('lipStop'); if(lipStopEl) lipStopEl.textContent=LIP_STOPN[name]||'';
           sheet.classList.remove('dragging');
@@ -3369,7 +3368,7 @@ What you would help with:
           applySheet(heights()[name]);
           fitScrollPad();
           fitDropMenus(); /* the lip is shorter in the hidden state — reseat the menus under it */
-          requestAnimationFrame(function(){ chromeEl.classList.remove('snap-instant'); });
+          requestAnimationFrame(function(){ chromeEl.classList.remove('snap-instant'); sheet.classList.remove('snap-instant'); });
           /* every landing pulses DRAG: the word twice, the lines once, in
              the directions this stop can still move — unless this snap is
              part of a world landing, whose centre sequence (name for 5s,
