@@ -2235,7 +2235,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=1">
+    <link rel="stylesheet" href="./eventz-tickets.css?v=flyer-grid">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -2816,17 +2816,12 @@ textarea.f-in{min-height:74px;resize:vertical}
 
 <!-- ============ EVENTZ ============ -->
           <div class="world active" data-world="eventz">
-            <div class="et-toolbar">
-              <button type="button" data-et-week="-1" aria-label="Previous week">‹</button>
-              <span class="et-range" id="etRange"></span>
-              <button type="button" data-et-week="1" aria-label="Next week">›</button>
-              <button type="button" data-et-map aria-label="Show the Portland map">Portland map</button>
+            <div class="et-ranges" role="group" aria-label="When">
+              <button type="button" data-et-range="tonight" aria-pressed="true">Tonight</button>
+              <button type="button" data-et-range="weekend" aria-pressed="false">Weekend</button>
+              <button type="button" data-et-range="all" aria-pressed="false">All dates</button>
             </div>
-            <div class="et-days" id="etDays" role="group" aria-label="Choose a day"></div>
-            <div class="et-lineup-head">
-              <h2 id="etDate"></h2>
-              <button type="button" id="etSchedule" aria-pressed="false">My schedule</button>
-            </div>
+            <button type="button" class="et-more" id="etSchedule" hidden>Back to all events</button>
             <div id="etLineup"></div>
           </div>
 
@@ -12692,7 +12687,7 @@ document.addEventListener('click', function(e){
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=1"></script>
+<script src="./eventz-tickets.js?v=flyer-grid"></script>
     <script>
 
       /* ================================================================
