@@ -98,3 +98,14 @@
 #app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]::before{
   content:"";position:absolute;inset:2px;border-radius:999px;padding:1.5px;background:var(--tab-inner);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+/* Dec 9, 13:54: labels are the vibrant token itself (Hub stays white, its token);
+   the Hub spectrum is blended softer and its bloom spread wider. */
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{color:var(--tab-c)!important}
+#app .world[data-world="scenez"] .sz-tabs > [aria-selected="true"]{color:var(--tab-c)!important}
+#app .world[data-world="houz"] :is(.rz-when,.segtabs) > button.on{color:#00ffff!important}
+#app .world[data-world="ridez"] .rz-when > button.on{color:#ff7b00!important}
+#app .world[data-world="hub"] .hb-tabs > button.on{color:#fff!important}
+#app .world[data-world="hub"]{--tab-g:linear-gradient(90deg in oklch,#ff2a6d 0%,#ffb21a 25%,#7af23a 48%,#19d2f0 70%,#7a4dff 88%,#d000d9 100%)}
+#app .world[data-world="hub"] .hb-tabs > button.on::after{inset:-3px!important;filter:blur(14px)!important;opacity:.85!important}
