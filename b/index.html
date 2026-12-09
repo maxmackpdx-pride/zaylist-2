@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
     <link rel="stylesheet" href="./zaydark-flow.css?v=zd-2">
+    <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
       #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
@@ -3107,225 +3108,84 @@ textarea.f-in{min-height:74px;resize:vertical}
      Ridez lives inside the place open card (placez.js); Gigz stays in the Services
      panel, headed in violet. Salvage source: base build lines 1504–1665. -->
 <div class="world" data-world="placez">
-            <div class="sec-title">Businesses &amp; services</div>
-            <div class="pz-find">
-            <label class="pz-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pzSearch" type="search" autocomplete="off" placeholder="Search bars, salons, shops, services" aria-label="Search businesses and services"></label>
-            <div class="pz-cats" role="group" aria-label="Business categories">
-              <button class="chip on" data-pz-cat="all">All</button>
-              <button class="chip" data-pz-cat="bars">Bars</button>
-              <button class="chip" data-pz-cat="food">Food &amp; cafés</button>
-              <button class="chip" data-pz-cat="shops">Shops</button>
-              <button class="chip" data-pz-cat="salons">Salons &amp; barbers</button>
-              <button class="chip" data-pz-cat="health">Health &amp; wellness</button>
-              <button class="chip" data-pz-cat="services">Services</button>
-              <button class="chip" data-pz-cat="fav">Favorites</button>
-            </div>
-            </div>
-            <p class="pz-empty" id="pzNoMatch" hidden>No businesses match that search. Try a category chip.</p>
-            <div data-pz-panel="all">
-              <div class="sec-title">Featured businesses</div>
-              <div class="pf-card" data-place="badlands">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
-                <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+            <!-- PLACEZ redesign (Dec 9): mood grid, live filters, search, saved placez.
+                 Driven by placez-redesign.js, styled by placez-redesign.css. -->
+            <section class="pzr" id="pzr" aria-label="Placez directory">
+              <p class="pzr-kicker">What&rsquo;s your kind of day?</p>
+              <div class="pzr-moods" role="group" aria-label="Pick a kind of day">
+                <button type="button" class="pzr-mood" data-pzr-mood="coffee" style="--c:#D4FF00" aria-pressed="false">
+                  <svg class="pzr-mood-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 11h1.5a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8 3.5v3M11 3.5v3M14 3.5v3"/></svg>
+                  <span class="pzr-mood-t">Coffee &amp; conversation</span>
+                  <span class="pzr-mood-s">A slower start.</span>
+                </button>
+                <button type="button" class="pzr-mood" data-pzr-mood="eat" style="--c:#FF7B00" aria-pressed="false">
+                  <svg class="pzr-mood-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18"/><path d="M4 3v5a3 3 0 0 0 6 0V3"/><path d="M17.5 21V3c-2.2 1.4-3.5 4-3.5 7.5V13h3.5"/></svg>
+                  <span class="pzr-mood-t">Something good to eat</span>
+                  <span class="pzr-mood-s">Make a little room.</span>
+                </button>
+                <button type="button" class="pzr-mood" data-pzr-mood="night" style="--c:#FF1FA0" aria-pressed="false">
+                  <svg class="pzr-mood-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-.4 5a3.6 3.6 0 0 1-7.2 0z"/><path d="M12 12v8.5M8.5 21h7"/></svg>
+                  <span class="pzr-mood-t">A night out</span>
+                  <span class="pzr-mood-s">Find your people.</span>
+                </button>
+                <button type="button" class="pzr-mood" data-pzr-mood="different" style="--c:#00FFFF" aria-pressed="false">
+                  <svg class="pzr-mood-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg>
+                  <span class="pzr-mood-t">Something different</span>
+                  <span class="pzr-mood-s">Follow your curiosity.</span>
+                </button>
               </div>
-              <div class="pf-card" data-place="coffee-beer">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
-                <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="arium-botanicals">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
-                <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="best-coast-barber">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
-                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="full-spectrum-therapy">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
-                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="bars" hidden>
-              <div class="pf-card" data-place="badlands">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
-                <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="camp-bar">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">CB</span></div>
-                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Camp Bar PDX</span><span class="m">Gayborhood bar</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="14" data-ch="24">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="ccs">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
-                <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span><span class="m">Nightclub · dance floor</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="15" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="food" hidden>
-              <div class="pf-card" data-place="coffee-beer">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
-                <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="either-or">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">E/O</span></div>
-                <div class="pf-main"><span class="pk">N Portland</span><span class="t">Either/Or</span><span class="m">Coffee bar · zero-proof drinks</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="14">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="gigis-cafe">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">GG</span></div>
-                <div class="pf-main"><span class="pk">SW Portland</span><span class="t">GiGi&rsquo;s Cafe</span><span class="m">Neighborhood brunch cafe</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="15">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="the-sports-bra">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a2b1c,#141210 70%)"><span class="pf-logo">SB</span></div>
-                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">The Sports Bra</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="9" data-ch="23">Open now · until 11 PM</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="mis-tacones">
-                <div class="pf-art" style="background:linear-gradient(150deg,#4a1f2e,#171017 70%)"><span class="pf-logo">MT</span></div>
-                <div class="pf-main"><span class="pk">Buckman</span><span class="t">Mis Tacones</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="22">Open now · until 10 PM</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="shops" hidden>
-              <div class="pf-card" data-place="arium-botanicals">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
-                <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="honeyed-words">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">HW</span></div>
-                <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Honeyed Words</span><span class="m">Queer bookstore</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="backstory-books">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2b1e33,#110c14 70%)"><span class="pf-logo">BB</span></div>
-                <div class="pf-main"><span class="pk">SE Hawthorne</span><span class="t">Backstory Books &amp; Yarn</span><span class="m">Bookstore &amp; yarn shop</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="the-sports-bra">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">RS</span></div>
-                <div class="pf-main"><span class="pk">Buckman</span><span class="t">Red Light</span><span class="m">Vintage &amp; costumes</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="20">Open now · until 8 PM</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="salons" hidden>
-              <div class="pf-card" data-place="best-coast-barber">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
-                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="greenhouse-hair">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">GH</span></div>
-                <div class="pf-main"><span class="pk">Slabtown</span><span class="t">Greenhouse Hair Collective</span><span class="m">Hair salon · by appointment</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="limelight-salon">
-                <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">LS</span></div>
-                <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Limelight Salon</span><span class="m">Cuts, color &amp; styling</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="enjoy-co-hair">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">EC</span></div>
-                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Enjoy Co. Hair Studio</span><span class="m">Barbering &amp; color</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="health" hidden>
-              <div class="pf-card" data-place="full-spectrum-therapy">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
-                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="everybodys-bodywork">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">EB</span></div>
-                <div class="pf-main"><span class="pk">Roseway</span><span class="t">Everybody&rsquo;s Bodywork</span><span class="m">Massage &amp; bodywork</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="hawks">
-                <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
-                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">Community spa</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="services" hidden>
-              <div class="pf-card" data-place="fuzzy-pits-tattoo">
-                <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">FP</span></div>
-                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Fuzzy Pits Tattoo</span><span class="m">Tattoo studio</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="inbundance-wealth">
-                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">IW</span></div>
-                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Inbundance Wealth Management</span><span class="m">Financial planning · by appointment</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-              <div class="pf-card" data-place="courtney-ahn-design">
-                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">CA</span></div>
-                <div class="pf-main"><span class="pk">Portland</span><span class="t">Courtney Ahn Design</span><span class="m">Identity design &amp; illustration</span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
-            <div data-pz-panel="fav" hidden>
-              <p class="db-note">Places you've hearted land here, tap the heart on any place card to save it.</p>
-              <div class="pf-card" data-place="eagle">
-                <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">EG</span></div>
-                <div class="pf-main"><span class="pk">North Lombard</span><span class="t">Eagle Portland</span><span class="m">Saved by you</span>
-                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="14" data-ch="26">Open now · until 2 AM</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-              </div>
-            </div>
 
-            <div class="sec-title">Places friends like</div>
-            <div class="pf-card" data-place="eagle">
-              <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">EG</span></div>
-              <div class="pf-main"><span class="pk">North Lombard</span><span class="t">Eagle Portland</span><span class="m">835 N Lombard St</span>
-                <span class="lfrow"><span class="faces"><span class="fav">K</span><span class="fav">J</span><span class="fav">R</span><span class="fav more">+6</span></span><span style="font-size:12px;color:var(--ink-dim)">9 friends saved it</span></span></div>
-              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-            </div>
-            <div class="pf-card" data-place="ccs">
-              <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
-              <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span>
-                <span class="lfrow"><span class="faces"><span class="fav">D</span><span class="fav">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
-              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
-            </div>
+              <div class="pzr-rule" aria-hidden="true"></div>
 
-                          <div class="pf-card" data-place="hawks">
-                <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
-                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">335 SE 99th Ave</span>
-                  <span class="lfrow"><span class="faces"><span class="fav">D</span><span class="fav">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
-                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
+              <div class="pzr-head">
+                <p class="pzr-kicker pzr-kicker-lit">Local spots. New possibilities.</p>
+                <p class="pzr-count" id="pzrCount" aria-live="polite">00 Placez</p>
               </div>
-<div class="sec-title">Business directory <span class="sort">A–Z · open now first</span></div>
-            <div id="pzDirectory"></div>
-            <button class="textlink" id="pzFullDir">Full directory <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
+              <h2 class="pzr-title" id="pzrTitle">Good placez to start.</h2>
 
-            <div class="sec-title">Neighborhood collections</div>
-            <div class="chips">
-              <button class="chip">North Lombard</button><button class="chip">Old Town</button>
-              <button class="chip">Central Eastside</button><button class="chip">Buckman</button><button class="chip">St. Johns</button>
-            </div>
+              <div class="segtabs pzr-tabs" role="tablist" aria-label="Place categories">
+                <button type="button" role="tab" class="on" aria-selected="true" data-pzr-cat="all">All Placez</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="bars">Bars</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="cafes">Cafes</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="food">Food</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="culture">Culture</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="shops">Shops</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="services">Services</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="nonprofits">Nonprofits</button>
+                <button type="button" role="tab" aria-selected="false" data-pzr-cat="saved">Saved <span class="pzr-tab-n" id="pzrSavedN"></span></button>
+              </div>
+
+              <label class="pz-search pzr-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pzSearch" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search name, neighborhood, vibe" aria-label="Search placez" aria-controls="pzrList"><button type="button" class="pzr-search-x" id="pzrSearchClear" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+
+              <div class="pzr-tools">
+                <button type="button" class="pzr-toggle" id="pzrOpenNow" aria-pressed="false"><i aria-hidden="true"></i>Open now</button>
+                <div class="pzr-sort" role="group" aria-label="Sort placez">
+                  <span class="pzr-sort-l" aria-hidden="true">Sort</span>
+                  <button type="button" data-pzr-sort="open" aria-label="Sort open first" aria-pressed="true">Open</button>
+                  <button type="button" data-pzr-sort="az" aria-pressed="false">A to Z</button>
+                  <button type="button" data-pzr-sort="saved" aria-label="Sort most saved" aria-pressed="false">Saved</button>
+                </div>
+              </div>
+
+              <div class="pzr-active" id="pzrActive" hidden></div>
+
+              <div class="pzr-grid" id="pzrList" aria-live="polite"></div>
+
+              <div class="pzr-empty" id="pzrEmpty" hidden>
+                <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <p class="pzr-empty-t" id="pzrEmptyT">Nothing here yet.</p>
+                <p class="pzr-empty-m" id="pzrEmptyM"></p>
+                <button type="button" class="pzr-btn" id="pzrEmptyBtn">Clear filters</button>
+              </div>
+
+              <div class="pzr-rule" aria-hidden="true"></div>
+              <div class="pzr-head">
+                <p class="pzr-kicker">By neighborhood</p>
+                <p class="pzr-count" aria-hidden="true">Portland</p>
+              </div>
+              <div class="pzr-hoods" id="pzrHoods" role="group" aria-label="Filter by neighborhood"></div>
+              <div class="pzr-rule" aria-hidden="true"></div>
+            </section>
 
             <div class="sec-title">Member board <span class="sort">Placez board</span></div>
             <button class="db-card" data-open-board="placez">
@@ -14213,6 +14073,7 @@ document.addEventListener('click', function(e){
     <script src="./lip-layout.js?v=lip-6"></script>
     <script src="./zaydark-flow.js?v=zd-2"></script>
     <script src="./eventz-redesign.js?v=ezr-1"></script>
+    <script src="./placez-redesign.js?v=pzr-1"></script>
     <script>
       /* Mizzed drops drive the existing chip filters */
       document.addEventListener("change",function(e){var d=e.target.closest&&e.target.closest("[data-mz-drop]");if(!d)return;var g=document.querySelector('[data-filter-group="'+d.getAttribute("data-mz-drop")+'"] [data-filter-val="'+d.value+'"]');if(g)g.click();});
