@@ -127,3 +127,18 @@
 #app .world[data-world="houz"]{--tab-inner-c:#00ffff}
 #app .world[data-world="ridez"]{--tab-inner-c:#ff7b00}
 #app .world[data-world="scenez"]{--tab-inner-c:#2e5bff}
+
+/* Dec 9, 14:04: no outer ring on the rails; the selected word is white inside
+   its glowing ring, the other words are the world colour (Hub: its spectrum). */
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when,.et-actions){border-color:transparent!important;box-shadow:none!important;background:#000!important}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):not(.on):not([aria-selected="true"]){color:var(--tab-c)!important}
+#app .world[data-world="eventz"] .et-actions button{color:var(--tab-c)!important}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"],
+#app .world[data-world="scenez"] .sz-tabs > [aria-selected="true"],
+#app .world[data-world="houz"] :is(.rz-when,.segtabs) > button.on,#app .world[data-world="ridez"] .rz-when > button.on{color:#fff!important}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]) :is(b,span,small){color:#fff!important}
+#app .world[data-world="hub"] .hb-tabs > button:not(.on){background:var(--tab-g)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+#app .world[data-world="hub"] .hb-tabs > button:not(.on) b{color:transparent!important}
+/* ZayDark: a little more room either side of each word (LOOKING sat tight) */
+#app .world[data-world="zaydark"] .zd-views > button{padding-inline:12px!important}
