@@ -30,12 +30,13 @@
 #app .world[data-world="eventz"] .et-actions button{background:transparent!important;border:3px solid transparent!important;color:var(--ink-dim,#b9b9c4)!important;box-shadow:none!important}
 #app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{background:#000!important;border-color:var(--tab-c)!important;color:var(--tab-c)!important;box-shadow:0 0 14px color-mix(in srgb,var(--tab-c) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--tab-c) 25%,transparent)!important}
 
-/* Two-tone worlds (Dec 9): the ring runs as a gradient, the glow splits left/right.
+/* Two-tone worlds (Dec 9): the ring is mostly the world colour and blends smoothly
+   into the second; the rail outline behind it is unchanged.
    Our Haüz white to cyan, Ridez orange to cyan, Scenez blue white blue red. */
 #app .world[data-world]{--tab-g:linear-gradient(90deg,var(--tab-c),var(--tab-c));--tab-gl:var(--tab-c);--tab-gr:var(--tab-c)}
-#app .world[data-world="houz"]{--tab-c:#00ffff;--tab-g:linear-gradient(90deg,#ffffff,#00ffff);--tab-gl:#ffffff;--tab-gr:#00ffff;--tab-ink:#ffffff}
-#app .world[data-world="ridez"]{--tab-c:#ff7b00;--tab-g:linear-gradient(90deg,#ff7b00,#00ffff);--tab-gl:#ff7b00;--tab-gr:#00ffff;--tab-ink:#ff7b00}
-#app .world[data-world="scenez"]{--tab-g:linear-gradient(90deg,#2e5bff,#ffffff 35%,#2e5bff 65%,#ff2a2a);--tab-gl:#2e5bff;--tab-gr:#ff2a2a}
+#app .world[data-world="houz"]{--tab-c:#00ffff;--tab-g:linear-gradient(90deg in oklab,#ffffff 0%,#00ffff 38%,#00ffff 100%);--tab-gl:#00ffff;--tab-gr:#00ffff;--tab-ink:#ffffff}
+#app .world[data-world="ridez"]{--tab-c:#ff7b00;--tab-g:linear-gradient(90deg in oklab,#ff7b00 0%,#ff7b00 52%,#00ffff 100%);--tab-gl:#ff7b00;--tab-gr:color-mix(in oklab,#ff7b00 55%,#00ffff);--tab-ink:#ff7b00}
+#app .world[data-world="scenez"]{--tab-g:linear-gradient(90deg in oklab,#2e5bff 0%,#2e5bff 46%,#b8c8ff 64%,#2e5bff 80%,#ff2a2a 100%);--tab-gl:#2e5bff;--tab-gr:color-mix(in oklab,#2e5bff 60%,#ff2a2a)}
 #app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
 #app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{
   border:3px solid transparent!important;
@@ -43,9 +44,13 @@
   box-shadow:-6px 0 14px -2px color-mix(in srgb,var(--tab-gl) 60%,transparent),6px 0 14px -2px color-mix(in srgb,var(--tab-gr) 60%,transparent)!important}
 #app .world:is([data-world="houz"],[data-world="ridez"],[data-world="scenez"]) :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.rz-when){
   border:1px solid transparent!important;
-  background:linear-gradient(#000,#000) padding-box,linear-gradient(90deg,color-mix(in srgb,var(--tab-gl) 50%,transparent),color-mix(in srgb,var(--tab-gr) 50%,transparent)) border-box!important}
+  background:linear-gradient(#000,#000) padding-box,linear-gradient(90deg,color-mix(in srgb,var(--rail-l) 50%,transparent),color-mix(in srgb,var(--rail-r) 50%,transparent)) border-box!important}
+/* rail outline keeps its original two ends */
+#app .world[data-world="houz"]{--rail-l:#ffffff;--rail-r:#00ffff}
+#app .world[data-world="ridez"]{--rail-l:#ff7b00;--rail-r:#00ffff}
+#app .world[data-world="scenez"]{--rail-l:#2e5bff;--rail-r:#ff2a2a}
 
 /* Ridez Now / Later picker gets the same switch (it is the world's only switcher) */
-#app .world[data-world="ridez"] .rz-when{display:inline-flex!important;border-radius:999px!important;padding:4px!important;gap:4px!important;box-shadow:0 0 12px -4px color-mix(in srgb,var(--tab-gr) 50%,transparent)!important}
+#app .world[data-world="ridez"] .rz-when{display:inline-flex!important;border-radius:999px!important;padding:4px!important;gap:4px!important;box-shadow:0 0 12px -4px color-mix(in srgb,var(--rail-r) 50%,transparent)!important}
 #app .world[data-world="ridez"] .rz-when > button{min-height:40px;padding:0 14px!important;border-radius:999px!important;border:3px solid transparent!important;background:transparent!important;color:var(--ink-dim,#b9b9c4)!important;font:800 14px/1 var(--enh-display)!important;letter-spacing:.06em;text-transform:uppercase}
 #app .world[data-world="ridez"] .rz-when > button.on{color:var(--tab-ink)!important}
