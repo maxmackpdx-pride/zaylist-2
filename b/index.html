@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="./hub-bento.css?v=hub-3">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
+    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-2">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
       #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
@@ -3672,14 +3673,72 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
             <div id="zdMain">
-              <div class="zd-views" role="tablist" aria-label="ZayDark views">
-                <button class="on" data-zd-view="map">Looking</button>
-                <button data-zd-view="grid">Grid</button>
-                <button data-zd-view="rooms">Chat</button>
-                <button data-zd-view="swipe">Swipe</button>
+              <!-- Dec 9 (Tucker): ZayDark opens on one question. Yes runs a short setup
+                   (anonymous or yourself, map / grid / both, profile or basics, time online),
+                   then the drawer rises and the views appear with nothing pre-selected.
+                   No browses hidden. zaydark-flow.js drives it. -->
+              <div class="zd-intro" id="zdIntro">
+                <p class="zd-q">Looking?</p>
+                <div class="zd-yn">
+                  <button type="button" class="zd-hand" data-zd-answer="yes">Yes</button>
+                  <button type="button" class="zd-hand" data-zd-answer="no">No</button>
+                </div>
+              </div>
+              <div class="zd-setup" id="zdSetup" hidden>
+                <section class="zd-step" data-zd-step="as">
+                  <p class="zd-step-k">Step 1 of 4</p>
+                  <h3 class="zd-step-t">Show up as</h3>
+                  <div class="zd-opts">
+                    <button type="button" data-zd-pick="as" data-val="anon">Anonymous</button>
+                    <button type="button" data-zd-pick="as" data-val="self">Yourself</button>
+                  </div>
+                </section>
+                <section class="zd-step" data-zd-step="where" hidden>
+                  <p class="zd-step-k">Step 2 of 4</p>
+                  <h3 class="zd-step-t">Be seen on</h3>
+                  <div class="zd-opts">
+                    <button type="button" data-zd-pick="where" data-val="map">The map</button>
+                    <button type="button" data-zd-pick="where" data-val="grid">The grid</button>
+                    <button type="button" data-zd-pick="where" data-val="both">Both</button>
+                  </div>
+                </section>
+                <section class="zd-step" data-zd-step="profile" hidden>
+                  <p class="zd-step-k">Step 3 of 4</p>
+                  <h3 class="zd-step-t" data-zd-profile-title>Set up your ZayDark profile</h3>
+                  <p class="zd-step-m" data-zd-profile-note>Saved once, used every night you show up as yourself.</p>
+                  <div class="f-lab" data-zd-self-only>Name on ZayDark</div>
+                  <input class="f-in" type="text" data-zd-self-only data-zd-field="name" placeholder="What people see" />
+                  <div class="f-lab">Who you are</div>
+                  <input class="f-in" type="text" data-zd-field="who" placeholder="A line about you" />
+                  <div class="f-lab">Looking for</div>
+                  <div class="f-chips zd-multi" data-zd-field="for">
+                    <button type="button">Chat</button><button type="button">Dates</button><button type="button">Right now</button><button type="button">Friends</button>
+                  </div>
+                  <button type="button" class="big-action zd-next" data-zd-save-profile>Save and continue</button>
+                </section>
+                <section class="zd-step" data-zd-step="time" hidden>
+                  <p class="zd-step-k">Step 4 of 4</p>
+                  <h3 class="zd-step-t">Online for</h3>
+                  <div class="zd-opts">
+                    <button type="button" data-zd-pick="time" data-val="1">1 hr</button>
+                    <button type="button" data-zd-pick="time" data-val="2">2 hrs</button>
+                    <button type="button" data-zd-pick="time" data-val="4">4 hrs</button>
+                    <button type="button" data-zd-pick="time" data-val="6am">Til 6 AM</button>
+                  </div>
+                  <p class="zd-step-m">The timer starts over every time you jump back in.</p>
+                </section>
               </div>
 
-              <div data-zd-pane="map">
+              <div class="zd-views" role="tablist" aria-label="ZayDark views">
+                <button data-zd-view="map">Looking</button>
+                <button data-zd-view="grid">Grid</button>
+                <button data-zd-view="rooms">Chat</button>
+                <button data-zd-view="host">Host</button>
+                <button data-zd-view="swipe">Swipe</button>
+              </div>
+              <p class="zd-pick-hint">Pick one. Pull all the way up for events.</p>
+
+              <div data-zd-pane="map" hidden>
                 <div class="zd-hidden-card" id="zdHiddenCard">
                   <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                   <div class="t">You're hidden</div>
@@ -3736,17 +3795,39 @@ textarea.f-in{min-height:74px;resize:vertical}
 
               <div data-zd-pane="rooms" hidden>
                 <div class="sec-title" style="margin-top:2px">Chatrooms</div>
-                <button class="row-card" data-open-inbox><span><span class="t">City Chat · Portland</span><div class="m">The big room · 4 mod spots · 2 open to claim</div></span><span class="tag">Claim a spot</span></button>
+                <p class="db-note" style="margin-top:0">Rooms you join stay yours until you leave, and they live in your Inbox. City Chat is the exception: you're in it only while you're live.</p>
+                <button class="row-card" data-open-inbox><span><span class="t">City Chat · Portland</span><div class="m">Only while you're live · 4 mod spots · 2 open to claim</div></span><span class="tag">Claim a spot</span></button>
                 <button class="row-card" data-open-inbox><span><span class="t">After-hours Forum</span><div class="m">Threads, not a feed · 2 mod spots · 1 open</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
                 <button class="row-card" data-open-inbox><span><span class="t">Party chats</span><div class="m">Private parties · host or ask to join</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
-                <button class="row-card" data-form="zdparty"><span><span class="t">Host a private party</span><div class="m">Start a party chat and take requests</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
-                <button class="row-card" data-goto-world="eventz"><span><span class="t">Public adult events</span><div class="m">Listed in Eventz, 21+ nights</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
                 <div class="db-card">
                   <span class="ck">How rooms run themselves</span>
                   <p style="font-size:13px;line-height:1.6;color:var(--ink-dim);margin:8px 0 0">
                     Mod spots are <b style="color:var(--ink)">open to claim</b>, 2 per room, 4 in City Chat, first come. A mod inactive in that chat for <b style="color:var(--ink)">30 days</b> loses the spot. <b style="color:var(--ink)">4 impeaches in 36 hours</b> removes a mod. Creating a chat: <b style="color:var(--ink)">1 a month, 3 a year</b>. Delete at 15 members or fewer and the creation is refunded; over 15, the founder steps down and the chat lives on.</p>
                 </div>
                 <button class="big-action alt" data-form="zdchat">Create a chat</button>
+              </div>
+
+              <div data-zd-pane="host" hidden>
+                <div class="sec-title" style="margin-top:2px">Host a night</div>
+                <p class="db-note" style="margin-top:0">Private, like an Afterz, listed like an Eventz night. Approved guests only. The address goes out after you approve someone, never before.</p>
+                <div class="db-card">
+                  <span class="ck">New private night</span>
+                  <div class="f-lab">Name it</div>
+                  <input class="f-in" type="text" placeholder="What guests see" />
+                  <div class="f-lab">When</div>
+                  <div class="f-chips" data-fgroup><button class="on">Tonight</button><button>This weekend</button><button>Pick a date</button></div>
+                  <div class="f-lab">Area</div>
+                  <input class="f-in" type="text" placeholder="Neighborhood only, e.g. SE Portland" />
+                  <div class="f-lab">Guests</div>
+                  <div class="f-chips" data-fgroup><button>Up to 6</button><button class="on">Up to 12</button><button>Up to 30</button></div>
+                  <div class="f-lab">Who can ask</div>
+                  <div class="f-chips" data-fgroup><button class="on">Anyone live</button><button>People I've chatted with</button><button>Invite list only</button></div>
+                  <div class="f-lab">House rules</div>
+                  <input class="f-in" type="text" placeholder="Consent, phones, what to bring" />
+                  <button class="big-action" data-form="zdparty" style="margin-top:14px">Host it</button>
+                </div>
+                <div class="sec-title">Your nights</div>
+                <button class="row-card" data-open-inbox><span><span class="t">Friday small hours</span><div class="m">Private · SE Portland · 3 requests waiting</div></span><span class="chev"></span></button>
               </div>
 
               <div data-zd-pane="swipe" hidden>
@@ -3783,6 +3864,15 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <div class="db-status" data-status id="zdCtlStatus"></div>
                 </div>
               </div>
+              <section class="zd-events" id="zdEvents" aria-label="Sex-positive events">
+                <div class="sec-title">Sex-positive events</div>
+                <p class="db-note" style="margin-top:0">Private nights hosts open to ZayDark, and ticketed adult events. 21+.</p>
+                <div class="chips" style="margin:0 0 10px"><button class="chip on">All</button><button class="chip">Private</button><button class="chip">Ticketed</button></div>
+                <button class="row-card" data-open-inbox><span><span class="t">Play party · invite request</span><div class="m">Private · Sat · NE Portland · host approves</div></span><span class="tag">Private</span></button>
+                <button class="row-card" data-goto-world="eventz"><span><span class="t">Leather and lace night</span><div class="m">Ticketed · Fri 10 PM · 21+ · dress code</div></span><span class="tag">Ticketed</span></button>
+                <button class="row-card" data-open-inbox><span><span class="t">Gear swap and social</span><div class="m">Private · Sun afternoon · SE Portland</div></span><span class="tag">Private</span></button>
+                <button class="row-card" data-goto-world="eventz"><span><span class="t">Fetish ball</span><div class="m">Ticketed · next month · 21+ · tickets at the door</div></span><span class="tag">Ticketed</span></button>
+              </section>
             </div>
           </div>
 
@@ -6007,6 +6097,7 @@ textarea.f-in{min-height:74px;resize:vertical}
            drawer goes to full; at full it closes. From closed it opens to 50%.
            The tap detection lives with the lip tap zones in treatments.js. */
         window.__stageName=function(){ return targetName; };
+        window.__snapTo=function(n){ snapTo(n); };
         window.__lipDoubleTap=function(){
           if(window.__worldLocked) return;
           var cur=targetName;
@@ -9830,7 +9921,7 @@ textarea.f-in{min-height:74px;resize:vertical}
              locked-world carry below. A landing default is only the
              landing: once seated, the drawer is the user's again until
              the next world switch. */
-          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'high',outzide:'high',afterz:'high',eventz:'high',placez:'browse',ridez:'browse'};
+          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'tall',outzide:'high',afterz:'high',eventz:'high',placez:'browse',ridez:'browse'};
           var LAND_BOUNCE={zaydark:1,outzide:1};
           var landStop=LAND_STOPS[name];
           if(window.__worldLocked || landStop){
@@ -14118,6 +14209,7 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-6"></script>
+    <script src="./zaydark-flow.js?v=zd-2"></script>
     <script>
       /* Mizzed drops drive the existing chip filters */
       document.addEventListener("change",function(e){var d=e.target.closest&&e.target.closest("[data-mz-drop]");if(!d)return;var g=document.querySelector('[data-filter-group="'+d.getAttribute("data-mz-drop")+'"] [data-filter-val="'+d.value+'"]');if(g)g.click();});
