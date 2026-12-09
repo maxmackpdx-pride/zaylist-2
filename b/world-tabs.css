@@ -113,3 +113,17 @@
    outer 1.5px lit core, inner 1.5px pure token. */
 #app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"])::before,
 #app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]::before{inset:-1.5px!important;padding:1.5px!important}
+/* Inner ring, take 3 (Dec 9, 13:57): drawn as an inset line that follows the
+   black interior exactly, so it is one even thickness all the way round with
+   only the natural thinning on the curves. Outer lit ring 1.5px + inner token
+   1.5px = the same 3px ring as before. Hub's inner colour is its own rainbow,
+   so Hub keeps the single 3px spectrum ring. */
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"])::before,
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]::before{content:none!important}
+#app .world[data-world]:not([data-world="hub"]) :is(.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{
+  border-width:1.5px!important;margin:1.5px!important;
+  box-shadow:inset 0 0 0 1.5px var(--tab-inner-c,var(--tab-c)),0 0 5px color-mix(in srgb,var(--tab-c) 90%,transparent),0 0 20px 2px color-mix(in srgb,var(--tab-c) 55%,transparent)!important}
+#app .world[data-world="houz"]{--tab-inner-c:#00ffff}
+#app .world[data-world="ridez"]{--tab-inner-c:#ff7b00}
+#app .world[data-world="scenez"]{--tab-inner-c:#2e5bff}
