@@ -497,6 +497,7 @@
      the About build's single-loop shape. */
   var lastT = 0;
   var tzcCur = 1;
+  var tzdCur = 1;
   function trackChrome() {
     var sheetEl = document.getElementById("sheet");
     if (!sheetEl) return;
@@ -510,6 +511,15 @@
       tzcCur = v;
       document.documentElement.style.setProperty("--tzc", v.toFixed(3));
       document.documentElement.classList.toggle("tzc-on", t > 0);
+    }
+    /* Bottom dock glyphs keep their regular size at every height below
+       full; they ease to 0.85 only across the last stretch into the
+       full stop (90%..100% open) and back down with the drawer. */
+    var u = (frac - 0.9) / 0.1; u = u < 0 ? 0 : u > 1 ? 1 : u; u = u * u * (3 - 2 * u);
+    var d = 1 - 0.15 * u;
+    if (Math.abs(d - tzdCur) > 0.002) {
+      tzdCur = d;
+      document.documentElement.style.setProperty("--tzd", d.toFixed(3));
     }
   }
   function loop(now) {
