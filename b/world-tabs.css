@@ -60,3 +60,9 @@
 #app .world[data-world="hub"]{--tab-g:linear-gradient(90deg,#ff005c 0%,#ff5b20 18%,#ffe000 37%,#62f51f 56%,#00d5ed 75%,#3167ff 88%,#d000d9 100%);--tab-gl:#ff005c;--tab-gr:#3167ff;--tab-ink:#ffffff}
 #app .world[data-world="hub"] .hb-tabs{border:1px solid rgba(255,255,255,.7)!important;box-shadow:none!important}
 #app .world[data-world="hub"] .hb-tabs > button.on b{color:#fff!important}
+/* Hub: smoother spectrum (oklab blend) and the same bloom as the other worlds,
+   drawn as a blurred copy of the ring so the glow carries every colour. */
+#app .world[data-world="hub"]{--tab-g:linear-gradient(90deg in oklab,#ff005c 0%,#ff5b20 17%,#ffe000 35%,#62f51f 53%,#00d5ed 71%,#3167ff 86%,#d000d9 100%)}
+#app .world[data-world="hub"] .hb-tabs > button.on{position:relative;overflow:visible!important;box-shadow:none!important}
+#app .world[data-world="hub"] .hb-tabs{overflow:visible!important;isolation:isolate}
+#app .world[data-world="hub"] .hb-tabs > button.on::after{content:"";position:absolute;inset:-2px;border-radius:999px;background:var(--tab-g);filter:blur(10px);opacity:.8;z-index:-1;pointer-events:none}
