@@ -58,6 +58,13 @@
         --text-lo:#999999;
         --text-faint:#666666;
         --neon-magenta:#ff1fa0;
+        --focus-ring:#00ffff;
+        --ease-out:cubic-bezier(.2,.8,.2,1);
+        --ease-spring:cubic-bezier(.34,1.56,.64,1);
+        --ease-inout:cubic-bezier(.65,0,.35,1);
+        --dur-fast:150ms;
+        --dur-base:220ms;
+        --dur-slow:360ms;
         --ink-dim:rgba(244,241,234,.62);
         --ink-faint:rgba(244,241,234,.38);
         --accent:var(--text-hi);
@@ -229,14 +236,14 @@
          Invites, offers, passes and warnings arrive as a centred card over
          a dimmed drawer. The ZayDark identity warning is this family's
          member in the demo: it floats before anything is sent. */
-      .float-scrim{position:absolute;inset:0;z-index:80;background:rgba(5,5,6,.62);backdrop-filter:blur(3px);
+      .float-scrim{position:absolute;inset:0;z-index:900;background:rgba(5,5,6,.62);backdrop-filter:blur(3px);
         display:flex;align-items:center;justify-content:center;padding:24px;
-        opacity:0;transition:opacity .3s cubic-bezier(.22,1,.3,1)}
+        opacity:0;transition:opacity 360ms cubic-bezier(.2,.8,.2,1)}
       .float-scrim[hidden]{display:none}
       .float-scrim.in{opacity:1}
-      .float-card{width:min(320px,100%);background:#0c0c0f;border:1px solid rgba(255,0,0,.45);border-radius:16px;
+      .float-card{width:min(320px,100%);background:#0c0c0f;border:1px solid rgba(255,0,0,.45);border-radius:14px;
         padding:20px 18px 16px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.6);
-        opacity:0;transform:translateY(12px) scale(.96);transition:opacity .34s cubic-bezier(.22,1,.3,1),transform .38s cubic-bezier(.22,1,.3,1)}
+        opacity:0;transform:translateY(12px) scale(.96);transition:opacity 360ms cubic-bezier(.2,.8,.2,1), transform 360ms cubic-bezier(.2,.8,.2,1)}
       .float-scrim.in .float-card{opacity:1;transform:none}
       .float-kicker{display:flex;align-items:center;gap:8px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:11px;
         font-weight:700;letter-spacing:.22em;color:#ff5a5a;text-transform:uppercase}
@@ -262,7 +269,7 @@
       .map-territory{transition:opacity .7s ease}
       #layer-glitz{filter:saturate(.25) brightness(.75);transition:opacity .7s,filter .7s}
       #layer-glitz.awake{filter:saturate(1.2) brightness(1.15)}
-      .glitz-dormant-label{transition:opacity .5s}
+      .glitz-dormant-label{transition:opacity 360ms cubic-bezier(.2,.8,.2,1)}
       body.glitz-awake .glitz-dormant-label{opacity:0}
       .route-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;
         stroke-dasharray:7 9;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 6px var(--accent))}
@@ -396,7 +403,7 @@
         border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);
         font-size:12px;font-weight:700;letter-spacing:.06em;min-height:40px;
       }
-      .peek-btn .chev{transition:transform .4s;display:inline-block}
+      .peek-btn .chev{transition:transform 360ms cubic-bezier(.2,.8,.2,1);display:inline-block}
       body.peeking .peek-btn .chev{transform:rotate(180deg)}
       .inbox-btn{
         position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;
@@ -406,13 +413,13 @@
       .inbox-btn svg{width:19px;height:19px}
       .inbox-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;
         background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;display:flex;align-items:center;
-        justify-content:center;padding:0 5px;transition:background .5s}
+        justify-content:center;padding:0 5px;transition:background 360ms cubic-bezier(.2,.8,.2,1)}
 
       .sheet-head{flex:0 0 auto;padding:2px 20px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
       .wordmark{font-weight:100;font-size:44px;letter-spacing:.14em;line-height:1;margin:0;text-transform:uppercase}
       .wordmark b{font-weight:900}
-      .solve-tag{font-size:10px;font-weight:800;letter-spacing:.24em;color:var(--accent);
-        text-transform:uppercase;margin-bottom:5px;transition:color .5s}
+      .solve-tag{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--accent);
+        text-transform:uppercase;margin-bottom:5px;transition:color 360ms cubic-bezier(.2,.8,.2,1)}
       .sheet-sub{font-size:13px;color:var(--ink-dim);margin-top:2px}
       .sheet-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 216px;
         scrollbar-width:none}
@@ -432,7 +439,7 @@
       .sec-title:first-child{margin-top:4px}
 
       /* approved-family cards */
-      .wide-card{position:relative;border-radius:16px;overflow:hidden;height:138px;margin-bottom:12px;
+      .wide-card{position:relative;border-radius:14px;overflow:hidden;height:138px;margin-bottom:12px;
         text-align:left;width:100%;display:block;padding:0}
       .wide-card .art{position:absolute;inset:0}
       .wide-card .scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,rgba(5,5,6,.82))}
@@ -441,14 +448,14 @@
       .wide-card .m{font-size:13px;color:rgba(255,255,255,.78);margin-top:3px;font-weight:500}
       .heart{position:absolute;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
         background:rgba(5,5,6,.42);backdrop-filter:blur(4px);z-index:3}
-      .heart svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;transition:stroke .5s,fill .5s}
+      .heart svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;transition:stroke 360ms cubic-bezier(.2,.8,.2,1), fill 360ms cubic-bezier(.2,.8,.2,1)}
       .heart.loved svg{fill:var(--accent);stroke:var(--accent)}
       .heart.tr{top:10px;right:10px}
       .heart.br{bottom:10px;right:10px}
 
       .place-card{position:relative;display:flex;gap:13px;width:100%;text-align:left;padding:13px 13px 17px;
-        border-radius:16px;background:rgba(255,255,255,.055);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:10px}
-      .place-card .thumb{position:relative;flex:0 0 62px;height:62px;border-radius:11px}
+        border-radius:14px;background:rgba(255,255,255,.055);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:10px}
+      .place-card .thumb{position:relative;flex:0 0 62px;height:62px;border-radius:10px}
       .place-card .t{font-size:16px;font-weight:800;line-height:1.15}
       .place-card .m{font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.35;padding-right:40px}
       .place-card .curb{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0 0 16px 16px;
@@ -460,10 +467,10 @@
       .row-card .m{font-size:12px;color:var(--ink-dim);margin-top:2px}
       .row-card .chev{margin-left:auto;color:var(--ink-faint);font-size:18px;flex:0 0 auto}
       .row-card .tag{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 8px;
-        border-radius:6px;background:var(--accent-soft);color:var(--accent);text-transform:uppercase}
+        border-radius:10px;background:var(--accent-soft);color:var(--accent);text-transform:uppercase}
 
       /* roads: ridez + mizzed */
-      .road-card{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;
+      .road-card{position:relative;width:100%;text-align:left;border-radius:14px;padding:14px 15px 13px;margin-bottom:10px;
         background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
       .road-card.selected{border-color:var(--accent);background:var(--accent-soft)}
       .road-card[data-expand]:not(.open){height:114px;overflow:hidden}
@@ -472,7 +479,7 @@
       .road-when{margin-left:auto;font-size:12px;color:var(--ink-faint);font-weight:600}
       .road-route{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;flex-wrap:wrap}
       .road-route .arr{color:var(--accent);font-weight:900}
-      .road-route .leg{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 7px;border-radius:5px;
+      .road-route .leg{font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 7px;border-radius:10px;
         background:rgba(255,255,255,.1);color:var(--ink-dim);text-transform:uppercase}
       .road-body{font-size:14px;line-height:1.45;color:var(--ink);font-weight:400}
       .road-meta{font-size:12px;color:var(--ink-dim);margin-top:6px;line-height:1.4}
@@ -482,7 +489,7 @@
       .road-action{margin-top:9px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
 
       /* the board — same surface in every world */
-      .board{position:relative;border-radius:16px;padding:16px 12px 12px;height:252px;display:flex;flex-direction:column;
+      .board{position:relative;border-radius:14px;padding:16px 12px 12px;height:252px;display:flex;flex-direction:column;
         background:
           radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.05),transparent 60%),
           repeating-linear-gradient(0deg,#101319 0 27px,#101014 27px 28px),
@@ -551,7 +558,7 @@
       .fw-type select{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.22);
         border-radius:999px;padding:8px 10px;font:inherit;font-size:12px;min-height:36px;text-transform:none;letter-spacing:0}
       .fw-type-hide{display:none !important}
-      .nz-crisis{border:1px solid color-mix(in srgb,var(--tok-needz) 42%,transparent);border-radius:16px;padding:14px 0;margin-bottom:4px}
+      .nz-crisis{border:1px solid color-mix(in srgb,var(--tok-needz) 42%,transparent);border-radius:14px;padding:14px 0;margin-bottom:4px}
       .nz-crisis .nz-row{padding-left:14px;padding-right:14px}
       .nz-crisis>p{padding-left:14px;padding-right:14px}
       .nz-crisis p{font-size:13px;line-height:1.5;color:var(--ink-dim);margin:7px 0 0}
@@ -559,13 +566,13 @@
       .nz-item{margin-bottom:0}
       .nz-detail{font-size:13px;line-height:1.55;color:var(--ink-dim);padding:2px 14px 12px}
       .nz-detail a{color:var(--accent);font-weight:700}
-      .hz-map{position:relative;height:150px;border-radius:16px;overflow:hidden;margin-bottom:10px;
+      .hz-map{position:relative;height:150px;border-radius:14px;overflow:hidden;margin-bottom:10px;
         border:1px solid color-mix(in srgb,var(--tok-houz) 55%,transparent);
         background:
           repeating-linear-gradient(0deg,rgba(0,255,255,.13) 0 1px,transparent 1px 26px),
           repeating-linear-gradient(90deg,rgba(0,255,255,.13) 0 1px,transparent 1px 26px),
           #02141a}
-      .hz-city{position:absolute;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+      .hz-city{position:absolute;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
         letter-spacing:.14em;color:var(--tok-houz);text-transform:uppercase}
       .hz-pin{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--tok-houz);
         box-shadow:0 0 0 4px rgba(0,255,255,.18),0 0 12px var(--tok-houz);transform:translate(-50%,-50%)}
@@ -577,7 +584,7 @@
       .zd-prof .zd-av{width:44px;height:44px;font-size:13px}
       .zd-ctrl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
       .zd-lab{flex:0 0 62px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
-      .zd-ctrl .chip{min-height:34px;padding:6px 11px;font-size:12px}
+      .zd-ctrl .chip{min-height:44px;padding:6px 11px;font-size:12px}
       .evc-motif{border-radius:14px;padding:20px 16px 16px;margin-bottom:12px;position:relative;overflow:hidden;
         background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12)}
       .evc-tape{position:absolute;top:0;left:18px;width:64px;height:9px;border-radius:0 0 3px 3px}
@@ -756,12 +763,12 @@
         transition:left .5s cubic-bezier(.22,1,.3,1)}
 
       /* ============ INBOX HUB OVERLAY ============ */
-      .inbox{position:absolute;inset:0;z-index:30;display:none}
+      .inbox{position:absolute;inset:0;z-index:820;display:none}
       .inbox.open{display:block}
       .inbox-scrim{position:absolute;inset:0;background:rgba(5,5,6,.6);backdrop-filter:blur(3px)}
       .inbox-panel{position:absolute;left:0;right:0;bottom:0;max-height:74%;overflow-y:auto;border-radius:24px 24px 0 0;
         background:rgba(16,19,27,.97);border-top:1px solid rgba(255,255,255,.16);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 22px);
-        animation:up .45s cubic-bezier(.22,1,.3,1)}
+        animation:up 360ms cubic-bezier(.2,.8,.2,1)}
       @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
       .inbox-panel h2{margin:0 0 4px;font-size:21px;font-weight:800}
       .inbox-panel .sub{font-size:13px;color:var(--ink-dim);margin-bottom:14px;line-height:1.45}
@@ -770,8 +777,8 @@
         font-weight:900;font-size:15px;color:var(--ink)}
       .thread .t{font-size:15px;font-weight:700}
       .thread .m{font-size:13px;color:var(--ink-dim);margin-top:2px;line-height:1.4}
-      .thread .src{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:4px}
-      .thread .unread{margin-left:auto;flex:0 0 auto;min-width:21px;height:21px;border-radius:11px;background:var(--accent);
+      .thread .src{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:4px}
+      .thread .unread{margin-left:auto;flex:0 0 auto;min-width:21px;height:21px;border-radius:999px;background:var(--accent);
         color:var(--accent-ink);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
       .inbox-close{width:100%;margin-top:14px;padding:13px;border-radius:12px;background:rgba(255,255,255,.09);
         font-weight:800;font-size:14px;min-height:48px}
@@ -993,7 +1000,7 @@
       .row-card .tag{max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .nz-row>span:first-child{flex:1;min-width:0}
       .nz-row .t,.nz-row .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .rz-dir{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
+      .rz-dir{position:relative;width:100%;text-align:left;border-radius:14px;padding:14px 15px 13px;margin-bottom:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
       .rz-dir-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
       .rz-dir-top .road-kind{font-size:13px}
       .rz-dir-top .chips{margin-left:auto}
@@ -1002,12 +1009,12 @@
       .rz-mini{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
       .rz-mini.go{background:var(--accent);color:var(--accent-ink,var(--text-hi));border-color:transparent}
       .rz-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-      .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 13px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-color:var(--accent-soft);box-shadow:0 0 18px -8px var(--accent),inset 0 0 18px -12px var(--accent);min-height:104px;justify-content:center}
+      .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-color:var(--accent-soft);box-shadow:0 0 18px -8px var(--accent),inset 0 0 18px -12px var(--accent);min-height:104px;justify-content:center}
       .tile svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .tile .tl{font-weight:800;letter-spacing:.18em;font-size:13px;margin-top:6px;text-transform:uppercase}
-      .tile .ts{font-size:10px;letter-spacing:.13em;color:var(--ink-faint);text-transform:uppercase;font-weight:700;text-align:center}
+      .tile .ts{font-size:11px;letter-spacing:.13em;color:var(--ink-faint);text-transform:uppercase;font-weight:700;text-align:center}
       .tile.chip.on{background:var(--accent-soft);color:var(--ink);border-color:var(--accent)}
-      .sec-title .sort{font-size:10px;color:var(--ink-faint);letter-spacing:.18em;font-weight:700}
+      .sec-title .sort{font-size:11px;color:var(--ink-faint);letter-spacing:.18em;font-weight:700}
       /* cards open IN the drawer and move up */
       .openable{transition:transform .4s cubic-bezier(.22,1,.3,1),box-shadow .4s}
       .openable.open{transform:translateY(-8px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
@@ -1024,7 +1031,7 @@
       .nav-btn svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
       .nav-btn:active svg{stroke:var(--accent)}
       .nav-btn .inbox-badge{top:2px;right:10px}
-      .nav-z{font-size:27px;font-weight:900;color:var(--accent);line-height:1;letter-spacing:0;text-shadow:0 0 10px var(--accent);transition:color .5s}
+      .nav-z{font-size:27px;font-weight:900;color:var(--accent);line-height:1;letter-spacing:0;text-shadow:0 0 10px var(--accent);transition:color 360ms cubic-bezier(.2,.8,.2,1)}
       /* (no second pull tab above the slider — the sheet's top grip is the only one) */
       /* extra pull-down stage: the bottom buttons hide, only the rail stays */
       .chrome .dock{max-height:110px;transition:max-height .45s cubic-bezier(.22,1,.3,1),opacity .3s,padding .45s}
@@ -1107,7 +1114,7 @@
       .sheet.snap-instant .handle{transition:none}
       .chrome.snap-instant .nav-btn,.chrome.snap-instant .nav-btn svg{transition:none}
       /* hub passes + owner desk */
-      .pass{display:flex;gap:13px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.17);margin-bottom:10px}
+      .pass{display:flex;gap:13px;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.17);margin-bottom:10px}
       .pass .qr{flex:0 0 76px;height:76px;background:#fff;border-radius:10px;padding:7px}
       .pass .qr svg{width:100%;height:100%;display:block}
       .pass .pt{font-size:16px;font-weight:800;line-height:1.2}
@@ -1138,13 +1145,13 @@
       .home-note{font-size:12px;color:var(--ink-faint);margin-top:13px;line-height:1.5;max-width:300px}
       @media (prefers-reduced-motion:reduce){.globe-orbit{animation:none}}
       /* uber-style ridez */
-      .uber{border-radius:16px;padding:14px 15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
-      .uber-field{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.06);margin-bottom:8px;font-size:15px;font-weight:700}
-      .uber-field .fl{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--accent);text-transform:uppercase;flex:0 0 66px}
+      .uber{border-radius:14px;padding:14px 15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+      .uber-field{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:8px;font-size:15px;font-weight:700}
+      .uber-field .fl{font-size:11px;font-weight:800;letter-spacing:.13em;color:var(--accent);text-transform:uppercase;flex:0 0 66px}
       .uber-status{font-size:13px;color:var(--ink-dim);margin-top:10px;line-height:1.5;display:none}
       .uber-status.show{display:block}
       .uber-status b{color:var(--ink)}
-      .trip-live{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 7px;border-radius:5px;background:var(--spec-4);color:color-mix(in srgb,var(--spec-4) 8%,black);text-transform:uppercase;margin-left:6px}
+      .trip-live{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;padding:4px 7px;border-radius:10px;background:var(--spec-4);color:color-mix(in srgb,var(--spec-4) 8%,black);text-transform:uppercase;margin-left:6px}
       /* zaydark presence */
       .presence{animation:ppulse 2.8s ease-in-out infinite}
       @keyframes ppulse{0%,100%{opacity:.3}50%{opacity:.95}}
@@ -1160,7 +1167,7 @@
 
       /* ============ NEEDZ · INSIDE PLACEZ — it sorts you to what you need ============ */
       .needz-title{color:var(--tok-needz)}
-      .triage{border:1px solid color-mix(in srgb,var(--tok-needz) 42%,transparent);background:color-mix(in srgb,var(--tok-needz) 5.5%,transparent);border-radius:16px;padding:14px 14px 13px;margin-bottom:12px;box-shadow:0 0 18px -8px var(--tok-needz),inset 0 0 18px -14px var(--tok-needz)}
+      .triage{border:1px solid color-mix(in srgb,var(--tok-needz) 42%,transparent);background:color-mix(in srgb,var(--tok-needz) 5.5%,transparent);border-radius:14px;padding:14px 14px 13px;margin-bottom:12px;box-shadow:0 0 18px -8px var(--tok-needz),inset 0 0 18px -14px var(--tok-needz)}
       .triage-q{font-size:16px;font-weight:800;line-height:1.25}
       .triage-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
       .triage-opt{padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--tok-needz) 55%,transparent);color:color-mix(in srgb,var(--tok-needz) 31%,white);background:color-mix(in srgb,var(--tok-needz) 7%,transparent);font-size:13px;font-weight:700;min-height:38px}
@@ -1169,7 +1176,7 @@
       #needzList .row-card.needz-first{border-color:color-mix(in srgb,var(--tok-needz) 70%,transparent);box-shadow:0 0 14px -6px var(--tok-needz)}
       #needzList .row-card.needz-first .tag{background:color-mix(in srgb,var(--tok-needz) 20%,transparent);color:var(--tok-needz)}
       /* glitz hub: the directions map state, full screen */
-      .gm-map{margin:12px 18px 0;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tok-glitz) 35%,transparent)}
+      .gm-map{margin:12px 18px 0;border-radius:14px;overflow:hidden;border:1px solid color-mix(in srgb,var(--tok-glitz) 35%,transparent)}
       .gm-map svg{width:100%;height:auto;display:block}
 
       /* ============ FLYER WALL · the events wall on the Placez side ============ */
@@ -1289,7 +1296,7 @@
          along: in that state the number is all that shows. */
       .count-disc{display:none;width:31px;height:31px;border-radius:50%;background:var(--accent);
         color:var(--accent-ink,var(--text-hi));font-size:15px;font-weight:800;line-height:1;
-        align-items:center;justify-content:center;transition:background .5s,color .5s}
+        align-items:center;justify-content:center;transition:background 360ms cubic-bezier(.2,.8,.2,1), color 360ms cubic-bezier(.2,.8,.2,1)}
       /* The solid count disc belongs ONLY to the shrunken apps-hidden
          state. At the other three stops (full / browse / peek) bell and
          mail RETURN TO ICONS — the disc hides and the line icon shows,
@@ -1322,7 +1329,7 @@
          unit reads at the same optical weight as the lip's line icons
          beside it — a filled, ringed circle can't be their literal
          pixel size, so it sits in the row as one of the set. */
-      .avatar-btn{position:relative;flex:0 0 auto;width:23.3px;height:23.3px;min-height:23.3px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:var(--accent);background:#1c1c22;border:0;box-shadow:0 0 6px -2px var(--accent);transform:translateY(-2px);transition:color .5s}
+      .avatar-btn{position:relative;flex:0 0 auto;width:23.3px;height:23.3px;min-height:23.3px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:var(--accent);background:#1c1c22;border:0;box-shadow:0 0 6px -2px var(--accent);transform:translateY(-2px);transition:color 360ms cubic-bezier(.2,.8,.2,1)}
       /* the "T" is sized to the MAILBOX beside it: the mail glyph is drawn
          19px out of its 24-unit viewBox, so the envelope body stands
          14/24 × 19 ≈ 11.1px tall — the T's cap height matches it
@@ -1337,7 +1344,7 @@
         background:conic-gradient(var(--spec-1),var(--spec-2),var(--spec-3),var(--spec-4),var(--spec-5),var(--spec-6),var(--spec-1));
         -webkit-mask-image:radial-gradient(circle,transparent 0 84.1%,#000 84.1% 89.9%,rgba(0,0,0,.45) 95%,transparent 100%);
         mask-image:radial-gradient(circle,transparent 0 84.1%,#000 84.1% 89.9%,rgba(0,0,0,.45) 95%,transparent 100%);
-        transition:opacity .45s ease}
+        transition:opacity 360ms cubic-bezier(.2,.8,.2,1)}
       /* ONE CENTRE SLOT FOR EVERY WORLD: the grip is the middle column
          of the lip's 1fr / auto / 1fr grid — the equal side columns hold
          it at the exact centre of the screen and align-items holds it
@@ -1425,13 +1432,13 @@
          Demo chrome at the app's top right: visible in EVERY pov —
          it is how you get back. Surfaces a role lacks are ABSENT
          (display:none via [data-pov-show]), never greyed out. */
-      .pov-wrap{position:absolute;top:54px;right:10px;z-index:44;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-      .pov-btn{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(5,5,6,.82);color:var(--text-hi);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
+      .pov-wrap{position:absolute;top:54px;right:10px;z-index:860;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+      .pov-btn{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(5,5,6,.82);color:var(--text-hi);font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
       .pov-btn b{color:#FFDD00;font-weight:700}
       .pov-panel{display:none;width:216px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,11,16,.97);padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
       .pov-panel.open{display:block}
-      .pov-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:none;border-radius:9px;background:transparent;color:var(--text-hi);font-family:"Barlow",sans-serif;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
-      .pov-opt small{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--text-faint);letter-spacing:.03em}
+      .pov-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:var(--text-hi);font-family:"Barlow",sans-serif;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+      .pov-opt small{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--text-faint);letter-spacing:.03em}
       .pov-opt.on{background:rgba(255,255,255,.1)}
       .pov-opt.on small{color:#FFDD00}
       .pov-kit{border:1.5px dashed #2a2e2c;border-radius:14px;padding:12px 13px;margin:0 0 12px}
@@ -1465,7 +1472,7 @@
       .ib-tabs{display:flex;gap:6px;padding:10px 14px 2px}
       .ib-tab{flex:1;min-height:34px;border-radius:17px;border:1px solid var(--line2,#2a2e2c);background:transparent;color:var(--mut,var(--text-lo));font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
       .ib-tab.on{color:#0c0c0f;background:var(--text-hi);border-color:var(--text-hi)}
-      .stub-note{border:1.5px dashed #2a2e2c;border-radius:12px;padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:var(--text-lo)}
+      .stub-note{border:1.5px dashed #2a2e2c;border-radius:12px;padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.55;color:var(--text-lo)}
 
       /* ===== Flyer Wall (Dec 7 build) ===== */
 /* ============ FLYER WALL · rebuild pieces (Demo B) ============
@@ -1570,13 +1577,13 @@
   border-radius:22px;padding:14px 14px 0;margin-bottom:14px;background:#050506;overflow:hidden}
 
 /* ============ 1 · poster hero ============ */
-.evc-poster{position:relative;height:246px;border-radius:16px;overflow:hidden;margin-bottom:12px;
+.evc-poster{position:relative;height:246px;border-radius:17px;overflow:hidden;margin-bottom:12px;
   border:1px solid color-mix(in srgb,var(--evc-acc) 45%,transparent)}
 .evc-poster .evc-tape{top:0;left:22px;width:72px;height:10px} /* reuses base .evc-tape shape */
 .evc-grab{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;
   border-radius:999px;background:rgba(244,241,234,.35)}
 .evc-worldchip{position:absolute;top:14px;left:14px;font-family:"JetBrains Mono",monospace;
-  font-size:11px;font-weight:700;letter-spacing:.12em;padding:6px 9px;border-radius:6px;
+  font-size:12px;font-weight:700;letter-spacing:.12em;padding:6px 9px;border-radius:10px;
   background:rgba(5,5,6,.55);color:var(--ink);border:1px solid color-mix(in srgb,var(--evc-acc) 55%,transparent)}
 .evc-poster-txt{position:absolute;left:16px;right:16px;bottom:14px}
 .evc-poster .evc-bigtitle{font-size:37px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
@@ -1593,13 +1600,13 @@
 .evc-heart-disc{width:30px;height:30px;border-radius:50%;background:rgba(5,5,6,.48);
   display:flex;align-items:center;justify-content:center;
   border:1px solid color-mix(in srgb,var(--evc-acc) 55%,transparent)}
-.evc-heart svg{width:16px;height:16px;fill:none;stroke:var(--evc-acc);stroke-width:2;transition:fill .25s,stroke .25s}
+.evc-heart svg{width:16px;height:16px;fill:none;stroke:var(--evc-acc);stroke-width:2;transition:fill 220ms cubic-bezier(.2,.8,.2,1), stroke 220ms cubic-bezier(.2,.8,.2,1)}
 .evc-heart.on svg{fill:var(--evc-acc);stroke:var(--evc-acc)}
 
 /* ============ 2 · status chips ============ */
 .evc-chips{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 12px}
 .evc-chip{display:inline-flex;align-items:center;gap:7px;font-family:"JetBrains Mono",monospace;
-  font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;min-height:30px;
+  font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;min-height:30px;
   padding:5px 10px;border-radius:999px;border:1px solid rgba(244,241,234,.2);color:var(--ink)}
 .evc-chip i{width:7px;height:7px;border-radius:50%;background:var(--evc-acc);flex:0 0 auto}
 
@@ -1616,8 +1623,8 @@
 /* ============ 4 · meta rows + countdown ============ */
 .evc-meta{margin-top:12px}
 .evc-mrow{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink);margin:0 0 7px}
-.evc-mrow b{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;
-  justify-content:center;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+.evc-mrow b{flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
   background:color-mix(in srgb,var(--evc-acc) 18%,transparent);color:var(--evc-acc)}
 .evc-cd{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;letter-spacing:.1em;
   color:var(--evc-acc);margin:9px 0 2px}
@@ -1658,7 +1665,7 @@
 
 /* ============ 7 · THE LOCKED AREA ============ */
 .lk-area{margin-top:20px;border-top:1px solid rgba(244,241,234,.22);padding-top:10px}
-.lk-label{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+.lk-label{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.18em;color:var(--ink-faint);margin-bottom:10px}
 .lk-row{display:flex;flex-wrap:wrap;gap:8px;margin-left:-6px} /* slight-left shift, per the locked-area asks */
 .lk-btn{padding:10px 13px;border-radius:12px;min-height:44px;font-size:13px;font-weight:800;
@@ -1706,7 +1713,7 @@
    event's flyer majority color via --mc — never day colors. */
 
 /* ---------- arrival: ticket spins in, red-carpet flash, notes ---------- */
-#evzArrival{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+#evzArrival{position:absolute;inset:0;z-index:880;display:flex;align-items:center;justify-content:center;
   pointer-events:none;opacity:0;visibility:hidden;overflow:hidden}
 #evzArrival.play{opacity:1;visibility:visible}
 #evzArrival .evz-flash{position:absolute;inset:0;opacity:0;
@@ -1718,7 +1725,7 @@
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:40px;letter-spacing:.14em;line-height:1;
   box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0}
 #evzArrival .evz-ticket span{display:block;margin-top:9px;font-family:"JetBrains Mono",monospace;
-  font-size:11px;font-weight:500;letter-spacing:.34em;color:#7B00FF}
+  font-size:12px;font-weight:500;letter-spacing:.34em;color:#7B00FF}
 #evzArrival.play .evz-ticket{animation:evzTicketIn 1.4s cubic-bezier(.22,1.35,.36,1) both}
 @keyframes evzTicketIn{
   0%{opacity:0;transform:rotate(-540deg) scale(.3)}
@@ -1744,17 +1751,17 @@
 
 /* ---------- wide-short countdown card (.ws-*) ---------- */
 .ws-card{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;
-  min-height:118px;padding:16px 58px 16px 16px;margin-bottom:12px;border-radius:16px;cursor:pointer;
+  min-height:118px;padding:16px 58px 16px 16px;margin-bottom:12px;border-radius:14px;cursor:pointer;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
   border-left:4px solid var(--mc,var(--text-hi));box-shadow:inset 0 0 24px -18px var(--mc,transparent)}
 .ws-main{flex:1;min-width:0}
-.ws-chip{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;
+.ws-chip{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;
   letter-spacing:.1em;text-transform:uppercase;color:#0C0C0F;background:var(--mc,var(--text-hi));
   padding:4px 8px;border-radius:999px}
 .ws-t{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1.08;margin-top:8px;color:var(--text-hi)}
 .ws-m{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;line-height:1.4}
 .ws-cdwrap{flex:0 0 auto;text-align:right}
-.ws-label{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.ws-label{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .ws-cd{font-family:"JetBrains Mono",monospace;font-size:32px;font-weight:500;line-height:1.1;color:#D9FFFF}
 .ws-cd.doors{color:var(--mc,var(--text-hi));letter-spacing:.08em}
 .ws-card .heart{top:10px;right:10px}
@@ -1773,13 +1780,13 @@
 .evz-small .fw-ptag{margin-top:auto;align-self:flex-start}
 
 /* ---------- My Schedule (.sch-*) ---------- */
-.sch-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;
+.sch-kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;
   text-transform:uppercase;color:#D9FFFF;margin:4px 2px 0}
 .sch-title{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;
   letter-spacing:.01em;color:var(--text-hi);margin:6px 2px 0}
 .sch-lede{font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);margin:7px 2px 0}
 .sch-stats{margin:14px 0 4px}
-.sch-count{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;
+.sch-count{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:12px;
   padding:7px 12px;border-radius:999px;border:1px solid #7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16)}
 .sch-seg{display:flex;gap:6px;margin:12px 0 10px}
 .sch-seg-btn{flex:1;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);
@@ -1796,7 +1803,7 @@
 .sch-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
 .sch-cell{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 4px 7px;
   text-align:center;background:rgba(255,255,255,.04);min-height:64px}
-.sch-dow{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.sch-dow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .sch-date{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:var(--text-hi);margin-top:2px}
 .sch-dots{display:flex;gap:3px;justify-content:center;margin-top:5px;min-height:7px}
 .sch-dot{width:7px;height:7px;border-radius:50%;background:var(--mc,var(--text-hi))}
@@ -1818,7 +1825,7 @@
 
 /* ---------- stub note (defined here; not present in the base build) ---------- */
 .stub-note{border:1px dashed rgba(255,255,255,.35);border-radius:10px;padding:10px 12px;
-  margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;
+  margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.5;
   color:rgba(255,255,255,.66)}
 
       /* ===== Placez card bits (Dec 7 build) ===== */
@@ -1835,7 +1842,7 @@
 
 /* place card bits */
 .plc-next{font-size:13px;line-height:1.5;margin:12px 0 2px}
-.plc-next b{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;
+.plc-next b{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-dim);margin-right:6px}
 .plc-map-opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;
   border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
@@ -1855,7 +1862,7 @@
 /* ---------- FORM LAW: the form card drops in from the LEFT ---------- */
 .formcard{
   position:absolute; left:0; top:8%; bottom:8%;
-  width:92%; max-width:420px; z-index:60;
+  width:92%; max-width:420px; z-index:880;
   display:flex; flex-direction:column;
   background:#050506; color:var(--text-hi);
   border:1px solid rgba(255,255,255,.16); border-left:none;
@@ -1885,7 +1892,7 @@
 .formcard .fc-foot{
   flex:0 0 auto; padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 12px);
   border-top:1px solid rgba(255,255,255,.1);
-  font-family:"JetBrains Mono",monospace; font-size:11px; line-height:1.5; color:rgba(255,255,255,.55);
+  font-family:"JetBrains Mono",monospace; font-size:12px; line-height:1.5; color:rgba(255,255,255,.55);
 }
 
 /* ---------- fields ---------- */
@@ -1945,7 +1952,7 @@
   min-height:36px; padding:7px 13px; border-radius:999px; cursor:pointer;
   background:rgba(255,255,255,.05); color:var(--text-hi);
   border:1px solid rgba(255,255,255,.22);
-  font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:700; letter-spacing:.05em;
+  font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:700; letter-spacing:.05em;
 }
 .fc-chip.on{ background:var(--fc-accent,#FFDD00); border-color:transparent; color:#050506; }
 
@@ -2011,7 +2018,7 @@
    full-screen panel shape for this layer and styles the sz- pieces. */
 
 /* ---------- full-screen panel (works even if spliced without .full) ---------- */
-#layer-scenez{z-index:32}
+#layer-scenez{z-index:840}
 #layer-scenez .sz-panel{top:0;max-height:none;height:100%;border-radius:0;
   display:flex;flex-direction:column;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 14px);
   background:#000000;color:var(--text-hi);font-family:"Barlow",sans-serif}
@@ -2028,7 +2035,7 @@
   border:1px solid #2A2E2C;background:rgba(255,255,255,.05);color:var(--text-hi);
   font-family:"Barlow",sans-serif;font-size:13px;font-weight:700}
 .sz-headtitle{flex:1;min-width:0}
-.sz-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;
+.sz-kicker{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;
   letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint)}
 .sz-title{margin-top:2px}
 .sz-sub{max-width:34ch}
@@ -2048,12 +2055,12 @@
   margin:18px 2px 10px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:20px;font-weight:700;
   letter-spacing:.06em;text-transform:uppercase;color:var(--text-hi)}
 .sz-view .sz-sectitle:first-child{margin-top:2px}
-.sz-sort{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
+.sz-sort{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
 .sz-lede{font-size:13px;line-height:1.5;color:var(--text-lo);margin:0 2px 12px}
 .sz-kindtag{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
   border:1px solid #7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16);
-  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase}
 .sz-heart{flex:0 0 auto;width:40px;height:40px;border-radius:50%;cursor:pointer;
   border:1px solid #2A2E2C;background:rgba(0,0,0,.45);
@@ -2062,7 +2069,7 @@
 .sz-heart.on{border-color:#FF5F6D}
 .sz-heart.on svg{fill:#FF5F6D;stroke:#FF5F6D}
 .sz-stubnote{border:1px dashed #2A2E2C;border-radius:10px;padding:10px 12px;margin:12px 0 0;
-  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:var(--text-faint)}
+  font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.55;color:var(--text-faint)}
 .sz-stubnote[hidden]{display:none}
 .sz-empty{font-size:13px;color:var(--text-lo);margin:8px 2px;line-height:1.5}
 
@@ -2074,31 +2081,31 @@
 .sz-counts{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 2px}
 .sz-count{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid #2A2E2C;
   background:rgba(255,255,255,.04);color:var(--text-hi);
-  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .sz-count b{color:var(--text-hi);font-weight:700}
 .sz-count.sz-count-total{border-color:#7B00FF;background:rgba(123,0,255,.16)}
 
 /* ---------- featured: large cards ---------- */
 .sz-featured{display:flex;flex-direction:column;gap:12px}
 .sz-feat{position:relative;width:100%;text-align:left;cursor:pointer;padding:18px 58px 16px 16px;
-  border-radius:16px;border:1px solid #2A2E2C;border-left:4px solid #7B00FF;
+  border-radius:14px;border:1px solid #2A2E2C;border-left:4px solid #7B00FF;
   background:linear-gradient(160deg,rgba(123,0,255,.20),rgba(255,255,255,.04) 62%);color:var(--text-hi)}
 .sz-feat-top{display:flex;align-items:center;gap:9px}
 .sz-feat-name{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:27px;font-weight:700;line-height:1.05}
 .sz-feat-about{margin-top:8px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}
-.sz-feat-meta{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:11px;
+.sz-feat-meta{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:12px;
   letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);line-height:1.6}
 .sz-feat .sz-heart{position:absolute;top:12px;right:12px}
 
 /* ---------- join CTA (stub) ---------- */
-.sz-joincta{width:100%;min-height:48px;margin-top:18px;border-radius:24px;cursor:pointer;
+.sz-joincta{width:100%;min-height:48px;margin-top:18px;border-radius:999px;cursor:pointer;
   border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:var(--text-hi);
   font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
 
 /* ---------- directory rows ---------- */
 .sz-directory{display:flex;flex-direction:column;gap:9px}
 .sz-divider{display:flex;align-items:center;gap:10px;margin:14px 2px 4px;
-  font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.18em;text-transform:uppercase;color:#FF5F6D}
 .sz-divider::after{content:"";flex:1;height:1px;background:#232825}
 .sz-divider:first-child{margin-top:2px}
@@ -2109,7 +2116,7 @@
 .sz-row-top{display:flex;align-items:center;gap:9px}
 .sz-row-name{font-size:16px;font-weight:700;line-height:1.2}
 .sz-row-about{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-lo)}
-.sz-row-meta{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:10px;
+.sz-row-meta{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:12px;
   letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
 .sz-chev{flex:0 0 auto;font-size:22px;line-height:1;color:var(--text-faint)}
 
@@ -2122,7 +2129,7 @@
 .sz-post.sz-p-gigz{border-left-color:#FF5F6D}
 .sz-post.sz-p-community{border-left-color:var(--text-hi)}
 .sz-posttag{display:inline-block;padding:3px 8px;border-radius:999px;
-  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase;color:#000000;background:var(--text-lo)}
 .sz-posttag.sz-t-meetup{background:#7B00FF;color:var(--text-hi)}
 .sz-posttag.sz-t-gigz{background:#FF5F6D;color:#000000}
@@ -2145,7 +2152,7 @@
 .sz-facts{margin-top:14px;border:1px solid #232825;border-radius:14px;overflow:hidden}
 .sz-fact{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;background:rgba(255,255,255,.04)}
 .sz-fact + .sz-fact{border-top:1px solid #232825}
-.sz-fact-k{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+.sz-fact-k{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);padding-top:2px}
 .sz-fact-v{font-size:13px;font-weight:600;text-align:right;color:var(--text-hi)}
 .sz-chatrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
@@ -2166,7 +2173,7 @@
 .sz-joinstate.sz-is-pending{border-style:dashed}
 .sz-claimbadge{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
   border:1px solid #2A2E2C;color:var(--text-lo);background:rgba(255,255,255,.04);
-  font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase}
 .sz-claimbadge.sz-claimed{border-color:#7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16)}
 .sz-claimbtn{min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;flex:0 0 auto;
@@ -2225,9 +2232,9 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
          the only money figure shown — nobody's budget is ever displayed.
          A nudge is an offer, not an approval: silence closes it forever,
          and the off switch lives with the Matches area. ===== */
-      .hz-match{position:relative;padding:13px 13px 17px;border-radius:16px;background:rgba(0,255,255,.05);border:1px solid rgba(0,255,255,.3);margin-bottom:10px;overflow:hidden}
+      .hz-match{position:relative;padding:13px 13px 17px;border-radius:14px;background:rgba(0,255,255,.05);border:1px solid rgba(0,255,255,.3);margin-bottom:10px;overflow:hidden}
       .hz-match-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-      .hz-match-kind{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#00ffff}
+      .hz-match-kind{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#00ffff}
       .hz-match-state{font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
       .hz-match-t{font-size:16px;font-weight:800;line-height:1.15;margin-top:5px}
       .hz-match-figs{font-size:13px;color:var(--ink-dim);margin-top:4px;line-height:1.45}
@@ -2241,7 +2248,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       .hz-who-row.open-seat .av{background:transparent;border:1.5px dashed rgba(0,255,255,.55);color:#00ffff}
       .hz-match .curb{position:absolute;left:0;right:0;bottom:0;height:4px}
       .hz-match-note{font-size:12px;color:var(--ink-faint);line-height:1.45;margin-top:10px}
-      .hz-nudge-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+      .hz-nudge-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
       .hz-nudge-row .t{font-size:14px;font-weight:800}
       .hz-nudge-row .m{font-size:12px;color:var(--ink-dim);line-height:1.35;margin-top:2px}
       .hz-switch{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(0,255,255,.5);background:rgba(0,255,255,.12);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;min-height:44px}
@@ -2363,18 +2370,18 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 .db-status.show{display:block}
 .db-status b{color:var(--ink)}
 /* ---- the governed card ---- */
-      .db-card{position:relative;border:1.5px solid color-mix(in srgb,var(--accent) 52%,transparent);border-radius:16px;
+      .db-card{position:relative;border:1.5px solid color-mix(in srgb,var(--accent) 52%,transparent);border-radius:14px;
         background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,#0b0b0e),#0b0b0e 78%);
         box-shadow:0 0 0 1.5px #000,0 14px 28px rgba(0,0,0,.45),inset 0 0 26px -20px var(--accent);
         padding:14px 15px 13px;margin-bottom:11px;width:100%;text-align:left;display:block}
 button.db-card{cursor:pointer}
 .db-card .ct{font-size:16px;font-weight:800;line-height:1.18;letter-spacing:.01em}
 .db-card .cm{font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.45}
-.db-card .ck{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.2em;
+.db-card .ck{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.2em;
         text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
 .db-card .ck .chev{margin-left:auto;color:var(--ink-faint);font-size:17px;letter-spacing:0}
 /* the ONE live fact */
-      .lf{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:11px;
+      .lf{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:12px;
         font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:999px;
         background:var(--accent);color:var(--accent-ink);white-space:nowrap}
 .lf.ghost{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);
@@ -2385,32 +2392,32 @@ button.db-card{cursor:pointer}
 .lfrow .lf{margin-right:auto}
 .bigfact{position:absolute;top:13px;right:14px;text-align:right}
 .bigfact .bf-v{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:900;line-height:.95;color:var(--ink)}
-.bigfact .bf-l{font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-top:2px}
+.bigfact .bf-l{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-top:2px}
 /* ---- countdown card (invented for this build, after Five Drawers) ---- */
-      .cd-card{position:relative;height:108px;border-radius:16px;overflow:hidden;margin-bottom:12px;width:100%;text-align:left;display:block;padding:0;cursor:pointer;
+      .cd-card{position:relative;height:108px;border-radius:14px;overflow:hidden;margin-bottom:12px;width:100%;text-align:left;display:block;padding:0;cursor:pointer;
         border:1.5px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:0 0 0 1.5px #000,0 14px 28px rgba(0,0,0,.45)}
 .cd-card .cd-art{position:absolute;inset:0}
 .cd-card .cd-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,5,6,.88) 30%,rgba(5,5,6,.25) 75%,rgba(5,5,6,.05))}
 .cd-card .cd-in{position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:1px;max-width:72%}
-.cd-card .cc-kicker{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;font-weight:700}
+.cd-card .cc-kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;font-weight:700}
 .cd-card .cc-value{font-family:"Barlow Condensed",sans-serif;font-weight:900;font-size:32px;line-height:1;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
 .cd-card .cc-title{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-card .cc-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.15}
 /* ---- photo-forward row card (places, destinations, housing, gigs) ---- */
-      .pf-card{position:relative;display:flex;gap:13px;width:100%;height:112px;overflow:hidden;text-align:left;padding:11px;border-radius:16px;margin-bottom:10px;cursor:pointer;
+      .pf-card{position:relative;display:flex;gap:13px;width:100%;height:112px;overflow:hidden;text-align:left;padding:11px;border-radius:14px;margin-bottom:10px;cursor:pointer;
         border:1.5px solid color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,#0b0b0e),#0b0b0e 80%);
         box-shadow:0 0 0 1.5px #000,0 12px 24px rgba(0,0,0,.42)}
-.pf-art{flex:0 0 86px;height:86px;border-radius:11px;position:relative;overflow:hidden}
+.pf-art{flex:0 0 86px;height:86px;border-radius:10px;position:relative;overflow:hidden}
 .pf-art.tall{height:104px}
 .pf-card:has(> .pf-art.tall){height:132px}
 .pf-card.open{height:auto}
-.pf-art .pf-logo{position:absolute;left:6px;bottom:6px;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:rgba(5,5,6,.82);
+.pf-art .pf-logo{position:absolute;left:6px;bottom:6px;min-width:26px;height:26px;padding:0 6px;border-radius:10px;background:rgba(5,5,6,.82);
         display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:#fff;border:1px solid rgba(255,255,255,.25)}
 .pf-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .pf-main .t{font-size:16px;font-weight:800;line-height:1.15}
 .pf-main .m{font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.4}
 .pf-main .lfrow{margin-top:auto;padding-top:8px}
-.price-pill{align-self:flex-start;margin-top:7px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+.price-pill{align-self:flex-start;margin-top:7px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
         letter-spacing:.1em;padding:5px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);text-transform:uppercase}
 .pf-chev{align-self:center;color:var(--ink-faint);font-size:19px;flex:0 0 auto}
 /* ---- faces ---- */
@@ -2431,8 +2438,8 @@ button.db-card{cursor:pointer}
 .winline .wl-t{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .winline .wl-m{font-size:12px;color:var(--ink-dim)}
 .prog{display:flex;gap:5px;margin-top:11px}
-.prog span{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.08em;
-        text-transform:uppercase;padding:7px 3px;border-radius:8px;border:1px solid rgba(255,255,255,.16);color:var(--ink-faint)}
+.prog span{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.08em;
+        text-transform:uppercase;padding:7px 3px;border-radius:10px;border:1px solid rgba(255,255,255,.16);color:var(--ink-faint)}
 .prog span.done{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .prog span.now{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 .status-banner{display:flex;gap:12px;align-items:center;border-radius:14px;padding:13px 14px;margin-bottom:12px;
@@ -2472,17 +2479,17 @@ button.db-card{cursor:pointer}
 .segtabs button.on{background:var(--accent);color:var(--accent-ink)}
 .pane[hidden]{display:none}
 /* ---- Ridez lead ---- */
-      .where-to{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:16px;border-radius:16px;cursor:pointer;
+      .where-to{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:16px;border-radius:14px;cursor:pointer;
         border:1.5px solid var(--tok-orange);background:color-mix(in srgb,var(--tok-orange) 10%,#0b0b0e);
         box-shadow:0 0 0 1.5px #000,0 0 22px -8px var(--tok-orange);font-size:18px;font-weight:800;margin-bottom:10px}
 .where-to svg{width:21px;height:21px;stroke:var(--tok-orange);fill:none;stroke-width:2;flex:0 0 auto}
 /* ---- ZayDark ---- */
-      .zd-hidden-card{border:1.5px solid color-mix(in srgb,var(--tok-zaydark) 60%,transparent);border-radius:18px;padding:26px 18px 18px;
+      .zd-hidden-card{border:1.5px solid color-mix(in srgb,var(--tok-zaydark) 60%,transparent);border-radius:14px;padding:26px 18px 18px;
         text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--tok-zaydark) 8%,#0b0b0e),#0b0b0e);box-shadow:0 0 0 1.5px #000;margin-bottom:12px}
 .zd-hidden-card .lock{width:34px;height:34px;margin:0 auto 10px;stroke:var(--tok-zaydark);fill:none;stroke-width:1.8}
 .zd-hidden-card .t{font-size:23px;font-weight:900}
 .zd-hidden-card .m{font-size:13px;color:var(--ink-dim);margin-top:3px}
-.deck-card{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--accent) 50%,transparent);
+.deck-card{position:relative;border-radius:14px;overflow:hidden;border:1.5px solid color-mix(in srgb,var(--accent) 50%,transparent);
         box-shadow:0 0 0 1.5px #000,0 16px 32px rgba(0,0,0,.5);margin-bottom:11px;background:#0b0b0e}
 .deck-art{height:230px;position:relative}
 .deck-art .scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,5,6,.9))}
@@ -2502,13 +2509,13 @@ button.db-card{cursor:pointer}
 .pres-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bff00;box-shadow:0 0 7px #2bff00;margin-right:5px;vertical-align:1px}
 .pres-dot.old{background:var(--text-faint);box-shadow:none}
 /* ---- Gigz folio ---- */
-      .folio-card{position:relative;border:1.5px solid color-mix(in srgb,var(--tok-gigz) 55%,transparent);border-radius:16px;overflow:hidden;
+      .folio-card{position:relative;border:1.5px solid color-mix(in srgb,var(--tok-gigz) 55%,transparent);border-radius:14px;overflow:hidden;
         background:#0b0b0e;box-shadow:0 0 0 1.5px #000,0 14px 28px rgba(0,0,0,.45);margin-bottom:11px;width:100%;text-align:left;display:block;padding:0;cursor:pointer}
 .folio-main{display:flex;gap:0}
 .folio-art{flex:0 0 44%;min-height:128px;position:relative}
 .folio-side{flex:1;padding:13px 13px 11px;min-width:0}
 .folio-thumbs{display:flex;gap:7px;margin-top:9px}
-.folio-thumbs i{flex:1;height:40px;border-radius:8px;display:block}
+.folio-thumbs i{flex:1;height:40px;border-radius:10px;display:block}
 /* open-card detail panels (sibling of the closed card, Needz pattern):
          facts that live ONLY in the open card — e.g. a talent's completed-gig
          count, the Afterz host card's waitlist line — sit here, never on the
@@ -2533,13 +2540,13 @@ button.db-card{cursor:pointer}
 .mini-f .mf-t{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:13px;font-weight:700;line-height:1.08;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .mini-f .mf-m{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.85);text-transform:uppercase;margin-top:2px}
 .cal-week{display:flex;gap:6px;margin-bottom:12px}
-.cal-week button{flex:1;padding:8px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
-        font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--ink-dim);cursor:pointer;min-height:44px;text-transform:uppercase}
+.cal-week button{flex:1;padding:8px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
+        font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-dim);cursor:pointer;min-height:44px;text-transform:uppercase}
 .cal-week button b{display:block;font-size:16px;color:var(--ink);font-family:"Barlow Condensed",sans-serif;margin-top:1px}
 .cal-week button.on{border-color:var(--accent);background:var(--accent-soft)}
 .cal-week button.on b{color:var(--accent)}
 /* ---- Hub pass (closed: no QR) ---- */
-      .pass2{display:flex;gap:13px;padding:15px;border-radius:16px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;
+      .pass2{display:flex;gap:13px;padding:15px;border-radius:14px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;
         border:1.5px solid rgba(255,255,255,.3);background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:0 0 0 1.5px #000}
 .pass2 .pt{font-size:16px;font-weight:800;line-height:1.2}
 .pass2 .pm2{font-size:12px;color:var(--ink-dim);margin-top:3px;line-height:1.45}
@@ -2552,36 +2559,36 @@ button.db-card{cursor:pointer}
          small 136×170 r14 · wide-short 108h · wide 360×216 r17 ·
          mini 88×110 r10 · deck 218×300 r16. Every closed card carries
          exactly ONE live fact in one chip slot (.lf / .bigfact). */
-      .pf-main .pk{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.18em;
+      .pf-main .pk{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.18em;
         text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
 .logo-box{flex:0 0 76px;width:76px;height:76px;border-radius:12px;display:flex;align-items:center;justify-content:center;
         font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:23px;letter-spacing:.05em;color:#fff;
         border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 /* wide-short 108h, photo left, ONE big-number fact (Turnaround / In-ride) */
       .ws2-card{position:relative;display:flex;gap:13px;align-items:stretch;width:100%;text-align:left;height:108px;
-        padding:11px;border-radius:16px;margin-bottom:10px;
+        padding:11px;border-radius:14px;margin-bottom:10px;
         border:1.5px solid color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,#0b0b0e),#0b0b0e 80%);
         box-shadow:0 0 0 1.5px #000,0 12px 24px rgba(0,0,0,.42)}
-.ws2-art{flex:0 0 86px;border-radius:11px;position:relative;overflow:hidden}
+.ws2-art{flex:0 0 86px;border-radius:10px;position:relative;overflow:hidden}
 .ws2-main{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .ws2-main .t{font-size:16px;font-weight:800;line-height:1.15}
 .ws2-fact{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;text-align:right;padding-right:3px}
 .ws2-fact .bf-v{font-family:"Barlow Condensed",sans-serif;font-size:31px;font-weight:900;line-height:.95;color:var(--ink)}
-.ws2-fact .bf-l{font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-top:3px}
+.ws2-fact .bf-l{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-top:3px}
 /* Gigz Shift card — structured slots only, no free-text body on the closed face */
-      .shift-card{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;cursor:pointer;
+      .shift-card{position:relative;width:100%;text-align:left;border-radius:14px;padding:14px 15px 13px;margin-bottom:10px;cursor:pointer;
         background:linear-gradient(180deg,color-mix(in srgb,var(--tok-gigz) 7%,#0b0b0e),#0b0b0e 78%);
         border:1.5px solid color-mix(in srgb,var(--tok-gigz) 45%,transparent);box-shadow:0 0 0 1.5px #000,0 12px 24px rgba(0,0,0,.42)}
 .shift-card.open .xbody{display:block}
 .shift-slots{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
 .shift-slots .lf{margin-right:auto}
 /* Ridez foot tag — seats left rides as a foot tag, the chip slot stays single */
-      .foot-tag{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.1em;
+      .foot-tag{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.1em;
         text-transform:uppercase;color:var(--ink-dim);margin-right:auto}
 /* ZayDark anonymous presence cell — no photo, no name, freshness only */
       .anon-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
         background:linear-gradient(180deg,#141416,#0b0b0e) !important;text-align:center;padding:14px 10px}
-.anon-cell .anon-lab{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.16em;
+.anon-cell .anon-lab{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.16em;
         text-transform:uppercase;color:var(--ink-faint)}
 /* Artitz commission card — folio layout in gold */
       .folio-gold{border-color:color-mix(in srgb,var(--tok-glitz) 60%,transparent)}
@@ -2589,9 +2596,9 @@ button.db-card{cursor:pointer}
 .marker{font-weight:800;color:color-mix(in srgb,var(--tok-glitz) 70%,white)}
 /* ---- FORM LAW: forms are cards that drop in from the LEFT,
          inside the drawer, over the world content ---- */
-      .formlayer{position:absolute;left:0;right:0;top:64px;bottom:0;z-index:6;display:none}
+      .formlayer{position:absolute;left:0;right:0;top:64px;bottom:0;z-index:800;display:none}
 .formlayer.open{display:block}
-.formlayer .fl-scrim{position:absolute;inset:0;background:rgba(5,5,6,.55);opacity:0;transition:opacity .3s}
+.formlayer .fl-scrim{position:absolute;inset:0;background:rgba(5,5,6,.55);opacity:0;transition:opacity 360ms cubic-bezier(.2,.8,.2,1)}
 .formlayer.in .fl-scrim{opacity:1}
 .form-card{position:absolute;top:10px;bottom:12px;left:0;width:min(94%,372px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
         background:#0c0c0f;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);border-left:0;border-radius:0 20px 20px 0;
@@ -2602,10 +2609,10 @@ button.db-card{cursor:pointer}
 .form-card[hidden]{display:none}
 .form-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
 .form-head .ft{font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700;letter-spacing:.02em;line-height:1.05;flex:1}
-.form-x{flex:0 0 auto;width:38px;height:38px;min-height:38px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);
+.form-x{flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);
         color:var(--accent);font-size:16px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.04)}
 .form-sub{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-bottom:12px}
-.f-lab{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:14px 0 7px}
+.f-lab{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:14px 0 7px}
 .f-in,.f-sel,textarea.f-in{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:12px;
         color:var(--ink);font:inherit;font-size:15px;padding:12px 13px;min-height:46px;outline:none}
 .f-in:focus,.f-sel:focus,textarea.f-in:focus{border-color:var(--accent)}
@@ -2627,7 +2634,7 @@ textarea.f-in{min-height:74px;resize:vertical}
          rises from the bottom, Eventz drops in from the right, the rest
          grow. Closing returns to the exact slot — the page beneath never
          scrolled. ---- */
-      .openlayer{position:absolute;left:0;right:0;top:64px;bottom:0;z-index:6;display:none;background:#050506;overflow-y:auto;
+      .openlayer{position:absolute;left:0;right:0;top:64px;bottom:0;z-index:800;display:none;background:#050506;overflow-y:auto;
         overscroll-behavior:contain;scrollbar-width:none;padding:14px 18px 30px}
 .openlayer::-webkit-scrollbar{display:none}
 .openlayer.open{display:block}
@@ -2644,6 +2651,26 @@ textarea.f-in{min-height:74px;resize:vertical}
 .ol-sub{font-size:13px;color:var(--ink-dim);margin-top:4px;line-height:1.5}
 
 </style>
+  <style>
+      /* ===== FOUNDATIONS ROUND 2 — base interaction layer (guide §00.7, §14.1, §12.16 family) =====
+         One cyan focus ring, never removed; press states at the governed
+         scale; pointer-only hover lift via the independent translate/scale
+         properties so placed transforms (pins, arrows, thumbs) compose
+         instead of being replaced. */
+      :focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+      button:active,[role="button"]:active{scale:.97}
+      .map-ctl button:active{scale:1}
+      @media (hover:hover) and (pointer:fine){
+        .db-card:hover,.pf-card:hover,.ws2-card:hover,.road-card:hover,.place-card:hover,
+        .wide-card:hover,.cd-card:hover,.shift-card:hover,.deck-card:hover,.folio-card:hover,
+        .ozt-card:hover,.oze-card:hover,.tile:hover,.hz-match:hover,.pass:hover,.pass2:hover,.uber:hover,
+        button.chip:hover,.big-action:hover,.rz-mini:hover,.ozh-primary:hover,.ozh-ghost:hover,
+        .oz-heart:hover,.sz-joincta:hover,.pov-btn:hover,.inbox-close:hover{
+          translate:0 -2px;
+          transition:translate var(--dur-fast) var(--ease-out);
+        }
+      }
+    </style>
 </head>
   <body>
     <div class="app" id="app">

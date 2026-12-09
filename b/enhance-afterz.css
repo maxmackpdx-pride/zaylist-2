@@ -18,7 +18,7 @@
 #app .world[data-world="afterz"] .az-seg{flex:1;display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 #app .world[data-world="afterz"] .az-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink-dim);font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 #app .world[data-world="afterz"] .az-seg button.on{background:var(--afterz-yellow);color:#000}
-#app .world[data-world="afterz"] .az-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--magenta);color:#fff;font:600 11px/18px var(--enh-body);text-align:center}
+#app .world[data-world="afterz"] .az-badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--magenta);color:#fff;font:600 11px/18px var(--enh-body);text-align:center}
 #app .world[data-world="afterz"] .az-info{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-dim);display:flex;align-items:center;justify-content:center;padding:0}
 #app .world[data-world="afterz"] .az-info.on{border-color:var(--afterz-yellow);color:var(--afterz-yellow)}
 #app .world[data-world="afterz"] .az-info svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

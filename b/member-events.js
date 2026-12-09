@@ -400,7 +400,7 @@
           ctx.root.innerHTML =
             '<div class="me-workspace">' +
             html +
-            '<div role="status" class="me-feedback" aria-live="polite"></div></div>';
+            '</div>';
           const host = ctx.root.firstElementChild;
           host.addEventListener("click", (event) => {
             const b = event.target.closest("[data-mcmd]");
@@ -418,8 +418,7 @@
           });
         };
         const feedback = (msg) => {
-          const target = ctx.root.querySelector(".me-feedback");
-          if (target) target.textContent = msg;
+          if (window.GovToast) GovToast.show({ title: msg });
         };
         const signin = () =>
           jump("G01", { returnId: id, returnParams: { ...p } });

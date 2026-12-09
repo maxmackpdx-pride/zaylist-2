@@ -227,7 +227,7 @@
   column-gap: 0;
   padding: 0 0 14px;
   border: 2px solid transparent;
-  border-radius: 16px;
+  border-radius: 14px;
   background:
     linear-gradient(var(--black, #0b0b0e), var(--black, #0b0b0e)) padding-box,
     var(--glitz-photo-gradient) border-box;

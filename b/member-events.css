@@ -62,7 +62,7 @@
 .me-form {
   background: color-mix(in srgb, var(--flow-accent) 5%, transparent);
   border: 1px solid color-mix(in srgb, var(--flow-accent) 18%, transparent);
-  border-radius: 18px;
+  border-radius: 14px;
   padding: 14px;
 }
 .me-row {
@@ -126,13 +126,6 @@
 .me-field textarea {
   min-height: 88px;
   resize: vertical;
-}
-.me-feedback:empty {
-  display: none;
-}
-.me-feedback {
-  font-weight: 700;
-  color: var(--flow-accent);
 }
 .me-flyer,
 .me-cover,

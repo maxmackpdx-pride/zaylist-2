@@ -365,7 +365,7 @@
         +'<div class="ozm-err" data-ozm-err hidden>End time needs to be after the start.</div>'
         +'<div class="ozm-avail-btns"><button type="button" class="go" data-ozm-availsave>Save</button><button type="button" data-ozm-availx>Cancel</button></div></div>';
     }
-    if(ui.flash){ h+='<p class="ozm-flash" role="status">'+ui.flash+'</p>'; ui.flash=''; }
+    if(ui.flash){ var f=ui.flash; ui.flash=''; if(window.GovToast){ var ta=document.createElement('textarea'); ta.innerHTML=f; GovToast.show({desc:ta.value}); } }
     var o=t.members.map(function(m){return m.who;}).filter(function(w){return w!==me;});
     if(inG && o.length){
       h+='<div class="ozm-people"><span class="ozm-people-k">Tap a name to message privately</span>'

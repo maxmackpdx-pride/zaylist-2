@@ -1,3 +1,72 @@
+/* Governed toast (§12.16): one at a time, a new toast replaces the last.
+   The viewport rides inside an open modal <dialog> when one exists so the
+   confirmation stays visible above the top layer; otherwise on <body>. */
+(() => {
+  "use strict";
+  if (window.GovToast) return;
+  let current = null,
+    timer = null;
+  function dismiss() {
+    if (!current) return;
+    const vp = current;
+    current = null;
+    clearTimeout(timer);
+    const el = vp.firstElementChild;
+    if (el) el.classList.add("out");
+    setTimeout(() => vp.remove(), 240);
+  }
+  function show(opts) {
+    opts = opts || {};
+    if (current) {
+      current.remove();
+      current = null;
+      clearTimeout(timer);
+    }
+    const host = document.querySelector("dialog[open]") || document.body;
+    const vp = document.createElement("div");
+    vp.className = "gov-toast-viewport";
+    const el = document.createElement("div");
+    el.className = "gov-toast" + (opts.destructive ? " destructive" : "");
+    el.setAttribute("role", "status");
+    const title = document.createElement("div");
+    title.className = "gt-title";
+    title.textContent = opts.title || "";
+    const desc = document.createElement("div");
+    desc.className = "gt-desc";
+    desc.textContent = opts.desc || "";
+    el.append(title, desc);
+    if (opts.actionLabel && typeof opts.onAction === "function") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "gt-action";
+      b.textContent = opts.actionLabel;
+      b.addEventListener("click", () => {
+        dismiss();
+        opts.onAction();
+      });
+      el.append(b);
+    }
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "gt-x";
+    x.setAttribute("aria-label", "Dismiss");
+    x.textContent = "\u00d7";
+    x.addEventListener("click", dismiss);
+    el.append(x);
+    let swipeX = null;
+    el.addEventListener("pointerdown", (e) => { swipeX = e.clientX; });
+    el.addEventListener("pointerup", (e) => {
+      if (swipeX !== null && Math.abs(e.clientX - swipeX) > 60) dismiss();
+      swipeX = null;
+    });
+    vp.append(el);
+    host.append(vp);
+    current = vp;
+    timer = setTimeout(dismiss, opts.timeout || 5000);
+  }
+  window.GovToast = { show, dismiss };
+})();
+
 /* Navigation for the browser-local Demo B drawers. Keep the originating drawer mounted. */
 (() => {
   "use strict";
@@ -119,7 +188,7 @@
   dialog.className = "flow-sheet";
   dialog.setAttribute("aria-labelledby", "flowTitle");
   dialog.innerHTML =
-    '<header class="flow-head"><button type="button" data-flow-back aria-label="Back">‹ Back</button><span data-flow-world></span><button type="button" data-flow-close aria-label="Close drawer">Close</button></header><div class="flow-scroll"><h1 id="flowTitle" tabindex="-1"></h1><section class="flow-content"></section></div><div class="flow-discard" hidden><strong>Discard your changes?</strong><div><button type="button" data-flow-keep>Keep editing</button><button type="button" data-flow-discard>Discard draft</button></div></div><p class="flow-toast" role="status" hidden></p>';
+    '<header class="flow-head"><button type="button" data-flow-back aria-label="Back">‹ Back</button><span data-flow-world></span><button type="button" data-flow-close aria-label="Close drawer">Close</button></header><div class="flow-scroll"><h1 id="flowTitle" tabindex="-1"></h1><section class="flow-content"></section></div><div class="flow-discard" hidden><strong>Discard your changes?</strong><div><button type="button" data-flow-keep>Keep editing</button><button type="button" data-flow-discard>Discard draft</button></div></div>';
   document.body.append(dialog);
   let content = dialog.querySelector(".flow-content");
   const scroller = dialog.querySelector(".flow-scroll"),
@@ -127,16 +196,9 @@
   let current = null,
     origin = null,
     pending = null,
-    toastTimer = null,
     historyMove = false;
   function notify(text) {
-    const line = dialog.querySelector(".flow-toast");
-    clearTimeout(toastTimer);
-    line.textContent = text;
-    line.hidden = false;
-    toastTimer = setTimeout(() => {
-      line.hidden = true;
-    }, 4500);
+    if (window.GovToast) GovToast.show({ title: text });
   }
   const shared = {
     G01: ["textInvite", "inviteAction", "mode"],
@@ -197,7 +259,6 @@
     nextRoot.className = "flow-content";
     content.replaceWith(nextRoot);
     content = nextRoot;
-    dialog.querySelector(".flow-toast").hidden = true;
     frame.dirty = false;
     if (!route || !allowed(frame.id))
       content.textContent =
