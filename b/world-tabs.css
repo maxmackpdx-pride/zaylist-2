@@ -149,10 +149,12 @@
 #app .world[data-world="glitz"]{--gz-a:#d4af37;--gz-b:#ffffff}
 #app .world[data-world="glitz"]:has([data-seg="giftz"].on){--gz-b:#7b00ff}
 #app .world[data-world="glitz"]:has([data-seg="sellz"].on){--gz-b:#2bff00}
-#app .world.world.world.world.world[data-world="glitz"]{--tab-g:linear-gradient(90deg in oklab,var(--gz-a) 0%,var(--gz-a) 40%,var(--gz-b) 100%);--tab-gl:var(--gz-a);--tab-gr:var(--gz-b)}
+#app .world.world.world.world.world[data-world="glitz"]{--tab-g:linear-gradient(120deg in oklab,var(--gz-a) 0%,var(--gz-a) 30%,color-mix(in oklab,var(--gz-a) 75%,var(--gz-b)) 50%,color-mix(in oklab,var(--gz-a) 35%,var(--gz-b)) 72%,var(--gz-b) 100%);--tab-gl:var(--gz-a);--tab-gr:var(--gz-b)}
+/* Your listings: solid gold, no second colour */
+#app .world[data-world="glitz"]:has([data-seg="mine"].on){--gz-b:#d4af37}
 #app .world.world[data-world="glitz"][data-world] .segtabs.segtabs > button.on.on{border-width:3px!important;margin:0!important;
   background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;
   box-shadow:-6px 0 16px -2px color-mix(in srgb,var(--gz-a) 60%,transparent),6px 0 16px -2px color-mix(in srgb,var(--gz-b) 55%,transparent)!important}
-#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2{border:1.5px solid transparent!important;
-  background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;color:#fff!important}
-#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2.go{border:0!important;background:var(--tab-g)!important;color:#000!important}
+/* section buttons stay flat token gold (gradients live on the tabs only) */
+#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2{border:1.5px solid #d4af37!important;background:#000!important;color:#d4af37!important;box-shadow:none!important}
+#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2.go{border-color:#d4af37!important;background:#d4af37!important;color:#000!important}
