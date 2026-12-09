@@ -55,41 +55,41 @@
    Three across on the component columns (wide, middle, wide), in its
    two kinds of row taken in turn. Every window is square and opens
    from the bottom corner facing the middle of its row. */
-.tmorph-frame .glitz-grid{position:absolute; inset:0; z-index:2; background:#060606; padding:6px 8px 4px}
-.tmorph .wg-list{margin:0; padding:0; list-style:none; height:100%; display:grid; grid-template-columns:35.65fr 25.8fr 35.65fr; grid-template-rows:repeat(3, minmax(0, 1fr)); column-gap:5px; row-gap:2px}
-.tmorph .wg-item{min-width:0; min-height:0; display:flex; flex-direction:column; align-items:flex-start; grid-column:var(--c); grid-row:var(--r); align-self:var(--s); justify-self:start; margin-top:var(--d); width:max-content; max-width:100%}
-.tmorph .wg-window{position:relative; aspect-ratio:1 / 1; width:52px; width:var(--sz, 15cqw); flex:0 0 auto}
-.tmorph .wg-pane{position:absolute; inset:0; overflow:hidden; border-radius:3px; will-change:transform}
-.tmorph .wg-pic{position:absolute; inset:0; will-change:transform}
-.tmorph .wg-pic img{display:block; width:100%; height:100%; object-fit:cover; transition:transform 1200ms cubic-bezier(0.22,1,0.36,1)}
-.tmorph .wg-item:hover .wg-pic img{transform:scale(1.04)}
-.tmorph .wg-title{margin:3px 0 0; font-family:"Barlow",system-ui,sans-serif; font-size:9.5px; line-height:1.15; font-weight:600; letter-spacing:.01em; color:rgba(244,244,242,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; max-width:calc(var(--sz, 15cqw) + 14px); transition:color .5s ease}
-.tmorph .wg-item:hover .wg-title{color:#f4f4f2}
+.has-grid .glitz-grid{position:absolute; inset:0; z-index:2; background:#060606; padding:6px 8px 4px}
+.has-grid .wg-list{margin:0; padding:0; list-style:none; height:100%; display:grid; grid-template-columns:35.65fr 25.8fr 35.65fr; grid-template-rows:repeat(3, minmax(0, 1fr)); column-gap:5px; row-gap:2px}
+.has-grid .wg-item{min-width:0; min-height:0; display:flex; flex-direction:column; align-items:flex-start; grid-column:var(--c); grid-row:var(--r); align-self:var(--s); justify-self:start; margin-top:var(--d); width:max-content; max-width:100%}
+.has-grid .wg-window{position:relative; aspect-ratio:1 / 1; width:52px; width:var(--sz, 15cqw); flex:0 0 auto}
+.has-grid .wg-pane{position:absolute; inset:0; overflow:hidden; border-radius:3px; will-change:transform}
+.has-grid .wg-pic{position:absolute; inset:0; will-change:transform}
+.has-grid .wg-pic img{display:block; width:100%; height:100%; object-fit:cover; transition:transform 1200ms cubic-bezier(0.22,1,0.36,1)}
+.has-grid .wg-item:hover .wg-pic img{transform:scale(1.04)}
+.has-grid .wg-title{margin:3px 0 0; font-family:"Barlow",system-ui,sans-serif; font-size:9.5px; line-height:1.15; font-weight:600; letter-spacing:.01em; color:rgba(244,244,242,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; max-width:calc(var(--sz, 15cqw) + 14px); transition:color .5s ease}
+.has-grid .wg-item:hover .wg-title{color:#f4f4f2}
 
 /* ============ Flip Gallery, Glitz open face ============ */
-.tmorph .flip{position:absolute; inset:0; z-index:8; background:#f4f4f2; color:#111110; padding:9px 10px 8px; display:flex; flex-direction:column; gap:6px}
-.tmorph .flip[hidden]{display:none}
-.tmorph .flip-h{margin:0; font-family:"Barlow Condensed",sans-serif; font-size:21px; font-weight:700; line-height:1; letter-spacing:.01em}
-.tmorph .flip-h span{color:rgba(17,17,16,.45)}
-.tmorph .flip-featured{position:relative; flex:1 1 auto; min-height:0; background:#000; border-radius:8px; overflow:hidden; perspective:700px}
-.tmorph .flip-stage{position:absolute; inset:0; transition:transform .55s cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; will-change:transform}
-.tmorph .flip-stage img{width:100%; height:100%; object-fit:cover; display:block}
-@media (prefers-reduced-motion: reduce){ .tmorph .flip-stage{transition:none} }
-.tmorph .flip-meta{position:absolute; left:10px; bottom:8px; z-index:2; color:#fff; max-width:52%}
-.tmorph .flip-meta b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:20px; font-weight:700; line-height:1}
-.tmorph .flip-meta span{display:block; font-size:10.5px; line-height:1.3; color:rgba(255,255,255,.78); margin-top:2px}
-.tmorph .flip-nav{position:absolute; right:10px; bottom:8px; z-index:2; display:flex; align-items:center; gap:9px}
-.tmorph .flip-nav button{background:none; border:none; color:#fff; font-family:"Barlow",sans-serif; font-size:12px; font-weight:600; cursor:pointer; padding:4px 2px; min-height:32px}
-.tmorph .flip-nav button:focus-visible{outline:2px solid #d4af37; outline-offset:2px}
-.tmorph .flip-ring{position:relative; width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center}
-.tmorph .flip-ring svg{position:absolute; inset:0; transform:rotate(-90deg)}
-.tmorph .flip-ring .ring-bg{stroke:rgba(255,255,255,.28)}
-.tmorph .flip-ring .ring-fg{stroke:#d4af37}
-.tmorph .flip-ring b{font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:600; color:#fff}
-.tmorph .flip-thumbs{display:flex; gap:5px; flex:0 0 auto}
-.tmorph .flip-thumbs button{flex:1 1 0; min-width:0; height:38px; border:2px solid transparent; border-radius:5px; overflow:hidden; padding:0; cursor:pointer; background:#ddd; min-height:38px}
-.tmorph .flip-thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
-.tmorph .flip-thumbs button:focus-visible{outline:2px solid #d4af37; outline-offset:1px}
+.has-flip .flip{position:absolute; inset:0; z-index:8; background:#f4f4f2; color:#111110; padding:9px 10px 8px; display:flex; flex-direction:column; gap:6px}
+.has-flip .flip[hidden]{display:none}
+.has-flip .flip-h{margin:0; font-family:"Barlow Condensed",sans-serif; font-size:21px; font-weight:700; line-height:1; letter-spacing:.01em}
+.has-flip .flip-h span{color:rgba(17,17,16,.45)}
+.has-flip .flip-featured{position:relative; flex:1 1 auto; min-height:0; background:#000; border-radius:8px; overflow:hidden; perspective:700px}
+.has-flip .flip-stage{position:absolute; inset:0; transition:transform .55s cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; will-change:transform}
+.has-flip .flip-stage img{width:100%; height:100%; object-fit:cover; display:block}
+@media (prefers-reduced-motion: reduce){ .has-flip .flip-stage{transition:none} }
+.has-flip .flip-meta{position:absolute; left:10px; bottom:8px; z-index:2; color:#fff; max-width:52%}
+.has-flip .flip-meta b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:20px; font-weight:700; line-height:1}
+.has-flip .flip-meta span{display:block; font-size:10.5px; line-height:1.3; color:rgba(255,255,255,.78); margin-top:2px}
+.has-flip .flip-nav{position:absolute; right:10px; bottom:8px; z-index:2; display:flex; align-items:center; gap:9px}
+.has-flip .flip-nav button{background:none; border:none; color:#fff; font-family:"Barlow",sans-serif; font-size:12px; font-weight:600; cursor:pointer; padding:4px 2px; min-height:32px}
+.has-flip .flip-nav button:focus-visible{outline:2px solid #d4af37; outline-offset:2px}
+.has-flip .flip-ring{position:relative; width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center}
+.has-flip .flip-ring svg{position:absolute; inset:0; transform:rotate(-90deg)}
+.has-flip .flip-ring .ring-bg{stroke:rgba(255,255,255,.28)}
+.has-flip .flip-ring .ring-fg{stroke:#d4af37}
+.has-flip .flip-ring b{font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:600; color:#fff}
+.has-flip .flip-thumbs{display:flex; gap:5px; flex:0 0 auto}
+.has-flip .flip-thumbs button{flex:1 1 0; min-width:0; height:38px; border:2px solid transparent; border-radius:5px; overflow:hidden; padding:0; cursor:pointer; background:#ddd; min-height:38px}
+.has-flip .flip-thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.has-flip .flip-thumbs button:focus-visible{outline:2px solid #d4af37; outline-offset:1px}
 
 /* ============ Date Wheel Picker (21st pick, added Dec 8) ============
    iOS-style 3D wheels for month, day, year. Drag, mouse wheel and
@@ -115,3 +115,31 @@
 .tmarquee.paused .tmarquee-track{animation-play-state:paused}
 @keyframes tmarq{from{transform:translateX(0)} to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: reduce){ .tmarquee-track{animation:none} }
+
+/* ============ Fix batch (Dec 8, second pass) ============ */
+/* Date wheel wrapper: it had no rule at all */
+.dwp-wrap{display:block; width:100%}
+/* Glitz panel: WindowGrid box and Flip Gallery box, in the world */
+.glitz-solo{margin:0 0 14px}
+.glitz-gridbox{position:relative; height:212px; border-radius:16px; overflow:hidden; margin:0 0 10px; background:#060606; container-type:inline-size}
+.glitz-flipbox{position:relative; height:332px; border-radius:16px; overflow:hidden}
+.glitz-flipbox .flip{border-radius:16px}
+/* Placez marquee items: the .pf-art clones ride at logo size */
+.tmarquee .pf-art{flex:0 0 auto; width:72px; height:72px; border-radius:14px; display:flex; align-items:center; justify-content:center; overflow:hidden}
+/* Eventz expandable flyers: first tap expands in the grid */
+.et-grid .et-flyer{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.et-grid .et-flyer.et-active{grid-column:span 2}
+/* Outzide Explore collapsing section headings */
+#ozExplore .oze-h{cursor:pointer}
+#ozExplore .oze-h::after{content:"\25BE"; float:right; opacity:.65}
+#ozExplore .oze-h.oze-closed{opacity:.72}
+#ozExplore .oze-h.oze-closed::after{content:"\25B8"}
+/* Lip tap catcher strip (see armLipTaps) */
+#tapCatcher{position:absolute; top:0; left:0; right:0; height:15px; z-index:30; touch-action:none}
+/* Chrome shrink at 50%+ open: --tzc goes 1 -> 0.6 across 46%..54%.
+   Only the lip padding, the icons' inner glyphs and the slider-to-dock
+   gap shrink; button boxes and hit areas keep their size. */
+html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzc, 1))}
+.lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzc, 1))}
+.docknav .nav-btn svg{transition:transform .35s ease; transform:scale(var(--tzc, 1))}
+body:not(.drawer-full):not(.apps-hidden) #chrome .dock{padding-top:calc(var(--edge-gap, 24px) * .4 * var(--tzc, 1))}

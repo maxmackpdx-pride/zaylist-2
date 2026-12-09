@@ -267,6 +267,9 @@
     card.setAttribute("aria-label", "Open the " + (w.title || w.slot) + " card");
     card.style.setProperty("--wc", w.accent);
     var isOut = w.key === "outzide", isGlitz = w.key === "glitz";
+    var scenes = (w.scenes && w.scenes.length) ? w.scenes : null;
+    var isCarousel = isOut || !!scenes;
+    var carN = scenes ? scenes.length : 5;
 
     var ghostRest = el("div", "tmorph-ghost tmorph-ghost-rest"); ghostRest.setAttribute("aria-hidden", "true");
     var ghostOpen = el("div", "tmorph-ghost tmorph-ghost-open"); ghostOpen.setAttribute("aria-hidden", "true");
@@ -281,13 +284,15 @@
     if (isGlitz) {
       grid = buildWindowGrid();
       frame.appendChild(grid);
-    } else if (isOut) {
+    } else if (isCarousel) {
       track = el("div", "scene-track");
-      SCENES.concat([SCENES[0]]).forEach(function (src, i) {
+      var sceneList = scenes || SCENES;
+      var trackList = sceneList.length > 1 ? sceneList.concat([sceneList[0]]) : sceneList;
+      trackList.forEach(function (src, i) {
         var im = el("img");
         im.src = src;
-        im.alt = i < 5 ? "Forest Park scene " + (i + 1) : "";
-        if (i === 5) im.setAttribute("aria-hidden", "true");
+        im.alt = i < sceneList.length ? (w.title || w.slot) + " scene " + (i + 1) : "";
+        if (i === sceneList.length) im.setAttribute("aria-hidden", "true");
         im.loading = i === 0 ? "eager" : "lazy"; im.decoding = "async";
         track.appendChild(im);
       });
@@ -301,7 +306,7 @@
     }
     var shade = el("div", "tmorph-shade");
     frame.appendChild(shade);
-    if (isOut) { counter = el("span", "tmorph-counter", "1 / 5"); counter.hidden = true; frame.appendChild(counter); }
+    if (isCarousel && carN > 1) { counter = el("span", "tmorph-counter", "1 / " + carN); counter.hidden = true; frame.appendChild(counter); }
     live.appendChild(frame);
 
     var title = el("div", "tmorph-title");
@@ -331,11 +336,11 @@
     live.appendChild(syn);
 
     var controls = null;
-    if (isOut) {
+    if (isCarousel && carN > 1) {
       controls = el("div", "tmorph-controls"); controls.hidden = true;
       var prevB = el("button", null, "‹"); prevB.type = "button"; prevB.setAttribute("aria-label", "Previous scene");
       controls.appendChild(prevB);
-      for (var di = 0; di < 5; di++) {
+      for (var di = 0; di < carN; di++) {
         var dot = el("button", "cdot" + (di === 0 ? " on" : "")); dot.type = "button";
         dot.setAttribute("data-scene", String(di));
         dot.setAttribute("aria-label", "Scene " + (di + 1));
@@ -384,7 +389,7 @@
       var pos = car.x;
       track.style.transform = "translateX(" + (-pos * lastFrameW) + "px)";
       var idx = Math.round(pos);
-      idx = ((idx % 5) + 5) % 5;
+      idx = ((idx % carN) + carN) % carN;
       if (counter) counter.textContent = (idx + 1) + " / 5";
       if (controls) Array.prototype.forEach.call(controls.querySelectorAll(".cdot"), function (d, i) { d.classList.toggle("on", i === idx); });
     }
@@ -420,7 +425,7 @@
       if (statKids.length > 3) statKids[3].style.opacity = String(1 - segV(t, 0, 0.45));
       setBox(syn, boxes.rest.syn, boxes.open.syn, pLate);
       syn.style.opacity = String(pLate);
-      if (isOut && controls) {
+      if (isCarousel && controls) {
         controls.hidden = false;
         setBox(controls, boxes.rest.controls, boxes.open.controls, pLate);
         controls.style.opacity = String(pLate);
@@ -456,7 +461,7 @@
     });
     card.addEventListener("keydown", function (e) {
       if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); return; }
-      if (state.target === 1 && isOut && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      if (state.target === 1 && isCarousel && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
         e.preventDefault(); e.stopPropagation(); carStep(e.key === "ArrowRight" ? 1 : -1);
       }
     });
@@ -466,7 +471,7 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && state.target === 1) setOpen(false);
     });
-    if (isOut && controls) {
+    if (isCarousel && controls) {
       controls.querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -476,7 +481,7 @@
       });
     }
     if ("ResizeObserver" in window) new ResizeObserver(function () { measure(); render(); }).observe(card);
-    var ctrl = { state: state, car: car, render: render, renderCarousel: renderCarousel, isGlitz: isGlitz, flipApi: flipApi, measure: measure, setOpen: setOpen, statsEl: stats };
+    var ctrl = { state: state, car: car, carN: carN, render: render, renderCarousel: renderCarousel, isGlitz: isGlitz, flipApi: flipApi, measure: measure, setOpen: setOpen, statsEl: stats };
     cards.push(ctrl);
     return { card: card, ctrl: ctrl };
   }
@@ -484,8 +489,25 @@
   /* One shared loop for every card's springs and the flip ring,
      the About build's single-loop shape. */
   var lastT = 0;
+  var tzcCur = 1;
+  function trackChrome() {
+    var sheetEl = document.getElementById("sheet");
+    if (!sheetEl) return;
+    var parent = sheetEl.offsetParent || document.body;
+    var pr = parent.getBoundingClientRect(), sr = sheetEl.getBoundingClientRect();
+    if (!pr.height) return;
+    var frac = (pr.bottom - sr.top) / pr.height;
+    var t = (frac - 0.46) / 0.08; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
+    var v = 1 - 0.4 * t;
+    if (Math.abs(v - tzcCur) > 0.002) {
+      tzcCur = v;
+      document.documentElement.style.setProperty("--tzc", v.toFixed(3));
+      document.documentElement.classList.toggle("tzc-on", t > 0);
+    }
+  }
   function loop(now) {
     requestAnimationFrame(loop);
+    trackChrome();
     if (!lastT) lastT = now;
     var dt = (now - lastT) / 1000; lastT = now;
     if (dt > 0.05) dt = 0.05; if (dt <= 0) dt = 0.016;
@@ -495,19 +517,20 @@
       if (c.car.x !== c.car.target || c.car.v !== 0) {
         springStep(c.car, c.car.target, 7.5, dt);
         if (Math.abs(c.car.x - c.car.target) < 0.002 && Math.abs(c.car.v) < 0.002) {
-          if (c.car.target >= 5) { c.car.x = 0; c.car.target = 0; }
-          else if (c.car.target <= -1) { c.car.x = 4; c.car.target = 4; }
+          var cn = c.carN || 5;
+          if (c.car.target >= cn) { c.car.x = 0; c.car.target = 0; }
+          else if (c.car.target <= -1) { c.car.x = cn - 1; c.car.target = cn - 1; }
         }
         c.renderCarousel();
       }
       if (c.isGlitz && c.flipApi) {
-        var live = c.state.target === 1 && !c.flipApi.root.hidden;
+        var live = c.state.target === 1 && !c.flipApi.root.hidden && c.flipApi.root.offsetParent !== null;
         var auto = c.flipApi.auto;
         if (live && !auto.paused && !auto.trading) {
           auto.p += dt / FLIP_INTERVAL;
           if (auto.p >= 1) { auto.p = 0; c.flipApi.next(); }
         }
-        if (c.flipApi.ringFg) c.flipApi.ringFg.style.strokeDashoffset = String(FLIP_C * (1 - auto.p));
+        if (c.flipApi.ringFg) { var off = String(FLIP_C * (1 - auto.p)); c.flipApi.ringFg.style.strokeDashoffset = off; c.flipApi.ringFg.setAttribute("stroke-dashoffset", off); }
       }
     });
   }
@@ -584,10 +607,12 @@
   function buildLogoMarquee() {
     var world = document.querySelector('.world[data-world="placez"]');
     if (!world || world.querySelector(".tmarquee")) return false;
-    var boxes = Array.prototype.slice.call(world.querySelectorAll(".logo-box"));
+    var boxes = Array.prototype.slice.call(world.querySelectorAll(".pf-art"));
     var seen = {}, uniq = [];
     boxes.forEach(function (b) {
-      var key = b.innerHTML.replace(/\s+/g, " ").trim();
+      var holder = b.closest ? b.closest("[data-place]") : null;
+      var logo = b.querySelector(".pf-logo");
+      var key = holder ? holder.getAttribute("data-place") : (logo ? logo.textContent.trim() : "");
       if (key && !seen[key]) { seen[key] = 1; uniq.push(b); }
     });
     if (uniq.length < 4) return false;
@@ -606,9 +631,8 @@
     wrap.addEventListener("pointerdown", function () { wrap.classList.add("paused"); });
     wrap.addEventListener("pointerup", function () { setTimeout(function () { wrap.classList.remove("paused"); }, 2500); });
     wrap.addEventListener("pointerleave", function () { wrap.classList.remove("paused"); });
-    var morph = world.querySelector(".tmorph");
-    if (morph && morph.nextSibling) world.insertBefore(wrap, morph.nextSibling);
-    else if (morph) world.appendChild(wrap);
+    var anchor = world.querySelector(".hero-media, .hero");
+    if (anchor && anchor.nextSibling) world.insertBefore(wrap, anchor.nextSibling);
     else world.insertBefore(wrap, world.firstChild);
     return true;
   }
@@ -772,14 +796,32 @@
   }
   function enhanceDateSelect(sel) {
     if (sel.dataset.dwpDone) return;
-    // Map each option's day string ("Wed, Dec 10") to a real date nearby.
-    var dates = [], now = new Date();
-    var ok = true;
+    // The form builds day strings with toLocaleDateString(undefined, ...)
+    // in one place and en-US in another, so match an option against a
+    // spread of locales and formats instead of one en-US format.
+    var FMTS = [
+      { weekday: "short", month: "short", day: "numeric" },
+      { weekday: "long", month: "short", day: "numeric" },
+      { weekday: "short", month: "long", day: "numeric" },
+      { month: "short", day: "numeric" },
+      { month: "long", day: "numeric" }
+    ];
+    var LOCS = [undefined, "en-US", "en-GB", "en-CA", "en-AU"];
+    function variants(d) {
+      var out = [];
+      FMTS.forEach(function (f) {
+        LOCS.forEach(function (l) {
+          try { out.push(d.toLocaleDateString(l, f)); } catch (e) {}
+        });
+      });
+      return out;
+    }
+    var dates = [], now = new Date(), ok = true;
     Array.prototype.forEach.call(sel.options, function (op) {
-      var found = null;
-      for (var i = 0; i < 25 && !found; i++) {
+      var text = op.textContent.trim(), found = null;
+      for (var i = 0; i < 32 && !found; i++) {
         var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-        if (d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) === op.textContent.trim()) found = d;
+        if (variants(d).indexOf(text) > -1) found = d;
       }
       if (!found) { ok = false; return; }
       dates.push(found);
@@ -790,9 +832,9 @@
       min: dates[0], max: dates[dates.length - 1],
       value: dates[Math.max(0, sel.selectedIndex)] || dates[0],
       onChange: function (d) {
-        var want = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        var want = variants(d);
         for (var i = 0; i < sel.options.length; i++) {
-          if (sel.options[i].textContent.trim() === want) { sel.selectedIndex = i; break; }
+          if (want.indexOf(sel.options[i].textContent.trim()) > -1) { sel.selectedIndex = i; break; }
         }
         fireChange(sel);
       }
@@ -878,55 +920,328 @@
       handle.dispatchEvent(new PointerEvent("pointerup", opts(y0 + dy)));
     });
     handle.addEventListener("pointercancel", function () { down = null; });
+    // Catcher strip: the gel canvas (CANVAS#gelTop, z-index 9) covers the
+    // handle (z-index 6) for the top ~13px, so taps there never reached
+    // the handle. A 15px strip at the sheet's top forwards taps to the
+    // handle (up one detent) and horizontal-dominant drags to the gel
+    // canvas (slide to switch world). Pointer-events level only.
+    var sheet = document.getElementById("sheet");
+    if (sheet && !document.getElementById("tapCatcher")) {
+      var cz = el("div"); cz.id = "tapCatcher"; cz.setAttribute("aria-hidden", "true");
+      sheet.appendChild(cz);
+      var cd = null;
+      cz.addEventListener("pointerdown", function (e) {
+        cd = { x: e.clientX, y: e.clientY, fwd: false, gel: null };
+      });
+      cz.addEventListener("pointermove", function (e) {
+        if (!cd) return;
+        var dx = e.clientX - cd.x, dy = e.clientY - cd.y;
+        if (!cd.fwd && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          cd.fwd = true;
+          var gel = document.getElementById("gelTop");
+          if (gel) {
+            cd.gel = gel;
+            gel.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, clientX: Math.round(cd.x), clientY: Math.round(cd.y) }));
+          }
+        }
+        if (cd.fwd && cd.gel) cd.gel.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, clientX: Math.round(e.clientX), clientY: Math.round(e.clientY) }));
+      });
+      cz.addEventListener("pointerup", function (e) {
+        if (!cd) return;
+        var wasFwd = cd.fwd, gel = cd.gel; cd = null;
+        if (wasFwd) {
+          if (gel) gel.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, clientX: Math.round(e.clientX), clientY: Math.round(e.clientY) }));
+          return;
+        }
+        var hr = handle.getBoundingClientRect();
+        var y = hr.top + 3;
+        var opts = { bubbles: true, cancelable: true, pointerId: 9872, pointerType: "touch", isPrimary: true, clientX: Math.round(e.clientX), clientY: Math.round(y) };
+        handle.dispatchEvent(new PointerEvent("pointerdown", opts));
+        handle.dispatchEvent(new PointerEvent("pointerup", opts));
+      });
+      cz.addEventListener("pointercancel", function () { cd = null; });
+    }
+  }
+
+
+  /* ================= Glitz panel: WindowGrid + Flip, in the world =====
+     Art first stays: the grid sits in the Glitz world panel, and the
+     Flip Gallery for Giftz and Sellz lives directly under it (it used
+     to hide inside the removed Glitz header morph). */
+  function buildGlitzPanel() {
+    var world = document.querySelector('.world[data-world="glitz"]');
+    if (!world || world.querySelector(".glitz-solo")) return;
+    var solo = el("div", "glitz-solo");
+    var gbox = el("div", "glitz-gridbox has-grid");
+    gbox.appendChild(buildWindowGrid());
+    solo.appendChild(gbox);
+    var fbox = el("div", "glitz-flipbox has-flip");
+    var api = buildFlip();
+    api.root.hidden = false;
+    fbox.appendChild(api.root);
+    solo.appendChild(fbox);
+    var tabs = world.querySelector(".segtabs");
+    if (tabs && tabs.nextSibling) world.insertBefore(solo, tabs.nextSibling);
+    else if (tabs) world.appendChild(solo);
+    else world.insertBefore(solo, world.firstChild);
+    cards.push({ state: { x: 1, v: 0, target: 1 }, car: { x: 0, v: 0, target: 0 }, carN: 5, render: function () {}, renderCarousel: function () {}, measure: function () {}, setOpen: function () {}, isGlitz: true, flipApi: api, statsEl: null });
+    glitzCard = api;
+  }
+
+  /* ================= Outzide card morph =================
+     The morph belongs on Outzide's own cards, not on world headers.
+     Tapping an explore card or a trip card builds the morph at open
+     time from that card's data and seats it after the card's rail;
+     its button replays the card's original action. */
+  var ozMorph = null, ozBypass = false;
+  function ozDataFromCard(cardEl, isTrip) {
+    var img = cardEl.querySelector("img");
+    var titleEl = cardEl.querySelector(isTrip ? ".ozt-t" : ".oze-t");
+    var byEl = cardEl.querySelector(isTrip ? ".ozt-m" : ".oze-m");
+    var stats = [];
+    if (isTrip) {
+      Array.prototype.forEach.call(cardEl.querySelectorAll(".ozt-stats > div"), function (d) {
+        var dd = d.querySelector("dd"), dt = d.querySelector("dt");
+        if (dd && dt) stats.push([dd.textContent.trim(), dt.textContent.trim()]);
+      });
+    } else {
+      var seen = {};
+      Array.prototype.forEach.call(cardEl.querySelectorAll(".oze-m"), function (m) {
+        m.textContent.split("·").forEach(function (part) {
+          var t = part.trim();
+          if (t && !seen[t]) { seen[t] = 1; stats.push([t, ""]); }
+        });
+      });
+      stats = stats.slice(0, 4);
+    }
+    var synParts = [], synSeen = {};
+    Array.prototype.forEach.call(cardEl.querySelectorAll(isTrip ? ".ozt-m, .ozt-flag span" : ".oze-m"), function (m) {
+      var t = m.textContent.trim();
+      if (t && !synSeen[t]) { synSeen[t] = 1; synParts.push(t); }
+    });
+    return {
+      key: "ozcard",
+      title: titleEl ? titleEl.textContent.trim() : "Outzide spot",
+      slot: "Outzide",
+      by: byEl ? byEl.textContent.trim() : "Outzide · Portland",
+      btn: "Open spot",
+      syn: synParts.join(" · ") || "Outzide spot.",
+      stats: stats.length ? stats : [["Outzide", "World"]],
+      scenes: img && img.src ? [img.src] : null,
+      accent: "#ff7b00"
+    };
+  }
+  function dropOzMorph(built) {
+    if (ozMorph === built) ozMorph = null;
+    built.card.remove();
+  }
+  function closeOzMorph() {
+    if (!ozMorph) return;
+    var built = ozMorph; ozMorph = null;
+    built.ctrl.setOpen(false);
+    setTimeout(function () { built.card.remove(); }, 680);
+  }
+  function openOzMorph(cardEl, replayEl, isTrip) {
+    closeOzMorph();
+    var built = buildMorph(ozDataFromCard(cardEl, isTrip));
+    ozMorph = built;
+    var host = cardEl.closest(".oze-rail") || cardEl.parentElement;
+    if (host && host.parentElement) host.parentElement.insertBefore(built.card, host.nextSibling);
+    else if (cardEl.parentElement) cardEl.parentElement.insertBefore(built.card, cardEl.nextSibling);
+    built.ctrl.measure();
+    requestAnimationFrame(function () { built.ctrl.setOpen(true); });
+    var btn = built.card.querySelector(".tmorph-btn");
+    if (btn) btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      dropOzMorph(built);
+      if (replayEl) { ozBypass = true; replayEl.click(); ozBypass = false; }
+    });
+    built.card.addEventListener("click", function () {
+      setTimeout(function () {
+        if (built.ctrl.state.target === 0) dropOzMorph(built);
+      }, 700);
+    });
+  }
+  function armOzMorph() {
+    if (document.body.dataset.ozMorph) return;
+    document.body.dataset.ozMorph = "1";
+    document.addEventListener("click", function (e) {
+      if (ozBypass) return;
+      var t = e.target;
+      if (!t.closest || !t.closest('.world[data-world="outzide"]')) return;
+      if (t.closest("[data-oz-heart]")) return;
+      var openBtn = t.closest("#ozExplore .oze-open");
+      if (openBtn) {
+        var card = openBtn.closest(".oze-card");
+        if (card) { e.preventDefault(); e.stopPropagation(); openOzMorph(card, openBtn, false); }
+        return;
+      }
+      var trip = t.closest("#ozTrip .ozt-card");
+      if (trip && !t.closest("button, a, input, select, textarea, [data-ozt-leave], [data-ozt-loc]")) {
+        e.preventDefault(); e.stopPropagation();
+        openOzMorph(trip, trip.querySelector("[data-oz-heart]"), true);
+      }
+    }, true);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && ozMorph) {
+        var built = ozMorph;
+        setTimeout(function () { if (built.ctrl.state.target === 0) dropOzMorph(built); }, 700);
+      }
+    });
+  }
+
+  /* ================= Count Up on real card numbers =================
+     The morph stat rows are gone; arm the numbers the demo actually
+     shows: numeric leaves inside the card containers and the Outzide
+     saved counts. Times, dates and step numbers are excluded. */
+  function parseNumLeaf(elm) {
+    if (elm.children && elm.children.length) return null;
+    var t = (elm.textContent || "").trim();
+    if (!t || t.length > 14) return null;
+    if (/[:\/]/.test(t) || /\b(am|pm)\b/i.test(t)) return null;
+    if (elm.closest && elm.closest("[data-ozt-leave], [data-ozt-loc], .oze-h, .sec-title, .et-flyer")) return null;
+    var m = t.match(/^(\d[\d,]*(?:\.\d+)?)(.*)$/);
+    if (!m) return null;
+    return { elm: elm, num: parseFloat(m[1].replace(/,/g, "")), suffix: m[2], decimals: m[1].indexOf(".") > -1 ? 1 : 0 };
+  }
+  function armCardCounts(root) {
+    if (!root || !root.querySelectorAll) return;
+    var hosts = Array.prototype.slice.call(root.querySelectorAll(".oze-card, .ozt-card, .pf-card, .db-card, .ws2-card"));
+    var ozCounts = Array.prototype.slice.call(root.querySelectorAll(".oz-count"));
+    ozCounts.forEach(function (s) { if (hosts.indexOf(s) === -1) hosts.push(s); });
+    hosts.forEach(function (host) {
+      var leaves = host.classList && host.classList.contains("oz-count") ? [host]
+        : Array.prototype.slice.call(host.querySelectorAll("*"));
+      leaves.forEach(function (elm) {
+        if (elm.dataset && elm.dataset.tcount) return;
+        var p = parseNumLeaf(elm);
+        if (!p) return;
+        elm.dataset.tcount = "1";
+        armCountUp(elm, function () { return p; });
+      });
+    });
+  }
+
+  /* ================= Collapsing sections (Outzide Explore) ==========
+     The Explore pane's section groups: one open at a time, the rest
+     collapsed to their heading rows. */
+  function armOzCollapse() {
+    var oz = document.getElementById("ozExplore");
+    if (!oz || oz.dataset.collapse) return;
+    var heads = Array.prototype.slice.call(oz.querySelectorAll(".oze-h"));
+    if (heads.length < 2) return;
+    oz.dataset.collapse = "1";
+    var groups = heads.map(function (h) {
+      var sibs = [], n = h.nextElementSibling;
+      while (n && !n.classList.contains("oze-h")) { sibs.push(n); n = n.nextElementSibling; }
+      return { h: h, sibs: sibs };
+    });
+    function setOpen(g, open) {
+      g.sibs.forEach(function (s) { s.style.display = open ? "" : "none"; });
+      g.h.setAttribute("aria-expanded", open ? "true" : "false");
+      g.h.classList.toggle("oze-closed", !open);
+    }
+    groups.forEach(function (g, i) {
+      g.h.setAttribute("role", "button");
+      g.h.tabIndex = 0;
+      setOpen(g, i === 0);
+      function toggle() {
+        var now = g.h.getAttribute("aria-expanded") !== "true";
+        groups.forEach(function (o) { setOpen(o, o === g ? now : false); });
+      }
+      g.h.addEventListener("click", toggle);
+      g.h.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  /* ================= Expandable Slider (Eventz flyers) ==============
+     First tap on an inactive flyer expands it in the grid and does
+     not open the card; a tap on the already active flyer passes
+     through and opens the card. Hearts always pass through. */
+  function armFlyers() {
+    if (document.body.dataset.flyerArm) return;
+    document.body.dataset.flyerArm = "1";
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t.closest) return;
+      var grid = t.closest(".et-grid");
+      if (!grid) return;
+      if (t.closest(".fx-heart, .et-heart")) return;
+      var flyer = t.closest(".et-flyer");
+      if (!flyer || flyer.classList.contains("et-active")) return;
+      e.preventDefault(); e.stopPropagation();
+      Array.prototype.forEach.call(grid.querySelectorAll(".et-flyer.et-active"), function (f) { f.classList.remove("et-active"); });
+      flyer.classList.add("et-active");
+    }, true);
+  }
+
+  /* ================= About redesign behind the i button =============
+     Lazy: nothing loads until the first tap on #aboutBtn. The content
+     is injected into #about .dm-panel after its .dm-head, and the
+     existing "Help and information" flow-entries nav is MOVED (the
+     same node, its bound onclick intact) to sit after the redesign. */
+  function armAbout() {
+    var btn = document.getElementById("aboutBtn");
+    var panel = document.querySelector("#about .dm-panel");
+    if (!btn || !panel || btn.dataset.abrArm) return;
+    btn.dataset.abrArm = "1";
+    var started = false;
+    btn.addEventListener("click", function () {
+      if (started) return;
+      started = true;
+      var css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-1";
+      document.head.appendChild(css);
+      fetch("about-redesign/content.html").then(function (r) { return r.text(); }).then(function (html) {
+        var holder = el("div", "abr-holder");
+        holder.innerHTML = html.split("@@ABR@@").join("about-redesign/");
+        var head = panel.querySelector(".dm-head");
+        if (head && head.nextSibling) panel.insertBefore(holder, head.nextSibling);
+        else panel.appendChild(holder);
+        var nav = panel.querySelector(".flow-entries");
+        if (nav) {
+          if (holder.nextSibling) panel.insertBefore(nav, holder.nextSibling);
+          else panel.appendChild(nav);
+        }
+        var sc = document.createElement("script");
+        sc.src = "about-redesign/mount.js?v=abr-1";
+        sc.onload = function () {
+          if (window.__mountAboutRedesign) window.__mountAboutRedesign(holder, panel, "about-redesign/");
+        };
+        sc.onerror = function () { started = false; };
+        document.body.appendChild(sc);
+      }).catch(function () { started = false; });
+    });
   }
 
   function init() {
-    WORLDS.forEach(function (w) {
-      var world = document.querySelector('.world[data-world="' + w.key + '"]');
-      if (!world) return;
-      var built = buildMorph(w);
-      if (w.key === "glitz") glitzCard = built.ctrl;
-      if (w.key === "outzide") {
-        var explore = document.getElementById("ozExplore");
-        if (explore) { explore.insertBefore(built.card, explore.firstChild); return; }
-      }
-      if (w.key === "zaydark") {
-        var main = document.getElementById("zdMain");
-        if (main) { main.insertBefore(built.card, main.firstChild); return; }
-      }
-      if (w.key === "glitz") {
-        var tabs = world.querySelector(".segtabs");
-        if (tabs && tabs.nextSibling) { world.insertBefore(built.card, tabs.nextSibling); return; }
-      }
-      world.insertBefore(built.card, world.firstChild);
-    });
-    cards.forEach(function (c) { c.measure(); c.render(); });
+    buildGlitzPanel();
+    armOzMorph();
+    armOzCollapse();
+    armFlyers();
+    armAbout();
     armLipTaps();
     armDateWheels();
-    var dwpQueued = false;
-    new MutationObserver(function () {
-      if (dwpQueued) return;
-      dwpQueued = true;
-      requestAnimationFrame(function () { dwpQueued = false; armDateWheels(); });
-    }).observe(document.body, { childList: true, subtree: true });
-    armStatCounts();
+    armCardCounts(document);
     armBlurReveal();
-    var ozWorld = document.querySelector('.world[data-world="outzide"]');
-    if (ozWorld) armOzCounts(ozWorld);
-    if (!buildLogoMarquee() || ozWorld) {
-      var tries = 0;
-      var mo = new MutationObserver(function () {
-        tries++;
+    buildLogoMarquee();
+    // One persistent observer (never disconnects): late-rendered forms
+    // get their date wheels, late cards their count ups, and the logo
+    // marquee retries until the Placez directory has rendered.
+    var queued = false;
+    new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
         armDateWheels();
-        var doneLogos = !!document.querySelector('.world[data-world="placez"] .tmarquee');
-        if (!doneLogos) buildLogoMarquee();
-        if (ozWorld) armOzCounts(ozWorld);
-        if ((doneLogos || tries > 40) && tries > 40) mo.disconnect();
-        if (tries > 120) mo.disconnect();
+        armCardCounts(document);
+        armOzCollapse();
+        if (!document.querySelector('.world[data-world="placez"] .tmarquee')) buildLogoMarquee();
       });
-      mo.observe(document.body, { childList: true, subtree: true });
-      setTimeout(function () { mo.disconnect(); }, 15000);
-    }
+    }).observe(document.body, { childList: true, subtree: true });
     requestAnimationFrame(loop);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
