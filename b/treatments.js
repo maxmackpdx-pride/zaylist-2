@@ -498,6 +498,7 @@
   var lastT = 0;
   var tzcCur = 1;
   var tzciCur = 1;
+  var tzcbCur = 1;
   var tzdCur = 1;
   function trackChrome() {
     var sheetEl = document.getElementById("sheet");
@@ -519,6 +520,14 @@
     if (Math.abs(vi - tzciCur) > 0.002) {
       tzciCur = vi;
       document.documentElement.style.setProperty("--tzci", vi.toFixed(3));
+    }
+    /* The pull bar's factor: the same ride floored at 0.8, so the
+       bar shrinks at most 20% (Tucker's condense law, Dec 9:
+       spacing does the condensing, visuals keep their size). */
+    var vb = v < 0.8 ? 0.8 : v;
+    if (Math.abs(vb - tzcbCur) > 0.002) {
+      tzcbCur = vb;
+      document.documentElement.style.setProperty("--tzcb", vb.toFixed(3));
     }
     /* Bottom dock glyphs keep their regular size at every height below
        full; they ease to 0.85 only across the last stretch into the

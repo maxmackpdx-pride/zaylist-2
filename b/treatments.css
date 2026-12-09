@@ -147,7 +147,21 @@
    the same factor floored at 0.75, so no icon ever shrinks past 25%.
    The bottom dock glyphs are the exception: they ride --tzd instead,
    regular size below full, easing to 0.85 only across 90%..100% open. */
-html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzc, 1))}
+/* Condense law (Tucker, Dec 9): condensing is TIGHTER SPACING, not
+   tiny icons. The gaps between things and the pull bar now ride the
+   factors too — they were the missing part: the handle's grid gap
+   and the lip clusters' gaps take the full spacing factor, the
+   slider bar's top padding (the bottom chrome's matching gap) takes
+   it as well, and the pull bar rides --tzcb, floored at 0.8, so it
+   shrinks at most 20%. The handle's min-height rides --tzcb too:
+   the band floor follows the bar's cap, never the full 0.6 crush.
+   Icon glyphs stay on --tzci (25% max) and every tap target — the
+   44px lip boxes, the dock buttons — keeps its full size. */
+html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzcb, 1)); gap:calc(8px * var(--tzc, 1))}
+html.tzc-on body:not(.apps-hidden) #sheet .lip-group{gap:calc(6px * var(--tzc, 1))}
+html.tzc-on body:not(.apps-hidden) #sheet .grip-bars span{width:calc(38px * var(--tzcb, 1)); transition:width .35s ease,background .5s,box-shadow .5s}
+@media (max-width:400px){html.tzc-on body:not(.apps-hidden) #sheet .grip-bars span{width:calc(26px * var(--tzcb, 1))}}
+html.tzc-on #chrome .slider-bar{padding-top:calc(var(--edge-gap, 16px) * .5 * var(--tzc, 1))}
 .lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzci, 1))}
 /* The info button is the exception: its glyph never rides the condense
    factor. At 19px base x 0.75 it rendered at 14.3px — far smaller than

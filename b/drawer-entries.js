@@ -232,10 +232,16 @@
       if (event && target.closest('[data-goto-world="ridez"]'))
         return launch("G27", { event });
     }
-    if (target.closest("[data-ol-sched],[data-evc-going],[data-evc-save2]"))
-      return launch("G08", { event: chosen.event });
-    if (target.closest("[data-evc-share],[data-evc-foot-tickets]"))
-      return launch("G09", { event: chosen.event });
+    // The event card's own buttons are NOT flow doors: [data-evc-going],
+    // [data-evc-save2] and #evcSched are the card's one RSVP state (the
+    // RSVP form owns the going button), [data-ol-sched] has its own
+    // handler, and the footer tickets/share buttons carry the card's
+    // own stub actions. Launching G08/G09 from them opened the modal
+    // flow sheet ON TOP of the native action and nothing ever closed
+    // it — the sheet stayed open over the dock and swallowed later
+    // taps (the nightproof2 step-5b stall). The flows stay reachable
+    // from the card the intended way: the flow-entries nav augment()
+    // adds ("Attendance and chat" G08, "Share or export" G09).
     if (target.closest('[data-sp-act="checkin"],[data-sp-act="chat"]'))
       return launch("G24", { id: spotKey(chosen.spot) });
   }
