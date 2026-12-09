@@ -287,3 +287,7 @@
 #app .formcard .fc-body{padding:12px 16px 10px}
 #app .formcard .fc-head{padding-top:12px;padding-bottom:10px}
 #app .formcard .fc-field{margin-bottom:12px}
+
+/* Host forms: long static forms scroll inside the card; checkbox row stays readable */
+.form-card[data-form-card="hostafterz"],.form-card[data-form-card="hostouting"]{max-height:88vh;overflow-y:auto}
+.form-card[data-form-card="hostafterz"] .f-chips,.form-card[data-form-card="hostouting"] .f-chips{flex-wrap:wrap}

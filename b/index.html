@@ -4588,22 +4588,44 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           <form class="form-card" data-form-card="hostafterz" hidden>
             <div class="form-head"><span class="ft">Host an Afterz</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
-            <p class="form-sub">Now or later. Invite people around you to request, or open it free-for-all. Link an event, or don't.</p>
-            <div class="f-lab">When</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Now</button><button type="button">Later</button></div>
-            <div class="f-lab">Who can come</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Around me — by request</button><button type="button">Free-for-all nearby</button></div>
-            <div class="f-lab">Linked event (optional)</div>
-            <select class="f-sel"><option>None</option><option>The Locker Room — tonight</option><option>RUFF — Friday</option><option>OMEN — Saturday</option></select>
+            <p class="form-sub"><b>Consent is the whole night.</b> Anything can be stopped by anyone, anytime, no reason needed. The host enforces it.</p>
             <div class="f-lab">Name it</div>
             <input class="f-in" type="text" placeholder="Rooftop Wind-Down" />
+            <div class="f-lab">When</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Now</button><button type="button">Later</button></div>
+            <input class="f-in" type="text" placeholder="Date and time — within 3 days (e.g. Sat, after the event, ~1 AM)" style="margin-top:9px" />
+            <div class="f-lab">Linked event (optional)</div>
+            <select class="f-sel"><option>None — link-only gathering</option><option>The Locker Room — tonight</option><option>RUFF — Friday</option><option>OMEN — Saturday</option></select>
+            <div class="f-lab">Who gets an invitation</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">People I invite</button><button type="button">People nearby</button><button type="button">Everyone at the event</button></div>
+            <div class="f-lab">Nudity</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
+            <div class="f-lab">Sex-positive</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
+            <div class="f-lab">What's planned (optional)</div>
+            <div class="f-chips" data-fgroup-multi><button type="button">Chill vibes</button><button type="button">Music</button><button type="button">Cuddle puddle</button><button type="button">Snacks</button><button type="button">Hot tub</button></div>
+            <div class="f-lab">Spots</div>
+            <input class="f-in" type="number" min="1" max="500" value="12" /><div class="f-lab">At max</div><div class="f-chips" data-fgroup><button type="button" class="on">Request only</button><button type="button">Closed</button></div>
+            <div class="f-lab">Area — shown before acceptance</div>
+            <input class="f-in" type="text" placeholder="e.g. SE Portland" />
+            <div class="f-lab">Exact address — private until accepted</div>
+            <input class="f-in" type="password" autocomplete="off" placeholder="Street address" />
+            <div class="f-lab">Description</div>
+            <textarea class="f-in" placeholder="What the night is"></textarea>
+            <div class="f-lab">House rules</div>
+            <textarea class="f-in" placeholder="Supplies, phones, what is open and off limits — never about kinds of people"></textarea>
             <div class="f-lab">Please bring — quick adds</div>
             <div class="f-chips" data-fgroup-multi><button type="button">Ice</button><button type="button">Snacks</button><button type="button">Drinks</button><button type="button">Towels</button><button type="button">Cups</button></div>
             <input class="f-in" type="text" placeholder="Add your own…" style="margin-top:9px" />
-            <div class="f-lab">What's planned</div>
-            <div class="f-chips" data-fgroup-multi><button type="button">Chill vibes</button><button type="button">Music</button><button type="button">Cuddle puddle</button><button type="button">Hot tub</button></div>
-            <div class="f-lab">Spots</div>
-            <input class="f-in" type="number" min="2" max="60" value="12" /><div class="f-lab">At max</div><div class="f-chips" data-fgroup><button type="button" class="on">Request only</button><button type="button">Closed</button></div>
+            <div class="f-lab">This Afterz is for</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Everyone 18+</button><button type="button">Gay men</button><button type="button">Bi/pan men</button><button type="button">Women</button><button type="button">Trans & enby folks</button><button type="button">Bears</button><button type="button">Kink folks</button><button type="button">Couples</button></div>
+            <div class="f-lab">Who's coming shows as</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Zaylist profiles</button><button type="button">ZayDark profiles</button></div>
+            <div class="f-lab">Photo policy</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">No photos ever</button><button type="button">Stated in house rules</button></div>
+            <div class="f-lab">Cohost (optional)</div>
+            <input class="f-in" type="text" placeholder="Name or handle — they hold the door with you" />
+            <label class="f-lab" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0"><input type="checkbox" style="margin-top:3px" /> <span>I'm 18+ and I take responsibility for this room: I work the door, every request gets an answer, the address goes out only on acceptance.</span></label>
             <button type="button" class="big-action" data-form-submit="Your Afterz is live — VIPs are in, requests are open, and the window line is running.">Post the Afterz</button>
             <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
           </form>
@@ -4622,16 +4644,31 @@ textarea.f-in{min-height:74px;resize:vertical}
           </form>
 
           <form class="form-card" data-form-card="hostouting" hidden>
-            <div class="form-head"><span class="ft">Host an outing here</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
-            <p class="form-sub">A public outing appears here and at the destination — and as an Outzide × Eventz card.</p>
+            <div class="form-head"><span class="ft">Host an outing</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
+            <p class="form-sub">Public outings appear at the destination and as an Outzide × Eventz card.</p>
+            <div class="f-lab">Title</div>
+            <input class="f-in" type="text" placeholder="Name the outing" />
             <div class="f-lab">Destination</div>
             <select class="f-sel"><option>Sauvie Island</option><option>Timberline Trail</option><option>Trillium Lake</option><option>Silver Falls</option></select>
+            <div class="f-lab">Who can see it</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Public</button><button type="button">Private</button></div>
             <div class="f-lab">Day</div>
             <input class="f-in" type="date" />
+            <div class="f-lab">Start time (Portland)</div>
+            <input class="f-in" type="time" />
+            <div class="f-lab">Difficulty</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Easy</button><button type="button">Moderate</button><button type="button">Hard</button></div>
             <div class="f-lab">Spots</div>
-            <input class="f-in" type="number" min="2" max="40" value="12" />
+            <input class="f-in" type="number" min="1" max="500" value="8" />
+            <div class="f-lab">Nudity</div>
+            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
+            <div class="f-lab">General meeting area — shown publicly</div>
+            <input class="f-in" type="text" placeholder="The park or a landmark" />
+            <div class="f-lab">Private meet point — accepted guests only</div>
+            <input class="f-in" type="text" placeholder="Exact trailhead, lot or landmark" />
             <div class="f-lab">The plan</div>
-            <textarea class="f-in" placeholder="Meet at the trailhead at 8, swim before the crowds…"></textarea>
+            <textarea class="f-in" placeholder="Route, pace, where you turn back and when, what to bring"></textarea>
+            <p class="form-sub">First meet at the trailhead or somewhere public; tell someone your plan. As host, you're responsible for the plan.</p>
             <button type="button" class="big-action" data-form-submit="Outing posted — it lives here, at the destination, and on your schedule.">Post the outing</button>
             <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
           </form>
