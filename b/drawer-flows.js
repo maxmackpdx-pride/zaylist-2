@@ -336,7 +336,6 @@
     current = null;
     if (dialog.open) dialog.close();
     origin?.focus?.({ preventScroll: true });
-    clearTimeout(toastTimer);
     pending = null;
     dialog.querySelector(".flow-discard").hidden = true;
     content.replaceChildren();
