@@ -13,7 +13,6 @@
   const start = outing => new Date(outing.date + 'T' + outing.time);
   const wall = document.querySelector('#flyerwall .fw-grid');
   const originalSlots = [...wall.querySelectorAll(':scope > .fw-row3 > *')];
-  const eventPane = document.querySelector('.world[data-world="eventz"] [data-evz-pane="events"]');
   let currentSpot = '';
 
   function el(tag, className, text) {
@@ -95,38 +94,9 @@
     window.refreshDemoFlyerRows();
   }
 
-  function placeInEventz(outing) {
-    const when = start(outing);
-    // Eventz filters and the visible dates share the current demo edition's clock.
-    const firstDay = window.demoCalendarNow();
-    firstDay.setHours(0,0,0,0);
-    const afterWeek = new Date(firstDay);
-    afterWeek.setDate(firstDay.getDate() + (8 - (firstDay.getDay() || 7)));
-    const today = when.toDateString() === firstDay.toDateString();
-    const weekend = when.getDay() === 0 || when.getDay() === 6;
-    const period = today ? 'tonight' : when >= afterWeek || when < firstDay ? 'ahead' : weekend ? 'weekend' : 'week';
-    const section = eventPane.querySelector('[data-evz-sec="' + period + '"]');
-    const button = outingButton(outing);
-    if (period === 'week' || period === 'weekend') {
-      for (const row of section.querySelectorAll('.evz-smallrow')) {
-        const first = row.querySelector('[data-ev]');
-        if (!first || window.demoEventStart(first.dataset.ev)?.toDateString() !== when.toDateString()) continue;
-        const next = [...row.querySelectorAll('[data-ev]')].find(event => window.demoEventStart(event.dataset.ev) > when);
-        row.insertBefore(button, next || null);
-        return;
-      }
-    }
-    const next = [...section.children].find(event => event.dataset.ev && window.demoEventStart(event.dataset.ev) > when);
-    section.insertBefore(button, next || null);
-  }
-
   function render() {
     const outings = window.DemoOutings.all().sort((a,b) => start(a) - start(b));
     listSection(document.getElementById('outzidePublicOutings'), outings, 'Public outings');
-    if (eventPane) {
-      eventPane.querySelectorAll('[data-public-outing]').forEach(button => button.remove());
-      outings.forEach(placeInEventz);
-    } else listSection(document.getElementById('eventzPublicOutings'), outings, 'Public outings');
     if (outings.length || wall.querySelector('[data-public-outing]')) placeOnWall(outings);
     if (currentSpot) window.showSpotOutings(document.getElementById('spBody'), currentSpot);
   }

@@ -82,7 +82,7 @@
     if (room === "hub")
       anchor = node.querySelector(".db-note")?.nextElementSibling;
     else if (room === "needz") anchor = node.querySelector("#needzList");
-    else anchor = node.children[room === "scenez" ? 1 : 2] || null;
+    else if (room !== "eventz") anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }
   const you = $('[data-ib-pane="you"] .dm-items');
