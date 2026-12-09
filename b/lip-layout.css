@@ -20,3 +20,10 @@ body.lip-v2 #handle.results-up .rail-results{top:auto;bottom:100%;margin:0 auto 
 body.lip-v2 #handle .rail-search .searchbar{padding:0 10px;gap:6px;display:flex;align-items:center}
 body.lip-v2 #handle .rail-search .searchbar > svg{display:none}
 body.lip-v2 #handle .rail-search .searchbar input{flex:1;min-width:0;width:auto;font-size:15px;text-align:left;padding:0 4px}
+/* Dec 9, 14:56: one clear search box. Results are live as you type, so the
+   send arrow goes; the X clears; the Search button stays lit while open and
+   tapping it again closes the box. */
+body.lip-v2 #handle .rail-search .rail-ico{display:none}
+body.lip-v2.rail-searching #handle #searchBtn{border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,transparent)!important;box-shadow:0 0 0 1px var(--accent)}
+body.lip-v2 #handle .rail-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;cursor:pointer;
+  background:no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c4' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
