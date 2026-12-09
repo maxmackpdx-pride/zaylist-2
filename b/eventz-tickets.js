@@ -127,7 +127,7 @@
     card.tabIndex = 0;
     const timeText = archived ? dateFormat.format(event.start)
       : dayShort.format(event.start) + ' · ' + timeFormat.format(event.start);
-    card.setAttribute('aria-label', archived ? 'Missed connections for ' + event.title
+    card.setAttribute('aria-label', archived ? 'Mizzed for ' + event.title
       : event.title + ', ' + timeText + ' at ' + event.venue + '. Activate to open.');
     if (drawer.interested(event.id)) card.classList.add('is-interested');
     if (event.poster) {

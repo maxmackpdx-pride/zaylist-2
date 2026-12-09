@@ -102,7 +102,7 @@
 
 /* ---------- SCENEZ (blue #0066FF) ---------- */
 #app .world[data-world="scenez"] { --sa: var(--accent, #0066ff); }
-#app .world[data-world="scenez"] .sz-tabs { gap: 4px; padding: 4px; border: 1px solid rgba(242,244,242,.14); border-radius: 999px; background: rgba(255,255,255,.03); flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; width: 100%; }
+#app .world[data-world="scenez"] .sz-tabs { gap: 4px; padding: 4px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; background: rgba(255,255,255,.03); flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; width: 100%; }
 #app .world[data-world="scenez"] .sz-tab {
   min-height: 44px; font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }

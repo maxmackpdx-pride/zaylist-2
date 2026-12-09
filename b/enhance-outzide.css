@@ -16,7 +16,7 @@
 #app .world[data-world="outzide"] .oz-flag{color:var(--w-outzide)}
 
 /* ---- Outzide Explore top, Trip Helper and the heart (outzide-explore.js) ---- */
-#app .world[data-world="outzide"]{--w-outzide:#ff7b00;--w-heart:#ff3355;--surface-2:#121218;--oz-edge:rgba(255,123,0,.38)}
+#app .world[data-world="outzide"]{--w-outzide:#ff7b00;--w-heart:#ff7b00;--surface-2:#121218;--oz-edge:rgba(255,123,0,.38)}
 #app .world[data-world="outzide"] .oze,#app .world[data-world="outzide"] .ozt{font-family:var(--enh-body);color:#fff}
 #app .world[data-world="outzide"] .oze svg,#app .world[data-world="outzide"] .ozt svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app .world[data-world="outzide"] .oze .oze-h:first-child,#app .world[data-world="outzide"] .ozt .oze-h:first-child{margin-top:4px}
@@ -56,9 +56,9 @@
 
 /* the heart control: same everywhere in Outzide */
 #app .world[data-world="outzide"] .oz-heart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 16px;border:1px solid #26262e;border-radius:999px;background:#0b0b0e;color:#fff;font:700 14px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#app .world[data-world="outzide"] .oz-heart svg{width:18px;height:18px;color:#ff3355;transition:transform .18s}
-#app .world[data-world="outzide"] .oz-heart.on{border-color:rgba(255,51,85,.55)}
-#app .world[data-world="outzide"] .oz-heart.on svg{fill:#ff3355;transform:scale(1.08)}
+#app .world[data-world="outzide"] .oz-heart svg{width:18px;height:18px;color:#ff7b00;transition:transform .18s}
+#app .world[data-world="outzide"] .oz-heart.on{border-color:rgba(255,123,0,.55)}
+#app .world[data-world="outzide"] .oz-heart.on svg{fill:#ff7b00;transform:scale(1.08)}
 #app .world[data-world="outzide"] .oz-heart-ic{width:44px;height:44px;padding:0;flex:0 0 44px}
 #app .world[data-world="outzide"] .oz-heart-ic svg{width:20px;height:20px}
 #app .world[data-world="outzide"] .oz-heart:focus-visible{outline:2px solid #ff7b00;outline-offset:2px}
@@ -74,7 +74,7 @@
 #app .world[data-world="outzide"] .oze-steps li{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0;min-height:118px;padding:12px 10px;border-radius:14px;background:#0b0b0e;color:#fff}
 #app .world[data-world="outzide"] .oze-steps li:not(:last-child)::after{content:"";position:absolute;top:28px;right:-12px;width:12px;border-top:2px dashed #0b0b0e}
 #app .world[data-world="outzide"] .oze-step-ic svg{width:26px;height:26px}
-#app .world[data-world="outzide"] .oze-steps li:nth-child(1) .oze-step-ic{color:#ff3355}
+#app .world[data-world="outzide"] .oze-steps li:nth-child(1) .oze-step-ic{color:#ff7b00}
 #app .world[data-world="outzide"] .oze-steps li:nth-child(2) .oze-step-ic{color:#2bff00}
 #app .world[data-world="outzide"] .oze-steps li:nth-child(3) .oze-step-ic{color:#ff1fa0}
 #app .world[data-world="outzide"] .oze-step-n{font:500 10px/1 var(--enh-mono);letter-spacing:.18em;color:#ff7b00}
@@ -177,7 +177,7 @@
 #ozHeartSheet .ozh-primary:disabled{background:#26262e;color:#76767f;cursor:default}
 #ozHeartSheet .ozh-ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid rgba(255,123,0,.38);border-radius:999px;background:#121218;color:#fff;font:700 16px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase}
 #ozHeartSheet .ozh-ghost svg{width:18px;height:18px;color:#ff7b00}
-#ozHeartSheet .ozh-remove{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;background:none;color:#ff3355;font:700 15px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase}
+#ozHeartSheet .ozh-remove{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;background:none;color:#ff0000;font:700 15px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase}
 #ozHeartSheet .ozh-remove svg{width:16px;height:16px}
 #ozHeartSheet .ozh-done{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid #26262e;border-radius:14px;background:#121218}
 #ozHeartSheet .ozh-done div{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -208,7 +208,7 @@
 #app .world[data-world="outzide"] .oze-card-lg .oze-act{left:0;right:0;bottom:0;padding:0 12px 12px}
 #app .world[data-world="outzide"] .oze-card-sm .oze-act{top:6px;right:6px;padding:0}
 #app .world[data-world="outzide"] .oze-card .oz-heart{background:rgba(11,11,14,.72);border-color:rgba(255,255,255,.18)}
-#app .world[data-world="outzide"] .oze-card .oz-heart.on{border-color:rgba(255,51,85,.6)}
+#app .world[data-world="outzide"] .oze-card .oz-heart.on{border-color:rgba(255,123,0,.6)}
 #app .world[data-world="outzide"] .oze-card .oz-count{color:#fff}
 /* Trip Helper result + saved cards: the photo becomes the card's background */
 #app .world[data-world="outzide"] :is(.ozt-card,.ozt-saved){position:relative;overflow:hidden;isolation:isolate;background:#0b0b0e}
@@ -263,13 +263,13 @@
 #inbox .ozm-menu{display:flex;flex-direction:column;margin:12px 0 4px;border:1px solid #26262e;border-radius:14px;background:#0b0b0e;overflow:hidden}
 #inbox .ozm-menu button{min-height:46px;padding:0 14px;border:0;border-bottom:1px solid #26262e;background:none;color:#fff;font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;text-align:left;cursor:pointer}
 #inbox .ozm-menu button:last-child{border-bottom:0}
-#inbox .ozm-menu button.warn{color:#ff3355}
+#inbox .ozm-menu button.warn{color:#ff0000}
 #inbox .ozm-avail{margin:12px 0 4px;padding:12px;border:1px solid rgba(255,123,0,.45);border-radius:14px;background:#121218}
 #inbox .ozm-avail-k{font:500 10px/1.45 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;color:#b9b9c4}
 #inbox .ozm-avail-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #inbox .ozm-avail-row label span{display:block;margin-bottom:5px;font:500 10px/1 var(--enh-mono);letter-spacing:.2em;text-transform:uppercase;color:#b9b9c4}
 #inbox .ozm-avail-row select{width:100%;min-height:46px;padding:0 10px;border:1px solid #26262e;border-radius:12px;background:#0b0b0e;color:#fff;font:400 15px var(--enh-body);color-scheme:dark}
-#inbox .ozm-err{margin-top:8px;font:400 13px/1.4 var(--enh-body);color:#ff3355}
+#inbox .ozm-err{margin-top:8px;font:400 13px/1.4 var(--enh-body);color:#ff0000}
 #inbox .ozm-err[hidden]{display:none}
 #inbox .ozm-avail-btns{display:flex;gap:8px;margin-top:10px}
 #inbox .ozm-avail-btns button{flex:1;min-height:44px;border:1px solid #26262e;border-radius:22px;background:none;color:#fff;font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}

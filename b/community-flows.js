@@ -2077,7 +2077,7 @@
         btn("All event connections", () => same(c, { eventsOnly: "1" })),
       );
     } else {
-      add(host, title("Missed connections by event"));
+      add(host, title("Mizzed by event"));
     }
     if (!posts.length) {
       host.append(note("No event connections posted yet."));

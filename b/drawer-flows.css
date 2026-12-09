@@ -4,7 +4,7 @@
   font-family: "Landing Barlow", Barlow, sans-serif;
 }
 .flow-sheet {
-  --flow-accent: #f2f4f2;
+  --flow-accent: var(--text-hi);
   --accent: var(--flow-accent);
   color-scheme: dark;
   position: fixed;
@@ -19,7 +19,7 @@
   border-top: 3px solid var(--flow-accent);
   border-radius: 18px 18px 0 0;
   background: #121317;
-  color: #f2f4f2;
+  color: var(--text-hi);
   box-shadow: 0 -12px 60px #0009;
   overflow: hidden;
   box-sizing: border-box;
@@ -65,7 +65,7 @@
   border: 1px solid #484950;
   border-radius: 9px;
   background: #202227;
-  color: #f2f4f2;
+  color: var(--text-hi);
   padding: 8px 13px;
   font:
     600 15px "Landing Barlow",

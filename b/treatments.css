@@ -65,7 +65,7 @@
 .has-grid .wg-pic{position:absolute; inset:0; will-change:transform}
 .has-grid .wg-pic img{display:block; width:100%; height:100%; object-fit:cover; transition:transform 1200ms cubic-bezier(0.22,1,0.36,1)}
 .has-grid .wg-item:hover .wg-pic img{transform:scale(1.04)}
-.has-grid .wg-title{margin:3px 0 0; font-family:"Barlow",system-ui,sans-serif; font-size:10px; line-height:1.15; font-weight:600; letter-spacing:.01em; color:rgba(242,244,242,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; max-width:calc(var(--sz, 15cqw) + 14px); transition:color .5s ease}
+.has-grid .wg-title{margin:3px 0 0; font-family:"Barlow",system-ui,sans-serif; font-size:10px; line-height:1.15; font-weight:600; letter-spacing:.01em; color:rgba(255,255,255,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; max-width:calc(var(--sz, 15cqw) + 14px); transition:color .5s ease}
 .has-grid .wg-item:hover .wg-title{color:var(--ink)}
 
 /* ============ Flip Gallery, Glitz open face ============ */
@@ -97,10 +97,10 @@
    iOS-style 3D wheels for month, day, year. Drag, mouse wheel and
    keyboard. It replaces the date control only; the original input or
    select stays in the form, hidden, and keeps receiving the value. */
-.dwp{display:flex; gap:8px; align-items:stretch; background:var(--z-oled); border:1px solid rgba(242,244,242,.16); border-radius:14px; padding:8px 10px; position:relative}
+.dwp{display:flex; gap:8px; align-items:stretch; background:var(--z-oled); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:8px 10px; position:relative}
 .dwp-col{flex:1 1 0; min-width:0; height:180px; overflow:hidden; position:relative; outline:none; border-radius:10px; cursor:grab; touch-action:none; -webkit-mask-image:linear-gradient(180deg, transparent, var(--z-oled) 30%, var(--z-oled) 70%, transparent); mask-image:linear-gradient(180deg, transparent, var(--z-oled) 30%, var(--z-oled) 70%, transparent)}
 .dwp-col:focus-visible{box-shadow:0 0 0 2px var(--accent)}
-.dwp-col::after{content:""; position:absolute; left:4px; right:4px; top:50%; height:36px; transform:translateY(-50%); border-top:1px solid rgba(242,244,242,.22); border-bottom:1px solid rgba(242,244,242,.22); pointer-events:none}
+.dwp-col::after{content:""; position:absolute; left:4px; right:4px; top:50%; height:36px; transform:translateY(-50%); border-top:1px solid rgba(255,255,255,.22); border-bottom:1px solid rgba(255,255,255,.22); pointer-events:none}
 .dwp-track{position:absolute; left:0; right:0; top:0; will-change:transform; transform-style:preserve-3d; perspective:600px}
 .dwp-item{height:36px; display:flex; align-items:center; justify-content:center; font-family:"Barlow",sans-serif; font-size:16px; font-weight:600; color:var(--ink); white-space:nowrap; backface-visibility:hidden}
 .dwp-lab{display:block; text-align:center; font-family:"JetBrains Mono",monospace; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-dim); margin:0 0 4px}
@@ -112,7 +112,7 @@
 .tr-blur.tr-in{opacity:1; filter:blur(0); transform:none}
 @media (prefers-reduced-motion: reduce){ .tr-blur{opacity:1; filter:none; transform:none; transition:none} }
 /* Logo Marquee: one slow row of Placez business logos */
-.tmarquee{overflow:hidden; margin:0 0 14px; padding:10px 0; border:1px solid rgba(242,244,242,.14); border-radius:16px; background:var(--z-oled)}
+.tmarquee{overflow:hidden; margin:0 0 14px; padding:10px 0; border:1px solid rgba(255,255,255,.14); border-radius:16px; background:var(--z-oled)}
 .tmarquee-track{display:flex; gap:18px; width:max-content; padding:0 9px; animation:tmarq 32s linear infinite}
 .tmarquee.paused .tmarquee-track{animation-play-state:paused}
 @keyframes tmarq{from{transform:translateX(0)} to{transform:translateX(-50%)}}
@@ -136,7 +136,7 @@
 #ozExplore .oze-h::after{content:"\25BE"; float:right; opacity:.65}
 #ozExplore .oze-h.oze-closed{opacity:.72}
 #ozExplore .oze-h.oze-closed::after{content:"\25B8"}
-.tmorph-close{position:absolute; left:10px; top:10px; z-index:9; display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(5,5,6,.82); color:var(--ink); border:1px solid rgba(242,244,242,.28); font-family:"Barlow",sans-serif; font-size:13px; font-weight:700; cursor:pointer}
+.tmorph-close{position:absolute; left:10px; top:10px; z-index:9; display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(5,5,6,.82); color:var(--ink); border:1px solid rgba(255,255,255,.28); font-family:"Barlow",sans-serif; font-size:13px; font-weight:700; cursor:pointer}
 .tmorph-close[hidden]{display:none}
 /* Lip tap catcher strip (see armLipTaps) */
 #tapCatcher{position:absolute; top:0; left:0; right:0; height:15px; z-index:30; touch-action:none}

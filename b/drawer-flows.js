@@ -60,9 +60,9 @@
     needz: "NEEDZ",
   };
   const colors = {
-    hub: "#f2f4f2",
-    placez: "#f2f4f2",
-    eventz: "#f2f4f2",
+    hub: "#ffffff",
+    placez: "#ffffff",
+    eventz: "#ffffff",
     outzide: "#ff7b00",
     houz: "#00ffff",
     mizzed: "#ff1fa0",

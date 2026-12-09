@@ -134,7 +134,7 @@
 .landing-place strong { font: 800 22px/1.05 var(--landing-display); }
 .landing-place .m { font: 400 13px/1.3 var(--landing-face); color: var(--landing-muted); }
 .landing-place img { width: 78px; align-self: stretch; object-fit: cover; }
-.landing-save { width: 44px; flex: none; min-height: 44px; font: 24px/1 sans-serif; }
+.landing-save { width: 44px; flex: none; min-height: 44px; display: grid; place-items: center; }
 .landing-save[aria-pressed="true"] { color: white; }
 .landing-place-row[hidden] { display: none; }
 

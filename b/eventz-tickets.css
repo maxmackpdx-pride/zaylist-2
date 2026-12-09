@@ -1,7 +1,7 @@
 .world[data-world="eventz"] {
-  --et-paper:#f2f4f2;
+  --et-paper:var(--text-hi);
   --et-ink:#0c0c0f;
-  --et-line:rgba(242,244,242,.38);
+  --et-line:rgba(255,255,255,.38);
   --et-flyer-color:var(--accent);
   --et-radius:14px;
   /* Barlow Condensed for headings, event names and the countdown. Mono for metadata. */
@@ -62,7 +62,7 @@
   --cyan:#00FFFF;
   --panel-2:#0C0C0F;
   --z-black:#050506;
-  --hi:#F2F4F2;
+  --hi:var(--text-hi);
   --display:"Barlow Condensed", "Arial Narrow", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, monospace;
 }

@@ -49,14 +49,19 @@
     <link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@100;300;400;500;600;800;900&family=Archivo+Narrow:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <style>
       :root{
         --ink:#f4f1ea;
+        --text-hi:#ffffff;
+        --text-mid:#e6e3da;
+        --text-lo:#999999;
+        --text-faint:#666666;
+        --neon-magenta:#ff1fa0;
         --ink-dim:rgba(244,241,234,.62);
         --ink-faint:rgba(244,241,234,.38);
-        --accent:#f2f4f2;
-        --accent-soft:rgba(242,244,242,.14);
+        --accent:var(--text-hi);
+        --accent-soft:rgba(255,255,255,.14);
         --accent-ink:#0c0c0f;
         /* top colour bar gradient (JS-driven, continuous with the
            wheel): centre is the live world, the far edges around the
@@ -64,8 +69,8 @@
            previous on the left, next on the right. Defaults are the
            opening world (Placez: Hub white behind, Afterz yellow
            ahead); setWorld + gelFrame keep them current. */
-        --top-prev:#f2f4f2;
-        --top-cur:#f2f4f2;
+        --top-prev:var(--text-hi);
+        --top-cur:var(--text-hi);
         --top-next:#ffdd00;
         /* living gradient inner stops: at rest the corner hints
            occupy the outer 13% each side; while travelling, the
@@ -100,7 +105,7 @@
            the WHEEL Gigz's colour is the acid itself, and its bloom
            follows the same wheel rules as every other world) ·
            Glitz gold #D4AF37 + white · Scenez blue #0066FF + white, with
-           hints of Scenez red #FF3355. --accent / --accent-soft /
+           hints of Scenez red #FF0000. --accent / --accent-soft /
            --accent-ink are set per world from these (the WORLDS table
            in the script carries the same values), and EVERY icon in the
            chrome — lip, dock, search, hearts — strokes in var(--accent),
@@ -127,12 +132,12 @@
         --tok-needz:#2bff00;
         --tok-gigz:#7b00ff;
         --tok-gigz-acid:#d4ff00;
-        --spec-1:#ff3355;
-        --spec-2:#ff8a3d;
-        --spec-3:#ffd23d;
-        --spec-4:#3ddc74;
-        --spec-5:#3d9bff;
-        --spec-6:#8a3dff;
+        --spec-1:#ff0000;
+        --spec-2:#ff7b00;
+        --spec-3:#ffdd00;
+        --spec-4:#2bff00;
+        --spec-5:#0066ff;
+        --spec-6:#7b00ff;
         /* ===== THE ONE LENS CURVE — the top edge colour line's single profile =====
            Tucker's marker profile, defined ONCE here as one value set and one
            mask, and consumed by both layers of the top edge line:
@@ -174,14 +179,15 @@
         --lens-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 36' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.012' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='.03' stop-color='%23fff' stop-opacity='.62'/%3E%3Cstop offset='.06' stop-color='%23fff' stop-opacity='.88'/%3E%3Cstop offset='.1' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.9' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.94' stop-color='%23fff' stop-opacity='.88'/%3E%3Cstop offset='.97' stop-color='%23fff' stop-opacity='.62'/%3E%3Cstop offset='.988' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 36L0 26A26 26 0 0 1 26 0L374 0A26 26 0 0 1 400 26L400 36L399.72 31L399.5 26A25.3 25.3 0 0 0 374 1.02C367 0.98 360 1.05 344 1.66C330 1.9 318 2.1 308 2.38C296 2.66 286 2.98 278 3.3C268 3.62 258 3.86 248 4.04C238 4.2 230 4.29 222 4.36C214 4.4 207 4.4 200 4.4C193 4.4 186 4.4 178 4.36C170 4.29 162 4.2 152 4.04C142 3.86 132 3.62 122 3.3C114 2.98 104 2.66 92 2.38C78 2.06 66 1.82 56 1.66C48 1.5 40 1.3 34 1.16C30 1.08 28 1.04 26 1.02A25.3 25.3 0 0 0 0.5 26L0.28 31Z'/%3E%3C/svg%3E");
       }
       *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+      ::selection{background:var(--neon-magenta);color:#000}
       html,body{height:100%}
       body{
-        margin:0;background:#06090f;color:var(--ink);
-        font-family:"Archivo",system-ui,sans-serif;
+        margin:0;background:#000000;color:var(--ink);
+        font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
         overflow:hidden;
       }
       button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
-      .app{position:fixed;inset:0 0 var(--demo-clearance);overflow:hidden;background:#06090f}
+      .app{position:fixed;inset:0 0 var(--demo-clearance);overflow:hidden;background:#000000}
 
       /* ============ THE ONE MAP (always behind) ============ */
       .map{position:absolute;inset:0;z-index:0}
@@ -198,7 +204,7 @@
         box-shadow:0 0 10px var(--accent);transition:background .5s}
       .map-readout{
         position:absolute;top:calc(env(safe-area-inset-top,0px) + 40px);left:16px;z-index:2;
-        font-family:"Archivo Narrow",sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;
+        font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;
         color:var(--ink);opacity:0;transform:translateY(-4px);transition:.45s;max-width:78vw;
         text-shadow:0 1px 8px rgba(0,0,0,.8);
       }
@@ -212,12 +218,12 @@
       .map-ctl{position:absolute;right:12px;bottom:45%;z-index:3;display:flex;flex-direction:column;gap:8px;
         opacity:.55;transition:opacity .45s}
       body.peeking .map-ctl{opacity:1}
-      .map-ctl button{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid rgba(242,244,242,.16);
-        background:rgba(5,5,6,.72);backdrop-filter:blur(6px);color:#f2f4f2;display:flex;align-items:center;justify-content:center;
+      .map-ctl button{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+        background:rgba(5,5,6,.72);backdrop-filter:blur(6px);color:var(--text-hi);display:flex;align-items:center;justify-content:center;
         cursor:pointer;padding:0;transition:border-color .3s,color .3s}
       .map-ctl button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
       .map-ctl button:active{transform:scale(.94)}
-      .map-ctl button.off{color:var(--ink-faint);border-color:rgba(242,244,242,.08)}
+      .map-ctl button.off{color:var(--ink-faint);border-color:rgba(255,255,255,.08)}
       .app.pins-off .pin-g,.app.pins-off .route-line,.app.pins-off .route-end{opacity:0 !important}
       /* ============ ARRIVALS FLOAT (DS · Behaviour — Four Entrances) ============
          Invites, offers, passes and warnings arrive as a centred card over
@@ -232,7 +238,7 @@
         padding:20px 18px 16px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.6);
         opacity:0;transform:translateY(12px) scale(.96);transition:opacity .34s cubic-bezier(.22,1,.3,1),transform .38s cubic-bezier(.22,1,.3,1)}
       .float-scrim.in .float-card{opacity:1;transform:none}
-      .float-kicker{display:flex;align-items:center;gap:8px;font-family:"Archivo Narrow",sans-serif;font-size:11px;
+      .float-kicker{display:flex;align-items:center;gap:8px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:11px;
         font-weight:700;letter-spacing:.22em;color:#ff5a5a;text-transform:uppercase}
       .float-kicker .bang{width:19px;height:19px;border-radius:50%;border:1.5px solid #ff0000;color:#ff0000;
         display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:0}
@@ -241,8 +247,8 @@
       .float-note{font-size:11px;color:var(--ink-faint);text-align:center;margin-top:12px}
       .float-btns{display:flex;gap:9px;margin-top:16px}
       .float-btns button{flex:1;min-height:44px;border-radius:22px;font-size:13px;font-weight:800;letter-spacing:.05em;cursor:pointer}
-      .float-btns .ghost{background:none;border:1px solid rgba(242,244,242,.18);color:var(--ink)}
-      .float-btns .go{background:#ff0000;border:1px solid #ff0000;color:#f2f4f2}
+      .float-btns .ghost{background:none;border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+      .float-btns .go{background:#ff0000;border:1px solid #ff0000;color:var(--text-hi)}
       .float-btns button:active{transform:scale(.98)}
       button.road-action{background:none;border:0;font:inherit;cursor:pointer;padding:0;text-align:left;display:block}
       /* map pins */
@@ -383,18 +389,18 @@
       }
       .handle:active{cursor:grabbing}
       .grip{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
-      .grip-bar{width:52px;height:5px;border-radius:3px;background:rgba(242,244,242,.35)}
+      .grip-bar{width:52px;height:5px;border-radius:3px;background:rgba(255,255,255,.35)}
       .grip-label{font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--ink-faint);text-transform:uppercase}
       .peek-btn{
         flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
-        border:1px solid rgba(242,244,242,.2);background:rgba(242,244,242,.06);
+        border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);
         font-size:12px;font-weight:700;letter-spacing:.06em;min-height:40px;
       }
       .peek-btn .chev{transition:transform .4s;display:inline-block}
       body.peeking .peek-btn .chev{transform:rotate(180deg)}
       .inbox-btn{
         position:relative;flex:0 0 auto;width:40px;height:40px;border-radius:50%;
-        border:1px solid rgba(242,244,242,.2);background:rgba(242,244,242,.06);
+        border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);
         display:flex;align-items:center;justify-content:center;
       }
       .inbox-btn svg{width:19px;height:19px}
@@ -417,12 +423,12 @@
       .world.active{display:block;animation:worldin .5s cubic-bezier(.22,1,.3,1)}
       @keyframes worldin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
       .chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 18px}
-      .chip{padding:9px 14px;border-radius:999px;border:1px solid rgba(242,244,242,.16);
-        background:rgba(242,244,242,.05);font-size:11px;font-weight:700;letter-spacing:.05em;min-height:44px}
+      .chip{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+        background:rgba(255,255,255,.05);font-size:11px;font-weight:700;letter-spacing:.05em;min-height:44px}
       .chip.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .sec-title{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
         color:var(--ink-dim);margin:22px 0 12px;display:flex;align-items:center;gap:10px}
-      .sec-title::after{content:"";flex:1;height:1px;background:rgba(242,244,242,.12)}
+      .sec-title::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
       .sec-title:first-child{margin-top:4px}
 
       /* approved-family cards */
@@ -432,7 +438,7 @@
       .wide-card .scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 34%,rgba(5,5,6,.82))}
       .wide-card .txt{position:absolute;left:16px;right:58px;bottom:13px}
       .wide-card .t{font-size:19px;font-weight:800;line-height:1.12;letter-spacing:.01em}
-      .wide-card .m{font-size:13px;color:rgba(242,244,242,.78);margin-top:3px;font-weight:500}
+      .wide-card .m{font-size:13px;color:rgba(255,255,255,.78);margin-top:3px;font-weight:500}
       .heart{position:absolute;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
         background:rgba(5,5,6,.42);backdrop-filter:blur(4px);z-index:3}
       .heart svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;transition:stroke .5s,fill .5s}
@@ -441,7 +447,7 @@
       .heart.br{bottom:10px;right:10px}
 
       .place-card{position:relative;display:flex;gap:13px;width:100%;text-align:left;padding:13px 13px 17px;
-        border-radius:16px;background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.09);margin-bottom:10px}
+        border-radius:16px;background:rgba(255,255,255,.055);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:10px}
       .place-card .thumb{position:relative;flex:0 0 62px;height:62px;border-radius:11px}
       .place-card .t{font-size:16px;font-weight:800;line-height:1.15}
       .place-card .m{font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.35;padding-right:40px}
@@ -449,7 +455,7 @@
         background:linear-gradient(90deg,var(--spec-1),var(--spec-2),var(--spec-3),var(--spec-4),var(--spec-5),var(--spec-6))}
 
       .row-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;
-        border-radius:14px;background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.08);margin-bottom:9px;min-height:56px}
+        border-radius:14px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:9px;min-height:56px}
       .row-card .t{font-size:16px;font-weight:700}
       .row-card .m{font-size:12px;color:var(--ink-dim);margin-top:2px}
       .row-card .chev{margin-left:auto;color:var(--ink-faint);font-size:18px;flex:0 0 auto}
@@ -458,7 +464,7 @@
 
       /* roads: ridez + mizzed */
       .road-card{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;
-        background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.1)}
+        background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1)}
       .road-card.selected{border-color:var(--accent);background:var(--accent-soft)}
       .road-card[data-expand]:not(.open){height:114px;overflow:hidden}
       .road-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
@@ -467,7 +473,7 @@
       .road-route{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;flex-wrap:wrap}
       .road-route .arr{color:var(--accent);font-weight:900}
       .road-route .leg{font-size:10px;font-weight:800;letter-spacing:.12em;padding:4px 7px;border-radius:5px;
-        background:rgba(242,244,242,.1);color:var(--ink-dim);text-transform:uppercase}
+        background:rgba(255,255,255,.1);color:var(--ink-dim);text-transform:uppercase}
       .road-body{font-size:14px;line-height:1.45;color:var(--ink);font-weight:400}
       .road-meta{font-size:12px;color:var(--ink-dim);margin-top:6px;line-height:1.4}
       .spot-stamp{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:7px 11px;border-radius:999px;
@@ -478,14 +484,14 @@
       /* the board — same surface in every world */
       .board{position:relative;border-radius:16px;padding:16px 12px 12px;height:252px;display:flex;flex-direction:column;
         background:
-          radial-gradient(120% 90% at 50% 0%,rgba(242,244,242,.05),transparent 60%),
+          radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.05),transparent 60%),
           repeating-linear-gradient(0deg,#101319 0 27px,#101014 27px 28px),
           #101014;
-        border:1px solid rgba(242,244,242,.13);
+        border:1px solid rgba(255,255,255,.13);
         box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 22px -6px var(--accent), inset 0 0 34px rgba(0,0,0,.5);
         margin-bottom:8px}
       .board-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;padding:0 4px}
-      .board-name{font-family:"Archivo Narrow",sans-serif;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+      .board-name{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
       .board-name span{color:var(--accent)}
       .board-sub{font-size:11px;color:var(--ink-faint);font-weight:600}
       .board-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px 2px}
@@ -509,7 +515,7 @@
       .glitz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       .road-card .share-btn{min-width:0}
 .share-btn{flex:1;min-width:150px;padding:11px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;min-height:44px}
-      .share-btn.alt{background:rgba(242,244,242,.1);border:1px solid rgba(242,244,242,.25);color:var(--ink)}
+      .share-btn.alt{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:var(--ink)}
       .share-btn.on{outline:2px solid var(--ink);outline-offset:2px}
       .dir-steps{margin-top:10px;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--tok-glitz) 13%,transparent);border:1px solid color-mix(in srgb,var(--tok-glitz) 35%,transparent);font-size:13px;line-height:1.5;display:none}
       .dir-steps.show{display:block}
@@ -528,21 +534,21 @@
       .rsvp-chip{padding:9px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);
         color:var(--ink);font-size:13px;font-weight:700;min-height:38px}
       .rsvp-empty{font-size:13px;color:var(--ink-faint);line-height:1.5}
-      .ev-card{border-radius:14px;background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.09);margin-bottom:9px;overflow:hidden}
+      .ev-card{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);margin-bottom:9px;overflow:hidden}
       .ev-head{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:12px 13px 6px;min-height:44px}
       .ev-head .t{font-size:16px;font-weight:800;line-height:1.2;display:block}
       .ev-head .m{font-size:12px;color:var(--ink-dim);margin-top:2px;line-height:1.4}
       .ev-actions{display:flex;align-items:center;gap:9px;padding:4px 13px 12px}
       .ev-actions .heart{position:static;width:36px;height:36px;flex:0 0 auto}
-      .rsvp-btn{padding:8px 14px;border-radius:999px;border:1px solid rgba(242,244,242,.25);
+      .rsvp-btn{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
         font-size:13px;font-weight:800;letter-spacing:.05em;min-height:38px}
       .rsvp-btn.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .ev-when-chip{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--ink-faint);text-transform:uppercase}
       .fw-counters{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 2px}
       .fw-counter{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.1em;padding:6px 9px;border-radius:6px;min-height:44px;
-        border:1px solid var(--ce,#f2f4f2);color:var(--ink);text-transform:uppercase}
+        border:1px solid var(--ce,var(--text-hi));color:var(--ink);text-transform:uppercase}
       .fw-type{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-dim)}
-      .fw-type select{background:rgba(242,244,242,.06);color:var(--ink);border:1px solid rgba(242,244,242,.22);
+      .fw-type select{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.22);
         border-radius:999px;padding:8px 10px;font:inherit;font-size:12px;min-height:36px;text-transform:none;letter-spacing:0}
       .fw-type-hide{display:none !important}
       .nz-crisis{border:1px solid color-mix(in srgb,var(--tok-needz) 42%,transparent);border-radius:16px;padding:14px 0;margin-bottom:4px}
@@ -565,31 +571,31 @@
         box-shadow:0 0 0 4px rgba(0,255,255,.18),0 0 12px var(--tok-houz);transform:translate(-50%,-50%)}
       .zd-views{display:flex;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px;background:rgba(255,255,255,.03)}
       .zd-views button{flex:1;border:0;background:transparent;color:var(--ink-faint);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:9px 0;border-radius:999px;cursor:pointer}
-      .zd-views button.on{background:#ff3355;color:#fff}
+      .zd-views button.on{background:#ff0000;color:#fff}
       .zd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-      .zd-av{width:52px;height:52px;border-radius:50%;border:2px solid #ff3355;background:linear-gradient(135deg,#3a3a40,#101014);filter:grayscale(1);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#f2f4f2;flex:0 0 auto}
+      .zd-av{width:52px;height:52px;border-radius:50%;border:2px solid #ff0000;background:linear-gradient(135deg,#3a3a40,#101014);filter:grayscale(1);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--text-hi);flex:0 0 auto}
       .zd-prof .zd-av{width:44px;height:44px;font-size:13px}
       .zd-ctrl{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
       .zd-lab{flex:0 0 62px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
       .zd-ctrl .chip{min-height:34px;padding:6px 11px;font-size:12px}
       .evc-motif{border-radius:14px;padding:20px 16px 16px;margin-bottom:12px;position:relative;overflow:hidden;
-        background:linear-gradient(150deg,rgba(242,244,242,.09),rgba(242,244,242,.02));border:1px solid rgba(242,244,242,.12)}
+        background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12)}
       .evc-tape{position:absolute;top:0;left:18px;width:64px;height:9px;border-radius:0 0 3px 3px}
       .evc-bigtitle{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1.05;letter-spacing:.01em}
       .evc-when{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:13px;color:var(--ink);margin:2px 0 4px}
       .evc-venue{font-size:13px;color:var(--ink-dim)}
       .evc-addr{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-faint);margin-top:2px}
       .evc-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 10px}
-      .evc-tab{padding:8px 13px;border-radius:999px;border:1px solid rgba(242,244,242,.2);font-size:12px;font-weight:800;letter-spacing:.09em;min-height:44px;text-transform:uppercase}
+      .evc-tab{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:12px;font-weight:800;letter-spacing:.09em;min-height:44px;text-transform:uppercase}
       .evc-tab.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .evc-desc{font-size:14px;line-height:1.55;color:var(--ink)}
       .evc-line{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-top:7px}
       .evc-counters{display:flex;gap:8px;margin-top:14px}
       .evc-foot{display:flex;align-items:center;gap:9px;margin-top:16px}
-      .evc-arrow{width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,244,242,.25);font-size:19px;flex:0 0 auto}
+      .evc-arrow{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.25);font-size:19px;flex:0 0 auto}
       .evc-arrow[disabled]{opacity:.3}
       .evc-sched{flex:1;padding:11px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;min-height:44px}
-      .evc-sched.on{background:rgba(242,244,242,.12);color:var(--ink);outline:1px solid var(--accent)}
+      .evc-sched.on{background:rgba(255,255,255,.12);color:var(--ink);outline:1px solid var(--accent)}
       /* ============ DOCK + GLASS SLIDER ============ */
       /* ============ BOTTOM CHROME: slider locked above the dock ============ */
       .chrome{position:absolute;left:0;right:0;bottom:0;z-index:10;
@@ -670,7 +676,7 @@
          solid black background — NOT white — with NO faded "Search" word
          behind or inside it (empty placeholder, no ghost text). */
       .rail-search .searchbar{margin:2px auto 0;height:48px;width:min(86%,360px);
-        background:#000;border:1px solid rgba(242,244,242,.32);border-radius:999px;
+        background:#000;border:1px solid rgba(255,255,255,.32);border-radius:999px;
         box-shadow:0 0 0 1px #000,0 8px 22px rgba(0,0,0,.6)}
       .rail-search .searchbar svg{stroke:var(--accent)}
       .rail-search .searchbar input{color:var(--ink);text-align:center}
@@ -694,7 +700,7 @@
          for a panel that opens upward) */
       .search-results.show .sr-item{animation:sr-rise .3s cubic-bezier(.22,1,.3,1) both;animation-delay:calc(var(--i,0)*55ms)}
       .search-results.show .sr-none{animation:sr-rise .3s ease both}
-      .search-results .sr-item:active{background:rgba(242,244,242,.07)}
+      .search-results .sr-item:active{background:rgba(255,255,255,.07)}
       @keyframes sr-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
       /* the box's right icon morphs: search glyph while the query is
          empty, send glyph once you're typing — the two slide past each
@@ -731,9 +737,9 @@
       @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
       .switch-hint em{font-style:normal;color:var(--accent)}
       .slider{position:relative;height:58px;border-radius:999px;touch-action:none;
-        background:rgba(242,244,242,.09);border:1px solid rgba(242,244,242,.22);
+        background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);
         backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-        box-shadow:inset 0 1px 0 rgba(242,244,242,.25), 0 10px 26px rgba(0,0,0,.45)}
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 10px 26px rgba(0,0,0,.45)}
       .slider .fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px;
         background:linear-gradient(90deg,transparent,var(--accent-soft));transition:width .5s cubic-bezier(.22,1,.3,1)}
       .stops{position:absolute;inset:0;display:flex}
@@ -745,8 +751,8 @@
       .stop.on .glyph{color:var(--ink);text-shadow:0 0 12px var(--accent)}
       .slider.sliding .thumb,.slider.sliding .fill{transition:none}
       .thumb{position:absolute;top:4px;bottom:4px;width:calc(16.6667% - 8px);border-radius:999px;z-index:1;
-        background:rgba(242,244,242,.2);border:1px solid rgba(242,244,242,.45);
-        box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(242,244,242,.5), 0 0 18px -2px var(--accent);
+        background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);
+        box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5), 0 0 18px -2px var(--accent);
         transition:left .5s cubic-bezier(.22,1,.3,1)}
 
       /* ============ INBOX HUB OVERLAY ============ */
@@ -754,12 +760,12 @@
       .inbox.open{display:block}
       .inbox-scrim{position:absolute;inset:0;background:rgba(5,5,6,.6);backdrop-filter:blur(3px)}
       .inbox-panel{position:absolute;left:0;right:0;bottom:0;max-height:74%;overflow-y:auto;border-radius:24px 24px 0 0;
-        background:rgba(16,19,27,.97);border-top:1px solid rgba(242,244,242,.16);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 22px);
+        background:rgba(16,19,27,.97);border-top:1px solid rgba(255,255,255,.16);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 22px);
         animation:up .45s cubic-bezier(.22,1,.3,1)}
       @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
       .inbox-panel h2{margin:0 0 4px;font-size:21px;font-weight:800}
       .inbox-panel .sub{font-size:13px;color:var(--ink-dim);margin-bottom:14px;line-height:1.45}
-      .thread{display:flex;gap:12px;padding:13px 4px;border-top:1px solid rgba(242,244,242,.08);width:100%;text-align:left;align-items:flex-start}
+      .thread{display:flex;gap:12px;padding:13px 4px;border-top:1px solid rgba(255,255,255,.08);width:100%;text-align:left;align-items:flex-start}
       .thread .av{flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
         font-weight:900;font-size:15px;color:var(--ink)}
       .thread .t{font-size:15px;font-weight:700}
@@ -767,7 +773,7 @@
       .thread .src{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:4px}
       .thread .unread{margin-left:auto;flex:0 0 auto;min-width:21px;height:21px;border-radius:11px;background:var(--accent);
         color:var(--accent-ink);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 6px}
-      .inbox-close{width:100%;margin-top:14px;padding:13px;border-radius:12px;background:rgba(242,244,242,.09);
+      .inbox-close{width:100%;margin-top:14px;padding:13px;border-radius:12px;background:rgba(255,255,255,.09);
         font-weight:800;font-size:14px;min-height:48px}
 
       /* ============ DROP-IN MENUS · SEARCH / ABOUT / ALERTS / MAIL / YOU ============ */
@@ -808,7 +814,7 @@
         text-transform:uppercase;color:var(--ink);text-align:center;white-space:nowrap}
       .dm-sub{font-size:13px;color:var(--ink-dim);line-height:1.45;margin:2px 2px 6px;text-align:center}
       .dm-items{margin-top:4px}
-      .dm-item{display:block;width:100%;background:none;border:0;border-bottom:1px solid rgba(242,244,242,.14);
+      .dm-item{display:block;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.14);
         color:var(--ink);text-align:center;padding:15px 6px 14px;cursor:pointer;font:inherit;
         opacity:0;transform:translateY(-14px)}
       .dropmenu.in .dm-item{animation:dm-in .4s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(.16s + var(--i,0)*.05s)}
@@ -970,13 +976,13 @@
         transform:translateX(var(--edge-lean,0px))}
       .gel-top:active{cursor:grabbing}
       .grip-lines{width:17px;height:12px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 2.5px,transparent 2.5px 6.5px)}
-      .searchbar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 16px;height:50px;border-radius:16px;background:rgba(242,244,242,.06);border:1px solid rgba(242,244,242,.16)}
+      .searchbar{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 16px;height:50px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)}
       .searchbar svg{width:19px;height:19px;stroke:var(--accent);fill:none;stroke-width:2;flex:0 0 auto;transition:stroke .5s}
       .searchbar input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px;min-width:0}
       .searchbar input::placeholder{color:var(--ink-faint)}
-      .search-results{display:none;margin-top:8px;border-radius:14px;background:rgba(5,5,6,.94);border:1px solid rgba(242,244,242,.15);overflow:hidden}
+      .search-results{display:none;margin-top:8px;border-radius:14px;background:rgba(5,5,6,.94);border:1px solid rgba(255,255,255,.15);overflow:hidden}
       .search-results.show{display:block}
-      .sr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border-top:1px solid rgba(242,244,242,.07);min-height:46px}
+      .sr-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border-top:1px solid rgba(255,255,255,.07);min-height:46px}
       .sr-item:first-child{border-top:0}
       .sr-item .st{font-size:15px;font-weight:700}
       .sr-item .sm{font-size:12px;color:var(--ink-dim)}
@@ -987,16 +993,16 @@
       .row-card .tag{max-width:44%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .nz-row>span:first-child{flex:1;min-width:0}
       .nz-row .t,.nz-row .m{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .rz-dir{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.09)}
+      .rz-dir{position:relative;width:100%;text-align:left;border-radius:16px;padding:14px 15px 13px;margin-bottom:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
       .rz-dir-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
       .rz-dir-top .road-kind{font-size:13px}
       .rz-dir-top .chips{margin-left:auto}
       .rz-flex{display:flex;gap:12px;align-items:flex-start}
       .rz-flex .rz-main{flex:1;min-width:0}
-      .rz-mini{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(242,244,242,.22);background:rgba(242,244,242,.05);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
-      .rz-mini.go{background:var(--accent);color:var(--accent-ink,#f2f4f2);border-color:transparent}
+      .rz-mini{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
+      .rz-mini.go{background:var(--accent);color:var(--accent-ink,var(--text-hi));border-color:transparent}
       .rz-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-      .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 13px;border-radius:18px;background:rgba(242,244,242,.045);border:1px solid rgba(242,244,242,.12);border-color:var(--accent-soft);box-shadow:0 0 18px -8px var(--accent),inset 0 0 18px -12px var(--accent);min-height:104px;justify-content:center}
+      .tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:16px 8px 13px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-color:var(--accent-soft);box-shadow:0 0 18px -8px var(--accent),inset 0 0 18px -12px var(--accent);min-height:104px;justify-content:center}
       .tile svg{width:26px;height:26px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .tile .tl{font-weight:800;letter-spacing:.18em;font-size:13px;margin-top:6px;text-transform:uppercase}
       .tile .ts{font-size:10px;letter-spacing:.13em;color:var(--ink-faint);text-transform:uppercase;font-weight:700;text-align:center}
@@ -1005,7 +1011,7 @@
       /* cards open IN the drawer and move up */
       .openable{transition:transform .4s cubic-bezier(.22,1,.3,1),box-shadow .4s}
       .openable.open{transform:translateY(-8px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
-      .more{display:none;font-size:13px;line-height:1.45;color:rgba(242,244,242,.85);margin-top:6px;font-weight:500}
+      .more{display:none;font-size:13px;line-height:1.45;color:rgba(255,255,255,.85);margin-top:6px;font-weight:500}
       .openable.open .more{display:block}
       .place-card .more{color:var(--ink-dim);padding-right:40px}
       /* dock nav: icon-only row on the black glass — line icons in the active
@@ -1101,16 +1107,16 @@
       .sheet.snap-instant .handle{transition:none}
       .chrome.snap-instant .nav-btn,.chrome.snap-instant .nav-btn svg{transition:none}
       /* hub passes + owner desk */
-      .pass{display:flex;gap:13px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(242,244,242,.1),rgba(242,244,242,.03));border:1px solid rgba(242,244,242,.17);margin-bottom:10px}
+      .pass{display:flex;gap:13px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.17);margin-bottom:10px}
       .pass .qr{flex:0 0 76px;height:76px;background:#fff;border-radius:10px;padding:7px}
       .pass .qr svg{width:100%;height:100%;display:block}
       .pass .pt{font-size:16px;font-weight:800;line-height:1.2}
       .pass .pm2{font-size:12px;color:var(--ink-dim);margin-top:3px;line-height:1.4}
       .pass .pstatus{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--spec-4);text-transform:uppercase}
       .hub-tabs{display:flex;gap:8px;margin-bottom:14px}
-      .htab{flex:1;padding:10px;border-radius:999px;border:1px solid rgba(242,244,242,.22);font-weight:800;font-size:13px;min-height:42px}
+      .htab{flex:1;padding:10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);font-weight:800;font-size:13px;min-height:42px}
       .htab.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
-      .stat-row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-top:1px solid rgba(242,244,242,.08);font-size:14px}
+      .stat-row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
       .stat-row span{color:var(--ink-dim)}
       .scan-btn{width:100%;padding:13px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;min-height:48px;margin-top:12px;font-size:14px}
       .scan-note{font-size:13px;color:var(--ink-dim);margin-top:9px;line-height:1.45;display:none}
@@ -1119,7 +1125,7 @@
       .inbox.full .inbox-panel{top:0;max-height:none;height:100%;border-radius:0;display:flex;flex-direction:column;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 14px)}
       .inbox.full .mz-body{flex:1;overflow-y:auto;padding:4px 18px 10px}
       .inbox.full .board{flex:0 0 auto;height:52vh}
-      .mz-close{margin:12px 18px 0;padding:13px;border-radius:12px;background:rgba(242,244,242,.09);font-weight:800;font-size:14px;min-height:48px}
+      .mz-close{margin:12px 18px 0;padding:13px;border-radius:12px;background:rgba(255,255,255,.09);font-weight:800;font-size:14px;min-height:48px}
       /* ============ HOME · THE LOGGED-OUT HOMEPAGE GLOBE ============ */
       .home-body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 24px 10px}
       .home-globe{width:min(60vw,248px);height:auto;display:block}
@@ -1132,8 +1138,8 @@
       .home-note{font-size:12px;color:var(--ink-faint);margin-top:13px;line-height:1.5;max-width:300px}
       @media (prefers-reduced-motion:reduce){.globe-orbit{animation:none}}
       /* uber-style ridez */
-      .uber{border-radius:16px;padding:14px 15px;background:rgba(242,244,242,.055);border:1px solid rgba(242,244,242,.1);margin-bottom:10px}
-      .uber-field{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:rgba(242,244,242,.06);margin-bottom:8px;font-size:15px;font-weight:700}
+      .uber{border-radius:16px;padding:14px 15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+      .uber-field{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.06);margin-bottom:8px;font-size:15px;font-weight:700}
       .uber-field .fl{font-size:10px;font-weight:800;letter-spacing:.13em;color:var(--accent);text-transform:uppercase;flex:0 0 66px}
       .uber-status{font-size:13px;color:var(--ink-dim);margin-top:10px;line-height:1.5;display:none}
       .uber-status.show{display:block}
@@ -1170,29 +1176,29 @@
       .fw-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:6px;margin:2px 0 8px;
         background:linear-gradient(180deg,#f4eee1,#e8dfcc);color:#23201b;border:1px solid rgba(0,0,0,.4);
         box-shadow:0 6px 16px rgba(0,0,0,.45);transform:rotate(-.4deg)}
-      .fw-entry .fw-entry-t{font-family:"Archivo Narrow",sans-serif;font-size:19px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block}
+      .fw-entry .fw-entry-t{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:19px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block}
       .fw-entry .fw-entry-m{display:block;font-size:12px;color:#5c564a;margin-top:2px;font-weight:600}
       .fw-entry .chev{margin-left:auto;font-size:22px;color:#8a1020;flex:0 0 auto}
       .inbox.full .fw-body{flex:1;overflow-y:auto;padding:6px 18px 12px;overscroll-behavior:contain;scrollbar-width:none}
       .inbox.full .fw-body::-webkit-scrollbar{display:none}
-      .fw-head{flex:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 10px;border-bottom:1px solid rgba(242,244,242,.1)}
-      .fw-title{font-family:"Archivo Narrow",sans-serif;font-size:31px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:2px 0 0;line-height:1.05}
+      .fw-head{flex:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+      .fw-title{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:31px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin:2px 0 0;line-height:1.05}
       .fw-sub{font-size:13px;color:var(--ink-dim);margin-top:5px;line-height:1.45}
       .fw-filters{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 7px}
-      .fw-f{padding:8px 13px;border-radius:999px;border:1px solid rgba(242,244,242,.22);background:rgba(242,244,242,.05);font-size:12px;font-weight:800;letter-spacing:.07em;min-height:36px;text-transform:uppercase}
+      .fw-f{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);font-size:12px;font-weight:800;letter-spacing:.07em;min-height:36px;text-transform:uppercase}
       .fw-f.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .fw-count{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint)}
       .fw-count b{color:var(--accent);font-size:13px}
-      .fw-row{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:12px 13px;border-radius:13px;background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.09);margin-bottom:9px}
-      .fw-when{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.09em;padding:5px 8px;border-radius:6px;background:rgba(242,244,242,.1);color:var(--ink-dim);text-transform:uppercase;margin-top:1px}
+      .fw-row{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:12px 13px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);margin-bottom:9px}
+      .fw-when{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.09em;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--ink-dim);text-transform:uppercase;margin-top:1px}
       .fw-when.live{background:color-mix(in srgb,var(--spec-4) 16%,transparent);color:var(--spec-4)}
       .fw-row .t{font-size:16px;font-weight:800;line-height:1.2}
       .fw-row .m{font-size:12px;color:var(--ink-dim);margin-top:2px;line-height:1.4}
       .fw-ptag{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);text-transform:uppercase}
-      .fw-seam{height:16px;margin:20px -18px 6px;background:repeating-linear-gradient(-45deg,#050506 0 12px,#1d1d1d 12px 24px);border-top:2px solid rgba(242,244,242,.55);border-bottom:2px solid #000}
+      .fw-seam{height:16px;margin:20px -18px 6px;background:repeating-linear-gradient(-45deg,#050506 0 12px,#1d1d1d 12px 24px);border-top:2px solid rgba(255,255,255,.55);border-bottom:2px solid #000}
       /* the wall proper: poster faces pinned in a grid */
       .fx{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;padding-top:12px}
-      .fx-flag{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:24px;padding:4px 10px;border-radius:3px;font-family:"Archivo Narrow",sans-serif;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#171208;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+      .fx-flag{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:24px;padding:4px 10px;border-radius:3px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#171208;box-shadow:0 3px 8px rgba(0,0,0,.4)}
       .fx-poster{position:relative;border-radius:4px;padding:23px 11px 11px;display:flex;flex-direction:column;aspect-ratio:3/4.15;box-shadow:0 7px 14px rgba(0,0,0,.55);color:#1d1a15;text-align:left;width:100%}
       /* production push pin — same build as the board pin, day-colored */
       .ab-pin{position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:17px;height:17px;z-index:2}
@@ -1202,15 +1208,15 @@
       .ab-pin::after{content:"";position:absolute;left:50%;top:14px;width:2px;height:7px;transform:translateX(-50%);
         background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,.12));border-radius:1px}
       .fx-date{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.78}
-      .fx-name{font-family:"Archivo Narrow",sans-serif;font-size:21px;font-weight:700;line-height:1.04;text-transform:uppercase;margin-top:4px}
+      .fx-name{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:21px;font-weight:700;line-height:1.04;text-transform:uppercase;margin-top:4px}
       .fx-venue{font-size:11px;font-weight:600;margin-top:4px;line-height:1.35;opacity:.88}
       .fx-foot{margin-top:auto}
       .fx-tags{display:flex;gap:5px;flex-wrap:wrap}
       .fx-tag{font-size:10px;font-weight:800;letter-spacing:.1em;padding:4px 7px;border-radius:3px;background:#14100c;color:#f4f1ea;text-transform:uppercase}
       .fx-tag.price{background:rgba(0,0,0,.16);color:inherit;border:1.5px solid rgba(0,0,0,.45)}
-      .p-red .fx-tag.price,.p-black .fx-tag.price,.p-violet .fx-tag.price{border-color:rgba(242,244,242,.55);background:rgba(242,244,242,.1)}
+      .p-red .fx-tag.price,.p-black .fx-tag.price,.p-violet .fx-tag.price{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.1)}
       .fx-counters{display:flex;gap:12px;margin-top:8px;padding-top:7px;border-top:1.5px solid rgba(0,0,0,.28);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-      .p-red .fx-counters,.p-black .fx-counters,.p-violet .fx-counters{border-top-color:rgba(242,244,242,.32)}
+      .p-red .fx-counters,.p-black .fx-counters,.p-violet .fx-counters{border-top-color:rgba(255,255,255,.32)}
       .fx-counters b{font-weight:900}
       .p-red{background:linear-gradient(165deg,#b3202f,#7e0d1d);color:#f4eee1}
       .p-gold{background:linear-gradient(165deg,#f2c14e,#dda325);color:#241a05}
@@ -1219,14 +1225,14 @@
       .p-violet{background:linear-gradient(165deg,#2c1552,#150a2c);color:#e9d5ff}
       .p-fallback{background:#f4eee1;color:#23201b;border:1.5px dashed rgba(35,32,27,.55)}
       .fx-stamp{display:inline-block;margin-top:9px;padding:4px 8px;border:2px solid #8a1020;color:#8a1020;font-size:10px;font-weight:800;letter-spacing:.16em;transform:rotate(-4deg);text-transform:uppercase;align-self:flex-start}
-      .fx-blank{position:relative;border:2px dashed rgba(242,244,242,.35);border-radius:4px;aspect-ratio:3/4.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink-dim);background:rgba(242,244,242,.03);padding:16px 12px;text-align:center;width:100%}
+      .fx-blank{position:relative;border:2px dashed rgba(255,255,255,.35);border-radius:4px;aspect-ratio:3/4.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink-dim);background:rgba(255,255,255,.03);padding:16px 12px;text-align:center;width:100%}
       .fx-blank .plus{font-size:27px;font-weight:300;color:var(--accent);line-height:1}
-      .fx-blank .bt{font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;color:var(--ink)}
+      .fx-blank .bt{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;color:var(--ink)}
       .fx-blank .bm{font-size:11px;line-height:1.45}
       .fx-blank .bn{display:none;font-size:11px;color:var(--accent);font-weight:700;line-height:1.4}
       .fx-blank.show-note .bn{display:block}
       .fw-hidden{display:none !important}
-      .fw-more{width:100%;margin-top:18px;padding:13px;border-radius:12px;background:rgba(242,244,242,.09);font-weight:800;font-size:14px;min-height:48px}
+      .fw-more{width:100%;margin-top:18px;padding:13px;border-radius:12px;background:rgba(255,255,255,.09);font-weight:800;font-size:14px;min-height:48px}
       .fw-done{display:none;margin-top:16px;text-align:center;font-size:12px;color:var(--ink-faint);font-weight:600}
       .fw-done.show{display:block}
       /* the mizzed pile at the bottom of the wall */
@@ -1234,13 +1240,13 @@
       .mz-pile::before,.mz-pile::after{content:"";position:absolute;inset:0;border-radius:5px;background:#e8dfcc;z-index:-1}
       .mz-pile::before{transform:rotate(1.6deg)}
       .mz-pile::after{transform:rotate(-1.3deg);background:#ddd5bf}
-      .mz-pile .pt2{font-family:"Archivo Narrow",sans-serif;font-size:19px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+      .mz-pile .pt2{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:19px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
       .mz-pile .pm2{font-size:12px;color:#5c564a;margin-top:3px;font-weight:600;line-height:1.45}
       .mz-pile .pgo{margin-top:9px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8a1020}
 
       /* ============ ADAPTATION · TOP LIP + CARD-FILL LAW ============ */
-      .chip.on,.share-btn,.htab.on,.fw-f.on,.scan-btn{color:var(--accent-ink,#f2f4f2)}
-      .inbox-badge{color:var(--accent-ink,#f2f4f2)}
+      .chip.on,.share-btn,.htab.on,.fw-f.on,.scan-btn{color:var(--accent-ink,var(--text-hi))}
+      .inbox-badge{color:var(--accent-ink,var(--text-hi))}
       /* the top lip — a centred double-bar grip in the active world's
          accent, then on the right the information (About, ⓘ) button sitting
          right next to the avatar: Home · Search · Alerts · Mail moved down
@@ -1282,7 +1288,7 @@
          rides the button, so the apps-hidden half-size shrink takes it
          along: in that state the number is all that shows. */
       .count-disc{display:none;width:31px;height:31px;border-radius:50%;background:var(--accent);
-        color:var(--accent-ink,#f2f4f2);font-size:15px;font-weight:800;line-height:1;
+        color:var(--accent-ink,var(--text-hi));font-size:15px;font-weight:800;line-height:1;
         align-items:center;justify-content:center;transition:background .5s,color .5s}
       /* The solid count disc belongs ONLY to the shrunken apps-hidden
          state. At the other three stops (full / browse / peek) bell and
@@ -1420,20 +1426,20 @@
          it is how you get back. Surfaces a role lacks are ABSENT
          (display:none via [data-pov-show]), never greyed out. */
       .pov-wrap{position:absolute;top:54px;right:10px;z-index:44;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-      .pov-btn{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(242,244,242,.28);background:rgba(5,5,6,.82);color:#F2F4F2;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
+      .pov-btn{min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(5,5,6,.82);color:var(--text-hi);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(6px)}
       .pov-btn b{color:#FFDD00;font-weight:700}
-      .pov-panel{display:none;width:216px;border-radius:14px;border:1px solid rgba(242,244,242,.2);background:rgba(10,11,16,.97);padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+      .pov-panel{display:none;width:216px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,11,16,.97);padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
       .pov-panel.open{display:block}
-      .pov-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:none;border-radius:9px;background:transparent;color:#F2F4F2;font-family:"Barlow",sans-serif;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
-      .pov-opt small{font-family:"JetBrains Mono",monospace;font-size:10px;color:#8d948e;letter-spacing:.03em}
-      .pov-opt.on{background:rgba(242,244,242,.1)}
+      .pov-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:none;border-radius:9px;background:transparent;color:var(--text-hi);font-family:"Barlow",sans-serif;font-size:13px;font-weight:600;text-align:left;cursor:pointer}
+      .pov-opt small{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--text-faint);letter-spacing:.03em}
+      .pov-opt.on{background:rgba(255,255,255,.1)}
       .pov-opt.on small{color:#FFDD00}
       .pov-kit{border:1.5px dashed #2a2e2c;border-radius:14px;padding:12px 13px;margin:0 0 12px}
-      .pov-kit h3{margin:0 0 3px;font-family:"Barlow Condensed",sans-serif;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#F2F4F2}
-      .pov-kit .ksub{font-size:12px;color:#8d948e;line-height:1.45;margin-bottom:9px}
-      .pov-kit .krow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(242,244,242,.09)}
-      .pov-kit .krow span{color:#8d948e}
-      .pov-kit .krow b{color:#F2F4F2;font-weight:700;text-align:right}
+      .pov-kit h3{margin:0 0 3px;font-family:"Barlow Condensed",sans-serif;font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-hi)}
+      .pov-kit .ksub{font-size:12px;color:var(--text-lo);line-height:1.45;margin-bottom:9px}
+      .pov-kit .krow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid rgba(255,255,255,.09)}
+      .pov-kit .krow span{color:var(--text-lo)}
+      .pov-kit .krow b{color:var(--text-hi);font-weight:700;text-align:right}
       .openable.fill{overflow-y:auto;overscroll-behavior:contain;box-shadow:0 14px 30px rgba(0,0,0,.45)}
       .openable.fill .more{display:block}
       .place-card.fill{align-items:flex-start}
@@ -1447,8 +1453,8 @@
 
       @media (min-width:760px){
         .app{max-width:430px;margin:0 auto;left:50%;transform:translateX(-50%);
-          border-left:1px solid rgba(242,244,242,.1);border-right:1px solid rgba(242,244,242,.1)}
-        body{background:#0a0d13}
+          border-left:1px solid rgba(255,255,255,.1);border-right:1px solid rgba(255,255,255,.1)}
+        body{background:#000000}
       }
       @media (prefers-reduced-motion:reduce){
         *{animation-duration:.001s !important;transition-duration:.001s !important}
@@ -1457,9 +1463,9 @@
       /* ===== Dec 7 build: Eventz / inbox tabs / hero type ===== */
       .hero-media{position:relative}
       .ib-tabs{display:flex;gap:6px;padding:10px 14px 2px}
-      .ib-tab{flex:1;min-height:34px;border-radius:17px;border:1px solid var(--line2,#2a2e2c);background:transparent;color:var(--mut,#8d948e);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-      .ib-tab.on{color:#0c0c0f;background:#f2f4f2;border-color:#f2f4f2}
-      .stub-note{border:1.5px dashed #2a2e2c;border-radius:12px;padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:#8d948e}
+      .ib-tab{flex:1;min-height:34px;border-radius:17px;border:1px solid var(--line2,#2a2e2c);background:transparent;color:var(--mut,var(--text-lo));font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+      .ib-tab.on{color:#0c0c0f;background:var(--text-hi);border-color:var(--text-hi)}
+      .stub-note{border:1.5px dashed #2a2e2c;border-radius:12px;padding:9px 11px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:var(--text-lo)}
 
       /* ===== Flyer Wall (Dec 7 build) ===== */
 /* ============ FLYER WALL · rebuild pieces (Demo B) ============
@@ -1486,7 +1492,7 @@
   display:flex;align-items:center;justify-content:center;
   writing-mode:vertical-rl;transform:rotate(180deg);
   border-radius:4px 0 0 4px;color:#171208;
-  font-family:"Archivo Narrow",sans-serif;font-size:10px;font-weight:700;
+  font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:10px;font-weight:700;
   letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
 .fx-poster.has-ribbon{padding-left:27px}
 
@@ -1494,7 +1500,7 @@
 .fx-tape{position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-2deg);
   width:56px;height:15px;z-index:2;border-radius:1px;opacity:.88;
   box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.fx-tape.tape-red{background:#FF3355}
+.fx-tape.tape-red{background:#FF0000}
 
 /* --- admission tag, top-right (FREE / TICKETED / DOOR FEE, from adm) --- */
 .fx-adm{position:absolute;top:8px;right:8px;z-index:2}
@@ -1504,7 +1510,7 @@
   border-radius:3px;background:rgba(0,0,0,.20);
   font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:700;
   letter-spacing:.1em;text-transform:uppercase}
-.p-red .fx-starts,.p-black .fx-starts,.p-violet .fx-starts{background:rgba(242,244,242,.14)}
+.p-red .fx-starts,.p-black .fx-starts,.p-violet .fx-starts{background:rgba(255,255,255,.14)}
 
 /* --- circled heart, bottom-right (canonical heart = Interested; .heart carries the disc) --- */
 .fx-heart{position:absolute;right:8px;bottom:8px;z-index:3}
@@ -1520,8 +1526,8 @@
 .fw-more .fw-more-l1{display:block;font-weight:800;font-size:14px;letter-spacing:.04em}
 .fw-more .fw-more-l2{display:block;margin-top:3px;font-weight:600;font-size:11px;
   letter-spacing:.08em;color:var(--ink-dim)}
-.fw-more.fw-done-state{background:rgba(242,244,242,.04);
-  border:1.5px dashed rgba(242,244,242,.25);color:var(--ink-dim)}
+.fw-more.fw-done-state{background:rgba(255,255,255,.04);
+  border:1.5px dashed rgba(255,255,255,.25);color:var(--ink-dim)}
 #fwDone[hidden]{display:none}
 
 /* --- GO BACK IN TIME pile: fanned greyscale mini posters --- */
@@ -1532,7 +1538,7 @@
   margin:0 -7px;padding:7px 6px;border-radius:3px;
   background:#E8DFCC;color:#23201B;box-shadow:0 4px 9px rgba(0,0,0,.35);
   filter:grayscale(1);text-align:left}
-.pile-card .pile-name{display:block;font-family:"Archivo Narrow",sans-serif;
+.pile-card .pile-name{display:block;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   font-size:11px;font-weight:700;line-height:1.1;text-transform:uppercase}
 .pile-card .pile-meta{display:block;margin-top:3px;font-size:7.5px;font-weight:600;
   line-height:1.3;color:#5C564A;text-transform:uppercase;letter-spacing:.05em}
@@ -1544,10 +1550,10 @@
 /* --- submit-slot flash (the ticket's long-press lands here via fwScrollToSubmit) --- */
 @keyframes fxFlash{
   0%,100%{box-shadow:0 0 0 0 rgba(61,155,255,0)}
-  30%{box-shadow:0 0 0 3px #3D9BFF,0 0 22px 4px rgba(61,155,255,.55)}
-  60%{box-shadow:0 0 0 3px #3D9BFF,0 0 10px 2px rgba(61,155,255,.3)}
+  30%{box-shadow:0 0 0 3px #0066FF,0 0 22px 4px rgba(0,102,255,.55)}
+  60%{box-shadow:0 0 0 3px #0066FF,0 0 10px 2px rgba(0,102,255,.3)}
 }
-.fx-flash{animation:fxFlash .9s ease-in-out;border-color:#3D9BFF}
+.fx-flash{animation:fxFlash .9s ease-in-out;border-color:#0066FF}
 
 
       /* ===== Open card (Dec 7 build) ===== */
@@ -1695,7 +1701,7 @@
 
       /* ===== Eventz (Dec 7 build) ===== */
 /* ================= EVENTZ (Demo B fragment) =================
-   World chrome: mostly white #F2F4F2, violet #7B00FF accents,
+   World chrome: mostly white var(--text-hi), violet #7B00FF accents,
    cyan-white #D9FFFF in the mix. Event accents come from each
    event's flyer majority color via --mc — never day colors. */
 
@@ -1704,11 +1710,11 @@
   pointer-events:none;opacity:0;visibility:hidden;overflow:hidden}
 #evzArrival.play{opacity:1;visibility:visible}
 #evzArrival .evz-flash{position:absolute;inset:0;opacity:0;
-  background:radial-gradient(ellipse at 50% 42%,rgba(242,244,242,.95) 0%,rgba(255,51,85,.55) 42%,rgba(255,51,85,0) 72%)}
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.95) 0%,rgba(255,51,85,.55) 42%,rgba(255,51,85,0) 72%)}
 #evzArrival.play .evz-flash{animation:evzFlash 1.4s ease-out both}
 @keyframes evzFlash{0%{opacity:0}12%{opacity:1}55%{opacity:.45}100%{opacity:0}}
 #evzArrival .evz-ticket{position:relative;z-index:2;width:230px;padding:20px 18px 16px;text-align:center;
-  background:#F2F4F2;color:#0C0C0F;border:2px dashed rgba(12,12,15,.45);border-radius:10px;
+  background:var(--text-hi);color:#0C0C0F;border:2px dashed rgba(12,12,15,.45);border-radius:10px;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:40px;letter-spacing:.14em;line-height:1;
   box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0}
 #evzArrival .evz-ticket span{display:block;margin-top:9px;font-family:"JetBrains Mono",monospace;
@@ -1731,89 +1737,89 @@
 
 /* ---------- tabs ---------- */
 .evz-tabs{display:flex;gap:8px;margin:2px 0 16px}
-.evz-tab{flex:1;min-height:44px;border-radius:22px;border:1px solid rgba(242,244,242,.18);
-  background:rgba(242,244,242,.05);color:#F2F4F2;cursor:pointer;
+.evz-tab{flex:1;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.05);color:var(--text-hi);cursor:pointer;
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em}
-.evz-tab.on{background:#7B00FF;border-color:transparent;color:#F2F4F2}
+.evz-tab.on{background:#7B00FF;border-color:transparent;color:var(--text-hi)}
 
 /* ---------- wide-short countdown card (.ws-*) ---------- */
 .ws-card{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;
   min-height:118px;padding:16px 58px 16px 16px;margin-bottom:12px;border-radius:16px;cursor:pointer;
-  background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.10);
-  border-left:4px solid var(--mc,#F2F4F2);box-shadow:inset 0 0 24px -18px var(--mc,transparent)}
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+  border-left:4px solid var(--mc,var(--text-hi));box-shadow:inset 0 0 24px -18px var(--mc,transparent)}
 .ws-main{flex:1;min-width:0}
 .ws-chip{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;
-  letter-spacing:.1em;text-transform:uppercase;color:#0C0C0F;background:var(--mc,#F2F4F2);
+  letter-spacing:.1em;text-transform:uppercase;color:#0C0C0F;background:var(--mc,var(--text-hi));
   padding:4px 8px;border-radius:999px}
-.ws-t{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1.08;margin-top:8px;color:#F2F4F2}
-.ws-m{font-size:13px;color:rgba(242,244,242,.72);margin-top:4px;line-height:1.4}
+.ws-t{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1.08;margin-top:8px;color:var(--text-hi)}
+.ws-m{font-size:13px;color:rgba(255,255,255,.72);margin-top:4px;line-height:1.4}
 .ws-cdwrap{flex:0 0 auto;text-align:right}
-.ws-label{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(242,244,242,.55)}
+.ws-label{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .ws-cd{font-family:"JetBrains Mono",monospace;font-size:32px;font-weight:500;line-height:1.1;color:#D9FFFF}
-.ws-cd.doors{color:var(--mc,#F2F4F2);letter-spacing:.08em}
+.ws-cd.doors{color:var(--mc,var(--text-hi));letter-spacing:.08em}
 .ws-card .heart{top:10px;right:10px}
 
 /* ---------- featured / rows / small cards: mc accent edge ---------- */
-.evz-wide{border-left:4px solid var(--mc,#F2F4F2)}
-.evz-row{border-left:4px solid var(--mc,#F2F4F2)}
+.evz-wide{border-left:4px solid var(--mc,var(--text-hi))}
+.evz-row{border-left:4px solid var(--mc,var(--text-hi))}
 .evz-day{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(242,244,242,.75);margin:12px 2px 8px}
+  color:rgba(255,255,255,.75);margin:12px 2px 8px}
 .evz-smallrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .evz-small{position:relative;width:136px;height:170px;flex:0 0 auto;border-radius:14px;padding:12px;
-  background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.10);
-  border-top:4px solid var(--mc,#F2F4F2);cursor:pointer;display:flex;flex-direction:column}
-.evz-small-t{font-size:15px;font-weight:800;line-height:1.2;color:#F2F4F2}
-.evz-small-m{font-size:12px;color:rgba(242,244,242,.68);margin-top:5px;line-height:1.4}
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);
+  border-top:4px solid var(--mc,var(--text-hi));cursor:pointer;display:flex;flex-direction:column}
+.evz-small-t{font-size:15px;font-weight:800;line-height:1.2;color:var(--text-hi)}
+.evz-small-m{font-size:12px;color:rgba(255,255,255,.68);margin-top:5px;line-height:1.4}
 .evz-small .fw-ptag{margin-top:auto;align-self:flex-start}
 
 /* ---------- My Schedule (.sch-*) ---------- */
 .sch-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;
   text-transform:uppercase;color:#D9FFFF;margin:4px 2px 0}
 .sch-title{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;
-  letter-spacing:.01em;color:#F2F4F2;margin:6px 2px 0}
-.sch-lede{font-size:13px;line-height:1.5;color:rgba(242,244,242,.72);margin:7px 2px 0}
+  letter-spacing:.01em;color:var(--text-hi);margin:6px 2px 0}
+.sch-lede{font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);margin:7px 2px 0}
 .sch-stats{margin:14px 0 4px}
 .sch-count{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:11px;
-  padding:7px 12px;border-radius:999px;border:1px solid #7B00FF;color:#F2F4F2;background:rgba(123,0,255,.16)}
+  padding:7px 12px;border-radius:999px;border:1px solid #7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16)}
 .sch-seg{display:flex;gap:6px;margin:12px 0 10px}
-.sch-seg-btn{flex:1;min-height:44px;border-radius:22px;border:1px solid rgba(242,244,242,.18);
-  background:none;color:#F2F4F2;cursor:pointer;font-family:"Barlow Condensed",sans-serif;
+.sch-seg-btn{flex:1;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);
+  background:none;color:var(--text-hi);cursor:pointer;font-family:"Barlow Condensed",sans-serif;
   font-weight:700;font-size:17px;letter-spacing:.06em}
 .sch-seg-btn.on{background:#7B00FF;border-color:transparent}
 .sch-chips{margin-bottom:14px}
 .sch-nav{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
-.sch-nav-btn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(242,244,242,.2);
-  background:rgba(242,244,242,.05);color:#F2F4F2;font-size:20px;cursor:pointer}
-.sch-range{flex:1;text-align:center;font-size:13px;font-weight:700;color:#F2F4F2}
+.sch-nav-btn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.05);color:var(--text-hi);font-size:20px;cursor:pointer}
+.sch-range{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--text-hi)}
 .sch-home{min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid #7B00FF;
-  background:none;color:#F2F4F2;cursor:pointer;font-size:13px;font-weight:700}
+  background:none;color:var(--text-hi);cursor:pointer;font-size:13px;font-weight:700}
 .sch-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
-.sch-cell{border:1px solid rgba(242,244,242,.12);border-radius:12px;padding:8px 4px 7px;
-  text-align:center;background:rgba(242,244,242,.04);min-height:64px}
-.sch-dow{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,244,242,.55)}
-.sch-date{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:#F2F4F2;margin-top:2px}
+.sch-cell{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 4px 7px;
+  text-align:center;background:rgba(255,255,255,.04);min-height:64px}
+.sch-dow{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.sch-date{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:var(--text-hi);margin-top:2px}
 .sch-dots{display:flex;gap:3px;justify-content:center;margin-top:5px;min-height:7px}
-.sch-dot{width:7px;height:7px;border-radius:50%;background:var(--mc,#F2F4F2)}
+.sch-dot{width:7px;height:7px;border-radius:50%;background:var(--mc,var(--text-hi))}
 .sch-list{display:flex;flex-direction:column;gap:9px}
 .sch-row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;
-  border-radius:14px;background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.09)}
-.sch-edge{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px;background:var(--mc,#F2F4F2)}
+  border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.sch-edge{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px;background:var(--mc,var(--text-hi))}
 .sch-row-main{flex:1;min-width:0}
-.sch-row-t{display:block;font-size:16px;font-weight:700;color:#F2F4F2;line-height:1.25}
-.sch-row-m{display:block;font-size:12px;color:rgba(242,244,242,.62);margin-top:3px;line-height:1.45}
+.sch-row-t{display:block;font-size:16px;font-weight:700;color:var(--text-hi);line-height:1.25}
+.sch-row-m{display:block;font-size:12px;color:rgba(255,255,255,.62);margin-top:3px;line-height:1.45}
 .sch-toggle{flex:0 0 auto;min-height:44px;padding:8px 16px;border-radius:22px;cursor:pointer;
-  border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:#F2F4F2;
+  border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:var(--text-hi);
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;letter-spacing:.05em}
 .sch-toggle.on{background:#7B00FF;border-color:transparent}
-.sch-empty{font-size:13px;color:rgba(242,244,242,.62);margin:8px 2px}
+.sch-empty{font-size:13px;color:rgba(255,255,255,.62);margin:8px 2px}
 .sch-export{width:100%;min-height:44px;margin-top:16px;border-radius:22px;cursor:pointer;
-  border:1px solid rgba(242,244,242,.2);background:rgba(217,255,255,.08);color:#F2F4F2;
+  border:1px solid rgba(255,255,255,.2);background:rgba(217,255,255,.08);color:var(--text-hi);
   font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em}
 
 /* ---------- stub note (defined here; not present in the base build) ---------- */
-.stub-note{border:1px dashed rgba(242,244,242,.35);border-radius:10px;padding:10px 12px;
+.stub-note{border:1px dashed rgba(255,255,255,.35);border-radius:10px;padding:10px 12px;
   margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;
-  color:rgba(242,244,242,.66)}
+  color:rgba(255,255,255,.66)}
 
       /* ===== Placez card bits (Dec 7 build) ===== */
 /* ============ PLACEZ FRAGMENT CSS — only what the base doesn't already carry ============
@@ -1832,7 +1838,7 @@
 .plc-next b{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ink-dim);margin-right:6px}
 .plc-map-opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;
-  border-radius:14px;background:rgba(242,244,242,.05);border:1px solid rgba(242,244,242,.08);
+  border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
   margin-bottom:9px;min-height:56px;font-size:16px;font-weight:700}
 .plc-map-opt .m{font-size:12px;color:var(--ink-dim);font-weight:500}
 
@@ -1843,7 +1849,7 @@
    and the .lk-* locked-area pattern (Placez helper defers to
    this file — do NOT redefine .lk-* elsewhere).
    Token hexes only: #FF7B00 Safety Orange / Outzide orange,
-   #FFDD00 Afterz Yellow, #F2F4F2 hi ink, #050506 OLED black.
+   #FFDD00 Afterz Yellow, var(--text-hi) hi ink, #050506 OLED black.
    ============================================================ */
 
 /* ---------- FORM LAW: the form card drops in from the LEFT ---------- */
@@ -1851,8 +1857,8 @@
   position:absolute; left:0; top:8%; bottom:8%;
   width:92%; max-width:420px; z-index:60;
   display:flex; flex-direction:column;
-  background:#050506; color:#F2F4F2;
-  border:1px solid rgba(242,244,242,.16); border-left:none;
+  background:#050506; color:var(--text-hi);
+  border:1px solid rgba(255,255,255,.16); border-left:none;
   border-radius:0 22px 22px 0;
   box-shadow:18px 0 50px rgba(0,0,0,.6);
   transform:translateX(-106%);
@@ -1863,7 +1869,7 @@
 .formcard .fc-accent{ flex:0 0 auto; height:5px; background:var(--fc-accent,#FF7B00); }
 .formcard .fc-head{
   flex:0 0 auto; display:flex; align-items:flex-start; gap:12px;
-  padding:16px 18px 10px; border-bottom:1px solid rgba(242,244,242,.1);
+  padding:16px 18px 10px; border-bottom:1px solid rgba(255,255,255,.1);
 }
 .formcard .fc-title{
   flex:1; font-family:"Barlow Condensed",sans-serif; font-weight:700;
@@ -1871,52 +1877,52 @@
 }
 .formcard .fc-close{
   flex:0 0 auto; width:44px; height:44px; border-radius:50%;
-  background:rgba(242,244,242,.07); border:1px solid rgba(242,244,242,.22);
-  color:#F2F4F2; font-size:20px; line-height:1; cursor:pointer;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22);
+  color:var(--text-hi); font-size:20px; line-height:1; cursor:pointer;
 }
 .formcard .fc-body{ flex:1; overflow-y:auto; padding:14px 18px 12px; overscroll-behavior:contain; scrollbar-width:none; }
 .formcard .fc-body::-webkit-scrollbar{ display:none; }
 .formcard .fc-foot{
   flex:0 0 auto; padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 12px);
-  border-top:1px solid rgba(242,244,242,.1);
-  font-family:"JetBrains Mono",monospace; font-size:11px; line-height:1.5; color:rgba(242,244,242,.55);
+  border-top:1px solid rgba(255,255,255,.1);
+  font-family:"JetBrains Mono",monospace; font-size:11px; line-height:1.5; color:rgba(255,255,255,.55);
 }
 
 /* ---------- fields ---------- */
 .fc-field{ display:block; margin:0 0 14px; }
 .fc-field > span, .fc-field > label{
   display:block; font-size:11px; font-weight:800; letter-spacing:.12em;
-  text-transform:uppercase; color:rgba(242,244,242,.72); margin-bottom:6px;
+  text-transform:uppercase; color:rgba(255,255,255,.72); margin-bottom:6px;
 }
 .fc-field input[type="text"], .fc-field input[type="number"], .fc-field input[type="password"],
 .fc-field select, .fc-field textarea{
   width:100%; box-sizing:border-box; min-height:44px;
-  background:rgba(242,244,242,.06); color:#F2F4F2;
-  border:1px solid rgba(242,244,242,.22); border-radius:12px;
+  background:rgba(255,255,255,.06); color:var(--text-hi);
+  border:1px solid rgba(255,255,255,.22); border-radius:12px;
   padding:11px 12px; font:inherit; font-size:15px;
 }
 .fc-field textarea{ min-height:84px; resize:vertical; }
 .fc-field input:focus, .fc-field select:focus, .fc-field textarea:focus{
   outline:2px solid var(--fc-accent,#FF7B00); outline-offset:1px;
 }
-.fc-help{ font-size:12px; line-height:1.45; color:rgba(242,244,242,.6); margin-top:5px; }
+.fc-help{ font-size:12px; line-height:1.45; color:rgba(255,255,255,.6); margin-top:5px; }
 .fc-note{
-  font-size:13px; line-height:1.5; color:rgba(242,244,242,.78);
-  border:1px dashed rgba(242,244,242,.3); border-radius:12px; padding:10px 12px; margin:0 0 14px;
+  font-size:13px; line-height:1.5; color:rgba(255,255,255,.78);
+  border:1px dashed rgba(255,255,255,.3); border-radius:12px; padding:10px 12px; margin:0 0 14px;
 }
 .fc-prefill{
   font-size:14px; font-weight:700; line-height:1.4; margin:0 0 14px;
   padding:10px 12px; border-radius:12px;
-  background:rgba(242,244,242,.06); border:1px solid rgba(242,244,242,.14);
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
 }
-.fc-prefill small{ display:block; font-weight:400; font-size:12px; color:rgba(242,244,242,.6); margin-top:2px; }
+.fc-prefill small{ display:block; font-weight:400; font-size:12px; color:rgba(255,255,255,.6); margin-top:2px; }
 
 /* segmented control (direction / at-max / profile-mode picks) */
 .fc-seg{ display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
 .fc-seg button{
   flex:1 1 auto; min-height:44px; padding:9px 10px; border-radius:999px; cursor:pointer;
-  background:rgba(242,244,242,.05); color:#F2F4F2;
-  border:1px solid rgba(242,244,242,.22); font-size:13px; font-weight:800; letter-spacing:.04em;
+  background:rgba(255,255,255,.05); color:var(--text-hi);
+  border:1px solid rgba(255,255,255,.22); font-size:13px; font-weight:800; letter-spacing:.04em;
 }
 .fc-seg button.on{ background:var(--fc-accent,#FF7B00); border-color:transparent; color:#050506; }
 
@@ -1924,21 +1930,21 @@
 .fc-pick{ margin:0 0 14px; }
 .fc-pick legend, .fc-pick > span{
   display:block; font-size:11px; font-weight:800; letter-spacing:.12em;
-  text-transform:uppercase; color:rgba(242,244,242,.72); margin-bottom:6px; padding:0;
+  text-transform:uppercase; color:rgba(255,255,255,.72); margin-bottom:6px; padding:0;
 }
 .fc-pick label{
   display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin-bottom:7px;
-  border:1px solid rgba(242,244,242,.18); border-radius:12px; cursor:pointer; font-size:14px; line-height:1.4;
+  border:1px solid rgba(255,255,255,.18); border-radius:12px; cursor:pointer; font-size:14px; line-height:1.4;
 }
-.fc-pick label small{ display:block; color:rgba(242,244,242,.6); font-size:12px; margin-top:2px; }
+.fc-pick label small{ display:block; color:rgba(255,255,255,.6); font-size:12px; margin-top:2px; }
 .fc-pick input{ margin-top:3px; accent-color:var(--fc-accent,#FF7B00); }
 
 /* quick-add chips (Please bring) */
 .fc-chips{ display:flex; flex-wrap:wrap; gap:7px; margin:0 0 8px; }
 .fc-chip{
   min-height:36px; padding:7px 13px; border-radius:999px; cursor:pointer;
-  background:rgba(242,244,242,.05); color:#F2F4F2;
-  border:1px solid rgba(242,244,242,.22);
+  background:rgba(255,255,255,.05); color:var(--text-hi);
+  border:1px solid rgba(255,255,255,.22);
   font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:700; letter-spacing:.05em;
 }
 .fc-chip.on{ background:var(--fc-accent,#FFDD00); border-color:transparent; color:#050506; }
@@ -1956,7 +1962,7 @@
 }
 .fc-done{
   width:100%; min-height:48px; border-radius:22px; cursor:pointer; margin-top:12px;
-  background:rgba(242,244,242,.08); color:#F2F4F2; border:1px solid rgba(242,244,242,.25);
+  background:rgba(255,255,255,.08); color:var(--text-hi); border:1px solid rgba(255,255,255,.25);
   font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:18px; letter-spacing:.08em; text-transform:uppercase;
 }
 
@@ -1969,7 +1975,7 @@
 .fc-discard .fc-discard-btns{ display:flex; gap:8px; margin-top:9px; }
 .fc-discard button{
   flex:1; min-height:44px; border-radius:999px; cursor:pointer; font-weight:800; font-size:13px;
-  background:rgba(242,244,242,.06); color:#F2F4F2; border:1px solid rgba(242,244,242,.25);
+  background:rgba(255,255,255,.06); color:var(--text-hi); border:1px solid rgba(255,255,255,.25);
 }
 .fc-discard button.danger{ background:var(--fc-accent,#FF7B00); border-color:transparent; color:#050506; }
 
@@ -1980,12 +1986,12 @@
    slight-left shift, each carrying its own accent via --lk.
    ============================================================ */
 .lk-area{ margin:18px 0 6px; }
-.lk-line{ height:1px; background:rgba(242,244,242,.18); margin-bottom:12px; }
+.lk-line{ height:1px; background:rgba(255,255,255,.18); margin-bottom:12px; }
 .lk-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-left:-4px; }
 .lk-btn{
   display:inline-flex; align-items:center; gap:8px;
   min-height:44px; padding:10px 14px; border-radius:22px; cursor:pointer;
-  background:rgba(242,244,242,.05); color:#F2F4F2;
+  background:rgba(255,255,255,.05); color:var(--text-hi);
   border:1px solid var(--lk,#FF7B00);
   font-size:13px; font-weight:800; letter-spacing:.03em; text-align:left;
 }
@@ -1996,10 +2002,10 @@
 /* ================= SCENEZ HUB (Demo B fragment) =================
    All selectors prefixed sz- (layer hooks: #layer-scenez, #sz*).
    Demo B tokens only — no raw hex outside this set:
-     ink #F2F4F2 · muted #8D948E · lines #232825 / #2A2E2C ·
+     ink var(--text-hi) · muted #999999 · lines #232825 / #2A2E2C ·
      violet #7B00FF · coral #FF5F6D (Scenez accent, used sparingly:
      hearts + active states only) · pure black #000000 background.
-   Fonts: Archivo Narrow (display) / Barlow (body) / JetBrains Mono (labels).
+   Fonts: Barlow Condensed (display) / Barlow (body) / JetBrains Mono (labels).
    The base build already carries .inbox / .inbox.full / .inbox-panel /
    .fw-head / .fw-title / .fw-sub / .mz-close — this file only forces the
    full-screen panel shape for this layer and styles the sz- pieces. */
@@ -2008,7 +2014,7 @@
 #layer-scenez{z-index:32}
 #layer-scenez .sz-panel{top:0;max-height:none;height:100%;border-radius:0;
   display:flex;flex-direction:column;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 14px);
-  background:#000000;color:#F2F4F2;font-family:"Barlow",sans-serif}
+  background:#000000;color:var(--text-hi);font-family:"Barlow",sans-serif}
 #layer-scenez .sz-body{flex:1;overflow-y:auto;padding:14px 18px 12px;
   overscroll-behavior:contain;scrollbar-width:none}
 #layer-scenez .sz-body::-webkit-scrollbar{display:none}
@@ -2019,75 +2025,75 @@
   border-bottom:1px solid #232825;background:#000000}
 .sz-headrow{display:flex;align-items:flex-start;gap:12px}
 .sz-backbtn{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;
-  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  border:1px solid #2A2E2C;background:rgba(255,255,255,.05);color:var(--text-hi);
   font-family:"Barlow",sans-serif;font-size:13px;font-weight:700}
 .sz-headtitle{flex:1;min-width:0}
 .sz-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;
-  letter-spacing:.16em;text-transform:uppercase;color:#8D948E}
+  letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint)}
 .sz-title{margin-top:2px}
 .sz-sub{max-width:34ch}
 
 /* ---------- tab bar ---------- */
 .sz-tabs{display:flex;gap:8px;margin-top:14px}
 .sz-tab{flex:1;min-height:44px;border-radius:22px;border:1px solid #2A2E2C;cursor:pointer;
-  background:rgba(242,244,242,.05);color:#F2F4F2;
-  font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
-.sz-tab.on{background:#7B00FF;border-color:transparent;color:#F2F4F2}
+  background:rgba(255,255,255,.05);color:var(--text-hi);
+  font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+.sz-tab.on{background:#7B00FF;border-color:transparent;color:var(--text-hi)}
 .sz-tab:focus-visible,.sz-backbtn:focus-visible,.sz-row:focus-visible,.sz-feat:focus-visible,
 .sz-heart:focus-visible,.sz-joincta:focus-visible,.sz-scenelink:focus-visible{outline:2px solid #FF5F6D;outline-offset:2px}
 
 /* ---------- shared pieces ---------- */
 .sz-view[hidden]{display:none}
 .sz-sectitle{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  margin:18px 2px 10px;font-family:"Archivo Narrow",sans-serif;font-size:20px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;color:#F2F4F2}
+  margin:18px 2px 10px;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:20px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text-hi)}
 .sz-view .sz-sectitle:first-child{margin-top:2px}
 .sz-sort{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:500;
-  letter-spacing:.14em;text-transform:uppercase;color:#8D948E}
-.sz-lede{font-size:13px;line-height:1.5;color:#8D948E;margin:0 2px 12px}
+  letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint)}
+.sz-lede{font-size:13px;line-height:1.5;color:var(--text-lo);margin:0 2px 12px}
 .sz-kindtag{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
-  border:1px solid #7B00FF;color:#F2F4F2;background:rgba(123,0,255,.16);
+  border:1px solid #7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16);
   font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase}
 .sz-heart{flex:0 0 auto;width:40px;height:40px;border-radius:50%;cursor:pointer;
   border:1px solid #2A2E2C;background:rgba(0,0,0,.45);
   display:flex;align-items:center;justify-content:center;padding:0}
-.sz-heart svg{width:19px;height:19px;fill:none;stroke:#F2F4F2;stroke-width:2;stroke-linejoin:round}
+.sz-heart svg{width:19px;height:19px;fill:none;stroke:var(--text-hi);stroke-width:2;stroke-linejoin:round}
 .sz-heart.on{border-color:#FF5F6D}
 .sz-heart.on svg{fill:#FF5F6D;stroke:#FF5F6D}
 .sz-stubnote{border:1px dashed #2A2E2C;border-radius:10px;padding:10px 12px;margin:12px 0 0;
-  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:#8D948E}
+  font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.55;color:var(--text-faint)}
 .sz-stubnote[hidden]{display:none}
-.sz-empty{font-size:13px;color:#8D948E;margin:8px 2px;line-height:1.5}
+.sz-empty{font-size:13px;color:var(--text-lo);margin:8px 2px;line-height:1.5}
 
 /* ---------- featured: hero + counts ---------- */
 .sz-hero{padding:10px 2px 4px}
-.sz-wordmark{font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:64px;
-  line-height:.95;letter-spacing:.08em;color:#F2F4F2}
-.sz-heroline{margin-top:8px;font-size:14px;line-height:1.5;color:#8D948E;max-width:32ch}
+.sz-wordmark{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:64px;
+  line-height:.95;letter-spacing:.08em;color:var(--text-hi)}
+.sz-heroline{margin-top:8px;font-size:14px;line-height:1.5;color:var(--text-lo);max-width:32ch}
 .sz-counts{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 2px}
 .sz-count{display:inline-block;padding:7px 11px;border-radius:999px;border:1px solid #2A2E2C;
-  background:rgba(242,244,242,.04);color:#F2F4F2;
+  background:rgba(255,255,255,.04);color:var(--text-hi);
   font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.sz-count b{color:#F2F4F2;font-weight:700}
+.sz-count b{color:var(--text-hi);font-weight:700}
 .sz-count.sz-count-total{border-color:#7B00FF;background:rgba(123,0,255,.16)}
 
 /* ---------- featured: large cards ---------- */
 .sz-featured{display:flex;flex-direction:column;gap:12px}
 .sz-feat{position:relative;width:100%;text-align:left;cursor:pointer;padding:18px 58px 16px 16px;
   border-radius:16px;border:1px solid #2A2E2C;border-left:4px solid #7B00FF;
-  background:linear-gradient(160deg,rgba(123,0,255,.20),rgba(242,244,242,.04) 62%);color:#F2F4F2}
+  background:linear-gradient(160deg,rgba(123,0,255,.20),rgba(255,255,255,.04) 62%);color:var(--text-hi)}
 .sz-feat-top{display:flex;align-items:center;gap:9px}
-.sz-feat-name{font-family:"Archivo Narrow",sans-serif;font-size:27px;font-weight:700;line-height:1.05}
-.sz-feat-about{margin-top:8px;font-size:13px;line-height:1.5;color:rgba(242,244,242,.82)}
+.sz-feat-name{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:27px;font-weight:700;line-height:1.05}
+.sz-feat-about{margin-top:8px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.82)}
 .sz-feat-meta{margin-top:9px;font-family:"JetBrains Mono",monospace;font-size:11px;
-  letter-spacing:.1em;text-transform:uppercase;color:#8D948E;line-height:1.6}
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);line-height:1.6}
 .sz-feat .sz-heart{position:absolute;top:12px;right:12px}
 
 /* ---------- join CTA (stub) ---------- */
 .sz-joincta{width:100%;min-height:48px;margin-top:18px;border-radius:24px;cursor:pointer;
-  border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:#F2F4F2;
-  font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+  border:1px solid #7B00FF;background:rgba(123,0,255,.18);color:var(--text-hi);
+  font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
 
 /* ---------- directory rows ---------- */
 .sz-directory{display:flex;flex-direction:column;gap:9px}
@@ -2097,78 +2103,78 @@
 .sz-divider::after{content:"";flex:1;height:1px;background:#232825}
 .sz-divider:first-child{margin-top:2px}
 .sz-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
-  padding:13px 12px 13px 16px;border-radius:14px;color:#F2F4F2;
-  background:rgba(242,244,242,.05);border:1px solid #232825}
+  padding:13px 12px 13px 16px;border-radius:14px;color:var(--text-hi);
+  background:rgba(255,255,255,.05);border:1px solid #232825}
 .sz-row-main{flex:1;min-width:0}
 .sz-row-top{display:flex;align-items:center;gap:9px}
 .sz-row-name{font-size:16px;font-weight:700;line-height:1.2}
-.sz-row-about{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:#8D948E}
+.sz-row-about{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-lo)}
 .sz-row-meta{display:block;margin-top:5px;font-family:"JetBrains Mono",monospace;font-size:10px;
-  letter-spacing:.1em;text-transform:uppercase;color:#8D948E}
-.sz-chev{flex:0 0 auto;font-size:22px;line-height:1;color:#8D948E}
+  letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.sz-chev{flex:0 0 auto;font-size:22px;line-height:1;color:var(--text-faint)}
 
 /* ---------- board posts ---------- */
 .sz-boardlegend{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
 .sz-board{display:flex;flex-direction:column;gap:10px}
-.sz-post{padding:13px 14px;border-radius:14px;background:rgba(242,244,242,.05);
+.sz-post{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.05);
   border:1px solid #232825;border-left:4px solid #2A2E2C}
 .sz-post.sz-p-meetup{border-left-color:#7B00FF}
 .sz-post.sz-p-gigz{border-left-color:#FF5F6D}
-.sz-post.sz-p-community{border-left-color:#F2F4F2}
+.sz-post.sz-p-community{border-left-color:var(--text-hi)}
 .sz-posttag{display:inline-block;padding:3px 8px;border-radius:999px;
   font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
-  letter-spacing:.12em;text-transform:uppercase;color:#000000;background:#8D948E}
-.sz-posttag.sz-t-meetup{background:#7B00FF;color:#F2F4F2}
+  letter-spacing:.12em;text-transform:uppercase;color:#000000;background:var(--text-lo)}
+.sz-posttag.sz-t-meetup{background:#7B00FF;color:var(--text-hi)}
 .sz-posttag.sz-t-gigz{background:#FF5F6D;color:#000000}
-.sz-posttag.sz-t-community{background:#F2F4F2;color:#000000}
-.sz-post-title{display:block;margin-top:9px;font-size:16px;font-weight:700;line-height:1.3;color:#F2F4F2}
-.sz-post-body{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#8D948E}
-.sz-post-meta{margin-top:9px;font-size:12px;color:#8D948E}
-.sz-scenelink{padding:0;border:0;background:none;cursor:pointer;color:#F2F4F2;
+.sz-posttag.sz-t-community{background:var(--text-hi);color:#000000}
+.sz-post-title{display:block;margin-top:9px;font-size:16px;font-weight:700;line-height:1.3;color:var(--text-hi)}
+.sz-post-body{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--text-lo)}
+.sz-post-meta{margin-top:9px;font-size:12px;color:var(--text-lo)}
+.sz-scenelink{padding:0;border:0;background:none;cursor:pointer;color:var(--text-hi);
   font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- scene page ---------- */
 .sz-pageback{min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;margin-bottom:14px;
-  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  border:1px solid #2A2E2C;background:rgba(255,255,255,.05);color:var(--text-hi);
   font-family:"Barlow",sans-serif;font-size:13px;font-weight:700}
-.sz-page-name{font-family:"Archivo Narrow",sans-serif;font-size:38px;font-weight:700;line-height:1.02;color:#F2F4F2}
+.sz-page-name{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:38px;font-weight:700;line-height:1.02;color:var(--text-hi)}
 .sz-page-top{display:flex;align-items:flex-start;gap:12px}
 .sz-page-topmain{flex:1;min-width:0}
 .sz-page-kindrow{margin-top:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.sz-page-about{margin-top:12px;font-size:15px;line-height:1.55;color:rgba(242,244,242,.85)}
+.sz-page-about{margin-top:12px;font-size:15px;line-height:1.55;color:rgba(255,255,255,.85)}
 .sz-facts{margin-top:14px;border:1px solid #232825;border-radius:14px;overflow:hidden}
-.sz-fact{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;background:rgba(242,244,242,.04)}
+.sz-fact{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;background:rgba(255,255,255,.04)}
 .sz-fact + .sz-fact{border-top:1px solid #232825}
 .sz-fact-k{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
-  letter-spacing:.14em;text-transform:uppercase;color:#8D948E;padding-top:2px}
-.sz-fact-v{font-size:13px;font-weight:600;text-align:right;color:#F2F4F2}
+  letter-spacing:.14em;text-transform:uppercase;color:var(--text-faint);padding-top:2px}
+.sz-fact-v{font-size:13px;font-weight:600;text-align:right;color:var(--text-hi)}
 .sz-chatrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
-  padding:13px 14px;border-radius:14px;color:#F2F4F2;
+  padding:13px 14px;border-radius:14px;color:var(--text-hi);
   background:rgba(123,0,255,.14);border:1px solid #7B00FF}
 .sz-chatrow-main{flex:1;min-width:0}
 .sz-chatrow-t{display:block;font-size:15px;font-weight:700}
-.sz-chatrow-m{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8D948E}
+.sz-chatrow-m{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text-lo)}
 
 /* ---------- join-by-request states + claim state (Dec 7 rulings, 21:19) ---------- */
-.sz-notifline{margin:10px 2px 0;font-size:13px;line-height:1.5;color:#8D948E}
+.sz-notifline{margin:10px 2px 0;font-size:13px;line-height:1.5;color:var(--text-lo)}
 .sz-joinstate{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:14px;
-  border:1px solid #2A2E2C;background:rgba(242,244,242,.04);color:#F2F4F2}
+  border:1px solid #2A2E2C;background:rgba(255,255,255,.04);color:var(--text-hi)}
 .sz-joinstate-main{flex:1;min-width:0}
 .sz-joinstate-t{display:block;font-size:15px;font-weight:700}
-.sz-joinstate-m{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:#8D948E}
+.sz-joinstate-m{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--text-lo)}
 .sz-joinstate.sz-is-member{border-color:#7B00FF;background:rgba(123,0,255,.14)}
 .sz-joinstate.sz-is-pending{border-style:dashed}
 .sz-claimbadge{display:inline-block;padding:3px 8px;border-radius:999px;flex:0 0 auto;
-  border:1px solid #2A2E2C;color:#8D948E;background:rgba(242,244,242,.04);
+  border:1px solid #2A2E2C;color:var(--text-lo);background:rgba(255,255,255,.04);
   font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase}
-.sz-claimbadge.sz-claimed{border-color:#7B00FF;color:#F2F4F2;background:rgba(123,0,255,.16)}
+.sz-claimbadge.sz-claimed{border-color:#7B00FF;color:var(--text-hi);background:rgba(123,0,255,.16)}
 .sz-claimbtn{min-height:44px;padding:8px 14px;border-radius:22px;cursor:pointer;flex:0 0 auto;
-  border:1px solid #2A2E2C;background:rgba(242,244,242,.05);color:#F2F4F2;
+  border:1px solid #2A2E2C;background:rgba(255,255,255,.05);color:var(--text-hi);
   font-family:"Barlow",sans-serif;font-size:13px;font-weight:700}
 .sz-claimbtn:focus-visible{outline:2px solid #FF5F6D;outline-offset:2px}
-.sz-chatrow.sz-chatlocked{border-color:#2A2E2C;background:rgba(242,244,242,.04);color:#8D948E}
-.sz-chatrow.sz-chatlocked .sz-chatrow-t{color:#F2F4F2}
+.sz-chatrow.sz-chatlocked{border-color:#2A2E2C;background:rgba(255,255,255,.04);color:var(--text-lo)}
+.sz-chatrow.sz-chatlocked .sz-chatrow-t{color:var(--text-hi)}
 
 
 /* Frameless open cards (Tucker, Dec 7, 21:25): an open card lives INSIDE
@@ -2194,7 +2200,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 #flyerwall .fx-heart{width:30px;height:30px}
 #flyerwall .fx-heart svg{width:16px;height:16px}
 .sz-ripple{position:absolute;left:0;right:0;top:70px;height:0;pointer-events:none;z-index:5}
-.sz-ripple span{position:absolute;top:0;font-size:22px;color:#FF3355;opacity:0}
+.sz-ripple span{position:absolute;top:0;font-size:22px;color:#FF0000;opacity:0}
 .sz-ripple .r1{left:16%}.sz-ripple .r2{left:42%;color:#2E5BFF}.sz-ripple .r3{left:66%}.sz-ripple .r4{left:86%;color:#2E5BFF}
 .sz-ripple.play span{animation:szRip 1.5s ease-out forwards}
 .sz-ripple.play .r2{animation-delay:.12s}.sz-ripple.play .r3{animation-delay:.24s}.sz-ripple.play .r4{animation-delay:.36s}
@@ -2209,8 +2215,8 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       /* ===== INTEGRATION GLUE (Muse, Dec 7 2026): live demo map behind the artifact sheet ===== */
       #liveMap{position:absolute;inset:0;background:#000}
       #liveMap .maplibregl-canvas{display:block}
-      #liveMap .maplibregl-ctrl-attrib{background:rgba(0,0,0,.45);color:rgba(242,244,242,.55);font-size:9px;padding:1px 5px;border-radius:6px 0 0 0}
-      #liveMap .maplibregl-ctrl-attrib a{color:rgba(242,244,242,.55)}
+      #liveMap .maplibregl-ctrl-attrib{background:rgba(0,0,0,.45);color:rgba(255,255,255,.55);font-size:9px;padding:1px 5px;border-radius:6px 0 0 0}
+      #liveMap .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.55)}
       #liveMap .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.5}
     </style>
   <style>
@@ -2235,12 +2241,12 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
       .hz-who-row.open-seat .av{background:transparent;border:1.5px dashed rgba(0,255,255,.55);color:#00ffff}
       .hz-match .curb{position:absolute;left:0;right:0;bottom:0;height:4px}
       .hz-match-note{font-size:12px;color:var(--ink-faint);line-height:1.45;margin-top:10px}
-      .hz-nudge-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:16px;background:rgba(242,244,242,.045);border:1px solid rgba(242,244,242,.1);margin-bottom:10px}
+      .hz-nudge-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
       .hz-nudge-row .t{font-size:14px;font-weight:800}
       .hz-nudge-row .m{font-size:12px;color:var(--ink-dim);line-height:1.35;margin-top:2px}
       .hz-switch{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;border:1px solid rgba(0,255,255,.5);background:rgba(0,255,255,.12);color:var(--ink);font-size:12px;font-weight:800;cursor:pointer;min-height:44px}
       .hz-switch .hz-knob{width:9px;height:9px;border-radius:50%;background:#00ffff}
-      .hz-switch[aria-checked="false"]{border-color:rgba(242,244,242,.25);background:rgba(242,244,242,.06)}
+      .hz-switch[aria-checked="false"]{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
       .hz-switch[aria-checked="false"] .hz-knob{background:var(--ink-faint)}
     </style>
     <link rel="stylesheet" href="./world-landings.css">
@@ -2389,7 +2395,7 @@ button.db-card{cursor:pointer}
 .cd-card .cc-kicker{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;font-weight:700}
 .cd-card .cc-value{font-family:"Barlow Condensed",sans-serif;font-weight:900;font-size:32px;line-height:1;letter-spacing:.03em;color:var(--ink);text-transform:uppercase}
 .cd-card .cc-title{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cd-card .cc-sub{font-size:12px;color:rgba(242,244,242,.75);line-height:1.15}
+.cd-card .cc-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.15}
 /* ---- photo-forward row card (places, destinations, housing, gigs) ---- */
       .pf-card{position:relative;display:flex;gap:13px;width:100%;height:112px;overflow:hidden;text-align:left;padding:11px;border-radius:16px;margin-bottom:10px;cursor:pointer;
         border:1.5px solid color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,#0b0b0e),#0b0b0e 80%);
@@ -2399,7 +2405,7 @@ button.db-card{cursor:pointer}
 .pf-card:has(> .pf-art.tall){height:132px}
 .pf-card.open{height:auto}
 .pf-art .pf-logo{position:absolute;left:6px;bottom:6px;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:rgba(5,5,6,.82);
-        display:flex;align-items:center;justify-content:center;font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:#fff;border:1px solid rgba(255,255,255,.25)}
+        display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.06em;color:#fff;border:1px solid rgba(255,255,255,.25)}
 .pf-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .pf-main .t{font-size:16px;font-weight:800;line-height:1.15}
 .pf-main .m{font-size:13px;color:var(--ink-dim);margin-top:3px;line-height:1.4}
@@ -2426,7 +2432,7 @@ button.db-card{cursor:pointer}
 .winline .wl-m{font-size:12px;color:var(--ink-dim)}
 .prog{display:flex;gap:5px;margin-top:11px}
 .prog span{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.08em;
-        text-transform:uppercase;padding:7px 3px;border-radius:8px;border:1px solid rgba(242,244,242,.16);color:var(--ink-faint)}
+        text-transform:uppercase;padding:7px 3px;border-radius:8px;border:1px solid rgba(255,255,255,.16);color:var(--ink-faint)}
 .prog span.done{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .prog span.now{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 .status-banner{display:flex;gap:12px;align-items:center;border-radius:14px;padding:13px 14px;margin-bottom:12px;
@@ -2437,30 +2443,30 @@ button.db-card{cursor:pointer}
 .plan-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 4px}
 .plan-chips span{padding:8px 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--accent) 65%,transparent);
         font-size:13px;font-weight:700;color:var(--ink)}
-.rule-row{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:12px;background:rgba(242,244,242,.05);
-        border:1px solid rgba(242,244,242,.1);margin-bottom:8px;font-size:15px;font-weight:700}
+.rule-row{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);
+        border:1px solid rgba(255,255,255,.1);margin-bottom:8px;font-size:15px;font-weight:700}
 .rule-row span:last-child{color:var(--ink-dim);font-weight:600;text-align:right}
 .textlink{display:inline-block;background:none;border:0;color:var(--ink-dim);text-decoration:underline;text-underline-offset:3px;
         font-size:13px;font-weight:600;cursor:pointer;padding:6px 2px;min-height:36px}
 .big-action{width:100%;padding:15px;border-radius:999px;background:var(--accent);color:var(--accent-ink);
         font-size:16px;font-weight:900;letter-spacing:.02em;min-height:52px;margin:4px 0 12px;box-shadow:0 10px 26px -10px var(--accent)}
-.big-action.alt{background:rgba(242,244,242,.08);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:none}
+.big-action.alt{background:rgba(255,255,255,.08);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:none}
 .btnrow{display:flex;gap:9px;margin:4px 0 12px}
 .btnrow>*{flex:1}
 /* ---- expandable in-drawer cards ---- */
-      .xbody{display:none;border-top:1px solid rgba(242,244,242,.1);margin-top:12px;padding-top:12px}
+      .xbody{display:none;border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding-top:12px}
 .db-card.open .xbody,.pf-card.open .xbody,.folio-card.open .xbody{display:block}
 .pf-card.open{flex-wrap:wrap}
 .pf-card.open .xbody{flex:1 1 100%}
 .xbody p{font-size:13px;line-height:1.55;color:var(--ink-dim);margin:0 0 9px}
 .xbody p b{color:var(--ink)}
-.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid rgba(242,244,242,.08);font-size:13px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px}
 .kv:first-child{border-top:0}
 .kv span{color:var(--ink-dim)}
 .kv b{text-align:right}
 .kv.total b{color:var(--accent);font-size:15px}
 /* ---- segmented tabs (generic, world token) ---- */
-      .segtabs{display:flex;gap:6px;border:1px solid rgba(242,244,242,.14);border-radius:999px;padding:4px;margin-bottom:13px;background:rgba(255,255,255,.03)}
+      .segtabs{display:flex;gap:6px;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px;margin-bottom:13px;background:rgba(255,255,255,.03)}
 .segtabs button{flex:1;border:0;background:transparent;color:var(--ink-faint);font-family:"Barlow Condensed",sans-serif;font-weight:700;
         font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:9px 2px;border-radius:999px;cursor:pointer;min-height:40px}
 .segtabs button.on{background:var(--accent);color:var(--accent-ink)}
@@ -2482,19 +2488,19 @@ button.db-card{cursor:pointer}
 .deck-art .scrim{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,5,6,.9))}
 .deck-in{position:absolute;left:15px;right:15px;bottom:12px}
 .deck-in .t{font-size:22px;font-weight:900}
-.deck-in .m{font-size:13px;color:rgba(242,244,242,.8)}
+.deck-in .m{font-size:13px;color:rgba(255,255,255,.8)}
 .deck-btns{display:flex;gap:10px;padding:12px 14px 14px}
 .deck-btns button{flex:1;min-height:48px;border-radius:999px;font-weight:900;font-size:14px;cursor:pointer}
-.deck-btns .pass{background:rgba(242,244,242,.07);border:1.5px solid rgba(242,244,242,.25);color:var(--ink)}
+.deck-btns .pass{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.25);color:var(--ink)}
 .deck-btns .like{background:var(--tok-zaydark);border:1.5px solid var(--tok-zaydark);color:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid2 .gcell{border-radius:14px;overflow:hidden;border:1.5px solid rgba(242,244,242,.14);background:#0b0b0e;position:relative;min-height:128px;text-align:left;padding:0;cursor:pointer;width:100%}
+.grid2 .gcell{border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.14);background:#0b0b0e;position:relative;min-height:128px;text-align:left;padding:0;cursor:pointer;width:100%}
 .grid2 .gart{position:absolute;inset:0}
 .grid2 .gin{position:absolute;left:10px;right:10px;bottom:9px}
 .grid2 .gt{font-size:15px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.grid2 .gm{font-size:11px;color:rgba(242,244,242,.85);text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.pres-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3ddc74;box-shadow:0 0 7px #3ddc74;margin-right:5px;vertical-align:1px}
-.pres-dot.old{background:#8d948e;box-shadow:none}
+.grid2 .gm{font-size:11px;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.pres-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2bff00;box-shadow:0 0 7px #2bff00;margin-right:5px;vertical-align:1px}
+.pres-dot.old{background:var(--text-faint);box-shadow:none}
 /* ---- Gigz folio ---- */
       .folio-card{position:relative;border:1.5px solid color-mix(in srgb,var(--tok-gigz) 55%,transparent);border-radius:16px;overflow:hidden;
         background:#0b0b0e;box-shadow:0 0 0 1.5px #000,0 14px 28px rgba(0,0,0,.45);margin-bottom:11px;width:100%;text-align:left;display:block;padding:0;cursor:pointer}
@@ -2522,19 +2528,19 @@ button.db-card{cursor:pointer}
 .was{color:var(--ink-faint);text-decoration:line-through;font-weight:600}
 /* ---- Eventz ---- */
       .mini-f{flex:0 0 88px;width:88px;height:110px;border-radius:10px;position:relative;overflow:hidden;cursor:pointer;
-        border:1.5px solid rgba(242,244,242,.2);box-shadow:0 8px 18px rgba(0,0,0,.5);padding:0;text-align:left}
+        border:1.5px solid rgba(255,255,255,.2);box-shadow:0 8px 18px rgba(0,0,0,.5);padding:0;text-align:left}
 .mini-f .mf-in{position:absolute;left:8px;right:8px;bottom:7px}
-.mini-f .mf-t{font-family:"Archivo Narrow",sans-serif;font-size:13px;font-weight:700;line-height:1.08;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.mini-f .mf-t{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:13px;font-weight:700;line-height:1.08;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .mini-f .mf-m{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.85);text-transform:uppercase;margin-top:2px}
 .cal-week{display:flex;gap:6px;margin-bottom:12px}
-.cal-week button{flex:1;padding:8px 2px;border-radius:11px;border:1px solid rgba(242,244,242,.16);background:rgba(242,244,242,.04);
+.cal-week button{flex:1;padding:8px 2px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
         font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--ink-dim);cursor:pointer;min-height:44px;text-transform:uppercase}
 .cal-week button b{display:block;font-size:16px;color:var(--ink);font-family:"Barlow Condensed",sans-serif;margin-top:1px}
 .cal-week button.on{border-color:var(--accent);background:var(--accent-soft)}
 .cal-week button.on b{color:var(--accent)}
 /* ---- Hub pass (closed: no QR) ---- */
       .pass2{display:flex;gap:13px;padding:15px;border-radius:16px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;
-        border:1.5px solid rgba(242,244,242,.3);background:linear-gradient(135deg,rgba(242,244,242,.1),rgba(242,244,242,.03));box-shadow:0 0 0 1.5px #000}
+        border:1.5px solid rgba(255,255,255,.3);background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));box-shadow:0 0 0 1.5px #000}
 .pass2 .pt{font-size:16px;font-weight:800;line-height:1.2}
 .pass2 .pm2{font-size:12px;color:var(--ink-dim);margin-top:3px;line-height:1.45}
 .pass2 .pstatus{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--spec-4);text-transform:uppercase}
@@ -2549,7 +2555,7 @@ button.db-card{cursor:pointer}
       .pf-main .pk{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.18em;
         text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
 .logo-box{flex:0 0 76px;width:76px;height:76px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-        font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:23px;letter-spacing:.05em;color:#fff;
+        font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:23px;letter-spacing:.05em;color:#fff;
         border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 6px rgba(0,0,0,.6)}
 /* wide-short 108h, photo left, ONE big-number fact (Turnaround / In-ride) */
       .ws2-card{position:relative;display:flex;gap:13px;align-items:stretch;width:100%;text-align:left;height:108px;
@@ -2597,24 +2603,25 @@ button.db-card{cursor:pointer}
 .form-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
 .form-head .ft{font-family:"Barlow Condensed",sans-serif;font-size:25px;font-weight:700;letter-spacing:.02em;line-height:1.05;flex:1}
 .form-x{flex:0 0 auto;width:38px;height:38px;min-height:38px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);
-        color:var(--accent);font-size:16px;font-weight:800;cursor:pointer;background:rgba(242,244,242,.04)}
+        color:var(--accent);font-size:16px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.04)}
 .form-sub{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-bottom:12px}
 .f-lab{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:14px 0 7px}
-.f-in,.f-sel,textarea.f-in{width:100%;background:rgba(242,244,242,.06);border:1px solid rgba(242,244,242,.2);border-radius:12px;
+.f-in,.f-sel,textarea.f-in{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:12px;
         color:var(--ink);font:inherit;font-size:15px;padding:12px 13px;min-height:46px;outline:none}
 .f-in:focus,.f-sel:focus,textarea.f-in:focus{border-color:var(--accent)}
 textarea.f-in{min-height:74px;resize:vertical}
 .f-sel option{background:#121216}
 .f-chips{display:flex;gap:7px;flex-wrap:wrap}
-.f-chips button{padding:9px 13px;border-radius:999px;border:1px solid rgba(242,244,242,.22);background:rgba(242,244,242,.05);
+.f-chips button{padding:9px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);
         font-size:13px;font-weight:700;min-height:40px;cursor:pointer;color:var(--ink)}
 .f-chips button.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
 .f-warn{display:none;margin-top:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.5}
 .f-warn.show{display:block}
 .f-warn .btnrow{margin:10px 0 0}
 .mini-btn2{padding:10px 12px;border-radius:999px;font-size:13px;font-weight:800;min-height:44px;cursor:pointer;
-        background:rgba(242,244,242,.09);border:1px solid rgba(242,244,242,.22);color:var(--ink)}
+        background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);color:var(--ink)}
 .mini-btn2.go{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.mini-btn2 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;vertical-align:-2px}
 /* ---- OPEN LAYER: a card opens as a drawer page, inside the drawer.
          Entrance per world family: Placez drops from the top, Outzide
          rises from the bottom, Eventz drops in from the right, the rest
@@ -2629,7 +2636,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 .openlayer.anim-bottom.open{animation:olBottom .42s cubic-bezier(.22,1,.3,1)}
 .openlayer.anim-right.open{animation:olRight .42s cubic-bezier(.22,1,.3,1)}
 .ol-back{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;cursor:pointer;
-        border:1px solid rgba(242,244,242,.24);background:rgba(242,244,242,.05);font-size:13px;font-weight:700;margin-bottom:13px}
+        border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.05);font-size:13px;font-weight:700;margin-bottom:13px}
 [data-expand]{cursor:pointer}
 /* Needz topics: the selected chip fills with its OWN topic colour */
       [data-filter-group="nzTopic"] .chip.on{background:var(--tc,var(--accent));border-color:transparent;color:#0c0c0f}
@@ -2839,7 +2846,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <nav class="et-actions" aria-label="Eventz">
               <button type="button" data-et-action="schedule">My schedule</button>
               <button type="button" data-et-action="submit">Submit an event</button>
-              <button type="button" data-et-action="mizzed">Missed connections</button>
+              <button type="button" data-et-action="mizzed">Mizzed</button>
             </nav>
             <button type="button" class="et-more" id="etSchedule" hidden>Back to all events</button>
             <div id="etLineup"></div>
@@ -3052,20 +3059,20 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="pf-card" data-place="eagle">
               <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">EG</span></div>
               <div class="pf-main"><span class="pk">North Lombard</span><span class="t">Eagle Portland</span><span class="m">835 N Lombard St</span>
-                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff8a3d">K</span><span class="fav" style="background:#3ddc74">J</span><span class="fav" style="background:#3d9bff">R</span><span class="fav more">+6</span></span><span style="font-size:12px;color:var(--ink-dim)">9 friends saved it</span></span></div>
+                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff7b00">K</span><span class="fav" style="background:#2bff00">J</span><span class="fav" style="background:#0066ff">R</span><span class="fav more">+6</span></span><span style="font-size:12px;color:var(--ink-dim)">9 friends saved it</span></span></div>
               <span class="pf-chev">›</span>
             </div>
             <div class="pf-card" data-place="ccs">
               <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
               <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span>
-                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff3355">D</span><span class="fav" style="background:#ffd23d">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
+                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff0000">D</span><span class="fav" style="background:#ffdd00">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
               <span class="pf-chev">›</span>
             </div>
 
                           <div class="pf-card" data-place="hawks">
                 <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
                 <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">335 SE 99th Ave</span>
-                  <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff3355">D</span><span class="fav" style="background:#ffd23d">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
+                  <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff0000">D</span><span class="fav" style="background:#ffdd00">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
                 <span class="pf-chev">›</span>
               </div>
 <div class="sec-title">Business directory <span class="sort">A–Z · open now first</span></div>
@@ -3708,19 +3715,19 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">Looking for a room <span class="sort">Newest first</span></div>
             <div class="rail" aria-label="People looking for a room">
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#00ffff">R</span><span class="fav" style="background:#3ddc74">J</span><span class="fav" style="background:#ff8a3d">T</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#00ffff">R</span><span class="fav" style="background:#2bff00">J</span><span class="fav" style="background:#ff7b00">T</span></span></div>
                 <div class="ct" style="font-size:15px">Rae, Jules &amp; Theo</div>
                 <div class="cm">Matched stack · looking together</div>
                 <div class="lfrow"><span class="lf ghost nodot">3 people · fits the $2,400 house at $800 each</span></div>
               </div>
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#3d9bff">M</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#0066ff">M</span></span></div>
                 <div class="ct" style="font-size:15px">Marisol</div>
                 <div class="cm">Looking since today · SE preferred</div>
                 <div class="lfrow"><span class="lf ghost nodot">Newest looker</span></div>
               </div>
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#ff3355">A</span><span class="fav" style="background:#ffd23d">P</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#ff0000">A</span><span class="fav" style="background:#ffdd00">P</span></span></div>
                 <div class="ct" style="font-size:15px">Ash &amp; Pri</div>
                 <div class="cm">Couple · one room · quiet house</div>
                 <div class="lfrow"><span class="lf ghost nodot">Looking 3 days</span></div>
@@ -3777,7 +3784,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div class="hz-match-figs"><b>$800 each</b> on the $2,400/mo listing, the only money figure a match ever shows.</div>
               <div class="hz-who">
                 <div class="hz-who-row"><span class="av" style="background:#00ffff;color:#032527">T</span><span><span class="t">You</span><div class="m">Anchored to this listing</div></span></div>
-                <div class="hz-who-row"><span class="av" style="background:#3ddc74;color:#0c0c0f">R</span><span><span class="t">Rae</span><div class="m">Areas and move-in window overlap</div></span></div>
+                <div class="hz-who-row"><span class="av" style="background:#2bff00;color:#0c0c0f">R</span><span><span class="t">Rae</span><div class="m">Areas and move-in window overlap</div></span></div>
                 <div class="hz-who-row open-seat"><span class="av">+</span><span><span class="t">One seat open</span><div class="m">The match holds while it fills</div></span></div>
               </div>
               <div class="btnrow"><button class="mini-btn2 go" data-open-inbox>Ask to chat · combined</button></div>
@@ -3835,13 +3842,13 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">Browse resources</div>
             <div class="chips" data-filter-group="nzTopic">
               <button class="chip on" data-filter-val="all">All</button>
-              <button class="chip" data-filter-val="health" style="--tc:#3d9bff">Health</button>
-              <button class="chip" data-filter-val="food" style="--tc:#3ddc74">Food</button>
+              <button class="chip" data-filter-val="health" style="--tc:#0066ff">Health</button>
+              <button class="chip" data-filter-val="food" style="--tc:#2bff00">Food</button>
               <button class="chip" data-filter-val="housing" style="--tc:#00ffff">Housing &amp; safety</button>
-              <button class="chip" data-filter-val="legal" style="--tc:#ffd23d">Legal</button>
-              <button class="chip" data-filter-val="mental" style="--tc:#8a3dff">Mental health</button>
-              <button class="chip" data-filter-val="harm" style="--tc:#ff3355">Harm reduction</button>
-              <button class="chip" data-filter-val="community" style="--tc:#ff8a3d">Community</button>
+              <button class="chip" data-filter-val="legal" style="--tc:#ffdd00">Legal</button>
+              <button class="chip" data-filter-val="mental" style="--tc:#7b00ff">Mental health</button>
+              <button class="chip" data-filter-val="harm" style="--tc:#ff0000">Harm reduction</button>
+              <button class="chip" data-filter-val="community" style="--tc:#ff7b00">Community</button>
             </div>
             <div id="needzList">
               <button class="row-card nz-row" data-expand data-nz-topic="health"><span><span class="t">Outside In · clinic &amp; drop-in</span><div class="m">Health · Downtown · Walk-ins welcome</div></span><span class="tag" data-hours="8–8 · No appt">Open now</span></button>
@@ -4079,9 +4086,9 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="dm-items">
             <div id="landingInboxThreads"></div>
             <div id="azRoofRoom" hidden></div>
-            <button class="thread dm-item" style="--i:0"><span class="av" style="background:#ff3355">M</span><span><span class="t">Mizzed reply · Eagle Portland post</span><div class="m">"That was me by the pool table. Red hanky, guilty. Coffee?"</div><div class="src">From Placez · Mizzed Connections</div></span><span class="unread">1</span></button>
+            <button class="thread dm-item" style="--i:0"><span class="av" style="background:#ff0000">M</span><span><span class="t">Mizzed reply · Eagle Portland post</span><div class="m">"That was me by the pool table. Red hanky, guilty. Coffee?"</div><div class="src">From Placez · Mizzed Connections</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff6b1a">R</span><span><span class="t">Ride offer · Rooster Rock, Saturday</span><div class="m">"I can swing by St. Johns at 9. Got room for the cooler too."</div><div class="src">From Outzide · Ridez</div></span><span class="unread">1</span></button>
-            <button class="thread dm-item" style="--i:2"><span class="av" style="background:#8a3dff">H</span><span><span class="t">Sunnyside · house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
+            <button class="thread dm-item" style="--i:2"><span class="av" style="background:#7b00ff">H</span><span><span class="t">Sunnyside · house chat</span><div class="m">"Dishes rota is posted. Also: porch light is fixed!"</div><div class="src">From Our Haüz · Hub</div></span><span class="unread">2</span></button>
             <button id="landingSeedGig" class="thread dm-item" style="--i:3"><span class="av" style="background:#0e5a7d">G</span><span><span class="t">Gig reply · door shift, Saturday</span><div class="m">"Your door shift at Sanctuary is confirmed. Arrive 8:30."</div><div class="src">From Events · Gigz</div></span></button>
             
           </div>
@@ -4162,11 +4169,11 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="sec-title">Activity</div>
           <div class="dm-items">
             <button class="thread dm-item" id="hzNudgeItem" style="--i:0"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Our Haüz · a match: you + 2 others fit a 3BR</span><div class="m">3 bed in Alberta, NE Portland · $800 each on the $2,400/mo listing · Aug 1 works for all three. Tap in to see the match and ask to chat, or do nothing: silence closes this, and it is never sent again.</div><div class="src">From Our Haüz · Matches</div></span><span class="unread">1</span></button>
-            <button class="thread dm-item" style="--i:0"><span class="av" style="background:#f2f4f2;color:#0c0c0f">●</span><span><span class="t">Live now · The Locker Room</span><div class="m">Yes Coach monthly at Eagle Portland, going now till close.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
+            <button class="thread dm-item" style="--i:0"><span class="av" style="background:var(--text-hi);color:#0c0c0f">●</span><span><span class="t">Live now · The Locker Room</span><div class="m">Yes Coach monthly at Eagle Portland, going now till close.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:1"><span class="av" style="background:#ff7b00">R</span><span><span class="t">Tonight, 11 PM · RUFF, late set</span><div class="m">CC Slaughters · PDX Collar Guard's night, late half.</div><div class="src">Placez · Events</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:2"><span class="av" style="background:#ffdd00;color:#191304">H</span><span><span class="t">Your pass is ready</span><div class="m">Yes Coach, Anniversary Night guest pass is in the Hub, ready to scan.</div><div class="src">The Hub · Passes</div></span><span class="unread">1</span></button>
             <button class="thread dm-item" style="--i:3"><span class="av" style="background:#00ffff;color:#032527">⌂</span><span><span class="t">Room opening in December</span><div class="m">Sunnyside, sunny room in a queer household off SE Division, $900/mo. Details in Our Haüz.</div><div class="src">Our Haüz · Houses &amp; Rooms</div></span><span class="unread">1</span></button>
-            <button class="thread dm-item" style="--i:6"><span class="av" style="background:#3ddc74;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request · the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
+            <button class="thread dm-item" style="--i:6"><span class="av" style="background:#2bff00;color:#0c0c0f">YC</span><span><span class="t">Yes Coach accepted your request · the scene chat is unlocked</span><div class="m">You are a member of Yes Coach. The club room lives in this inbox.</div></span></button>
           </div>
           </div>
           <div data-ib-pane="you" hidden>
@@ -4278,11 +4285,11 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="board">
               <div class="board-head"><div class="board-name">Mizzed<span> · Everywhere</span></div><div class="board-sub">scrolls inside</div></div>
               <div class="board-scroll">
-                <div class="post"><span class="pin" style="--pin-c:#ff3355"></span><b>Rooster Rock</b>You: red cap at the swim beach, me: terrible sunburn. You waved twice. I owe you a wave back.<div class="pm">SAT · Outzide</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="outzide" data-mz-pin="pin-rooster" data-mz-name="Rooster Rock">Spotted at · Rooster Rock → Outzide</button></div>
-                <div class="post"><span class="pin" style="--pin-c:#3d9bff"></span><b>Eagle Portland</b>Blue hoodie, reading by the picnic tables at Eagle. You smiled at my dog. He has thought about it all week.<div class="pm">FRI · Placez</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="placez" data-mz-pin="pin-eagle" data-mz-name="Eagle Portland">Spotted at · Eagle Portland → Placez</button></div>
+                <div class="post"><span class="pin" style="--pin-c:#ff0000"></span><b>Rooster Rock</b>You: red cap at the swim beach, me: terrible sunburn. You waved twice. I owe you a wave back.<div class="pm">SAT · Outzide</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="outzide" data-mz-pin="pin-rooster" data-mz-name="Rooster Rock">Spotted at · Rooster Rock → Outzide</button></div>
+                <div class="post"><span class="pin" style="--pin-c:#0066ff"></span><b>Eagle Portland</b>Blue hoodie, reading by the picnic tables at Eagle. You smiled at my dog. He has thought about it all week.<div class="pm">FRI · Placez</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="placez" data-mz-pin="pin-eagle" data-mz-name="Eagle Portland">Spotted at · Eagle Portland → Placez</button></div>
                 <div class="post"><span class="pin" style="--pin-c:#ff6b1a"></span><b>Sanctuary Club</b>You were working the door at Sanctuary, black gloves, kind eyes. You remembered my name from last month.<div class="pm">SAT · Scenez</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="placez" data-mz-pin="pin-sanctuary" data-mz-name="Sanctuary Club">Spotted at · Sanctuary Club → Placez</button></div>
                 <div class="post"><span class="pin" style="--pin-c:#c084fc"></span><b>Silver Falls</b>Trailhead at Silver Falls, green beanie, you shared your sunscreen and the good viewpoint. Lost you at the falls.<div class="pm">SUN · Outzide</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="outzide" data-mz-pin="pin-hood" data-mz-name="Silver Falls">Spotted at · Silver Falls → Outzide</button></div>
-                <div class="post"><span class="pin" style="--pin-c:#3ddc74"></span><b>City Chat</b>You: silver chain on the ZayDark map near the river, 1 AM. You said the city looks better from the water.<div class="pm">THU · Zaydark</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="zaydark" data-mz-pin="pin-cc" data-mz-name="City Chat">Spotted at · City Chat → Zaydark</button></div>
+                <div class="post"><span class="pin" style="--pin-c:#2bff00"></span><b>City Chat</b>You: silver chain on the ZayDark map near the river, 1 AM. You said the city looks better from the water.<div class="pm">THU · Zaydark</div><button class="spot-stamp" style="color:#8a1020;border-color:#8a1020" data-mz-world="zaydark" data-mz-pin="pin-cc" data-mz-name="City Chat">Spotted at · City Chat → Zaydark</button></div>
               </div>
             </div>
           </div>
@@ -4690,7 +4697,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div class="btnrow" style="margin-top:16px">
             <button class="mini-btn2 go" data-ol-checkin>Check in · open location chat</button>
-            <button class="mini-btn2" data-ol-heart>♥ Save this place</button>
+            <button class="mini-btn2" data-ol-heart aria-label="Save this place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg> Save this place</button>
           </div>
           <div class="db-status" data-status></div>
         </template>
@@ -4971,7 +4978,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div class="search-results" id="menuSearchResults" role="listbox" aria-label="Cross-world search results"></div>
           <div class="dm-items" id="searchWorlds">
-            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez</span></button>
+            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Placez</span></button>
             <button class="dm-item" style="--i:1" data-dm-world="afterz"><span class="dt"><span class="sw" style="background:#ffdd00"></span>Afterz</span></button>
             <button class="dm-item" style="--i:2" data-dm-world="outzide"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Outzide</span></button>
             <button class="dm-item" style="--i:3" data-dm-world="ridez"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Ridez</span></button>
@@ -4983,7 +4990,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <button class="dm-item" style="--i:9" data-dm-world="needz"><span class="dt"><span class="sw" style="background:#2bff00"></span>Needz</span></button>
             <button class="dm-item" style="--i:10" data-dm-world="gigz"><span class="dt"><span class="sw" style="background:#7b00ff"></span>Gigz</span></button>
             <button class="dm-item" style="--i:11" data-open-eventz><span class="dt"><span class="sw" style="background:#7b00ff"></span>Eventz</span></button>
-            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Hub</span></button>
+            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Hub</span></button>
           </div>
         </div>
       </div>
@@ -5000,7 +5007,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <p class="dm-sub">Portland's queer night on one map that never leaves, the Hub and eleven worlds on one continuous wheel, one inbox that answers for all of them. Tap a world to go to it.</p>
           <div class="dm-items">
-            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez</span><span class="dm2">Businesses &amp; services · bars, salons, shops</span></button>
+            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Placez</span><span class="dm2">Businesses &amp; services · bars, salons, shops</span></button>
             <button class="dm-item" style="--i:1" data-dm-world="afterz"><span class="dt"><span class="sw" style="background:#ffdd00"></span>Afterz</span><span class="dm2">The room after the night</span></button>
             <button class="dm-item" style="--i:2" data-dm-world="outzide"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Outzide</span><span class="dm2">Destinations, people, rides</span></button>
             <button class="dm-item" style="--i:3" data-dm-world="ridez"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Ridez</span><span class="dm2">Request · match · route</span></button>
@@ -5008,11 +5015,11 @@ textarea.f-in{min-height:74px;resize:vertical}
             <button class="dm-item" style="--i:5" data-dm-world="zaydark"><span class="dt"><span class="sw" style="background:#ff0000"></span>ZayDark</span><span class="dm2">Presence only · no addresses</span></button>
             <button class="dm-item" style="--i:6" data-dm-world="scenez"><span class="dt"><span class="sw" style="background:#0066ff"></span>Scenez</span><span class="dm2">Clubs &amp; groups · in the drawer + dock</span></button>
             <button class="dm-item" style="--i:7" data-dm-world="glitz"><span class="dt"><span class="sw" style="background:#d4af37"></span>Glitz</span><span class="dm2">The market · in the drawer + dock</span></button>
-            <button class="dm-item" style="--i:8" data-dm-world="mizzed"><span class="dt"><span class="sw" style="background:#ff1fa0"></span>Mizzed</span><span class="dm2">Missed connections · everywhere</span></button>
+            <button class="dm-item" style="--i:8" data-dm-world="mizzed"><span class="dt"><span class="sw" style="background:#ff1fa0"></span>Mizzed</span><span class="dm2">Mizzed · everywhere</span></button>
             <button class="dm-item" style="--i:9" data-dm-world="needz"><span class="dt"><span class="sw" style="background:#2bff00"></span>Needz</span><span class="dm2">Help, sorted with you</span></button>
             <button class="dm-item" style="--i:10" data-dm-world="gigz"><span class="dt"><span class="sw" style="background:#7b00ff"></span>Gigz</span><span class="dm2">Shifts &amp; crew calls</span></button>
             <button class="dm-item" style="--i:11" data-open-eventz><span class="dt"><span class="sw" style="background:#7b00ff"></span>Eventz</span><span class="dm2">Every event, one world · the 13th stop on the wheel</span></button>
-            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Hub</span><span class="dm2">Your passes · the logged-in home</span></button>
+            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Hub</span><span class="dm2">Your passes · the logged-in home</span></button>
           </div>
           <p class="dm-sub" style="margin-top:12px">The Hub holds your passes. Mizzed gathers every almost from every world into one board. Mail and alerts live on the drawer's top lip, wherever you are.</p>
         </div>
@@ -5040,18 +5047,18 @@ textarea.f-in{min-height:74px;resize:vertical}
         });
 
         var WORLDS={
-          hub:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:-6,y:-12,s:1.03,label:'Hub',slot:'Hub',ph:'Search your passes',mapLabel:'The Hub · your passes · the logged-in home'},
-          placez:{accent:'#ffffff',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',ph:'Search businesses, services, neighborhoods',mapLabel:'Placez map · businesses & services · always behind'},
+          hub:{accent:'#ffffff',soft:'rgba(255,255,255,.14)',ink:'#0c0c0f',x:-6,y:-12,s:1.03,label:'Hub',slot:'Hub',ph:'Search your passes',mapLabel:'The Hub · your passes · the logged-in home'},
+          placez:{accent:'#ffffff',soft:'rgba(255,255,255,.14)',ink:'#0c0c0f',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',ph:'Search businesses, services, neighborhoods',mapLabel:'Placez map · businesses & services · always behind'},
           afterz:{accent:'#ffdd00',soft:'rgba(255,221,0,.15)',ink:'#191304',x:0,y:-30,s:1.05,label:'Afterz',slot:'Afterz',ph:'Search the room, the waitlist',mapLabel:'Afterz map · the room, after hours · always behind'},
           outzide:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#1d0e00',x:16,y:14,s:.94,label:'Outzide',slot:'Outzide',ph:'Search parks, trails, swim spots',mapLabel:'Outzide map · gorge, trails, high country · always behind'},
-          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',ph:'Search rooms, never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
-          mizzed:{accent:'#ff1fa0',soft:'rgba(255,31,160,.15)',ink:'#f2f4f2',x:8,y:6,s:1.05,label:'Mizzed',slot:'Mizzed',ph:'Search missed connections',mapLabel:'Mizzed map · spotted posts, lit on the one map · always behind'},
-          ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#f2f4f2',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
+          zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#ffffff',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',ph:'Search rooms, never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
+          mizzed:{accent:'#ff1fa0',soft:'rgba(255,31,160,.15)',ink:'#ffffff',x:8,y:6,s:1.05,label:'Mizzed',slot:'Mizzed',ph:'Search missed connections',mapLabel:'Mizzed map · spotted posts, lit on the one map · always behind'},
+          ridez:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#ffffff',x:6,y:-6,s:1.04,label:'Ridez',slot:'Ridez',ph:'Search rides, routes, neighborhoods',mapLabel:'Ridez map · request, match, route · always behind'},
           houz:{accent:'#00ffff',soft:'rgba(0,255,255,.13)',ink:'#032527',x:-12,y:22,s:1.0,label:'Our Haüz',slot:'Our Haüz',ph:'Search houses, rooms, neighborhoods',mapLabel:'Our Haüz map · houses & rooms · always behind'},
           needz:{accent:'#2bff00',soft:'rgba(43,255,0,.14)',ink:'#14240a',x:-4,y:16,s:1.0,label:'Needz',slot:'Needz',ph:'Search food, housing, health, care',mapLabel:'Needz map · help, sorted with you · always behind'},
-          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#f2f4f2',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
-          glitz:{accent:'#d4af37',accent2:'#f2f4f2',soft:'rgba(212,175,55,.15)',ink:'#1d1500',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
-          scenez:{accent:'#0066ff',accent2:'#f2f4f2',soft:'rgba(0,102,255,.16)',ink:'#f2f4f2',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
+          gigz:{accent:'#7b00ff',soft:'rgba(123,0,255,.17)',ink:'#ffffff',x:0,y:11,s:1.0,label:'Gigz',slot:'Gigz',ph:'Search shifts, gigs, crew calls',mapLabel:'Gigz map · shifts & crew calls · always behind'},
+          glitz:{accent:'#d4af37',accent2:'#ffffff',soft:'rgba(212,175,55,.15)',ink:'#1d1500',x:6,y:6,s:1.0,label:'Glitz',slot:'Glitz',ph:'Search art, gifts, gear for sale',mapLabel:'Glitz map · the market · wakes when a location is shared'},
+          scenez:{accent:'#0066ff',accent2:'#ffffff',soft:'rgba(0,102,255,.16)',ink:'#ffffff',x:-14,y:-26,s:1.06,label:'Scenez',slot:'Scenez',ph:'Search clubs, groups, scenes',mapLabel:'Scenez map · clubs & groups · always behind'},
           eventz:{accent:'#00ffff',accent2:'#7b00ff',soft:'rgba(0,255,255,.14)',ink:'#0c0c0f',x:-10,y:-18,s:1.04,label:'Eventz',slot:'Eventz',ph:'Search events, venues, nights',mapLabel:'Eventz map · every night, one map · always behind'}
         };
         /* THE WHEEL — the Hub plus eleven worlds, one continuous loop,
@@ -9354,7 +9361,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           var w=WORLDS[name];
           root.style.setProperty('--accent', w.accent);
           root.style.setProperty('--accent-soft', w.soft);
-          root.style.setProperty('--accent-ink', w.ink||'#f2f4f2');
+          root.style.setProperty('--accent-ink', w.ink||'#ffffff');
           /* top colour bar at rest: centre is this world, and a
              little of the neighbouring worlds lives around its
              corners — previous on the left edge, next on the right
@@ -10208,7 +10215,7 @@ function renderEv(id){
 
   /* ---- snapshot fallbacks for the NEW EV fields (prefer the entry's own fields) ---- */
   var EVC_MC={'257':'#FF8A3D','256':'#FF8A3D','147':'#FFD23D','258':'#FF3355','428':'#FF3355','259':'#3D9BFF','260':'#FF8A3D','148':'#3DDC74','129':'#8A3DFF'};
-  var mc=e.mc||EVC_MC[id]||'#F2F4F2';
+  var mc=e.mc||EVC_MC[id]||'#FFFFFF';
   var gigz=(typeof e.gigz!=='undefined')?e.gigz:null; /* this snapshot: every entry null */
   var gigzTxt=(typeof gigz==='number')?String(gigz):',';var cpTxt=(typeof e.cp==='number')?String(e.cp):',';
   var ageTxt=(e.age==='21_PLUS')?'21+':'18+';
@@ -10340,7 +10347,7 @@ function renderEv(id){
   +'<div class="lk-row">'
   +'<button class="lk-btn" style="--lk:#FF0000" data-lk="tickets">Tickets</button>'
   +'<button class="lk-btn" style="--lk:#FF7B00" data-lk="ride">Carpool / Ridez</button>'
-  +'<button class="lk-btn" style="--lk:#F2F4F2" data-lk="maps" aria-expanded="false">Maps</button>'
+  +'<button class="lk-btn" style="--lk:#FFFFFF" data-lk="maps" aria-expanded="false">Maps</button>'
   +'<button class="lk-btn" style="--lk:#FF1FA0" data-lk="share">Ride Share</button>'
   +'<button class="lk-btn" style="--lk:#FFDD00" data-lk="afterz">Host an Afterz</button>'
   +'<button class="lk-btn" style="--lk:#7B00FF" data-lk="venueweb">Venue Website</button>'
@@ -11200,14 +11207,14 @@ document.addEventListener("click", function (e) {
     afterzStandalone:['Host an Afterz',AFTERZ],
     buddy:['Find a Trail Mate',ORANGE],
     hostOuting:['Host an outing',ORANGE],
-    rsvp:['RSVP','#FF3355'],
+    rsvp:['RSVP','#FF0000'],
     mizzedPost:['Post a Mizzed connection','#FF5F6D'],
     gigzPost:['Post in Gigz','#7B00FF'],
     hauzPost:['Post in Our Haüz','#00FFFF'],
     checkin:['Check in','#FF7B00'],
     claimCommunity:['Claim this scene','#2E5BFF'],
-    zdParty:['Host a private party','#FF3355'],
-    zdProfile:['Your ZayDark profile','#FF3355'],
+    zdParty:['Host a private party','#FF0000'],
+    zdProfile:['Your ZayDark profile','#FF0000'],
     createCommunity:['Create a community','#2E5BFF']
   };
 
@@ -11477,7 +11484,7 @@ document.addEventListener("click", function (e) {
        cyan-white next (set after setWorld so the wheel does not
        overwrite it for a non-stop world) */
     var rootEl = document.documentElement;
-    rootEl.style.setProperty('--top-prev', '#F2F4F2');
+    rootEl.style.setProperty('--top-prev', '#FFFFFF');
     rootEl.style.setProperty('--top-cur', '#7B00FF');
     rootEl.style.setProperty('--top-next', '#D9FFFF');
     try{ if(typeof feelLand === 'function') feelLand('eventz'); }catch(e){}
@@ -11907,7 +11914,7 @@ document.addEventListener("click", function (e) {
     var html="";
     if(hearted.length){
       html+='<div class="sz-divider">Your Scenes</div>'+hearted.map(directoryRow).join("");
-      html+='<div class="sz-divider" style="color:#8D948E">All Scenes</div>'+rest.map(directoryRow).join("");
+      html+='<div class="sz-divider" style="color:#999999">All Scenes</div>'+rest.map(directoryRow).join("");
     }else{
       html+='<p class="sz-empty">No hearted scenes yet \u2014 heart a scene below and it surfaces here, at the top of the directory, under Your Scenes.</p>';
       html+=rest.map(directoryRow).join("");
@@ -12892,12 +12899,12 @@ document.addEventListener('click', function(e){
 
         /* ---------------- Placez categories + directory ---------------- */
         var PLACES=[
-          {key:'sportsbra',db:'the-sports-bra',name:'The Sports Bra',hood:'Central Eastside · Portland',logo:'SB',g:'linear-gradient(150deg,#3a2b1c,#141210 70%)',oh:9,ch:23,addr:'2512 SE Ankeny St',hours:'9 AM – 11 PM',know:'Women\u2019s sports, all day',feed:'The room that proved a women\u2019s sports bar is a Portland institution. Big screens, zero attitude.',events:'Nights at this place list in Eventz, Placez itself carries no events.',friends:'4 friends saved it',faces:['K:#ff8a3d','J:#3ddc74']},
-          {key:'mistacones',db:'mis-tacones',name:'Mis Tacones',hood:'Buckman · Portland',logo:'MT',g:'linear-gradient(150deg,#4a1f2e,#171017 70%)',oh:11,ch:22,addr:'SE Morrison St',hours:'11 AM – 10 PM',know:'Vegan Mexican · family-run',feed:'Plant-based Mexican food with a mural wall and a line out the door on weekends.',events:'Nights at this place list in Eventz.',friends:'3 friends saved it',faces:['D:#ff3355']},
-          {key:'eagle',db:'eagle',name:'Eagle Portland',hood:'North Lombard · Portland',logo:'EG',g:'linear-gradient(150deg,#33231a,#120d0a 70%)',oh:14,ch:26,addr:'835 N Lombard St',hours:'2 PM – 2 AM',know:'Leather &amp; Levi · cash-friendly',feed:'Portland\u2019s leather bar, home of the Locker Room, Red Hanky Social, and Gear Night crowds.',events:'The Locker Room and Red Hanky Social list in Eventz.',friends:'9 friends saved it',faces:['K:#ff8a3d','J:#3ddc74','R:#3d9bff']},
-          {key:'cc',db:'ccs',name:'CC Slaughters',hood:'Old Town · Portland',logo:'CC',g:'linear-gradient(150deg,#2c1e33,#100c14 70%)',oh:15,ch:26,addr:'219 NW Davis St',hours:'3 PM – 2 AM',know:'Dance floor · two rooms',feed:'Old Town\u2019s dance floor, Baddies Night, Fluid, RUFF\u2019s late half.',events:'Baddies Night and RUFF list in Eventz.',friends:'6 friends saved it',faces:['D:#ff3355','M:#ffd23d']},
-          {key:'sanctuary',db:'sanctuary',name:'Sanctuary Club',hood:'Downtown · Portland',logo:'SC',g:'linear-gradient(150deg,#1e3329,#0d1411 70%)',oh:19,ch:26,addr:'SW 9th Ave',hours:'7 PM – 2 AM',know:'Members &amp; guests · consent-forward',feed:'A founder-locked trusted space, always approved on Zaylist.',events:'Anniversary Night lists in Eventz.',friends:'5 friends saved it',faces:['R:#ffdd00','T:#3ddc74']},
-          {key:'crush',name:'Crush Bar',hood:'Buckman · Portland',logo:'CB',g:'linear-gradient(150deg,#33261e,#14100c 70%)',oh:15,ch:26,addr:'1400 SE Morrison St',hours:'3 PM – 2 AM',know:'Patio · queer staple',feed:'SE Morrison\u2019s queer staple, patio in summer, dance floor when it counts.',events:'Nights at this place list in Eventz.',friends:'2 friends saved it',faces:['A:#ff3355']}
+          {key:'sportsbra',db:'the-sports-bra',name:'The Sports Bra',hood:'Central Eastside · Portland',logo:'SB',g:'linear-gradient(150deg,#3a2b1c,#141210 70%)',oh:9,ch:23,addr:'2512 SE Ankeny St',hours:'9 AM – 11 PM',know:'Women\u2019s sports, all day',feed:'The room that proved a women\u2019s sports bar is a Portland institution. Big screens, zero attitude.',events:'Nights at this place list in Eventz, Placez itself carries no events.',friends:'4 friends saved it',faces:['K:#ff7b00','J:#2bff00']},
+          {key:'mistacones',db:'mis-tacones',name:'Mis Tacones',hood:'Buckman · Portland',logo:'MT',g:'linear-gradient(150deg,#4a1f2e,#171017 70%)',oh:11,ch:22,addr:'SE Morrison St',hours:'11 AM – 10 PM',know:'Vegan Mexican · family-run',feed:'Plant-based Mexican food with a mural wall and a line out the door on weekends.',events:'Nights at this place list in Eventz.',friends:'3 friends saved it',faces:['D:#ff0000']},
+          {key:'eagle',db:'eagle',name:'Eagle Portland',hood:'North Lombard · Portland',logo:'EG',g:'linear-gradient(150deg,#33231a,#120d0a 70%)',oh:14,ch:26,addr:'835 N Lombard St',hours:'2 PM – 2 AM',know:'Leather &amp; Levi · cash-friendly',feed:'Portland\u2019s leather bar, home of the Locker Room, Red Hanky Social, and Gear Night crowds.',events:'The Locker Room and Red Hanky Social list in Eventz.',friends:'9 friends saved it',faces:['K:#ff7b00','J:#2bff00','R:#0066ff']},
+          {key:'cc',db:'ccs',name:'CC Slaughters',hood:'Old Town · Portland',logo:'CC',g:'linear-gradient(150deg,#2c1e33,#100c14 70%)',oh:15,ch:26,addr:'219 NW Davis St',hours:'3 PM – 2 AM',know:'Dance floor · two rooms',feed:'Old Town\u2019s dance floor, Baddies Night, Fluid, RUFF\u2019s late half.',events:'Baddies Night and RUFF list in Eventz.',friends:'6 friends saved it',faces:['D:#ff0000','M:#ffdd00']},
+          {key:'sanctuary',db:'sanctuary',name:'Sanctuary Club',hood:'Downtown · Portland',logo:'SC',g:'linear-gradient(150deg,#1e3329,#0d1411 70%)',oh:19,ch:26,addr:'SW 9th Ave',hours:'7 PM – 2 AM',know:'Members &amp; guests · consent-forward',feed:'A founder-locked trusted space, always approved on Zaylist.',events:'Anniversary Night lists in Eventz.',friends:'5 friends saved it',faces:['R:#ffdd00','T:#2bff00']},
+          {key:'crush',name:'Crush Bar',hood:'Buckman · Portland',logo:'CB',g:'linear-gradient(150deg,#33261e,#14100c 70%)',oh:15,ch:26,addr:'1400 SE Morrison St',hours:'3 PM – 2 AM',know:'Patio · queer staple',feed:'SE Morrison\u2019s queer staple, patio in summer, dance floor when it counts.',events:'Nights at this place list in Eventz.',friends:'2 friends saved it',faces:['A:#ff0000']}
         ];
         var pzDir=document.getElementById('pzDirectory');
         var pzExpanded=false;

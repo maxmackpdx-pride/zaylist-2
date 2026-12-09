@@ -43,7 +43,11 @@
     for (const item of placeRows) {
       const saved = savedPlaces.has(item.id);
       item.row.hidden = !shown.has(item);
-      item.save.textContent = saved ? '♥' : '♡';
+      item.save.innerHTML =
+        '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z" fill="' +
+        (saved ? "currentColor" : "none") +
+        '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+      item.save.setAttribute("aria-label", saved ? "Saved" : "Save this place");
       item.save.setAttribute('aria-pressed', String(saved));
     }
     // Only move a node when its order changed; keep keyboard focus on stationary controls.

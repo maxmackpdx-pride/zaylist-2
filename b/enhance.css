@@ -250,8 +250,8 @@
 #app .mini-f {
   flex: 0 0 88px; width: 88px; height: 110px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--mc, #f2f4f2) 38%, rgba(255, 255, 255, 0.12));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, #f2f4f2) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
+  border: 1px solid color-mix(in srgb, var(--mc, var(--text-hi)) 38%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, var(--text-hi)) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
   scroll-snap-align: center;
   transition: box-shadow 0.22s ease, border-color 0.22s ease;
 }
@@ -267,11 +267,11 @@
 }
 #app .mini-f .mf-m {
   font: 500 10px/1.2 var(--enh-mono);
-  letter-spacing: 0.07em; color: rgba(242, 244, 242, 0.78); white-space: nowrap;
+  letter-spacing: 0.07em; color: rgba(255, 255, 255, 0.78); white-space: nowrap;
 }
 #app .mini-f:active {
-  border-color: color-mix(in srgb, var(--mc, #f2f4f2) 62%, transparent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, #f2f4f2) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, #f2f4f2) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mc, var(--text-hi)) 62%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, var(--text-hi)) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, var(--text-hi)) 18%, transparent);
 }
 
 /* ---------- WIDE SHORT · 358 × 138 · the countdown is the hero ---------- */
@@ -279,24 +279,24 @@
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 2px;
   height: 138px; min-height: 138px; padding: 0 52px 0 14px; overflow: hidden;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--mc, #f2f4f2) 38%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mc, var(--text-hi)) 38%, transparent);
   background:
     linear-gradient(90deg, rgba(5, 5, 6, 0.72) 0%, rgba(5, 5, 6, 0.3) 62%, transparent 88%),
     linear-gradient(180deg, transparent 34%, rgba(5, 5, 6, 0.62) 72%, rgba(5, 5, 6, 0.92) 100%),
-    radial-gradient(120% 150% at 88% 10%, color-mix(in srgb, var(--mc, #f2f4f2) 55%, transparent), transparent 62%),
-    radial-gradient(90% 120% at 30% 120%, color-mix(in srgb, var(--mc, #f2f4f2) 28%, transparent), transparent 70%),
+    radial-gradient(120% 150% at 88% 10%, color-mix(in srgb, var(--mc, var(--text-hi)) 55%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 30% 120%, color-mix(in srgb, var(--mc, var(--text-hi)) 28%, transparent), transparent 70%),
     #0c0c0f;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, #f2f4f2) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, var(--text-hi)) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
   transition: box-shadow 0.22s ease, border-color 0.22s ease;
 }
 #app .ws-card:active {
-  border-color: color-mix(in srgb, var(--mc, #f2f4f2) 62%, transparent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, #f2f4f2) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, #f2f4f2) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mc, var(--text-hi)) 62%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, var(--text-hi)) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, var(--text-hi)) 18%, transparent);
 }
 #app .ws-card .ws-main, #app .ws-card .ws-cdwrap { display: contents; }
 #app .ws-card .ws-label {
   order: 0; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em;
-  color: var(--mc, #f2f4f2); text-align: left;
+  color: var(--mc, var(--text-hi)); text-align: left;
 }
 #app .ws-card .ws-t {
   order: 1; margin: 0;
@@ -304,11 +304,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 1px 8px rgba(5, 5, 6, 0.85);
 }
-#app .ws-card .ws-cd { order: 2; text-align: left; color: #f2f4f2; }
+#app .ws-card .ws-cd { order: 2; text-align: left; color: var(--text-hi); }
 #app .ws-card .ws-m {
   order: 3; margin: 0; padding-right: 74px;
   font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
-  color: rgba(242, 244, 242, 0.72);
+  color: rgba(255, 255, 255, 0.72);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #app .ws-card .ws-chip {
@@ -327,10 +327,10 @@
   text-shadow: 0 2px 14px rgba(5, 5, 6, 0.85);
 }
 #app .ws-card .enh-cd .g { display: inline-flex; align-items: baseline; gap: 3px; }
-#app .ws-card .enh-cd .n { font-size: 64px; letter-spacing: 0.01em; color: #f2f4f2; font-variant-numeric: tabular-nums; }
-#app .ws-card .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--mc, #f2f4f2); }
-#app .ws-card .enh-cd .s { font-size: 44px; color: rgba(242, 244, 242, 0.55); transform: translateY(-4px); }
-#app .ws-card .enh-cd .doors { font-size: 64px; letter-spacing: 0.06em; color: var(--mc, #f2f4f2); }
+#app .ws-card .enh-cd .n { font-size: 64px; letter-spacing: 0.01em; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+#app .ws-card .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--mc, var(--text-hi)); }
+#app .ws-card .enh-cd .s { font-size: 44px; color: rgba(255, 255, 255, 0.55); transform: translateY(-4px); }
+#app .ws-card .enh-cd .doors { font-size: 64px; letter-spacing: 0.06em; color: var(--mc, var(--text-hi)); }
 
 /* ---------- EXPANDED EVENT · header blend ---------- */
 /* The poster fills the top and fades into the card; title and details
@@ -501,13 +501,13 @@
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
   box-shadow: 0 0 14px color-mix(in srgb, var(--tc) 8%, transparent);
 }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="health"] { --tc: #3d9bff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="food"] { --tc: #3ddc74; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="health"] { --tc: #0066ff; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="food"] { --tc: #2bff00; }
 #app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="housing"] { --tc: #00ffff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="legal"] { --tc: #ffd23d; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="mental"] { --tc: #8a3dff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="harm"] { --tc: #ff3355; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="community"] { --tc: #ff8a3d; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="legal"] { --tc: #ffdd00; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="mental"] { --tc: #7b00ff; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="harm"] { --tc: #ff0000; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="community"] { --tc: #ff7b00; }
 /* Big faded index number, decorative only (hidden from screen readers). */
 #app .world[data-world="needz"] #needzList .nz-row::after {
   content: counter(nzres, decimal-leading-zero) / "";
@@ -566,13 +566,13 @@
   margin-left: 0; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9b9c4;
 }
 #app .world[data-world="gigz"] .shift-card .road-kind {
-  font: 800 21px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; color: #f2f4f2;
+  font: 800 21px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; color: var(--text-hi);
 }
 #app .world[data-world="gigz"] .shift-slots { margin-top: 12px; }
 #app .world[data-world="gigz"] .shift-slots .lf { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em; }
 #app .world[data-world="gigz"] .price-pill {
   font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 11px;
-  color: #f2f4f2; background: color-mix(in srgb, var(--gz) 30%, transparent);
+  color: var(--text-hi); background: color-mix(in srgb, var(--gz) 30%, transparent);
   border: 1px solid color-mix(in srgb, var(--gz) 80%, transparent);
 }
 
@@ -685,7 +685,7 @@
 /* One solid primary per surface: on the event card I'M GOING is the
    primary; Add to Schedule becomes the outlined word button. */
 #eventcard .evc-card .evc-sched {
-  background: transparent; color: #f2f4f2;
+  background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--evc-acc) 70%, transparent);
 }
 
@@ -725,13 +725,13 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app .enh-cd { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; font-family: var(--enh-display); font-weight: 700; }
 #app .enh-cd .digits { display: inline-flex; align-items: baseline; gap: 5px; line-height: 0.8; text-shadow: 0 2px 14px rgba(5, 5, 6, 0.85); }
 #app .enh-cd .g { display: inline-flex; align-items: baseline; gap: 3px; }
-#app .enh-cd .n { color: #f2f4f2; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-#app .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--cd-acc, var(--accent, #f2f4f2)); }
-#app .enh-cd .s { color: rgba(242, 244, 242, 0.55); transform: translateY(-3px); }
-#app .enh-cd .lbl { flex: 1 1 100%; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cd-acc, var(--accent, #f2f4f2)); margin-bottom: 6px; }
-#app .enh-cd .doors, #app .enh-cd .raw { letter-spacing: 0.06em; color: var(--cd-acc, var(--accent, #f2f4f2)); text-transform: uppercase; }
+#app .enh-cd .n { color: var(--text-hi); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+#app .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--cd-acc, var(--accent, var(--text-hi))); }
+#app .enh-cd .s { color: rgba(255, 255, 255, 0.55); transform: translateY(-3px); }
+#app .enh-cd .lbl { flex: 1 1 100%; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cd-acc, var(--accent, var(--text-hi))); margin-bottom: 6px; }
+#app .enh-cd .doors, #app .enh-cd .raw { letter-spacing: 0.06em; color: var(--cd-acc, var(--accent, var(--text-hi))); text-transform: uppercase; }
 /* hero: the What's next headliner card */
-#app .enh-cd--hero { --cd-acc: var(--accent, #f2f4f2); margin: 8px 0 6px; }
+#app .enh-cd--hero { --cd-acc: var(--accent, var(--text-hi)); margin: 8px 0 6px; }
 #app .enh-cd--hero .n, #app .enh-cd--hero .doors { font-size: 46px; }
 #app .enh-cd--hero .s { font-size: 32px; }
 /* line: the opened event card's "Starts in" */
@@ -795,8 +795,8 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
   background: linear-gradient(90deg, var(--rw), #00ffff);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .foot-tag {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; color: #f2f4f2;
-  padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(242, 244, 242, 0.4);
+  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; color: var(--text-hi);
+  padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.4);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-meta {
   font: 500 10px/1.5 var(--enh-mono); letter-spacing: 0.1em; color: #b9b9c4;
@@ -812,7 +812,7 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
   box-shadow: 0 6px 22px -12px var(--rw);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) :is(.share-btn.alt, .rz-mini:not(.go)) {
-  background: transparent; color: #f2f4f2; border: 1px solid color-mix(in srgb, var(--rw) 55%, transparent);
+  background: transparent; color: var(--text-hi); border: 1px solid color-mix(in srgb, var(--rw) 55%, transparent);
 }
 /* Afterz invitations read as the yellow invite card. */
 #app .world[data-world="afterz"] .activity-card small {

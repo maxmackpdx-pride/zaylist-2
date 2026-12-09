@@ -49,6 +49,9 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.me-button svg {
+  flex: none;
+}
 .me-button.selected,
 .me-button.primary {
   border-color: var(--flow-accent);

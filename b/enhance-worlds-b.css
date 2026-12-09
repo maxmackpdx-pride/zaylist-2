@@ -68,12 +68,12 @@
   box-shadow: 0 6px 22px -10px var(--zd);
 }
 #app .world[data-world="zaydark"] .big-action.alt {
-  background: transparent; color: #f2f4f2; box-shadow: none;
+  background: transparent; color: var(--text-hi); box-shadow: none;
   border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent);
 }
 #app .world[data-world="zaydark"] .btnrow { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="zaydark"] .btnrow > .mini-btn2 {
-  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: #f2f4f2;
+  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent);
   font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.06em; text-transform: uppercase;
   white-space: normal; text-align: center; padding: 6px 14px;
@@ -87,7 +87,7 @@
 #app .world[data-world="zaydark"] .f-chips { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="zaydark"] .f-chips button {
   min-height: 44px; padding: 0 16px; border-radius: 999px;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #f2f4f2;
+  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-hi);
   background: transparent; border: 1px solid rgba(255, 255, 255, 0.2);
 }
 #app .world[data-world="zaydark"] .f-chips button.on {
@@ -165,7 +165,7 @@
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 #app .world[data-world="zaydark"] .deck-btns .pass {
-  background: transparent; border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent); color: #f2f4f2;
+  background: transparent; border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent); color: var(--text-hi);
 }
 #app .world[data-world="zaydark"] .deck-btns .like {
   background: var(--zd); border-color: var(--zd); color: #fff; box-shadow: 0 6px 22px -10px var(--zd);
@@ -191,7 +191,7 @@
 #app .world[data-world="mizzed"] .flow-entries { margin: 4px 0 6px; }
 #app .world[data-world="mizzed"] .flow-entries button {
   border: 1px solid color-mix(in srgb, var(--mz) 40%, transparent);
-  background: transparent; color: #f2f4f2;
+  background: transparent; color: var(--text-hi);
 }
 #app .world[data-world="mizzed"] .board-head { align-items: center; margin: 8px 0 14px; padding: 0 2px; }
 #app .world[data-world="mizzed"] .board-name {
@@ -234,7 +234,7 @@
 #app .world[data-world="mizzed"] .db-card .lf { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.1em; }
 #app .world[data-world="mizzed"] .db-card .btnrow { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="mizzed"] .db-card .btnrow > .mini-btn2 {
-  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: #f2f4f2;
+  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--mz) 55%, transparent);
   font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.06em; text-transform: uppercase;
   white-space: normal; text-align: center; padding: 6px 14px;
@@ -304,7 +304,7 @@
 #app .world[data-world="glitz"] .xbody p { font-family: var(--enh-body); }
 #app .world[data-world="glitz"] .flow-entries { margin-top: 6px; }
 #app .world[data-world="glitz"] .flow-entries button {
-  background: transparent; color: #f2f4f2; border: 1px solid color-mix(in srgb, var(--gl) 45%, transparent);
+  background: transparent; color: var(--text-hi); border: 1px solid color-mix(in srgb, var(--gl) 45%, transparent);
 }
 #app .world[data-world="glitz"] .big-action { background: var(--gl); color: #050506; box-shadow: 0 6px 22px -10px var(--gl); }
 #app .world[data-world="zaydark"] .deck-btns button { text-align: center; }

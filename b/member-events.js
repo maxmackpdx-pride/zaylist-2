@@ -55,6 +55,26 @@
     '">' +
     h(label) +
     "</button>";
+  const HEART_PATH =
+    "M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z";
+  const heartBtn = (cmd, on, word, key = "") =>
+    '<button type="button" class="me-button' +
+    (on ? " selected" : "") +
+    '" data-mcmd="' +
+    h(cmd) +
+    '" data-key="' +
+    h(key) +
+    '" aria-label="' +
+    h(word) +
+    '" aria-pressed="' +
+    (on ? "true" : "false") +
+    '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="' +
+    HEART_PATH +
+    '" fill="' +
+    (on ? "currentColor" : "none") +
+    '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> ' +
+    h(word) +
+    "</button>";
   const submit = (label) =>
     '<button type="submit" class="me-button primary">' + h(label) + "</button>";
   const buttons = (...items) =>
@@ -1216,9 +1236,10 @@
           "<small>" +
           h(dateLabel(m.at)) +
           "</small></div>" +
-          btn(
+          heartBtn(
             "heart",
-            (m.likes || []).includes(user) ? "♥ Liked" : "♡ Like",
+            (m.likes || []).includes(user),
+            (m.likes || []).includes(user) ? "Liked" : "Like",
             m.id,
           ) +
           "</article>";
@@ -1562,7 +1583,7 @@
             row(
               e.title,
               when(e) + " · " + e.venue,
-              btn("event", "View event", e.id),
+              btn("event", "View details", e.id),
             ),
           )
           .join("") +
@@ -1687,7 +1708,7 @@
       hero +
         note(e.age + " · " + (native?.price || e.admission)) +
         buttons(
-          btn("save", self.saved[e.id] ? "♥ Saved" : "♡ Save"),
+          heartBtn("save", !!self.saved[e.id], self.saved[e.id] ? "Saved" : "Save"),
           btn("attendance", self.going[e.id]?.state || "Interested"),
           btn("exports", "Tickets and travel"),
           ["Event owner", "Cohost", "Editor", "Performer"].includes(grant)
@@ -1802,7 +1823,7 @@
         "</h3>" +
         note(when(e)) +
         buttons(
-          btn("save", self.saved[e.id] ? "♥ Saved" : "♡ Save"),
+          heartBtn("save", !!self.saved[e.id], self.saved[e.id] ? "Saved" : "Save"),
           btn("schedule", "My schedule"),
         ) +
         form(
