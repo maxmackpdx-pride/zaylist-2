@@ -613,6 +613,233 @@
     return true;
   }
 
+  /* ================= Date Wheel Picker =================
+     Three 3D wheels (month, day, year) with drag, mouse wheel and
+     keyboard, in the spirit of the 21st.dev date wheel picker. It
+     binds to the form's own date control: a native date input keeps
+     receiving an ISO value, a day-string select keeps receiving its
+     matching option, so every existing form reader works unchanged. */
+  var DWP_ROW = 36, DWP_VIS = 5;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function dwpIso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function dwpClamp(d, min, max) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (min && t < min) return new Date(min.getFullYear(), min.getMonth(), min.getDate());
+    if (max && t > max) return new Date(max.getFullYear(), max.getMonth(), max.getDate());
+    return t;
+  }
+  function createDateWheel(opts) {
+    var min = opts.min || null, max = opts.max || null;
+    var val = dwpClamp(opts.value || new Date(), min, max);
+    var wrap = el("div", "dwp-wrap");
+    var picker = el("div", "dwp");
+    var cols = {};
+    function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+    function yearList() {
+      var a = min ? min.getFullYear() : val.getFullYear() - 1;
+      var b = max ? max.getFullYear() : val.getFullYear() + 1;
+      var out = []; for (var y = a; y <= b; y++) out.push(y);
+      return out;
+    }
+    function itemsFor(part) {
+      if (part === "month") return MONTHS.map(function (n, i) { return { v: i, label: n }; });
+      if (part === "day") { var n = daysIn(val.getFullYear(), val.getMonth()); var o = []; for (var d = 1; d <= n; d++) o.push({ v: d, label: String(d) }); return o; }
+      return yearList().map(function (y) { return { v: y, label: String(y) }; });
+    }
+    function buildCol(part, lab) {
+      var holder = el("div"); holder.style.flex = "1 1 0"; holder.style.minWidth = "0";
+      var l = el("span", "dwp-lab", lab);
+      var col = el("div", "dwp-col");
+      col.tabIndex = 0;
+      col.setAttribute("role", "listbox");
+      col.setAttribute("aria-label", lab);
+      var track = el("div", "dwp-track");
+      col.appendChild(track);
+      holder.appendChild(l); holder.appendChild(col);
+      picker.appendChild(holder);
+      var c = { part: part, col: col, track: track, items: [], idx: 0, y: 0 };
+      c.render = function () {
+        c.items = itemsFor(part);
+        track.innerHTML = "";
+        c.items.forEach(function (it, i) {
+          var d = el("div", "dwp-item", it.label);
+          d.setAttribute("role", "option");
+          d.addEventListener("click", function () { setIdx(i, true); });
+          track.appendChild(d);
+        });
+        c.sync(false);
+      };
+      c.posFor = function (idx) { return (DWP_VIS - 1) / 2 * DWP_ROW - idx * DWP_ROW; };
+      c.sync = function (fire) {
+        c.y = c.posFor(c.idx);
+        paint();
+        if (fire) commit();
+      };
+      function paint() {
+        track.style.transform = "translateY(" + c.y + "px)";
+        Array.prototype.forEach.call(track.children, function (node, i) {
+          var off = (c.posFor(i) - c.y) / DWP_ROW;
+          var r = REDUCED ? 0 : Math.max(-62, Math.min(62, off * 34));
+          node.style.transform = "rotateX(" + (-r) + "deg)";
+          node.style.opacity = String(Math.max(0.25, 1 - Math.abs(off) * 0.28));
+        });
+      }
+      c.paint = paint;
+      function setIdx(i, fire) {
+        c.idx = Math.max(0, Math.min(c.items.length - 1, i));
+        c.sync(fire);
+      }
+      c.setIdx = setIdx;
+      var drag = null;
+      col.addEventListener("pointerdown", function (e) {
+        drag = { y0: e.clientY, base: c.y };
+        col.setPointerCapture(e.pointerId);
+      });
+      col.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        c.y = drag.base + (e.clientY - drag.y0);
+        paint();
+      });
+      function endDrag() {
+        if (!drag) return;
+        drag = null;
+        var idx = Math.round(((DWP_VIS - 1) / 2 * DWP_ROW - c.y) / DWP_ROW);
+        setIdx(idx, true);
+      }
+      col.addEventListener("pointerup", endDrag);
+      col.addEventListener("pointercancel", endDrag);
+      col.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        setIdx(c.idx + (e.deltaY > 0 ? 1 : -1), true);
+      }, { passive: false });
+      col.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown") { e.preventDefault(); setIdx(c.idx + 1, true); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setIdx(c.idx - 1, true); }
+        else if (e.key === "PageDown") { e.preventDefault(); setIdx(c.idx + 5, true); }
+        else if (e.key === "PageUp") { e.preventDefault(); setIdx(c.idx - 5, true); }
+      });
+      cols[part] = c;
+      return c;
+    }
+    buildCol("month", "Month");
+    buildCol("day", "Day");
+    buildCol("year", "Year");
+    wrap.appendChild(picker);
+    function commit() {
+      var y = cols.year.items[cols.year.idx].v;
+      var m = cols.month.items[cols.month.idx].v;
+      var d = cols.day.items[cols.day.idx].v;
+      var dim = daysIn(y, m);
+      if (d > dim) { cols.day.idx = dim - 1; d = dim; cols.day.render(); }
+      val = dwpClamp(new Date(y, m, d), min, max);
+      // If clamping moved the date, reflect it back into the wheels.
+      if (val.getFullYear() !== y || val.getMonth() !== m || val.getDate() !== d) { refresh(); return; }
+      if (opts.onChange) opts.onChange(new Date(val));
+    }
+    function refresh() {
+      cols.month.idx = val.getMonth();
+      cols.day.render();
+      cols.day.idx = val.getDate() - 1;
+      cols.year.idx = Math.max(0, yearList().indexOf(val.getFullYear()));
+      cols.month.sync(false); cols.day.sync(false); cols.year.sync(false);
+    }
+    cols.month.render(); cols.day.render(); cols.year.render();
+    refresh();
+    return {
+      root: wrap,
+      get value() { return new Date(val); },
+      set: function (d) { val = dwpClamp(d, min, max); refresh(); if (opts.onChange) opts.onChange(new Date(val)); },
+      setOff: function (off) { wrap.classList.toggle("dwp-off", off); }
+    };
+  }
+  function fireChange(elm) {
+    elm.dispatchEvent(new Event("input", { bubbles: true }));
+    elm.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function enhanceDateInput(input) {
+    if (input.dataset.dwpDone) return;
+    input.dataset.dwpDone = "1";
+    var min = input.min ? new Date(input.min + "T12:00:00") : null;
+    var max = input.max ? new Date(input.max + "T12:00:00") : null;
+    var start = input.value ? new Date(input.value + "T12:00:00") : (min || new Date());
+    var wheel = createDateWheel({
+      min: min, max: max, value: start,
+      onChange: function (d) { input.value = dwpIso(d); fireChange(input); }
+    });
+    input.classList.add("dwp-native");
+    input.parentNode.insertBefore(wheel.root, input);
+    input.value = dwpIso(wheel.value);
+  }
+  function enhanceDateSelect(sel) {
+    if (sel.dataset.dwpDone) return;
+    // Map each option's day string ("Wed, Dec 10") to a real date nearby.
+    var dates = [], now = new Date();
+    var ok = true;
+    Array.prototype.forEach.call(sel.options, function (op) {
+      var found = null;
+      for (var i = 0; i < 25 && !found; i++) {
+        var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+        if (d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) === op.textContent.trim()) found = d;
+      }
+      if (!found) { ok = false; return; }
+      dates.push(found);
+    });
+    if (!ok || !dates.length) return;
+    sel.dataset.dwpDone = "1";
+    var wheel = createDateWheel({
+      min: dates[0], max: dates[dates.length - 1],
+      value: dates[Math.max(0, sel.selectedIndex)] || dates[0],
+      onChange: function (d) {
+        var want = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].textContent.trim() === want) { sel.selectedIndex = i; break; }
+        }
+        fireChange(sel);
+      }
+    });
+    sel.classList.add("dwp-native");
+    sel.parentNode.insertBefore(wheel.root, sel);
+    wheel.setOff(sel.disabled);
+    new MutationObserver(function () { wheel.setOff(sel.disabled); }).observe(sel, { attributes: true, attributeFilter: ["disabled"] });
+  }
+  function enhanceRideForm(form) {
+    if (!form || form.dataset.dwpDone) return;
+    var groups = form.querySelectorAll("[data-fgroup]");
+    var whenGroup = null;
+    Array.prototype.forEach.call(groups, function (g) {
+      var labels = Array.prototype.map.call(g.querySelectorAll("button"), function (b) { return b.textContent.trim(); });
+      if (labels.indexOf("Now") > -1 && labels.some(function (t) { return t.indexOf("Later") === 0; })) whenGroup = g;
+    });
+    if (!whenGroup) return;
+    form.dataset.dwpDone = "1";
+    var lab = el("div", "f-lab", "Date");
+    var hidden = el("input");
+    hidden.type = "text"; hidden.name = "fc-date"; hidden.hidden = true;
+    var today = new Date();
+    var wheel = createDateWheel({
+      min: today, max: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30),
+      value: today,
+      onChange: function (d) { hidden.value = dwpIso(d); }
+    });
+    hidden.value = dwpIso(today);
+    var box = el("div");
+    box.appendChild(lab); box.appendChild(wheel.root); box.appendChild(hidden);
+    box.hidden = true;
+    whenGroup.parentNode.insertBefore(box, whenGroup.nextSibling);
+    function sync() {
+      var on = whenGroup.querySelector("button.on");
+      box.hidden = !(on && on.textContent.trim().indexOf("Later") === 0);
+    }
+    whenGroup.addEventListener("click", function () { setTimeout(sync, 0); });
+    sync();
+  }
+  function armDateWheels() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="date"][name="fc-date"]'), enhanceDateInput);
+    Array.prototype.forEach.call(document.querySelectorAll('select[name="fc-date"]'), enhanceDateSelect);
+    enhanceRideForm(document.querySelector('[data-form-card="riderequest"]'));
+    enhanceRideForm(document.querySelector('[data-form-card="rideoffer"]'));
+  }
+
   function init() {
     WORLDS.forEach(function (w) {
       var world = document.querySelector('.world[data-world="' + w.key + '"]');
@@ -634,6 +861,13 @@
       world.insertBefore(built.card, world.firstChild);
     });
     cards.forEach(function (c) { c.measure(); c.render(); });
+    armDateWheels();
+    var dwpQueued = false;
+    new MutationObserver(function () {
+      if (dwpQueued) return;
+      dwpQueued = true;
+      requestAnimationFrame(function () { dwpQueued = false; armDateWheels(); });
+    }).observe(document.body, { childList: true, subtree: true });
     armStatCounts();
     armBlurReveal();
     var ozWorld = document.querySelector('.world[data-world="outzide"]');
@@ -642,6 +876,7 @@
       var tries = 0;
       var mo = new MutationObserver(function () {
         tries++;
+        armDateWheels();
         var doneLogos = !!document.querySelector('.world[data-world="placez"] .tmarquee');
         if (!doneLogos) buildLogoMarquee();
         if (ozWorld) armOzCounts(ozWorld);
