@@ -450,7 +450,7 @@
 .oz-panel { display: flex; flex-direction: column; gap: 10px; }
 .oz-plan {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 14px;
   background: var(--surface);
 }
@@ -475,7 +475,7 @@
 .oz-fact-source { color: var(--ink-faint); font-size: 13px; }
 .oz-host {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 14px;
   background: var(--surface);
 }
@@ -553,7 +553,7 @@
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 20px;
+  border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   font-family: var(--font-display);
@@ -572,7 +572,7 @@
 .oz-tab-panel {
   margin-top: 10px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 14px;
   background: var(--surface);
   display: flex;

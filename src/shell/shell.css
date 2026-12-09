@@ -6,7 +6,7 @@
 
 .sandbox-chip {
   position:absolute; top:10px; right:8px; z-index:60;
-  max-width:80px; padding:3px 7px; border:1px solid var(--line); border-radius:8px;
+  max-width:80px; padding:3px 7px; border:1px solid var(--line); border-radius:999px;
   background:rgb(5 5 6 / .84); color:var(--ink-dim); pointer-events:none;
   font-size:9px; letter-spacing:.09em; line-height:1.2; text-align:center;
 }
@@ -1215,7 +1215,7 @@
 .scenez-featured-card {
   border: 1px solid var(--line);
   border-left: 3px solid var(--red);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface);
   padding: 14px;
   margin-bottom: 10px;
