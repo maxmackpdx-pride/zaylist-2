@@ -26,3 +26,9 @@
 #app .world[data-world="afterz"] .winline .wl-m{display:none}
 #app .world[data-world="afterz"] .db-card[data-ib="notif"] .cm{display:none}
 #app .world[data-world="afterz"] .db-note{display:none}
+
+/* invite steps → a slim 3-segment progress bar (the words stay in the DOM for screen readers) */
+#app .world[data-world="afterz"] .prog{display:flex!important;gap:4px;margin-top:10px}
+#app .world[data-world="afterz"] .prog > span{flex:1;height:4px;border-radius:2px;background:var(--line);font-size:0;line-height:0;color:transparent;overflow:hidden;padding:0;border:0}
+#app .world[data-world="afterz"] .prog > span.done,#app .world[data-world="afterz"] .prog > span.now{background:var(--afterz-yellow)}
+#app .world[data-world="afterz"] .prog > span.now{opacity:.55}
