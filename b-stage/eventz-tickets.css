@@ -94,3 +94,52 @@
 }
 @keyframes et-fastener-solid { 0%,63%,81%,100% { opacity:1; } 60%,66% { opacity:0; } }
 @keyframes et-fastener-wire { 0%,63%,81%,100% { opacity:0; } 60%,66% { opacity:1; } }
+
+/* Three columns leave each portrait flyer about 65% of its old width. */
+.et-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.et-grid .et-landscape { grid-column:span 2; aspect-ratio:1.65; }
+.et-flyer .et-copy { padding:7px 7px 8px; }
+.et-flyer .fx-name { font-size:13px; }
+.et-flyer .fx-venue { font-size:10px; }
+.et-flyer .et-heart { top:2px; bottom:auto; background:rgba(5,5,6,.64); border-radius:50%; }
+#etHearted { margin-top:18px; }
+.et-wide-short {
+  position:relative; margin-bottom:9px; width:min(358px,100%); height:138px;
+  border:1px solid color-mix(in srgb,var(--et-flyer-color) 45%,transparent);
+  border-radius:14px; background:#050506; color:var(--et-paper);
+}
+.et-count-open {
+  isolation:isolate; position:relative; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; text-align:left; width:100%; height:100%; overflow:hidden; padding:21px 13px 12px;
+  border-radius:inherit; color:inherit;
+}
+.et-count-poster { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; min-height:0; }
+.et-count-open::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(180deg,transparent 34%,rgba(5,5,6,.62) 78%,rgba(5,5,6,.92)),
+    linear-gradient(90deg,rgba(5,5,6,.72),rgba(5,5,6,.3) 62%,transparent 88%),
+    rgba(5,5,6,.42);
+}
+.et-count-copy { min-width:0; display:grid; gap:6px; }
+.et-count-title { font:800 19px/1.05 var(--enh-display); text-transform:uppercase; overflow-wrap:anywhere; }
+.et-count-meta { font:500 11px/1.3 var(--enh-mono); }
+.et-clock {
+  display:flex; gap:5px; align-items:flex-start; flex:none;
+  font:800 clamp(25px,10.4vw,48px)/.92 var(--enh-display); font-variant-numeric:tabular-nums;
+}
+.et-clock-unit { display:grid; justify-items:center; position:relative; }
+.et-clock-unit + .et-clock-unit { margin-left:6px; }
+.et-clock-unit + .et-clock-unit::before {
+  content:":"; position:absolute; left:-10px; font-size:.65em; color:rgba(242,244,242,.55);
+}
+.et-clock-unit small {
+  margin-top:5px; color:color-mix(in srgb,var(--et-flyer-color) 60%,var(--et-paper)); font:700 9px/1 var(--enh-mono); letter-spacing:.05em;
+}
+.et-wide-short .et-heart {
+  position:absolute; right:4px; top:3px; z-index:3; width:44px; height:44px;
+  display:grid; place-items:center; border:1px solid var(--et-line); border-radius:50%;
+  background:rgba(5,5,6,.56); color:var(--et-paper);
+}
+.et-wide-short .et-heart svg { width:18px; height:18px; fill:currentColor; stroke:currentColor; stroke-width:1.8; }
+#etMore { display:block; margin:6px auto 12px; }
+#etMore[hidden], #etHearted[hidden], #etSchedule[hidden] { display:none; }
