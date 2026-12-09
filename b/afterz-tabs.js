@@ -1,4 +1,4 @@
-/* Afterz direction B: Going · Invites · Host tabs + an info view (Dec 8 build).
+/* Afterz direction B: Host · Going · Invites tabs + an info view (Dec 8 build).
    Pure show/hide: no node is removed, ids and handlers stay where they were.
    The explainer and rules copy moves, word for word, behind the info button. */
 (function () {
@@ -26,22 +26,21 @@
 
     var inv = w.querySelectorAll('[data-az-tab="invites"].db-card, [data-az-tab="invites"].road-card');
     var n = 0; for (var i = 0; i < inv.length; i++) if (!inv[i].hidden) n++;
-    var hasInvites = !!(w.querySelector('#landingInvitations') && w.querySelector('#landingInvitations').children.length) || n > 0;
 
     var bar = document.createElement('div');
     bar.className = 'az-tabs';
     bar.setAttribute('data-az-tab', 'all');
     bar.innerHTML =
       '<div class="az-seg" role="tablist">' +
+        '<button type="button" role="tab" data-az-go="host">Host</button>' +
         '<button type="button" role="tab" data-az-go="going">Going</button>' +
         '<button type="button" role="tab" data-az-go="invites">Invites' + (n ? '<span class="az-badge">' + n + '</span>' : '') + '</button>' +
-        '<button type="button" role="tab" data-az-go="host">Host</button>' +
       '</div>' +
       '<button type="button" class="az-info" data-az-info aria-label="How Afterz works" aria-pressed="false">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>';
     kids[0].insertAdjacentElement('afterend', bar);
 
-    var cur = hasInvites ? 'invites' : 'going', prev = cur;
+    var cur = 'host', prev = cur;
     function show(tab) {
       w.setAttribute('data-az-active', tab);
       bar.querySelectorAll('[data-az-go]').forEach(function (b) {
