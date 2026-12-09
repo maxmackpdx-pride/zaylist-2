@@ -1,0 +1,104 @@
+/* Treatments ported from the About Zaylist space (Dec 8, 2026):
+   Reading Morph Cards for the worlds, the Glitz WindowGrid, and the
+   Flip Gallery for Giftz and Sellz. CSS ported from the About build,
+   scoped under .tmorph so nothing else in Demo B is touched. */
+
+/* ============ Reading Morph Card ============
+   Two faces in one card box. Ghost layouts define the rest and open
+   boxes; JS measures them and moves the live pieces by real left,
+   top, width and height. */
+.tmorph{position:relative; height:320px; margin:0 0 14px; z-index:2; border-radius:16px; overflow:hidden; background:#000; cursor:pointer; outline:none; container-type:inline-size}
+.tmorph:focus-visible{outline:2px solid var(--wc, #ff7b00); outline-offset:-2px}
+.tmorph-ghost{position:absolute; inset:0; visibility:hidden; pointer-events:none}
+.tmorph-ghost i{position:absolute; display:block}
+.tmorph-ghost .g-frame{left:0; top:0; width:100%; height:100%}
+.tmorph-ghost .g-title{left:14px; top:12px; width:210px; height:42px}
+.tmorph-ghost .g-btn{right:12px; top:12px; width:112px; height:32px}
+.tmorph-ghost .g-stats{left:12px; right:12px; bottom:10px; height:28px}
+.tmorph-ghost .g-syn{left:14px; top:96%; width:78%; height:30px}
+.tmorph-ghost .g-controls{left:calc(50% - 62px); top:calc(100% - 36px); width:124px; height:22px}
+.tmorph-ghost-open .g-frame{left:7px; top:7px; right:7px; width:auto; height:34%}
+.tmorph-ghost-open .g-title{left:14px; top:calc(34% + 8px); width:270px; height:42px}
+.tmorph-ghost-open .g-btn{right:10px; top:auto; bottom:8px; width:118px; height:34px}
+.tmorph-ghost-open .g-stats{left:12px; right:auto; bottom:8px; width:calc(100% - 142px); height:34px}
+.tmorph-ghost-open .g-syn{left:14px; top:calc(34% + 50px); width:calc(100% - 28px); height:44px}
+.tmorph-ghost-open .g-controls{left:calc(50% - 62px); top:calc(34% - 18px)}
+.tmorph-live{position:absolute; inset:0}
+.tmorph-frame{position:absolute; overflow:hidden; background:#000; container-type:inline-size}
+.tmorph-frame > img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+.tmorph-shade{position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg, rgba(0,0,0,.52), transparent 42%, transparent 58%, rgba(0,0,0,.62)); z-index:4}
+.tmorph-counter{position:absolute; right:8px; bottom:8px; z-index:5; font-family:"JetBrains Mono",monospace; font-size:9.5px; font-weight:600; letter-spacing:.08em; color:#fff; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.28); border-radius:99px; padding:3px 8px}
+.tmorph .scene-track{position:absolute; inset:0; display:flex; will-change:transform}
+.tmorph .scene-track[hidden], .tmorph-controls[hidden], .tmorph-counter[hidden]{display:none}
+.tmorph .scene-track img{flex:0 0 100%; width:100%; height:100%; object-fit:cover; display:block}
+.tmorph-title{position:absolute; z-index:6; overflow:visible; pointer-events:none}
+.tmorph-title .ink{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-start}
+.tmorph-title .t-name{font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.02em; line-height:.95; white-space:nowrap}
+.tmorph-title .t-by{font-family:"Barlow",sans-serif; font-size:10.5px; font-weight:600; letter-spacing:.04em; margin-top:3px; white-space:nowrap}
+.tmorph .ink-light{color:#fff}
+.tmorph .ink-dark{color:#141311}
+.tmorph-btn{position:absolute; z-index:6; border-radius:99px; cursor:pointer; font-family:"Barlow",sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.01em; padding:0 10px; white-space:nowrap; overflow:hidden}
+.tmorph-btn:focus-visible{outline:2px solid var(--wc, #ff7b00); outline-offset:2px}
+.tmorph-stats{position:absolute; z-index:6; display:flex; gap:6px; align-items:stretch; overflow:hidden}
+.tmorph .mstat{flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:center}
+.tmorph .mstat b{font-family:"Barlow Condensed",sans-serif; font-size:16px; font-weight:700; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tmorph .mstat span{font-size:9.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; opacity:.75; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px}
+.tmorph-syn{position:absolute; z-index:6; margin:0; font-size:11.5px; line-height:1.35; font-weight:500; color:#2a2925}
+.tmorph-controls{position:absolute; z-index:7; display:flex; align-items:center; justify-content:center; gap:8px}
+.tmorph-controls button{width:26px; height:26px; min-height:26px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.55); color:#fff; cursor:pointer; font-size:14px; line-height:1; display:grid; place-items:center; padding:0}
+.tmorph-controls button:focus-visible{outline:2px solid #ff7b00; outline-offset:2px}
+.tmorph .cdot{width:7px; height:7px; border-radius:50%; border:none; background:rgba(255,255,255,.45); cursor:pointer; padding:0; min-height:0}
+.tmorph .cdot.on{background:#ff7b00}
+.tmorph .cdot:focus-visible{outline:2px solid #ff7b00; outline-offset:2px}
+
+/* ============ Glitz WindowGrid, inside the morph frame ============
+   Three across on the component columns (wide, middle, wide), in its
+   two kinds of row taken in turn. Every window is square and opens
+   from the bottom corner facing the middle of its row. */
+.tmorph-frame .glitz-grid{position:absolute; inset:0; z-index:2; background:#060606; padding:6px 8px 4px}
+.tmorph .wg-list{margin:0; padding:0; list-style:none; height:100%; display:grid; grid-template-columns:35.65fr 25.8fr 35.65fr; grid-template-rows:repeat(3, minmax(0, 1fr)); column-gap:5px; row-gap:2px}
+.tmorph .wg-item{min-width:0; min-height:0; display:flex; flex-direction:column; align-items:flex-start; grid-column:var(--c); grid-row:var(--r); align-self:var(--s); justify-self:start; margin-top:var(--d); width:max-content; max-width:100%}
+.tmorph .wg-window{position:relative; aspect-ratio:1 / 1; width:52px; width:var(--sz, 15cqw); flex:0 0 auto}
+.tmorph .wg-pane{position:absolute; inset:0; overflow:hidden; border-radius:3px; will-change:transform}
+.tmorph .wg-pic{position:absolute; inset:0; will-change:transform}
+.tmorph .wg-pic img{display:block; width:100%; height:100%; object-fit:cover; transition:transform 1200ms cubic-bezier(0.22,1,0.36,1)}
+.tmorph .wg-item:hover .wg-pic img{transform:scale(1.04)}
+.tmorph .wg-title{margin:3px 0 0; font-family:"Barlow",system-ui,sans-serif; font-size:9.5px; line-height:1.15; font-weight:600; letter-spacing:.01em; color:rgba(244,244,242,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:64px; max-width:calc(var(--sz, 15cqw) + 14px); transition:color .5s ease}
+.tmorph .wg-item:hover .wg-title{color:#f4f4f2}
+
+/* ============ Flip Gallery, Glitz open face ============ */
+.tmorph .flip{position:absolute; inset:0; z-index:8; background:#f4f4f2; color:#111110; padding:9px 10px 8px; display:flex; flex-direction:column; gap:6px}
+.tmorph .flip[hidden]{display:none}
+.tmorph .flip-h{margin:0; font-family:"Barlow Condensed",sans-serif; font-size:21px; font-weight:700; line-height:1; letter-spacing:.01em}
+.tmorph .flip-h span{color:rgba(17,17,16,.45)}
+.tmorph .flip-featured{position:relative; flex:1 1 auto; min-height:0; background:#000; border-radius:8px; overflow:hidden; perspective:700px}
+.tmorph .flip-stage{position:absolute; inset:0; transition:transform .55s cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; will-change:transform}
+.tmorph .flip-stage img{width:100%; height:100%; object-fit:cover; display:block}
+@media (prefers-reduced-motion: reduce){ .tmorph .flip-stage{transition:none} }
+.tmorph .flip-meta{position:absolute; left:10px; bottom:8px; z-index:2; color:#fff; max-width:52%}
+.tmorph .flip-meta b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:20px; font-weight:700; line-height:1}
+.tmorph .flip-meta span{display:block; font-size:10.5px; line-height:1.3; color:rgba(255,255,255,.78); margin-top:2px}
+.tmorph .flip-nav{position:absolute; right:10px; bottom:8px; z-index:2; display:flex; align-items:center; gap:9px}
+.tmorph .flip-nav button{background:none; border:none; color:#fff; font-family:"Barlow",sans-serif; font-size:12px; font-weight:600; cursor:pointer; padding:4px 2px; min-height:32px}
+.tmorph .flip-nav button:focus-visible{outline:2px solid #d4af37; outline-offset:2px}
+.tmorph .flip-ring{position:relative; width:36px; height:36px; flex:0 0 auto; display:grid; place-items:center}
+.tmorph .flip-ring svg{position:absolute; inset:0; transform:rotate(-90deg)}
+.tmorph .flip-ring .ring-bg{stroke:rgba(255,255,255,.28)}
+.tmorph .flip-ring .ring-fg{stroke:#d4af37}
+.tmorph .flip-ring b{font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:600; color:#fff}
+.tmorph .flip-thumbs{display:flex; gap:5px; flex:0 0 auto}
+.tmorph .flip-thumbs button{flex:1 1 0; min-width:0; height:38px; border:2px solid transparent; border-radius:5px; overflow:hidden; padding:0; cursor:pointer; background:#ddd; min-height:38px}
+.tmorph .flip-thumbs button img{width:100%; height:100%; object-fit:cover; display:block}
+.tmorph .flip-thumbs button:focus-visible{outline:2px solid #d4af37; outline-offset:1px}
+
+/* ============ 21st.dev upgrade picks ============ */
+/* Blur Reveal on section headings (pre state set from JS only) */
+.tr-blur{opacity:0; filter:blur(6px); transform:translateY(6px); transition:opacity .7s ease, filter .7s ease, transform .7s ease}
+.tr-blur.tr-in{opacity:1; filter:blur(0); transform:none}
+@media (prefers-reduced-motion: reduce){ .tr-blur{opacity:1; filter:none; transform:none; transition:none} }
+/* Logo Marquee: one slow row of Placez business logos */
+.tmarquee{overflow:hidden; margin:0 0 14px; padding:10px 0; border:1px solid rgba(242,244,242,.14); border-radius:16px; background:#0b0b0e}
+.tmarquee-track{display:flex; gap:18px; width:max-content; padding:0 9px; animation:tmarq 32s linear infinite}
+.tmarquee.paused .tmarquee-track{animation-play-state:paused}
+@keyframes tmarq{from{transform:translateX(0)} to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){ .tmarquee-track{animation:none} }
