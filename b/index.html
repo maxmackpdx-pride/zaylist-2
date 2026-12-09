@@ -2235,7 +2235,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=past-flyers-1">
+    <link rel="stylesheet" href="./eventz-tickets.css?v=load-more-1">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -2823,7 +2823,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </nav>
             <button type="button" class="et-more" id="etSchedule" hidden>Back to all events</button>
             <div id="etLineup"></div>
-            <button type="button" id="etMore" class="et-more" hidden>Load more</button>
+            <button type="button" id="etMore" aria-controls="etLineup" hidden>Load more</button>
             <section id="etHearted" aria-label="Hearted events" hidden></section>
             <section id="etPast" aria-labelledby="etPastTitle">
               <h2 class="et-day-heading" id="etPastTitle">Last 7 days</h2>
@@ -12700,7 +12700,7 @@ document.addEventListener('click', function(e){
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=past-flyers-1"></script>
+<script src="./eventz-tickets.js?v=load-more-1"></script>
     <script>
 
       /* ================================================================

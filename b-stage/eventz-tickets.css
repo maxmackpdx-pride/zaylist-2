@@ -14,7 +14,7 @@
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;
   border:1px solid var(--et-line); border-radius:30px; padding:4px;
 }
-.et-actions button, .et-more {
+.et-actions button, .et-more, #etMore {
   min-height:44px; padding:5px 8px; color:var(--et-paper);
   font:800 var(--et-size-meta)/1.15 var(--enh-display); letter-spacing:.08em; text-transform:uppercase;
 }
@@ -96,10 +96,16 @@
 }
 .et-clock-unit small { margin-top:3px; }
 .et-wide-short .et-heart { top:50%; right:3px; translate:0 -50%; border:1px solid var(--et-line); }
-#etMore { display:block; margin:6px auto 12px; }
+#etMore {
+  position:relative; isolation:isolate; display:block; width:100%; margin:6px 0 12px;
+}
+#etMore::before {
+  content:""; position:absolute; z-index:-1; inset:7px 0;
+  border:1px solid var(--et-line); background:var(--et-ink);
+}
+#etMore:is(:hover, :focus-visible)::before { border-color:var(--et-paper); }
 #etMore[hidden], #etHearted[hidden], #etSchedule[hidden] { display:none; }
 
-.et-view-more { display:block; margin:6px auto 12px; }
 #etPast { margin:24px 0; }
 #etPastWall .et-grid { margin-top:12px; }
 .et-archived .et-poster { filter:grayscale(1) brightness(.7); }

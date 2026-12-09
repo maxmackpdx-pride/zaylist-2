@@ -32,7 +32,6 @@
   const pageSize = 4;
   let savedOnly = false;
   let visibleCount = pageSize;
-  let futureLimit = 0;
   let lastCalendarLabel;
   let lastCalendarDay;
   let lastArchiveMinute;
@@ -289,14 +288,13 @@
     past.hidden = savedOnly;
     const all = records();
     const events = savedOnly ? all.filter(event => drawer.saved(event.id))
-      : all.filter(event => event.start >= today && event.start < futureStart);
+      : all.filter(event => event.start >= today);
     const visible = events.slice(0,visibleCount);
     if (savedOnly) {
       const days = grouped(visible, event => dayStart(event.start).getTime());
       lineup.replaceChildren(...[...days].map(([day, entries]) =>
         daySection(weekday.format(day) + ' · ' + dateFormat.format(day), entries)));
       if (!events.length) lineup.append(element('p', 'et-empty', 'Nothing on your schedule yet.'));
-      lineup.append(more);
     } else {
       const section = (label, match, options) => daySection(label, visible.filter(match), {
         ...options, empty:events.some(match) ? '' : 'No events listed.'
@@ -304,25 +302,13 @@
       lineup.replaceChildren(
         section(lastCalendarLabel, event => event.start < tomorrow, {today:true}),
         section('Tomorrow · ' + dateFormat.format(tomorrow), event => event.start >= tomorrow && event.start < dayAfter),
-        section('This Week', event => event.start >= dayAfter, {showDay:true})
+        section('This Week', event => event.start >= dayAfter && event.start < futureStart, {showDay:true})
       );
-      lineup.append(more);
-      const future = all.filter(event => event.start >= futureStart);
-      const weeks = grouped(future.slice(0,futureLimit), event => weekStart(event.start).getTime());
+      const future = visible.filter(event => event.start >= futureStart);
+      const weeks = grouped(future, event => weekStart(event.start).getTime());
       for (const [start, entries] of weeks) {
         const label = 'Week of ' + dateFormat.format(start) + ' · ' + dateFormat.format(shifted(start,6));
         lineup.append(daySection(label, entries, {showDay:true}));
-      }
-      if (futureLimit < future.length) {
-        const viewMore = element('button', 'et-more et-view-more', 'View more');
-        viewMore.type = 'button';
-        viewMore.addEventListener('click', () => {
-          const firstNext = visible.length + futureLimit;
-          futureLimit += pageSize;
-          render();
-          lineup.querySelectorAll('.et-open')[firstNext]?.focus();
-        });
-        lineup.append(viewMore);
       }
     }
     more.hidden = visibleCount >= events.length;
