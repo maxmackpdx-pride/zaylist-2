@@ -17,6 +17,12 @@
     <link rel="stylesheet" href="./hub-bento.css?v=hub-3">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <style>
+      /* Dec 9: the avatar's You sheet is not the Inbox */
+      #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
+      #inbox [data-ib-pane="you"] .flow-entries{display:contents}
+      #inbox [data-ib-pane="you"] .flow-entries > button.dm-item{display:block!important;width:100%!important;min-height:0!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:center!important;padding:14px 6px!important}
+    </style>
+    <style>
       /* Mizzed sorting drops, styled like Our Haüz Area / Budget / Move-in */
       [data-filter-group][hidden]{display:none!important}
       .mz-drops .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -11050,6 +11056,11 @@ function renderEv(id){
         function ibShowTab(name){
           document.querySelectorAll('[data-ib-tab]').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-ib-tab')===name); });
           document.querySelectorAll('[data-ib-pane]').forEach(function(p){ p.hidden=p.getAttribute('data-ib-pane')!==name; });
+          /* Dec 9: the avatar opens "You", which is not the Inbox: own title, no inbox line, no inbox tabs */
+          var ib=document.getElementById('inbox'); if(!ib) return;
+          var you=name==='you'; ib.classList.toggle('is-you',you);
+          var tt=ib.querySelector('.dm-title'); if(tt) tt.textContent=you?'You':'Inbox';
+          ib.setAttribute('aria-label',you?'You':'One inbox');
         }
         window.ibShowTab=ibShowTab;
         document.querySelectorAll('[data-ib-tab]').forEach(function(t){
@@ -14091,7 +14102,7 @@ document.addEventListener('click', function(e){
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=eventz-calendar-1"></script>
+    <script src="./drawer-entries.js?v=you-rows-1"></script>
     <script src="./treatments.js?v=treatments-10"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script>

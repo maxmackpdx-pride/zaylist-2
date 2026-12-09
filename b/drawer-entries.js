@@ -96,6 +96,16 @@
     ],
     you?.firstChild,
   );
+  /* Dec 9: these sit in the same list as Edit Profile, My Schedule and the rest,
+     so they take the same row format instead of pills. */
+  you?.querySelectorAll(":scope > .flow-entries > button").forEach((b) => {
+    b.classList.add("dm-item");
+    const t = document.createElement("span");
+    t.className = "dt";
+    t.textContent = b.textContent;
+    b.textContent = "";
+    b.append(t);
+  });
   entries(
     $("#about .dm-panel"),
     [["Help and information", "G36"]],
