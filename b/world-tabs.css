@@ -54,3 +54,9 @@
 #app .world[data-world="ridez"] .rz-when{display:inline-flex!important;border-radius:999px!important;padding:4px!important;gap:4px!important;box-shadow:0 0 12px -4px color-mix(in srgb,var(--rail-r) 50%,transparent)!important}
 #app .world[data-world="ridez"] .rz-when > button{min-height:40px;padding:0 14px!important;border-radius:999px!important;border:3px solid transparent!important;background:transparent!important;color:var(--ink-dim,#b9b9c4)!important;font:800 14px/1 var(--enh-display)!important;letter-spacing:.06em;text-transform:uppercase}
 #app .world[data-world="ridez"] .rz-when > button.on{color:var(--tab-ink)!important}
+
+/* Hub (Dec 9): active ring is the ZAYLIST wordmark spectrum, label white,
+   rail outline a thin white line. */
+#app .world[data-world="hub"]{--tab-g:linear-gradient(90deg,#ff005c 0%,#ff5b20 18%,#ffe000 37%,#62f51f 56%,#00d5ed 75%,#3167ff 88%,#d000d9 100%);--tab-gl:#ff005c;--tab-gr:#3167ff;--tab-ink:#ffffff}
+#app .world[data-world="hub"] .hb-tabs{border:1px solid rgba(255,255,255,.7)!important;box-shadow:none!important}
+#app .world[data-world="hub"] .hb-tabs > button.on b{color:#fff!important}
