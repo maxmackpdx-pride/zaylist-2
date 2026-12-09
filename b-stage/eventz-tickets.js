@@ -8,7 +8,11 @@
   const monthFormat = new Intl.DateTimeFormat('en-US', {month:'long', year:'numeric'});
   const dayFormat = new Intl.DateTimeFormat('en-US', {weekday:'short'});
   const timeFormat = new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit'});
-  const art = {257:'event-257.webp', 258:'event-258.webp', 259:'event-259.webp', 428:'event-428.webp'};
+  const art = {
+    147:'event-demo-147.webp', 148:'event-demo-148.webp', 129:'event-demo-129.webp',
+    256:'event-demo-256.webp', 260:'event-demo-260.webp',
+    257:'event-257.webp', 258:'event-258.webp', 259:'event-259.webp', 428:'event-428.webp'
+  };
   const heartIcon = document.querySelector('.heart svg');
   const days = world.querySelector('#etDays');
   const lineup = world.querySelector('#etLineup');
@@ -108,8 +112,10 @@
     }
     lineup.replaceChildren();
     for (const [time, entries] of groups) {
-      const group = element('section', 'et-time-group');
+      const crowded = entries.length > 2;
+      const group = element('section', crowded ? 'et-time-group et-crowded' : 'et-time-group');
       const label = element('h3', 'et-time', time);
+      if (crowded) label.append(element('span', 'et-count', entries.length + ' events'));
       const tickets = element('div', 'et-tickets');
       tickets.append(...entries.map(ticket));
       group.append(label, tickets);
