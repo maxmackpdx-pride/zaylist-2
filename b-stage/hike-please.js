@@ -288,16 +288,16 @@
     if(id.indexOf('g:')===0){
       var t=E.threads[id.slice(2)]; if(!t) return '';
       var s=spot(t.trail), inG=t.members.some(function(m){return m.who===me;});
-      return row(id, s.name.charAt(0), s.name+' — trail group', inG?lastText(t.msgs):'You left the group.', 'From Outzide · Buddies · '+dateLabel(t.date), unread[id]||0, i);
+      return row(id, s.name.charAt(0), s.name+' · trail group', inG?lastText(t.msgs):'You left the group.', 'From Outzide · Trail Mate · '+dateLabel(t.date), unread[id]||0, i);
     }
     var d=E.dms[id.slice(2)]; if(!d) return '';
     var o=d.a===me?d.b:d.a;
-    return row(id, init(o), mname(o)+' — private chat', lastText(d.msgs)||'Just the two of you.', 'From Outzide · Buddies · Private', unread[id]||0, i);
+    return row(id, init(o), mname(o)+' · private chat', lastText(d.msgs)||'Just the two of you.', 'From Outzide · Trail Mate · Private', unread[id]||0, i);
   }
   function noticeRow(n,i){
     return '<button type="button" class="thread dm-item" style="--i:'+i+'" data-ozm-notice="'+esc(n.id)+'">'
       +'<span class="av ozm-av ozm-av-n" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>'
-      +'<span><span class="t">'+esc(n.text)+'</span><div class="m">'+esc(n.line)+'</div><div class="src">Outzide · Buddies · Group chat in Messages</div></span>'
+      +'<span><span class="t">'+esc(n.text)+'</span><div class="m">'+esc(n.line)+'</div><div class="src">Outzide · Trail Mate · Group chat in Messages</div></span>'
       +(n.unread?'<span class="unread">1</span>':'')+'</button>';
   }
 
@@ -318,7 +318,7 @@
   }
   function msgHTML(m,t,i){
     var nw=(i===ui.newIdx)?' ozm-new':'';
-    if(m.type==='system') return '<div class="ozm-sys first'+nw+'"><div class="ozm-sys-k">Outzide · Buddies</div><div class="ozm-sys-t">'+esc(m.text)+'</div>'+facts(t,m.shared)+'</div>';
+    if(m.type==='system') return '<div class="ozm-sys first'+nw+'"><div class="ozm-sys-k">Outzide · Trail Mate</div><div class="ozm-sys-t">'+esc(m.text)+'</div>'+facts(t,m.shared)+'</div>';
     if(m.type==='join') return '<div class="ozm-sys join'+nw+'"><div class="ozm-sys-k">New match</div><div class="ozm-sys-s">'+esc(m.text)+'</div><div class="ozm-facts"><span>'+ico('clock')+'Shared time is now <b>'+esc(win(m.shared))+'</b></span></div></div>';
     if(m.type==='note') return '<div class="ozm-sys note'+nw+'"><div class="ozm-sys-s">'+esc(m.text)+' <b>'+esc(win(m.shared))+'</b></div></div>';
     var mine=m.who===me;
@@ -347,7 +347,7 @@
     var h='<div class="ozm-convo" data-ozm-convo="'+esc(id)+'">'
       +'<div class="ozm-top"><button type="button" class="ozm-back" data-ozm-back>'+ico('back')+'Back to messages</button>'
       +(inG?'<button type="button" class="ozm-more" data-ozm-menu aria-expanded="'+ui.menu+'" aria-controls="ozmMenu">Group menu</button>':'')+'</div>'
-      +'<div class="ozm-k">Outzide · Buddies · '+t.members.length+' in</div>'
+      +'<div class="ozm-k">Outzide · Trail Mate · '+t.members.length+' in</div>'
       +'<h3 class="ozm-t">'+esc(s.name)+'</h3>'
       +'<div class="ozm-meta">'+esc(dateLabel(t.date))+' · Shared '+esc(win(t.shared))+'</div>';
     if(inG && ui.menu){
@@ -412,7 +412,7 @@
     if(!reading) m.th.innerHTML=chats.map(chatRow).join('');
     if(m.no){
       m.no.innerHTML=notices.length
-        ?'<div class="sec-title">New<span class="sort">Outzide · Buddies</span></div><div class="dm-items">'+notices.map(noticeRow).join('')+'</div>'
+        ?'<div class="sec-title">New<span class="sort">Outzide · Trail Mate</span></div><div class="dm-items">'+notices.map(noticeRow).join('')+'</div>'
         :'';
     }
   }

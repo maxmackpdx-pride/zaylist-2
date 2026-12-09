@@ -26,10 +26,10 @@
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .db-card .ck .chev,
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .pf-chev { color: #76767f; }
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .lf {
-  font: 500 10.5px/1 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
 }
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .db-note {
-  font: 400 12.5px/1.5 var(--enh-body); color: #76767f;
+  font: 400 13px/1.5 var(--enh-body); color: #76767f;
 }
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .f-lab { font: 500 10px/1.5 var(--enh-mono); }
 #app .world:is([data-world="hub"], [data-world="placez"], [data-world="outzide"]) .f-lab { letter-spacing: 0.2em; text-transform: uppercase; color: #b9b9c4; }
@@ -90,7 +90,7 @@
 #app .world[data-world="outzide"] .ws2-main .t { font-size: 22px; }
 #app .world[data-world="outzide"] .ws2-fact { font-family: var(--enh-display); }
 #app .world[data-world="outzide"] .ws2-fact .bf-v { font: 800 26px/1 var(--enh-display); color: var(--wa); }
-#app .world[data-world="outzide"] .ws2-fact .bf-l { font: 500 9.5px/1.2 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9b9c4; }
+#app .world[data-world="outzide"] .ws2-fact .bf-l { font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9b9c4; }
 #app .world[data-world="outzide"] .db-card .cm { margin-top: 4px; }
 #app .world[data-world="outzide"] .btnrow > .mini-btn2.go {
   background: var(--wa); border-color: var(--wa); color: #050506; box-shadow: 0 6px 22px -10px var(--wa);
@@ -115,7 +115,7 @@
 #app .world[data-world="scenez"] .sz-sort {
   font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #b9b9c4;
 }
-#app .world[data-world="scenez"] .sz-lede { font: 400 13.5px/1.5 var(--enh-body); color: #b9b9c4; }
+#app .world[data-world="scenez"] .sz-lede { font: 400 13px/1.5 var(--enh-body); color: #b9b9c4; }
 #app .world[data-world="scenez"] :is(.sz-feat, .sz-row, .sz-post) {
   border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--sa) 38%, transparent);
@@ -136,7 +136,7 @@
 #app .world[data-world="scenez"] .sz-post-title { font: 800 19px/1.1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }
 #app .world[data-world="scenez"] .sz-kindtag,
 #app .world[data-world="scenez"] .sz-posttag {
-  font: 500 9.5px/1 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; border-radius: 999px;
+  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; border-radius: 999px;
 }
 #app .world[data-world="scenez"] .sz-kindtag { color: #ffffff; border: 1px solid color-mix(in srgb, var(--sa) 70%, transparent); background: color-mix(in srgb, var(--sa) 22%, transparent); }
 #app .world[data-world="scenez"] .sz-post.sz-p-meetup { border-left-color: var(--sa); }
@@ -153,7 +153,7 @@
   min-height: 44px; font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.06em; text-transform: uppercase; border-radius: 22px;
 }
 #app .world[data-world="scenez"] .sz-chev { color: #76767f; }
-#app .world[data-world="scenez"] .sz-stubnote, #app .world[data-world="scenez"] .sz-empty { font: 500 10.5px/1.5 var(--enh-mono); letter-spacing: 0.04em; color: #76767f; }
+#app .world[data-world="scenez"] .sz-stubnote, #app .world[data-world="scenez"] .sz-empty { font: 500 11px/1.5 var(--enh-mono); letter-spacing: 0.04em; color: #76767f; }
 
 
 /* ---- polish pass 2 ---- */

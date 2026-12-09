@@ -49,7 +49,7 @@
 #app .world[data-world="outzide"] .oze-m2 .oz-count{color:inherit;font-size:inherit;letter-spacing:inherit}
 #app .world[data-world="outzide"] .oze-split{display:flex;justify-content:space-between;gap:6px}
 #app .world[data-world="outzide"] .oze-split > *{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#app .world[data-world="outzide"] .oze-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font:400 12.5px/1.35 var(--enh-body);color:#b9b9c4}
+#app .world[data-world="outzide"] .oze-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font:400 13px/1.35 var(--enh-body);color:#b9b9c4}
 #app .world[data-world="outzide"] .oze-act{display:flex;align-items:center;gap:10px;margin-top:auto;padding:8px 12px 12px}
 #app .world[data-world="outzide"] .oze-card-sm .oze-act{padding:6px 10px 10px}
 #app .world[data-world="outzide"] .oze-card-lg .oz-count{margin-left:auto}
@@ -129,7 +129,7 @@
 #app .world[data-world="outzide"] .ozt-when{white-space:normal;color:#fff}
 #app .world[data-world="outzide"] .ozt-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #26262e}
 #app .world[data-world="outzide"] .ozt-stats div{min-width:0}
-#app .world[data-world="outzide"] .ozt-stats dt{font:500 9.5px/1.2 var(--enh-mono);letter-spacing:.16em;text-transform:uppercase;color:#76767f}
+#app .world[data-world="outzide"] .ozt-stats dt{font:500 10px/1.2 var(--enh-mono);letter-spacing:.16em;text-transform:uppercase;color:#76767f}
 #app .world[data-world="outzide"] .ozt-stats dd{margin:4px 0 0;font:800 18px/1 var(--enh-display);text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .world[data-world="outzide"] .ozt-stats div:last-child dd{color:#ff7b00}
 #app .world[data-world="outzide"] .ozt-flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -139,7 +139,7 @@
 #app .world[data-world="outzide"] .ozt-subh{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font:500 10px/1 var(--enh-mono);letter-spacing:.2em;text-transform:uppercase;color:#76767f}
 #app .world[data-world="outzide"] .ozt-subh span{color:#b9b9c4}
 #app .world[data-world="outzide"] .ozt-empty{margin:0 0 10px;padding:14px;border:1px dashed #26262e;border-radius:16px;font:400 13px/1.45 var(--enh-body);color:#b9b9c4}
-#app .world[data-world="outzide"] .ozt-fine{margin:6px 2px 0;font:400 11.5px/1.45 var(--enh-body);color:#76767f}
+#app .world[data-world="outzide"] .ozt-fine{margin:6px 2px 0;font:400 12px/1.45 var(--enh-body);color:#76767f}
 #app .world[data-world="outzide"] .ozt-saved{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:10px 12px;align-items:center;margin:0 0 10px;padding:12px;border:1px solid var(--oz-edge);border-radius:16px;background:#121218}
 #app .world[data-world="outzide"] .ozt-match{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #26262e;border-radius:999px;background:#0b0b0e;color:#fff;font:700 15px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 #app .world[data-world="outzide"] .ozt-match svg{width:18px;height:18px;color:#ff7b00}
@@ -170,7 +170,7 @@
 #ozHeartSheet .ozh-time{min-height:48px;padding:0 4px;border:1px solid #26262e;border-radius:12px;background:#121218;color:#fff;font:700 16px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase}
 #ozHeartSheet .ozh-day.on,#ozHeartSheet .ozh-time.on{border-color:#ff7b00;background:rgba(255,123,0,.16)}
 #ozHeartSheet .ozh-day.on .d{color:#ff7b00}
-#ozHeartSheet .ozh-note{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:400 12.5px/1.4 var(--enh-body);color:#b9b9c4}
+#ozHeartSheet .ozh-note{display:flex;align-items:center;gap:8px;margin:0 0 14px;font:400 13px/1.4 var(--enh-body);color:#b9b9c4}
 #ozHeartSheet .ozh-note svg{width:15px;height:15px;color:#76767f}
 #ozHeartSheet .ozh-btns{display:grid;gap:10px}
 #ozHeartSheet .ozh-primary{min-height:52px;border:0;border-radius:999px;background:#ff7b00;color:#0b0b0e;font:800 19px/1 var(--enh-display);letter-spacing:.12em;text-transform:uppercase}
@@ -182,7 +182,7 @@
 #ozHeartSheet .ozh-done{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid #26262e;border-radius:14px;background:#121218}
 #ozHeartSheet .ozh-done div{display:flex;flex-direction:column;gap:5px;min-width:0}
 #ozHeartSheet .ozh-done strong{font:800 20px/1 var(--enh-display);text-transform:uppercase;color:#fff}
-#ozHeartSheet .ozh-done span{font:500 10.5px/1.4 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;color:#b9b9c4}
+#ozHeartSheet .ozh-done span{font:500 11px/1.4 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;color:#b9b9c4}
 #ozHeartSheet .ozh-ok{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:999px;background:rgba(43,255,0,.12);color:#2bff00}
 #ozHeartSheet .ozh-ok svg{width:20px;height:20px}
 #ozHeartSheet .oz-count{color:inherit}
@@ -274,7 +274,7 @@
 #inbox .ozm-avail-btns{display:flex;gap:8px;margin-top:10px}
 #inbox .ozm-avail-btns button{flex:1;min-height:44px;border:1px solid #26262e;border-radius:22px;background:none;color:#fff;font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #inbox .ozm-avail-btns button.go{background:#ff7b00;border-color:#ff7b00;color:#0b0b0e}
-#inbox .ozm-flash{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,123,0,.45);background:rgba(255,123,0,.1);font:400 13.5px/1.45 var(--enh-body);color:#fff}
+#inbox .ozm-flash{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,123,0,.45);background:rgba(255,123,0,.1);font:400 13px/1.45 var(--enh-body);color:#fff}
 #inbox .ozm-people{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}
 #inbox .ozm-people-k{flex-basis:100%;font:500 10px/1.2 var(--enh-mono);letter-spacing:.16em;text-transform:uppercase;color:#b9b9c4}
 #inbox .ozm-person{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:2px 14px 2px 2px;border:1px solid rgba(255,123,0,.45);border-radius:22px;background:#121218;color:#fff;font:700 15px/1 var(--enh-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
@@ -300,10 +300,10 @@
 #inbox .ozm-msg.mine{align-self:flex-end;flex-direction:row-reverse}
 #inbox .ozm-bub{min-width:0;padding:10px 13px;border:1px solid #26262e;border-radius:16px 16px 16px 4px;background:#121218}
 #inbox .ozm-msg.mine .ozm-bub{border-color:rgba(255,123,0,.45);border-radius:16px 16px 4px 16px;background:rgba(255,123,0,.12)}
-#inbox .ozm-who{display:block;margin-bottom:5px;font:500 9.5px/1 var(--enh-mono);letter-spacing:.16em;text-transform:uppercase;color:#ff7b00}
-#inbox .ozm-txt{display:block;font:400 14.5px/1.45 var(--enh-body);color:#fff;overflow-wrap:anywhere}
-#inbox .ozm-note{margin:10px 0 0;font:400 13.5px/1.5 var(--enh-body);color:#b9b9c4}
-#inbox .ozm-banner{margin:12px 0 0;padding:12px;border:1px solid rgba(255,123,0,.45);border-radius:14px;background:#0b0b0e;font:400 13.5px/1.45 var(--enh-body);color:#b9b9c4}
+#inbox .ozm-who{display:block;margin-bottom:5px;font:500 10px/1 var(--enh-mono);letter-spacing:.16em;text-transform:uppercase;color:#ff7b00}
+#inbox .ozm-txt{display:block;font:400 15px/1.45 var(--enh-body);color:#fff;overflow-wrap:anywhere}
+#inbox .ozm-note{margin:10px 0 0;font:400 13px/1.5 var(--enh-body);color:#b9b9c4}
+#inbox .ozm-banner{margin:12px 0 0;padding:12px;border:1px solid rgba(255,123,0,.45);border-radius:14px;background:#0b0b0e;font:400 13px/1.45 var(--enh-body);color:#b9b9c4}
 #inbox .ozm-banner button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:10px;border:1px solid #ff7b00;border-radius:22px;background:none;color:#ff7b00;font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 #inbox .ozm-compose{display:flex;gap:8px;align-items:center;margin-top:14px}
 #inbox .ozm-in{flex:1;min-width:0;min-height:48px;padding:0 16px;border:1px solid #26262e;border-radius:24px;background:#121218;color:#fff;font:400 16px var(--enh-body)}
@@ -314,6 +314,6 @@
 #inbox .ozm-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* demo states: one small mono row, not a screen */
 #inbox .ozm-demo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;padding-top:10px;border-top:1px dashed #26262e}
-#inbox .ozm-demo-k{margin-right:2px;font:500 9.5px/1 var(--enh-mono);letter-spacing:.22em;text-transform:uppercase;color:#b9b9c4}
+#inbox .ozm-demo-k{margin-right:2px;font:500 10px/1 var(--enh-mono);letter-spacing:.22em;text-transform:uppercase;color:#b9b9c4}
 #inbox .ozm-demo button{min-height:44px;padding:0 10px;border:1px solid #26262e;border-radius:22px;background:#0b0b0e;color:#b9b9c4;font:500 10px/1 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 #inbox .ozm-convo button:focus-visible,#inbox .ozm-convo select:focus-visible{outline:2px solid #ff7b00;outline-offset:2px}

@@ -56,12 +56,12 @@
     glitz: [
       ["Sellz listings", "G19"],
       ["Giftz exchanges", "G18"],
-      ["My Boardz", "G16"],
+      ["Glitz Board ›", "G16"],
     ],
     mizzed: [
       ["Connections and replies", "G17"],
       ["By event", "G17", { eventsOnly: "1" }],
-      ["My Boardz", "G16"],
+      ["Mizzed Board ›", "G16"],
     ],
     ridez: [["My rides and matches", "G27"]],
     houz: [

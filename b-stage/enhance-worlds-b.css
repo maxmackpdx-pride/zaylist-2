@@ -128,7 +128,7 @@
 }
 #app .world[data-world="zaydark"] .grid2 .anon-cell::after { display: none; }
 #app .world[data-world="zaydark"] .anon-lab {
-  font: 500 9.5px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #b9b9c4;
+  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #b9b9c4;
 }
 
 /* Rooms: glass rows, condensed titles, mono meta. */
@@ -264,7 +264,7 @@
 #app .world[data-world="glitz"] .db-card .ct {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; margin-top: 6px !important;
 }
-#app .world[data-world="glitz"] .db-card .cm { font: 400 13.5px/1.4 var(--enh-body); color: #b9b9c4; margin-top: 4px; }
+#app .world[data-world="glitz"] .db-card .cm { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; margin-top: 4px; }
 #app .world[data-world="glitz"] .db-card .cm b { font: 800 19px/1 var(--enh-display); color: var(--gl) !important; letter-spacing: 0.02em; }
 #app .world[data-world="glitz"] .db-card .cm .was { color: #76767f; }
 #app .world[data-world="glitz"] .db-card .cm .reduced {
@@ -273,7 +273,7 @@
 #app .world[data-world="glitz"] .pf-card .t {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
 }
-#app .world[data-world="glitz"] .pf-card .m { font: 400 13.5px/1.4 var(--enh-body); color: #b9b9c4; }
+#app .world[data-world="glitz"] .pf-card .m { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; }
 #app .world[data-world="glitz"] .folio-side .t { font: 800 22px/1 var(--enh-display) !important; letter-spacing: 0.01em; text-transform: uppercase; }
 #app .world[data-world="glitz"] .folio-side .m { font: 400 13px/1.4 var(--enh-body) !important; color: #b9b9c4 !important; }
 #app .world[data-world="glitz"] :is(.row-card) .t { font: 800 17px/1.05 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }

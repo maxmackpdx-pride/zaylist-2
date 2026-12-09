@@ -117,7 +117,7 @@
   min-width: 44px;
 }
 #sheet > .dropmenu .dm-title { font: 800 22px/1 var(--enh-display); letter-spacing: 0.24em; }
-#sheet > .dropmenu .dm-sub { font: 400 13.5px/1.5 var(--enh-body); color: #b9b9c4; }
+#sheet > .dropmenu .dm-sub { font: 400 13px/1.5 var(--enh-body); color: #b9b9c4; }
 
 #sheet > .dropmenu .ib-tabs { gap: 8px; padding: 12px 0 4px; }
 #sheet > .dropmenu .ib-tab {
@@ -204,7 +204,7 @@
   min-height: 52px; border-radius: 22px; width: 100%; margin-top: 22px;
   font: 800 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
-#formLayer .f-warn { border-radius: 12px; font: 400 13.5px/1.5 var(--enh-body); }
+#formLayer .f-warn { border-radius: 12px; font: 400 13px/1.5 var(--enh-body); }
 #formLayer .mini-btn2 {
   min-height: 44px; border-radius: 22px; background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff;
@@ -237,7 +237,7 @@
 #openLayer .evc-venue { font: 400 14px/1.4 var(--enh-body); color: #b9b9c4; }
 #openLayer .evc-addr { font: 500 11px/1.4 var(--enh-mono); letter-spacing: 0.06em; color: #76767f; }
 #openLayer .evc-desc { font: 400 15px/1.55 var(--enh-body); }
-#openLayer .evc-line { font: 400 13.5px/1.5 var(--enh-body); color: #b9b9c4; }
+#openLayer .evc-line { font: 400 13px/1.5 var(--enh-body); color: #b9b9c4; }
 #openLayer .evc-sched {
   min-height: 48px; border-radius: 22px; background: #ffffff; color: #050506;
   font: 800 16px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;

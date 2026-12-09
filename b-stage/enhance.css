@@ -266,7 +266,7 @@
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 #app .mini-f .mf-m {
-  font: 500 8.5px/1.2 var(--enh-mono);
+  font: 500 10px/1.2 var(--enh-mono);
   letter-spacing: 0.07em; color: rgba(242, 244, 242, 0.78); white-space: nowrap;
 }
 #app .mini-f:active {
@@ -394,7 +394,7 @@
 }
 #eventcard .evc-card .evc-gl-cell + .evc-gl-cell { border-left: 1px solid rgba(255, 255, 255, 0.1); }
 #eventcard .evc-card .evc-gl-cell span {
-  font: 500 8.5px/1.1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--evc-acc);
+  font: 500 10px/1.1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--evc-acc);
 }
 #eventcard .evc-card .evc-gl-cell b { font: 800 14px/1.05 var(--enh-display); text-transform: uppercase; overflow-wrap: anywhere; }
 
@@ -595,7 +595,7 @@
    already say the same, so it is hidden from screen readers. */
 #app .world[data-world="houz"] .hauz-photo-card[data-hauz-kind]::after {
   position: absolute; top: 12px; right: 14px; z-index: 2; pointer-events: none;
-  font: 500 9.5px/1 var(--enh-mono); letter-spacing: 0.16em; text-transform: uppercase;
+  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--hauz-accent); text-shadow: 0 1px 4px #000;
 }
 #app .world[data-world="houz"] .hauz-photo-card[data-hauz-kind="offering"]::after { content: "Offering" / ""; }
@@ -740,7 +740,7 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app .enh-cd--compact { --cd-acc: var(--tok-ridez, #ff7b00); justify-content: flex-end; }
 #app .enh-cd--compact .n, #app .enh-cd--compact .doors { font-size: 30px; }
 #app .enh-cd--compact .s { font-size: 22px; }
-#app .enh-cd--compact .u { font-size: 8.5px; }
+#app .enh-cd--compact .u { font-size: 10px; }
 
 /* Afterz host card: the title line also stops short of the big count. */
 #app .db-card:has(> .bigfact) > .ct { padding-right: 104px; }
@@ -788,7 +788,7 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-route .arr { color: var(--rw); }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-route .leg {
-  font: 500 9.5px/1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase;
   color: #050506; padding: 5px 7px; border-radius: 6px;
   background: linear-gradient(90deg, var(--rw), #00ffff);
 }
@@ -824,7 +824,7 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 /* Where to? — the Ridez entry reads as a big condensed prompt. */
 #app .world[data-world="ridez"] .where-to { font: 800 22px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }
 /* Three word buttons in one row stay on one line each. */
-#app .world .btnrow > .mini-btn2 { white-space: nowrap; font-size: 14px; letter-spacing: 0.04em; padding: 0 12px; }
+#app .world .btnrow > .mini-btn2 { white-space: nowrap; font-size: 15px; letter-spacing: 0.04em; padding: 0 12px; }
 
 /* =====================================================================
    ICONS — Foundations 04.1 "Interface icons": Lucide is the shared line
@@ -845,3 +845,8 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app [data-enh-icon="check"] { --enh-ico: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E %3Cpath d=%22M20 6 9 17l-5-5%22 /%3E %3C/svg%3E"); }
 #app [data-enh-icon="layers"] { --enh-ico: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 %3E %3Cpath d=%22m16.02 12 5.48 3.13a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74L7.98 12%22 /%3E %3Cpath d=%22M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74Z%22 /%3E %3C/svg%3E"); }
 #app .world[data-world="needz"] .nz-crisis [data-enh-icon]::before { color: var(--tok-needz, #2bff00); }
+
+/* Unification (Dec 8): ride cards carry the orange to cyan gradient (Tucker ruling). */
+#app .world:is([data-world="ridez"]) :is(.road-card) {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), linear-gradient(120deg, rgba(255, 123, 0, 0.18), rgba(0, 255, 255, 0.12)), #080809;
+}

@@ -13,7 +13,7 @@
   ];
   const events = [
     ["locker", "The Locker Room", "9 PM · Eagle Portland"],
-    ["ruff", "RUFF — late set", "11 PM · CC Slaughters"],
+    ["ruff", "RUFF · late set", "11 PM · CC Slaughters"],
   ];
   let prompt,
     registration,

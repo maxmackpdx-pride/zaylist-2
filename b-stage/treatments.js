@@ -266,6 +266,7 @@
     card.setAttribute("aria-expanded", "false");
     card.setAttribute("aria-label", "Open the " + (w.title || w.slot) + " card");
     card.style.setProperty("--wc", w.accent);
+    card.style.setProperty("--accent", w.accent);
     var isOut = w.key === "outzide", isGlitz = w.key === "glitz";
     var scenes = (w.scenes && w.scenes.length) ? w.scenes : null;
     var isCarousel = isOut || !!scenes;
@@ -350,6 +351,8 @@
       controls.appendChild(nextB);
       live.appendChild(controls);
     }
+    var closeBtn = el("button", "tmorph-close", "\u2039 Back"); closeBtn.type = "button"; closeBtn.hidden = true;
+    live.appendChild(closeBtn);
     if (isGlitz) {
       flipApi = buildFlip();
       live.appendChild(flipApi.root);
@@ -434,6 +437,9 @@
         counter.style.opacity = String(pLate);
       }
       shade.style.opacity = String(1 - 0.65 * t);
+      closeBtn.hidden = false;
+      closeBtn.style.opacity = String(pLate);
+      closeBtn.style.pointerEvents = pLate > 0.6 ? "auto" : "none";
       if (isGlitz && flipApi) {
         flipApi.root.hidden = false;
         flipApi.root.style.opacity = String(pLate);
@@ -455,6 +461,7 @@
     }
     function carStep(dir) { carGo(Math.round(car.target) + dir); }
 
+    closeBtn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(false); });
     card.addEventListener("click", function (e) {
       if (e.target.closest(".tmorph-controls") || e.target.closest(".flip")) return;
       toggle();
@@ -1050,6 +1057,10 @@
     else if (cardEl.parentElement) cardEl.parentElement.insertBefore(built.card, cardEl.nextSibling);
     built.ctrl.measure();
     requestAnimationFrame(function () { built.ctrl.setOpen(true); });
+    var cb = built.card.querySelector(".tmorph-close");
+    if (cb) cb.addEventListener("click", function () {
+      setTimeout(function () { if (built.ctrl.state.target === 0) dropOzMorph(built); }, 700);
+    });
     var btn = built.card.querySelector(".tmorph-btn");
     if (btn) btn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -1079,7 +1090,7 @@
       var trip = t.closest("#ozTrip .ozt-card");
       if (trip && !t.closest("button, a, input, select, textarea, [data-ozt-leave], [data-ozt-loc]")) {
         e.preventDefault(); e.stopPropagation();
-        openOzMorph(trip, trip.querySelector("[data-oz-heart]"), true);
+        openOzMorph(trip, trip, true);
       }
     }, true);
     document.addEventListener("keydown", function (e) {

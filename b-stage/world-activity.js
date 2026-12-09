@@ -315,7 +315,7 @@
       button.disabled = room.host === actor() || !!status;
       button.textContent = room.host === actor() ? 'Your gathering'
         : {pending:'Request sent',accepted:'On the guest list',declined:'Request answered'}[status]
-          || (button.dataset.armed ? 'Tap again — confirm you’re 18+ and send' : 'Get on the Zay’list');
+          || (button.dataset.armed ? 'Tap again · confirm you’re 18+ and send' : 'Get on the Zay’list');
       if (room.id === 'sunrise') {
         const reminder = button.closest('.road-card').querySelector('[data-az-remind]');
         const set = room.reminders.includes(actor());

@@ -111,7 +111,7 @@
     ],
     [
       "ruff",
-      "RUFF — late set",
+      "RUFF · late set",
       "CC Slaughters",
       "2026-12-02T23:00",
       "21+",

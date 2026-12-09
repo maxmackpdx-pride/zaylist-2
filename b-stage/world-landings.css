@@ -346,5 +346,5 @@
   min-width: 0; padding: 5px 2px; letter-spacing: .015em; font-size: 15px; line-height: 1.05;
 }
 
-.afterz-vip-summary .afterz-vip-copy { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-dim); }
+.afterz-vip-summary .afterz-vip-copy { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-dim); }
 .afterz-vip-summary .lfrow + .afterz-vip-copy { margin-top: 8px; }

@@ -137,7 +137,7 @@
     return '<span class="oz-act oz-act-' + s.activity + '">' + svg(IC[s.activity] || IC.hike) + "<span>" + esc(ACT[s.activity] || "Out") + "</span></span>";
   }
   function openAttr(s) {
-    return s.layer ? ' data-open-spot="' + s.layer + '"' : "";
+    return ' data-open-spot="' + s.id + '"';
   }
 
   /* ---- Explore rails ----------------------------------------------- */
@@ -313,7 +313,7 @@
         "<span>" + esc(choiceLine(sv)) + "</span></div></div>" +
         '<p class="ozh-note">' + svg(IC.lock) + "<span>Only you see this. Nobody is matched until you ask.</span></p>" +
         '<div class="ozh-btns"><button type="button" class="ozh-primary" data-ozh-done>Done</button>' +
-        '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + "Match me with Buddies</button></div>";
+        '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + "Match me with Trail Mate</button></div>";
     } else {
       html += '<div class="ozh-lab" id="ozhDaysL">Which days?</div><div class="ozh-days" role="group" aria-labelledby="ozhDaysL">' +
         nextDays().map(function (d) {
@@ -327,7 +327,7 @@
         }).join("") + "</div>" +
         '<p class="ozh-note">' + svg(IC.lock) + '<span data-ozh-hint></span></p>' +
         '<div class="ozh-btns"><button type="button" class="ozh-primary" data-ozh-save>' + (mode === "edit" ? "Save changes" : "Save") + "</button>" +
-        (mode === "edit" ? '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + 'Match me with Buddies</button>' + matchLine(s.id) + '<button type="button" class="ozh-remove" data-ozh-remove>' + svg(IC.x) + "Remove save</button>" : "") +
+        (mode === "edit" ? '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + 'Match me with Trail Mate</button>' + matchLine(s.id) + '<button type="button" class="ozh-remove" data-ozh-remove>' + svg(IC.x) + "Remove save</button>" : "") +
         "</div>";
     }
     dlg.innerHTML = '<div class="ozh-grab" aria-hidden="true"></div>' + html;
@@ -381,7 +381,7 @@
   }
   function tripCard(p) {
     var s = p.s;
-    return '<article class="ozt-card' + (p.fits ? "" : " nofit") + '" data-oze-spot="' + s.id + '">' +
+    return '<article class="ozt-card' + (p.fits ? "" : " nofit") + '" data-oze-spot="' + s.id + '" data-open-spot="' + s.id + '">' +
       '<div class="ozt-top"><img class="ozt-th" src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' +
         '<div class="ozt-ttl"><span class="ozt-t">' + esc(s.name) + '</span><span class="ozt-m">' + esc(s.area) + " · " + esc(s.kind) + "</span></div>" +
         heart(s, { compact: true }) + "</div>" +
@@ -418,7 +418,7 @@
     var st = window.OzMatch && window.OzMatch.status(id);
     if (st && st.status === "matched") return '<button type="button" class="ozt-match got" data-oze-inbox>' + svg(IC.users) + "Matched · open Inbox</button>";
     if (st && st.status === "waiting") return '<p class="ozt-wait">Waiting for a match · you&rsquo;ll get an Inbox notification</p>';
-    return '<button type="button" class="ozt-match" data-ozh-matchrow="' + esc(id) + '">' + svg(IC.users) + "Match me with Buddies</button>";
+    return '<button type="button" class="ozt-match" data-ozh-matchrow="' + esc(id) + '">' + svg(IC.users) + "Match me with Trail Mate</button>";
   }
   function renderSaved() {
     var box = document.querySelector("#ozTrip [data-ozt-saved]");
@@ -430,7 +430,7 @@
     }
     box.innerHTML = all.map(function (sv) {
       var s = byId[sv.id] || { id: sv.id, name: sv.name, area: "", photo: "", trail: true, saves: 0, flags: {} };
-      return '<article class="ozt-saved" data-oze-spot="' + esc(s.id) + '">' +
+      return '<article class="ozt-saved" data-oze-spot="' + esc(s.id) + '" data-open-spot="' + esc(s.id) + '">' +
         (s.photo ? '<img class="ozt-th" src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' : "") +
         '<div class="ozt-ttl"><span class="ozt-t">' + esc(s.name) + '</span><span class="ozt-m ozt-when">' + esc(choiceLine(sv)) + "</span></div>" +
         (byId[sv.id] ? heart(s, { compact: true }) : "") +
