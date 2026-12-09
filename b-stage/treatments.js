@@ -641,6 +641,8 @@
     var anchor = world.querySelector(".hero-media, .hero");
     if (anchor && anchor.nextSibling) world.insertBefore(wrap, anchor.nextSibling);
     else world.insertBefore(wrap, world.firstChild);
+    var cats = world.querySelector(".pz-cats");
+    if (cats && wrap.parentNode === world) world.insertBefore(cats, wrap);
     return true;
   }
 

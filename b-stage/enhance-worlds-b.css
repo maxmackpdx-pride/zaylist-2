@@ -182,7 +182,9 @@
 #app .world[data-world="mizzed"] .big-action {
   background: var(--mz); color: #fff; box-shadow: 0 6px 22px -10px var(--mz);
 }
-#app .world[data-world="mizzed"] .chips { gap: 8px; margin: 12px 0; }
+#app .world[data-world="mizzed"] .chips { gap: 8px; margin: 12px 0; flex-wrap: nowrap; overflow-x: auto; height: 54px; align-items: center; scrollbar-width: none; }
+#app .world[data-world="mizzed"] .chips::-webkit-scrollbar { display: none; }
+#app .world[data-world="mizzed"] .chips > .chip { flex: 0 0 auto; white-space: nowrap; }
 #app .world[data-world="mizzed"] .chips > .chip.on {
   background: var(--mz); border-color: var(--mz); color: #fff;
 }

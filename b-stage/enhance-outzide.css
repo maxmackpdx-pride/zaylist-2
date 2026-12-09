@@ -1,8 +1,8 @@
 /* Outzide Explore, Trip Helper, heart and Inbox matching styles (Dec 8 build). Loaded last. */
 
 /* ---- Outzide: Explore / Trip Helper tabs (Dec 8 build) ---- */
-#app .world[data-world="outzide"] .oz-tabs{display:flex;gap:6px;margin:4px 0 12px;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--surface)}
-#app .world[data-world="outzide"] .oz-tab{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink-dim);font:700 16px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase}
+#app .world[data-world="outzide"] .oz-tabs{display:flex;gap:6px;margin:4px 0 12px;border:1px solid var(--line);border-radius:999px;padding:5px;background:var(--surface)}
+#app .world[data-world="outzide"] .oz-tab{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink-dim);font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase}
 #app .world[data-world="outzide"] .oz-tab.on{background:var(--w-outzide);color:#000}
 #app .world[data-world="outzide"] .oz-pane[hidden]{display:none}
 #app .world[data-world="outzide"] .oz-field{display:block;margin:10px 0}
@@ -113,7 +113,7 @@
 #app .world[data-world="outzide"] .ozt-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 #app .world[data-world="outzide"] .ozt-seg{display:flex;gap:3px;padding:2px;border:1px solid #26262e;border-radius:12px;background:#0b0b0e}
 #app .world[data-world="outzide"] .ozt-seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:#b9b9c4;font:700 15px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-#app .world[data-world="outzide"] .ozt-seg button.on{background:#26262e;color:#fff;box-shadow:inset 0 -2px 0 #ff7b00}
+#app .world[data-world="outzide"] .ozt-seg button.on{background:var(--w-outzide);color:#000;box-shadow:none}
 #app .world[data-world="outzide"] .ozt-sum{display:flex;flex-wrap:wrap;margin:0;font:500 10px/1.7 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;color:#b9b9c4}
 #app .world[data-world="outzide"] .ozt-sum span + span::before{content:"·";margin:0 8px;color:#76767f}
 #app .world[data-world="outzide"] .ozt-card{margin:0 0 10px;padding:12px;border:1px solid var(--oz-edge);border-radius:16px;background:#121218}

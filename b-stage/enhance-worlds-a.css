@@ -102,7 +102,7 @@
 
 /* ---------- SCENEZ (blue #0066FF) ---------- */
 #app .world[data-world="scenez"] { --sa: var(--accent, #0066ff); }
-#app .world[data-world="scenez"] .sz-tabs { gap: 8px; }
+#app .world[data-world="scenez"] .sz-tabs { gap: 4px; padding: 4px; border: 1px solid rgba(242,244,242,.14); border-radius: 999px; background: rgba(255,255,255,.03); flex-wrap: nowrap; flex: 1 1 auto; min-width: 0; width: 100%; }
 #app .world[data-world="scenez"] .sz-tab {
   min-height: 44px; font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
@@ -163,18 +163,18 @@
 #app .world[data-world="outzide"] .ws2-main .t { line-height: 1.05; }
 #app .world[data-world="outzide"] .ws2-main .m { line-height: 1.4; }
 /* Scenez: all four hub tabs (incl. Chat rooms, which has no .sz-tab class) share one look and wrap instead of squeezing. */
-#app .world[data-world="scenez"] .sz-tabs { flex-wrap: wrap; }
+#app .world[data-world="scenez"] .sz-tabs { flex-wrap: nowrap; }
 #app .world[data-world="scenez"] .sz-tabs > [data-sz-tab] {
-  flex: 1 1 auto; min-height: 44px; padding: 6px 14px; border-radius: 22px; white-space: nowrap; text-align: center;
-  font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff;
-  background: transparent; border: 1px solid color-mix(in srgb, var(--sa) 45%, transparent);
+  flex: 1 1 0; min-width: 0; overflow: hidden; min-height: 44px; padding: 0 4px; border-radius: 999px; white-space: nowrap; text-align: center;
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase; color: #b9b9c4;
+  background: transparent; border: 0;
 }
 #app .world[data-world="scenez"] .sz-tabs > [data-sz-tab][aria-selected="true"] {
   background: var(--sa); border-color: var(--sa); color: #ffffff; box-shadow: 0 6px 22px -10px var(--sa);
 }
 /* world-landings.css squeezes tab padding to 2px at id specificity; restore a 44px comfortable target. */
-#layer-scenez:has(#szViewScene[hidden]) .sz-tabs > [data-sz-tab] { padding: 6px 14px; letter-spacing: 0.08em; }
-#layer-scenez:has(#szViewScene[hidden]) .sz-tabs { gap: 8px; }
+#layer-scenez:has(#szViewScene[hidden]) .sz-tabs > [data-sz-tab] { padding: 0 4px; letter-spacing: 0.08em; }
+#layer-scenez:has(#szViewScene[hidden]) .sz-tabs { gap: 4px; }
 
 /* ---- Placez businesses & services ---- */
 .world[data-world="placez"] .pz-search {
@@ -190,7 +190,7 @@
 .world[data-world="placez"] .pz-search input::placeholder { color: #b9b9c4; opacity: 0.85; }
 .world[data-world="placez"] .pz-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .world[data-world="placez"] .pz-cats::-webkit-scrollbar { display: none; }
-.world[data-world="placez"] .pz-cats .chip { flex: 0 0 auto; white-space: nowrap; }
+.world[data-world="placez"] .pz-cats .chip { flex: 0 0 auto; white-space: nowrap; min-height: 44px; font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase; }
 .world[data-world="placez"] .pz-empty { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; margin: 0 0 12px; }
 .world[data-world="placez"] .pf-card[hidden] { display: none; }
 .world[data-world="placez"].pz-searching [data-pz-panel][hidden] { display: block; }

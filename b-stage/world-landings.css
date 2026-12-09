@@ -343,7 +343,7 @@
 /* The directory label can wrap within narrow drawers without clipping the Board tab. */
 #layer-scenez:has(#szViewScene[hidden]) .sz-tabs { gap: 4px; }
 #layer-scenez:has(#szViewScene[hidden]) .sz-tab {
-  min-width: 0; padding: 5px 2px; letter-spacing: .015em; font-size: 15px; line-height: 1.05;
+  min-width: 0; padding: 0 2px; letter-spacing: .08em; font-size: 15px; line-height: 1.05;
 }
 
 .afterz-vip-summary .afterz-vip-copy { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-dim); }
