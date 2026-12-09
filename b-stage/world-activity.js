@@ -12,6 +12,10 @@
     {id: 'doorstaff', name: 'R.', area: 'NE Portland', events: []},
     {id: 'owner', name: 'Tucker', area: 'North Portland', events: []}
   ];
+  const friendships = [
+    ['user','guest'], ['user','promoter'], ['guest','talent'], ['promoter','venueowner'], ['venueowner','doorstaff']
+  ];
+  const friendsOf = id => friendships.filter(pair => pair.includes(id)).map(pair => pair.find(person => person !== id));
   const initialGigs = [
     {id: 'gig-zaylist', title: 'Site admins for Zaylist', owner: 'owner'},
     {id: 'gig-pdx', title: 'Site admins for PDX Pride Guide', owner: 'owner'},
@@ -141,10 +145,49 @@
     notice(guest, 'Afterz', room.title, accepted ? 'Your host confirmed your spot.' : 'Your host couldn’t offer a spot this time.', {room: room.id});
     save(); return true;
   }
+  function canDiscover(room, id) {
+    return id !== 'visitor' && !room.closed && (room.discovery || []).includes(id);
+  }
+  function inviteLimit(room, id) {
+    if (room.closed || id === room.host || !room.invited.includes(id) || ['revoked','declined'].includes(room.requests[id])) return 0;
+    return Math.max(
+      (data.vips[room.host] || []).includes(id) ? room.vipInvites || 0 : 0,
+      friendsOf(room.host).includes(id) ? room.friendInvites || 0 : 0
+    );
+  }
   function invite(room, guest) {
-    if (room.closed || room.host !== actor() || !guest || guest === room.host || room.invited.includes(guest)) return;
+    const sender = actor();
+    if (room.closed || !members.some(member => member.id === guest) || guest === room.host || guest === sender
+        || room.invited.includes(guest) || room.requests[guest]) return false;
+    if (sender !== room.host) {
+      const used = room.invitesSent?.[sender] || 0;
+      if (used >= inviteLimit(room, sender)) return false;
+      room.invitesSent ||= {};
+      room.invitesSent[sender] = used + 1;
+    }
     room.invited.push(guest);
-    notice(guest, 'Afterz', room.title, who(room.host) + ' invited you to request a spot.', {room: room.id});
+    if (room.inviteRequests?.[guest] === 'pending') room.inviteRequests[guest] = 'approved';
+    notice(guest, 'Afterz', room.title, who(sender) + ' invited you to request a spot.', {room: room.id});
+    return true;
+  }
+  function requestInvite(room) {
+    const guest = actor();
+    if (!canDiscover(room, guest) || room.invited.includes(guest) || room.inviteRequests[guest]) return false;
+    room.inviteRequests[guest] = 'pending';
+    notice(room.host, 'Afterz', room.title, who(guest) + ' requested an invite.', {room: room.id});
+    save();
+    return true;
+  }
+  function answerInvite(room, guest, approve) {
+    if (room.closed || room.host !== actor() || room.inviteRequests?.[guest] !== 'pending') return false;
+    if (approve) {
+      if (!invite(room, guest)) return false;
+    } else {
+      room.inviteRequests[guest] = 'declined';
+      notice(guest, 'Afterz', room.title, 'Your host couldn’t offer an invitation this time.', {room: room.id});
+    }
+    save();
+    return true;
   }
   function areaKey(area) {
     return area.toLowerCase().replace(/north\s*east/g,'ne').replace(/south\s*east/g,'se')
@@ -237,7 +280,7 @@
     save();
   }
   function showInvitationState() {
-    byId('landingNoInvites').hidden = data.rooms.some(room => room.invited.includes(actor())) || !byId('azRoofMine').hidden;
+    byId('landingNoInvites').hidden = data.rooms.some(room => room.invited.includes(actor()) || canDiscover(room, actor())) || !byId('azRoofMine').hidden;
   }
   function renderFixtureCards() {
     if (!byId('landingKitchenCard')) return;
@@ -285,22 +328,37 @@
   }
   function roomCard(room, hosting) {
     const status = room.requests[actor()];
-    const label = hosting ? 'Hosting' : ({pending: 'Request pending', accepted: 'You’re in', declined: 'Request declined'}[status] || 'Invited');
+    const invited = room.invited.includes(actor());
+    const inviteStatus = room.inviteRequests?.[actor()];
+    const label = hosting ? 'Hosting' : ({pending: 'Request pending', accepted: 'You’re in', declined: 'Request declined'}[status] || (invited ? 'Invited' : 'Request an invite'));
     const node = card(label, room.title, [room.when, room.area, room.eventTitle].filter(Boolean).join(' · '));
     node.append(element('p', 'Nudity: ' + room.nudity + ' · Sex-positive: ' + room.sexPositive + ' · ' + spaceLeft(room) + ' spots left'));
     if (room.description) node.append(element('p', room.description));
-    for (const [label, text] of [['Planned',room.planned],['Please bring',room.bring],['House rules',room.rules],['Photos',room.photos],['Audience',room.audience],['Profiles',room.profiles]]) {
+    for (const [label, text] of [['Alcohol allowed',room.alcohol],['Other substances allowed',room.substances],['Planned',room.planned],['Please bring',room.bring],['House rules',room.rules],['Photos',room.photos],['Profiles',room.profiles]]) {
       if (text) node.append(element('p', label + ' · ' + text));
     }
-    if (hosting) {
+    const remaining = inviteLimit(room, actor()) - (room.invitesSent?.[actor()] || 0);
+    if (!room.closed && (hosting || remaining > 0)) {
       const pick = element('select');
       pick.setAttribute('aria-label', 'Member to invite');
-      const options = members.filter(m => m.id !== actor() && !room.invited.includes(m.id));
+      const options = members.filter(m => m.id !== actor() && m.id !== room.host && !room.invited.includes(m.id) && !room.requests[m.id]);
       options.forEach(m => pick.add(new Option(m.name, m.id)));
-      node.append(element('p', room.invited.length + ' invited · ' + Object.values(room.requests).filter(s => s === 'pending').length + ' requests waiting'));
-      if (options.length) node.append(pick, action('Invite member', () => { invite(room, pick.value); save(); }));
+      if (!hosting) node.append(element('p', remaining + (remaining === 1 ? ' invite left' : ' invites left')));
+      if (options.length) node.append(pick, action('Send invite', () => { if (invite(room, pick.value)) save(); }));
+    }
+    if (hosting) {
+      node.append(element('p', room.invited.length + ' invited · ' + Object.values(room.requests).filter(s => s === 'pending').length + ' spot requests waiting'));
+      for (const [guest, state] of Object.entries(room.inviteRequests || {})) {
+        if (state !== 'pending') continue;
+        node.append(element('p', who(guest) + ' requested an invite'),
+          action('Invite ' + who(guest), () => answerInvite(room, guest, true)),
+          action('Decline ' + who(guest) + '’s invite request', () => answerInvite(room, guest, false)));
+      }
       node.append(action('Guest requests', () => openInbox('notif','Afterz')));
-    } else if (!status && (spaceLeft(room) > 0 || room.atMax !== 'Closed')) {
+    } else if (!invited) {
+      if (!inviteStatus) node.append(action('Request an invite', () => requestInvite(room)));
+      else node.append(element('p', inviteStatus === 'pending' ? 'Invite requested' : 'Invite request answered'));
+    } else if (!status && !room.closed && (spaceLeft(room) > 0 || room.atMax !== 'Closed')) {
       const ask = action('Request a spot', () => {
         if (!ask.dataset.armed) {
           ask.dataset.armed = '1';
@@ -323,7 +381,7 @@
   }
   function openRoom(room) {
     const hosting = room.host === actor();
-    if (!hosting && !room.invited.includes(actor())) return;
+    if (!hosting && !room.invited.includes(actor()) && !canDiscover(room, actor())) return;
     document.querySelector('#inbox button[data-dm-close="inbox"]').click();
     window.__setWorld('afterz', true);
     const acceptedKitchen = room.id === 'kitchen' && !hosting && eligible(room, actor());
@@ -364,7 +422,7 @@
       byId(target)?.replaceChildren(...rows);
     }
     for (const [hosting, target] of [[true,'landingHostedRooms'],[false,'landingInvitations']]) {
-      const rooms = data.rooms.filter(r => hosting ? r.host === actor() : r.invited.includes(actor()) && !(r.id === 'kitchen' && eligible(r, actor())));
+      const rooms = data.rooms.filter(r => hosting ? r.host === actor() : (r.invited.includes(actor()) || canDiscover(r, actor())) && !(r.id === 'kitchen' && eligible(r, actor())));
       const nodes = rooms.map(room => {
         const node = roomCard(room, hosting);
         node.id = 'activity-room-' + room.id;
@@ -394,7 +452,7 @@
   function notification(item) {
     const node = card(item.context, item.title, item.detail);
     const room = data.rooms.find(r => r.id === item.link.room);
-    if (room && (room.host === actor() || room.invited.includes(actor()))) {
+    if (room && (room.host === actor() || room.invited.includes(actor()) || canDiscover(room, actor()))) {
       const guest = item.link.guest;
       if (guest && room.requests[guest]) node.append(element('p', 'Guest request · ' + room.requests[guest]));
       if (guest && room.host === actor() && room.requests[guest] === 'pending') {
@@ -472,17 +530,32 @@
         capacity:Number(value(form,'fc-cap')), atMax:form.querySelector('[data-seg="atmax"] .on').dataset.segVal,
         nudity:form.querySelector('[data-seg="nudityset"] .on').dataset.segVal, sexPositive:form.querySelector('[data-seg="sexpos"] .on').dataset.segVal,
         description:value(form,'fc-desc'), rules:value(form,'fc-notes'), photos:value(form,'fc-photos'), profiles:value(form,'fc-showsas'),
-        planned:[...form.querySelectorAll('[data-chips="planned"] .on')].map(chip => chip.dataset.chip).join(', '),
+        alcohol:form.querySelector('[data-seg="Alcohol allowed?"] .on').dataset.segVal,
+        substances:form.querySelector('[data-seg="Other substances allowed?"] .on').dataset.segVal,
+        planned:[...new Set([
+          ...[...form.querySelectorAll('[data-chips="planned"] .on')].map(chip => chip.dataset.chip),
+          ...new FormData(form).getAll('fc-planned-own').slice(0,3).map(tag => tag.trim().slice(0,28)).filter(Boolean)
+        ])].join(', '),
         bring:[...form.querySelectorAll('[data-chips="bring"] .on')].map(chip => chip.dataset.chip).concat(value(form,'fc-bring-own')).filter(Boolean).join(', '),
-        audience:form.querySelector('[data-seg="audience"] .on')?.dataset.segVal,
+        vipInvites:[1,2].includes(Number(value(form,'fc-vip-invites'))) ? Number(value(form,'fc-vip-invites')) : 0,
+        friendInvites:[1,2].includes(Number(value(form,'fc-friend-invites'))) ? Number(value(form,'fc-friend-invites')) : 0,
+        discovery:[], inviteRequests:{}, invitesSent:{},
         cohost:value(form,'fc-cohost'),
         invited:[], requests:{}};
       data.rooms.unshift(room);
-      const route = kind === 'afterzEvent' ? (form.elements['fc-wideinvite'].checked ? 'event' : 'direct') : value(form,'fc-delivery');
+      const route = value(form,'fc-delivery');
+      const directFriends = friendsOf(room.host);
+      const skipInviteRequest = value(form,'fc-invite-gate') === 'friends-of-friends'
+        ? new Set(directFriends.concat(directFriends.flatMap(friendsOf))) : new Set(directFriends);
       for (const member of members) {
         const nearby = route === 'nearby' && areaKey(member.area) === areaKey(room.area);
         const atEvent = route === 'event' && member.events.includes(room.event);
-        if (nearby || atEvent || (data.vips[actor()] || []).includes(member.id)) invite(room, member.id);
+        if (member.id === room.host) continue;
+        if ((data.vips[room.host] || []).includes(member.id) || ((nearby || atEvent) && skipInviteRequest.has(member.id))) {
+          invite(room, member.id);
+        } else if (nearby || atEvent) {
+          room.discovery.push(member.id);
+        }
       }
       save();
       return room.title + ' is in Host. ' + room.invited.length + ' demo invitations sent. Guest requests arrive in Inbox notifications.';
@@ -514,13 +587,13 @@
     const person=actor();
     if(person==='visitor')return [];
     return data.rooms.filter(r => r.host===person || r.invited.includes(person) ||
-      Object.hasOwn(r.requests,person) || r.audience==='public' || ['sunrise','basement'].includes(r.id))
+      Object.hasOwn(r.requests,person) || canDiscover(r, person) || r.audience==='public' || ['sunrise','basement'].includes(r.id))
       .map(r => {
         const isHost=r.host===person;
-        const status=r.closed?'closed':isHost?'hosting':r.requests[person] || (r.invited.includes(person)?'invited':'available');
+        const status=r.closed?'closed':isHost?'hosting':r.requests[person] || (r.invited.includes(person)?'invited':canDiscover(r, person)?'invite required':'available');
         return {id:r.id,title:r.title,area:r.area,when:r.when,capacity:r.capacity,left:spaceLeft(r),host:r.host,isHost,status,
           address:eligible(r,person)?r.address||'':'', requests:isHost?{...r.requests}:{}, event:r.event||'',
-          audience:r.audience||'invite',summary:r.description||'',visibility:r.visibility||'Accepted guests'};
+          hasInvitePolicy:Array.isArray(r.discovery), summary:r.description||'',visibility:r.visibility||'Accepted guests'};
       });
   }
   function createRoom(values) {
@@ -580,7 +653,7 @@
     if(!t)return false;
     openInbox('msg',t.context,t.id);return true;
   }
-  window.DemoLandingActivity = {vipList,setVIPs,inboxRows,openInboxRow,roomList,createRoom,roomAction,posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
+  window.DemoLandingActivity = {vipList,setVIPs,inboxRows,openInboxRow,roomList,createRoom,roomAction,openRoomById:id=>{ const room=findRoom(id); if(room)openRoom(room); },posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
     kitchenChat: () => roomChat(findRoom('kitchen')),
     kitchenAddress: () => eligible(findRoom('kitchen'), actor()) ? findRoom('kitchen').address : ''
   };

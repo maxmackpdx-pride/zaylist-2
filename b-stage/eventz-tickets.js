@@ -16,7 +16,6 @@
   const heartIcon = document.querySelector('#flyerwall .fx-heart svg');
   const actions = world.querySelector('.et-actions');
   const past = world.querySelector('#etPast');
-  const pastToggle = world.querySelector('#etPastToggle');
   const pastWall = world.querySelector('#etPastWall');
   const week = 7 * 24 * 60 * 60 * 1000;
   const endDates = {
@@ -37,7 +36,6 @@
   let lastCalendarLabel;
   let lastCalendarDay;
   let lastArchiveMinute;
-  let swipe;
 
   function shifted(date, offset) {
     const day = new Date(date);
@@ -204,7 +202,7 @@
       }
     }
     const now = calendar.getTime();
-    if (!pastWall.hidden && Math.floor(now / 60000) !== lastArchiveMinute) {
+    if (!past.hidden && Math.floor(now / 60000) !== lastArchiveMinute) {
       lastArchiveMinute = Math.floor(now / 60000);
       refreshPast(false);
     }
@@ -329,7 +327,7 @@
     }
     more.hidden = visibleCount >= events.length;
     renderHearts(all);
-    if (!pastWall.hidden) refreshPast(true);
+    if (!past.hidden) refreshPast(true);
   }
 
   function refreshPast(rebuild) {
@@ -352,12 +350,6 @@
     }
   }
 
-  function showPast(show) {
-    pastWall.hidden = !show;
-    pastToggle.setAttribute('aria-expanded', String(show));
-    if (show) refreshPast(true);
-  }
-
   function showSchedule(show) {
     if (savedOnly === show) return;
     savedOnly = show;
@@ -370,25 +362,6 @@
     if (action === 'schedule') window.DemoFlows?.open('G08', {view:'schedule'});
     if (action === 'submit') window.DemoFlows?.open('G10');
     if (action === 'mizzed') openMizzed();
-  });
-  pastToggle.addEventListener('click', () => showPast(pastWall.hidden));
-  past.addEventListener('pointerdown', event => {
-    swipe = !event.isPrimary || event.pointerType === 'mouse' ? null : {x:event.clientX, y:event.clientY};
-  });
-  past.addEventListener('pointercancel', () => { swipe = null; });
-  past.addEventListener('pointerup', event => {
-    if (!swipe) return;
-    const dx = event.clientX - swipe.x;
-    const dy = event.clientY - swipe.y;
-    swipe = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy)) {
-      event.preventDefault();
-      past.addEventListener('click', click => {
-        click.preventDefault();
-        click.stopPropagation();
-      }, {capture:true, once:true, signal:AbortSignal.timeout(400)});
-      showPast(dx > 0);
-    }
   });
   schedule.addEventListener('click', () => showSchedule(false));
   document.addEventListener('demo:outings-changed', render);

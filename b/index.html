@@ -2235,7 +2235,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=eventz-calendar-1">
+    <link rel="stylesheet" href="./eventz-tickets.css?v=past-flyers-1">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -2826,11 +2826,8 @@ textarea.f-in{min-height:74px;resize:vertical}
             <button type="button" id="etMore" class="et-more" hidden>Load more</button>
             <section id="etHearted" aria-label="Hearted events" hidden></section>
             <section id="etPast" aria-labelledby="etPastTitle">
-              <h2 class="et-day-heading" id="etPastTitle">Past events</h2>
-              <button type="button" id="etPastToggle" class="et-more" aria-expanded="false" aria-controls="etPastWall">
-                <span>Last 7 days</span><span aria-hidden="true">Swipe right →</span>
-              </button>
-              <div id="etPastWall" hidden></div>
+              <h2 class="et-day-heading" id="etPastTitle">Last 7 days</h2>
+              <div id="etPastWall"></div>
             </section>
           </div>
 
@@ -9535,7 +9532,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         function swipeStartsBlocked(target){
           var el=target;
           while(el && el!==sheet){
-            if(el.id==='gelTop'||el.id==='handle'||el.id==='etPast') return true;
+            if(el.id==='gelTop'||el.id==='handle') return true;
             if(el.classList && el.classList.contains('dropmenu')) return true;
             if(el.matches && el.matches('button,a,input,select,textarea,[contenteditable]')) return true;
             if(el.scrollWidth>el.clientWidth+4){
@@ -10909,25 +10906,31 @@ document.addEventListener("click", function (e) {
     if(e){
       h+='<p class="fc-prefill">Linked event<small>'+esc(e.t+' · '+e.w+' · '+e.v)+'</small></p>';
       h+='<input type="hidden" name="fc-event" value="'+esc(opts.eventId)+'">';
-      h+='<label class="fc-toggle"><span>Invite everyone at the linked event</span><input type="checkbox" name="fc-wideinvite" checked></label>';
-      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite.</p>';
     }else{
       var events=Object.assign({},linkedFixtures,typeof EV==='undefined'?{}:EV);
-      var evOpts='<option value="">Link-only gathering — no parent event</option>';
+      var evOpts='<option value="">No linked event</option>';
       Object.keys(events).forEach(function(id){ evOpts+='<option value="'+esc(id)+'">'+esc(events[id].t)+' — '+esc(events[id].w)+'</option>'; });
       h+=field('Linked event (optional)','<select name="fc-event">'+evOpts+'</select>');
-      h+=field('Who gets an invitation?','<select name="fc-delivery"><option value="direct">People I invite</option><option value="nearby">People nearby</option><option value="event">People at the linked event</option></select>',
-        'Your VIPs are always invited. An invite lets someone request a spot.');
     }
+    h+=field('Who should see this Afterz?','<select name="fc-delivery"><option value="direct">People I invite</option><option value="nearby">People around me</option><option value="event"'+(e?' selected':'')+'>People at this event</option></select>',
+      'Your VIPs always get an invite.');
+    h+=field('Who needs to request an invite?','<select name="fc-invite-gate"><option value="friends">Everyone except my friends</option><option value="friends-of-friends">Everyone except my friends and their friends</option></select>',
+      'People you invite directly can request a spot right away. You still approve each spot.');
+    var guestInvites='<option value="0">Off</option><option value="1">1 invite each</option><option value="2">2 invites each</option>';
+    h+=field('Invites VIPs can send','<select name="fc-vip-invites">'+guestInvites+'</select>');
+    h+=field('Invites friends can send','<select name="fc-friend-invites">'+guestInvites+'</select>',
+      'Guest invites let someone request a spot. If someone is both a friend and a VIP, the higher limit applies.');
     var later=opts.hostTiming==='later' || !!e;
     h+=field('When','<select name="fc-timing"><option value="now">Now</option><option value="later"'+(later?' selected':'')+'>Later</option></select>');
-    /* the night's settings — there is no theme. Nudity and Sex-positive are
-       independent settings; What's planned tags are optional (handoff, Dec 7). */
     h+='<div class="fc-field"><span>Nudity</span>'+seg('nudityset',['No','Yes'],true)+'</div>';
-    h+='<div class="fc-field"><span>Sex-positive</span>'+seg('sexpos',['No','Yes'],true)+'<div class="fc-help">Two independent settings — either, both, or neither. Both show on the gathering card before anyone requests.</div></div>';
-    h+='<div class="fc-field"><span>What\u2019s planned (optional)</span><div class="fc-chips" data-chips="planned">'
-      +['Chill vibes','Music','Cuddle puddle','Snacks','Hot tub'].map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
-      +'</div></div>';
+    h+='<div class="fc-field"><span>Sex-positive</span>'+seg('sexpos',['No','Yes'],true)+'</div>';
+    h+='<div class="fc-field"><span>Alcohol allowed?</span>'+seg('Alcohol allowed?',['No','Yes'],true)+'</div>';
+    h+='<div class="fc-field"><span>Other substances allowed?</span>'+seg('Other substances allowed?',['No','Yes'],true)+'</div>';
+    h+='<div class="fc-field"><span>What’s planned (optional)</span><div class="fc-chips" data-chips="planned">'
+      +['Kitchen hangs','Couch crew','Late-night snacks','One more song','Dance it out','Wind down'].map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
+      +'</div>'+[1,2,3].map(function(n){
+        return '<input type="text" name="fc-planned-own" maxlength="28" aria-label="Custom tag '+n+'" placeholder="'+(n===1?'Add your own tag':'Optional tag '+n)+'" style="margin-bottom:6px">';
+      }).join('')+'</div>';
     var days=next3Days().map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
     h+='<div data-fc-scheduled'+(later?'':' hidden')+'>';
     h+=field('Date — within the 3-day window','<select name="fc-date"'+(later?'':' disabled')+'>'+days+'</select>',
@@ -10946,10 +10949,7 @@ document.addEventListener("click", function (e) {
     h+='<div class="fc-field"><span>Please bring</span><div class="fc-chips" data-chips="bring">'
       +BRING.map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
       +'</div><input type="text" name="fc-bring-own" placeholder="Add your own item"></div>';
-    /* audience / profile-mode / photo / cohost fields — ungated, in the
-       normal form flow (H-1 open decision: nothing gates them). */
     h+=''
-      +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
       +'<fieldset class="fc-pick"><legend>Who\u2019s coming shows as</legend>'
       +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles" checked><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
       +'<label><input type="radio" name="fc-showsas" value="ZayDark profiles"><span><b>ZayDark profiles</b><small>Everyone comes as their ZayDark self for the night.</small></span></label></fieldset>'
@@ -10964,8 +10964,7 @@ document.addEventListener("click", function (e) {
     if(opts.standalone){
       h+='<label class="fc-toggle"><span>Vibe glow — waypoint glow on the invite (optional)</span><input type="checkbox" name="fc-glow"></label>'
         +'<p class="fc-note">Hosting needs an active account and an 18+ self-confirmation.</p>'
-        +'<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I confirm I\u2019m 18+ and this account is active and mine.</span></label>'
-          +(opts.hostTiming?'':'<p class="fc-note">A link-only gathering circulates by your share link only and closes at the next 6 AM Pacific.</p>');
+        +'<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I confirm I\u2019m 18+ and this account is active and mine.</span></label>';
     }
     return h;
   }
@@ -11198,7 +11197,12 @@ document.addEventListener("click", function (e) {
         var delivery=form.elements['fc-delivery'];
         var eventField=form.elements['fc-event'];
         if(delivery){
-          eventField.setCustomValidity(delivery.value==='event' && !eventField.value?'Choose the event whose attendees you want to invite.':'');
+          if(delivery.value==='event' && !eventField.value){
+            eventField.setCustomValidity('Choose the event whose attendees you want to invite.');
+            eventField.reportValidity();
+            eventField.setCustomValidity('');
+            return;
+          }
         }
         ['fc-title','fc-area','fc-address','fc-time'].forEach(function(name){
           var field=form.elements[name];
@@ -12692,11 +12696,11 @@ document.addEventListener('click', function(e){
 });
 </script>
 <script src="./afterz-demo.js"></script>
-<script src="./world-activity.js?v=host-forms-20261208"></script>
+<script src="./world-activity.js?v=afterz-invites-1"></script>
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=eventz-calendar-1"></script>
+<script src="./eventz-tickets.js?v=past-flyers-1"></script>
     <script>
 
       /* ================================================================
@@ -13363,7 +13367,7 @@ document.addEventListener('click', function(e){
     <script src="./drawer-flows.js?v=eventz-calendar-1"></script>
     <script src="./member-events.js"></script>
     <script src="./community-flows.js?v=eventz-calendar-1"></script>
-    <script src="./mobility-ops.js"></script>
+    <script src="./mobility-ops.js?v=afterz-invites-1"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>

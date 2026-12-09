@@ -100,15 +100,10 @@
 #etMore[hidden], #etHearted[hidden], #etSchedule[hidden] { display:none; }
 
 .et-view-more { display:block; margin:6px auto 12px; }
-#etPast { margin:24px 0; touch-action:pan-y; }
-#etPastToggle {
-  width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0;
-}
-#etPastToggle span + span { font:500 var(--et-size-meta)/1.15 var(--enh-mono); }
+#etPast { margin:24px 0; }
 #etPastWall .et-grid { margin-top:12px; }
 .et-archived .et-poster { filter:grayscale(1) brightness(.7); }
 .et-archived .et-open { border-color:var(--et-line); }
-.et-archived .et-open:is(:hover,:focus-visible) .et-poster { filter:none; }
 .et-posting-time {
   position:absolute; top:5px; left:5px; right:5px; padding:3px 5px; width:max-content; max-width:calc(100% - 10px);
   color:var(--et-paper); background:rgba(5,5,6,.84); border-radius:6px;

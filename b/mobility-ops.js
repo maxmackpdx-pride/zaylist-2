@@ -1316,106 +1316,6 @@
       if (!done) c.msg("The guest list changed. Check its latest status.");
       c.refresh();
     };
-    if (p.compose) {
-      const key = "afterz:" + c.user,
-        draft = c.db[key] || {};
-      if (p.review && draft.title) {
-        return section(
-          "Review gathering",
-          paragraph(draft.title + " · " + draft.when) +
-            paragraph(draft.summary) +
-            paragraph(
-              draft.area +
-                " · " +
-                draft.capacity +
-                " guests · " +
-                draft.audience,
-            ) +
-            paragraph(
-              "Only accepted guests see the meeting point. " +
-                (draft.event ? "Follows " + draft.event : ""),
-            ) +
-            c.b("Create gathering", () => {
-              const id = api.createRoom(draft);
-              if (!id) {
-                c.msg("Gathering could not be created. Your draft is saved.");
-                return;
-              }
-              delete c.db[key];
-              c.save();
-              c.go("G28", { room: id });
-            }),
-        );
-      }
-      return section(
-        "Host a gathering",
-        c.form(
-          input("Gathering name", "title", draft.title, "required") +
-            area("Public summary", "summary", draft.summary) +
-            field("Area", "area", zones, draft.area) +
-            field(
-              "Time",
-              "when",
-              ["Tonight", "Saturday night", "Tomorrow"],
-              draft.when,
-            ) +
-            input(
-              "Capacity",
-              "capacity",
-              draft.capacity || "6",
-              'type="number" min="1" max="100" required',
-            ) +
-            field(
-              "Audience",
-              "audience",
-              ["invite", "nearby", "event", "public"],
-              draft.audience,
-            ) +
-            '<label>Invite a guest<select name="guest">' +
-            api
-              .vipList()
-              .map(
-                (person) =>
-                  '<option value="' +
-                  h(person.id) +
-                  '"' +
-                  (person.id === draft.invited?.[0] ? " selected" : "") +
-                  ">" +
-                  h(person.name) +
-                  "</option>",
-              )
-              .join("") +
-            "</select></label>" +
-            field(
-              "Follows event",
-              "event",
-              ["", "257", "258", "259", "428"],
-              draft.event,
-            ) +
-            input(
-              "Demo meeting point · accepted guests only",
-              "address",
-              draft.address,
-              "required",
-            ),
-          "Review gathering",
-          (v) => {
-            if (v.audience === "event" && !v.event) {
-              c.msg("Choose the event for this audience.");
-              return;
-            }
-            c.db[key] = {
-              ...v,
-              visibility: "accepted",
-              capacity: Number(v.capacity),
-              invited: [v.guest],
-            };
-            c.save();
-            c.nav({ review: true });
-          },
-        ),
-      );
-    }
     if (p.room) {
       const room = rooms.find((r) => r.id === p.room);
       if (!room) return paragraph("This gathering is unavailable.");
@@ -1429,6 +1329,12 @@
           paragraph(room.summary || "") +
           paragraph(room.left + " of " + room.capacity + " places available"),
       );
+      if (room.hasInvitePolicy && st !== "closed") {
+        return out + c.b("Open Afterz card", () => {
+          c.close();
+          api.openRoomById(room.id);
+        });
+      }
       if (room.isHost && st !== "closed") {
         out +=
           section(
@@ -1505,7 +1411,7 @@
           : paragraph("No gatherings here yet."),
       );
     return (
-      c.b("Host a gathering", () => c.nav({ compose: true })) +
+      c.b("Host an Afterz", () => { c.close(); window.openForm("afterzStandalone"); }) +
       group(
         "Invitations & upcoming",
         rooms.filter((x) => !x.isHost),
