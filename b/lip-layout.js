@@ -23,3 +23,17 @@
   sb.addEventListener('click', function(){ setTimeout(place,0); });
   document.addEventListener('input', function(e){ if(e.target&&e.target.id==='railSearchInput') place(); });
 })();
+/* Dec 9, 14:57: the search window bounces open across the whole lip and pushes
+   the icons off both sides; closing fades it and the icons slide back. Its own
+   X closes it (the Search button is off screen while it is open). */
+(function(){
+  var rs=document.getElementById('railSearch'), sb=document.getElementById('searchBtn');
+  if(!rs||!sb) return;
+  var bar=rs.querySelector('.searchbar'); if(!bar||bar.querySelector('.lip-search-close')) return;
+  var x=document.createElement('button');
+  x.type='button'; x.className='lip-search-close'; x.setAttribute('aria-label','Close search');
+  x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  x.addEventListener('click',function(){ sb.click(); });
+  bar.appendChild(x);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.body.classList.contains('rail-searching')) sb.click(); });
+})();
