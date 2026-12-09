@@ -66,3 +66,21 @@
 #app .world[data-world="hub"] .hb-tabs > button.on{position:relative;overflow:visible!important;box-shadow:none!important}
 #app .world[data-world="hub"] .hb-tabs{overflow:visible!important;isolation:isolate}
 #app .world[data-world="hub"] .hb-tabs > button.on::after{content:"";position:absolute;inset:-2px;border-radius:999px;background:var(--tab-g);filter:blur(10px);opacity:.8;z-index:-1;pointer-events:none}
+
+/* Match the JOIN button exactly (Dec 9, measured from Tucker's screenshot):
+   the ring and label are a lit neon core (world colour lifted toward white,
+   JOIN reads #6ADEFB), and the bloom is wider and brighter near the ring. */
+#app .world[data-world]{--tab-core:color-mix(in oklab,var(--tab-c) 80%,#fff)}
+#app .world:is([data-world="hub"],[data-world="placez"],[data-world="houz"]){--tab-core:#6adefb}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{
+  color:var(--tab-core)!important;
+  box-shadow:0 0 5px color-mix(in srgb,var(--tab-c) 90%,transparent),0 0 20px 2px color-mix(in srgb,var(--tab-c) 55%,transparent),inset 0 0 10px color-mix(in srgb,var(--tab-c) 30%,transparent)!important}
+/* single-colour worlds: the ring itself is the lit core */
+#app .world:not([data-world="hub"]):not([data-world="houz"]):not([data-world="ridez"]):not([data-world="scenez"]){--tab-g:linear-gradient(var(--tab-core),var(--tab-core))}
+/* two-tone worlds keep their label colour */
+#app .world[data-world="houz"] :is(.rz-when,.segtabs) > button.on,#app .world[data-world="ridez"] .rz-when > button.on{color:var(--tab-ink)!important}
+#app .world[data-world="scenez"] .sz-tabs > [aria-selected="true"]{color:var(--tab-ink)!important}
+/* Hub: white label, rainbow bloom stays, a touch wider like JOIN */
+#app .world[data-world="hub"] .hb-tabs > button.on{color:#fff!important;box-shadow:none!important}
+#app .world[data-world="hub"] .hb-tabs > button.on::after{inset:-3px!important;filter:blur(10px)!important;opacity:.85!important}
