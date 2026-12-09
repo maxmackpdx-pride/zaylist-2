@@ -3881,8 +3881,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button class="share-btn alt" data-az-chat style="margin-top:8px;width:100%">Party chat</button>
                 <div class="road-meta" style="margin-top:12px">RIDES — THE GATHERING'S OWN LAYER</div>
                 <div style="display:flex;gap:8px;margin-top:8px">
-                  <button class="share-btn alt" data-az-ride="offer" style="flex:1">Offer a ride</button>
-                  <button class="share-btn alt" data-az-ride="need" style="flex:1">Need a ride</button>
+                  <button class="share-btn alt" data-az-ride="offer" data-form="rideoffer" style="flex:1">Offer a ride</button>
+                  <button class="share-btn alt" data-az-ride="need" data-form="riderequest" style="flex:1">Need a ride</button>
                 </div>
                 <div class="uber-status az-ride-note" aria-live="polite"></div><div id="landingKitchenRides"></div>
                 <button class="share-btn alt" data-az-leave style="margin-top:10px;width:100%">Leave this Afterz</button>
@@ -12293,25 +12293,26 @@ document.addEventListener("click", function (e) {
             if((b = e.target.closest('[data-az-loc]'))){ b.disabled = true; b.textContent = 'Location open'; azNote(b, '.az-loc-note', window.DemoLandingActivity.kitchenAddress()); return; }
             if((b = e.target.closest('[data-az-chat]'))){ window.DemoLandingActivity.kitchenChat(); return; }
             if((b = e.target.closest('[data-az-ride]'))){
-              /* The gathering's ride doors open the build's Ridez flow sheet
-                 (the same rideoffer / riderequest cards the Outzide explore
-                 card opens), carrying this gathering as the destination —
-                 the way event ride doors carry their event. */
+              /* The buttons carry data-form, so the build's own form handler
+                 opens the Ridez flow sheet — the same rideoffer / riderequest
+                 cards the Outzide explore card opens. This branch only
+                 carries the gathering into the sheet's destination field,
+                 the way the explore card carries its spot and event ride
+                 doors carry their event. No input event is fired: a carried
+                 value is not a member edit, so closing the untouched sheet
+                 won't ask to discard. */
               var rideKind = b.getAttribute('data-az-ride') === 'offer' ? 'rideoffer' : 'riderequest';
-              if(typeof openForm === 'function'){
-                openForm(rideKind);
-                var azTries = 0, azHeld = 0;
-                (function azFill(){
-                  var fc = document.querySelector('.form-card[data-form-card="' + rideKind + '"]:not([hidden])');
-                  var el = fc && fc.querySelectorAll('input.f-in')[1];
-                  if(el){
-                    if(el.value === 'Kitchen Table Cards') azHeld++;
-                    else if(!el.value){ el.value = 'Kitchen Table Cards'; azHeld = 0; }
-                    else return; /* the member typed something: leave it */
-                  }
-                  if(azHeld < 4 && ++azTries < 40) setTimeout(azFill, 50);
-                })();
-              }
+              var azTries = 0, azHeld = 0;
+              (function azFill(){
+                var fc = document.querySelector('.form-card[data-form-card="' + rideKind + '"]:not([hidden])');
+                var el = fc && fc.querySelectorAll('input.f-in')[1];
+                if(el){
+                  if(el.value === 'Kitchen Table Cards') azHeld++;
+                  else if(!el.value){ el.value = 'Kitchen Table Cards'; azHeld = 0; }
+                  else return; /* the member typed something: leave it */
+                }
+                if(azHeld < 4 && ++azTries < 40) setTimeout(azFill, 50);
+              })();
               return;
             }
             if((b = e.target.closest('[data-az-leave]'))){ window.DemoLandingActivity.leaveKitchen(); b.disabled = true; b.textContent = 'Left'; azNote(b, '.az-leave-note', 'You left — your spot freed and your access to the location and chat ended.'); return; }
