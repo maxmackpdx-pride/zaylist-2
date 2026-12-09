@@ -1,0 +1,35 @@
+/* Afterz direction B: Going / Invites / Host tabs + info view (Dec 8 build). */
+#app .world[data-world="afterz"]{--afterz-yellow:var(--tok-afterz)}
+#app .world[data-world="afterz"][data-az-active] [data-az-tab]:not([data-az-tab="all"]):not([data-az-tab="going"]):not([data-az-tab="invites"]):not([data-az-tab="host"]):not([data-az-tab="info"]){display:none!important}
+#app .world[data-world="afterz"][data-az-active="going"] [data-az-tab="invites"],
+#app .world[data-world="afterz"][data-az-active="going"] [data-az-tab="host"],
+#app .world[data-world="afterz"][data-az-active="going"] [data-az-tab="info"],
+#app .world[data-world="afterz"][data-az-active="invites"] [data-az-tab="going"],
+#app .world[data-world="afterz"][data-az-active="invites"] [data-az-tab="host"],
+#app .world[data-world="afterz"][data-az-active="invites"] [data-az-tab="info"],
+#app .world[data-world="afterz"][data-az-active="host"] [data-az-tab="going"],
+#app .world[data-world="afterz"][data-az-active="host"] [data-az-tab="invites"],
+#app .world[data-world="afterz"][data-az-active="host"] [data-az-tab="info"],
+#app .world[data-world="afterz"][data-az-active="info"] [data-az-tab="going"],
+#app .world[data-world="afterz"][data-az-active="info"] [data-az-tab="invites"],
+#app .world[data-world="afterz"][data-az-active="info"] [data-az-tab="host"]{display:none!important}
+
+#app .world[data-world="afterz"] .az-tabs{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+#app .world[data-world="afterz"] .az-seg{flex:1;display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+#app .world[data-world="afterz"] .az-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink-dim);font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#app .world[data-world="afterz"] .az-seg button.on{background:var(--afterz-yellow);color:#000}
+#app .world[data-world="afterz"] .az-badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--magenta);color:#fff;font:600 11px/18px var(--enh-body);text-align:center}
+#app .world[data-world="afterz"] .az-info{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink-dim);display:flex;align-items:center;justify-content:center;padding:0}
+#app .world[data-world="afterz"] .az-info.on{border-color:var(--afterz-yellow);color:var(--afterz-yellow)}
+#app .world[data-world="afterz"] .az-info svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* less text: the long blurbs live in Inbox / the info view */
+#app .world[data-world="afterz"]:not([data-az-active="info"]) .winline .wl-m{display:none}
+#app .world[data-world="afterz"] .db-card[data-ib="notif"] .cm{display:none}
+#app .world[data-world="afterz"] .db-note{display:none}
+
+/* invite steps → a slim 3-segment progress bar (the words stay in the DOM for screen readers) */
+#app .world[data-world="afterz"] .prog{display:flex!important;gap:4px;margin-top:10px}
+#app .world[data-world="afterz"] .prog > span{flex:1;height:4px;border-radius:2px;background:var(--line);font-size:0;line-height:0;color:transparent;overflow:hidden;padding:0;border:0}
+#app .world[data-world="afterz"] .prog > span.done,#app .world[data-world="afterz"] .prog > span.now{background:var(--afterz-yellow)}
+#app .world[data-world="afterz"] .prog > span.now{opacity:.55}
