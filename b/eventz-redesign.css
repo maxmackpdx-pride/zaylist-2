@@ -14,9 +14,9 @@
 }
 /* The redesign takes over the lineup; eventz-tickets.js still renders it
    underneath so its API and the Mizzed wall keep working. */
-.world[data-world="eventz"].ezr-on #etLineup,
-.world[data-world="eventz"].ezr-on #etMore,
 .world[data-world="eventz"].ezr-on #etHearted{display:none!important}
+/* the existing flyer cards are the list; filtered ones hide */
+.world[data-world="eventz"] #etLineup [hidden]{display:none!important}
 
 .ezr{margin:18px 0 8px;color:var(--ezr-hi);font-family:var(--ezr-body)}
 .ezr button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}

@@ -177,7 +177,6 @@
     return ({'Door fee':'Door fee', 'Ticketed':'Ticketed', 'Free':'Free', 'Donation':'Pay what you can'}[e.adm]) || 'Price TBC';
   }
   function age(e) { return e.age === '21_PLUS' ? '21+' : e.age === 'ALL_AGES' ? 'All ages' : e.age === '18_PLUS' ? '18+' : 'Age TBC'; }
-  function going(e) { return 6 + hash(e.id) % 38 + (isMine(e.id) ? 1 : 0); }
   function countdown(e, t = now()) {
     const ms = e.start - t;
     if (ms <= 0) return e.end > t ? {label:'ON NOW', live:true, text:'Ends ' + time12(e.end)} : {label:'ENDED', text:'Ended ' + time12(e.end)};
@@ -272,7 +271,7 @@
           (c.live ? ' <span class="ezr-live">ON NOW</span>' : '') + '</p>' +
         '<h3 class="ezr-name">' + esc(e.title) + '</h3>' +
         '<p class="ezr-where">' + esc(e.venue) + ' &middot; ' + esc(e.area) + '</p>' +
-        '<p class="ezr-meta">' + esc(price(e).toUpperCase()) + ' &middot; ' + age(e).toUpperCase() + ' &middot; ' + pad(going(e)) + ' GOING</p>' +
+        '<p class="ezr-meta">' + esc(price(e).toUpperCase()) + ' &middot; ' + age(e).toUpperCase() + '</p>' +
       '</div>' +
       '<button type="button" class="ezr-heart" data-ezr-heart="' + esc(e.id) + '" aria-pressed="' + heartOn + '" aria-label="' + (heartOn ? 'Remove ' : 'Add ') + esc(e.title) + (heartOn ? ' from' : ' to') + ' My schedule">' + svg('heart', 20) + '</button>' +
     '</article>';
@@ -323,6 +322,18 @@
   }
 
   /* ---------- render ---------- */
+  let lastIds = null;
+  function applyToLineup() {
+    const lineup = world.querySelector('#etLineup');
+    if (!lineup || !lastIds) return;
+    lineup.querySelectorAll('.et-flyer[data-event]').forEach(c => { c.hidden = !lastIds.has(String(c.dataset.event)); });
+    lineup.querySelectorAll('.et-day-group').forEach(g => {
+      const cards = g.querySelectorAll('.et-flyer[data-event]');
+      g.hidden = cards.length > 0 && ![...cards].some(c => !c.hidden);
+    });
+  }
+  { const lu = world.querySelector('#etLineup');
+    if (lu) new MutationObserver(() => applyToLineup()).observe(lu, {childList:true, subtree:true}); }
   function render() {
     const t = now();
     if (strip.dataset.built !== dayStart(t).toDateString()) buildStrip();
@@ -374,7 +385,12 @@
       : state.day ? dayLabel(state.day)
       : (MOODS.find(m => m.key === state.range) || {}).label.toUpperCase();
     root.classList.toggle('is-mine', state.mine);
-    list.innerHTML = items.length ? grouped(items) : emptyState(all);
+    /* Dec 9 (Tucker): the existing flyer cards stay the list and still open in
+       the drawer; the filters above narrow them. This list only carries the
+       empty state. */
+    list.innerHTML = items.length ? '' : emptyState(all);
+    lastIds = new Set(items.map(e => String(e.id)));
+    applyToLineup();
     if (state.mine) {
       list.insertAdjacentHTML('beforeend', '<button type="button" class="ezr-btn ghost ezr-attend" data-ezr-attend>' + svg('people', 18) + 'Attendance and event chats</button>');
     }
@@ -409,7 +425,6 @@
         '<div><dt>' + svg('clock', 18) + 'When</dt><dd><b>' + dayLabel(e.start) + '</b><span>' + time12(e.start) + ' to ' + time12(e.end) + (sameDay(e.start, e.end) ? '' : ' (next day)') + '</span></dd></div>' +
         '<div><dt>' + svg('pin', 18) + 'Where</dt><dd><b>' + esc(e.venue) + '</b><span>' + esc(e.area) + (e.addr ? ' &middot; ' + esc(e.addr.replace(/, Portland.*$/, '')) : '') + '</span></dd></div>' +
         '<div><dt>' + svg('tag', 18) + 'Entry</dt><dd><b>' + esc(price(e)) + '</b><span>' + age(e) + (e.age === '21_PLUS' || e.age === '18_PLUS' ? ', bring ID' : '') + '</span></dd></div>' +
-        '<div><dt>' + svg('people', 18) + 'Going</dt><dd><b class="ezr-mono">' + pad(going(e)) + '</b><span>' + (isMine(e.id) ? 'You are on the list' : 'Save it to join them') + '</span></dd></div>' +
       '</dl>' +
       (e.about ? '<p class="ezr-about">' + esc(e.about.replace(/\s*\u2014\s*/g, ': ')) + '</p>' : '') +
       '<div class="ezr-actions">' +

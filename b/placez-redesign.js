@@ -19,8 +19,7 @@
     food:       { label: "Food",       c: "#FF7B00" },
     culture:    { label: "Culture",    c: "#00FFFF" },
     shops:      { label: "Shops",      c: "#2BFF00" },
-    services:   { label: "Services",   c: "#2E5BFF" },
-    nonprofits: { label: "Nonprofits", c: "#7B00FF" }
+    services:   { label: "Services",   c: "#2E5BFF" }
   };
   var MOOD = {
     coffee:    { label: "Coffee & conversation", title: "A slower start." },
@@ -58,9 +57,6 @@
     { id: "fuzzy-pits-tattoo", name: "Fuzzy Pits Tattoo", logo: "FP", g: "#2c1e33", cats: ["services"], moods: ["different"], area: "Central Eastside", kind: "Tattoo studio", h: [12, 20], wk: [null, null, [12, 20], [12, 20], [12, 20], [12, 20], [12, 20]], tags: ["Walk-in Fridays", "Custom work"] },
     { id: "inbundance-wealth", name: "Inbundance Wealth Management", logo: "IW", g: "#1e2c3a", cats: ["services"], moods: [], area: "Central Eastside", kind: "Financial planning", appt: true, tags: ["By appointment", "Planning"] },
     { id: "courtney-ahn-design", name: "Courtney Ahn Design", logo: "CA", g: "#3a2a1c", cats: ["services"], moods: [], area: "Portland", kind: "Identity design & illustration", appt: true, tags: ["By appointment", "Design"] },
-    { id: "basic-rights-oregon", name: "Basic Rights Oregon", logo: "BR", g: "#24193a", cats: ["nonprofits"], moods: [], area: "Portland", kind: "Equality advocacy", appt: true, tags: ["Nonprofit", "Volunteer", "Advocacy"] },
-    { id: "cascade-aids-project", name: "Cascade AIDS Project", logo: "CAP", g: "#1a2433", cats: ["nonprofits"], moods: [], area: "Portland", kind: "HIV services & prevention", appt: true, tags: ["Nonprofit", "Testing", "Support"] },
-    { id: "smyrc", name: "SMYRC", logo: "SM", g: "#1f2d2a", cats: ["nonprofits"], moods: ["different"], area: "Portland", kind: "Youth resource center", appt: true, tags: ["Nonprofit", "Ages 13 to 24", "Drop-in"] }
   ];
   var BY = {};
   P.forEach(function (p) { BY[p.id] = p; });
