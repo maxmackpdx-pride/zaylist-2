@@ -74,7 +74,8 @@
     needz: [["Find a resource", "G29"]],
   };
   for (const [room, items] of Object.entries(roomLinks)) {
-    const node = world(room);
+    let node = world(room);
+    if (room === "hub") node = node.querySelector('[data-hb-pane="night"]') || node;
     let anchor =
       room === "hub" ? node.querySelector(".pass2:last-of-type") : null;
     if (room === "hub")

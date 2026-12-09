@@ -1,0 +1,51 @@
+/* World page switchers (Dec 9, Tucker): the JOIN button look on every
+   in-world tab rail. Black fill, thick ring, glow and label all in the
+   world's colour (--accent, set per world). Hub rides cyan. Flat, no glass.
+   Loaded last so it wins over the per-world rail styles. */
+#app .world[data-world]{--tab-c:var(--accent,#00ffff)}
+#app .world[data-world="hub"],#app .world[data-world="placez"]{--tab-c:#00ffff}
+#app .world[data-world="glitz"]{--tab-c:#d4af37}
+
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs){
+  background:#000!important;border:1px solid color-mix(in srgb,var(--tab-c) 55%,transparent)!important;
+  box-shadow:0 0 14px -4px color-mix(in srgb,var(--tab-c) 50%,transparent)!important;
+  border-radius:999px!important;padding:5px!important;gap:6px!important}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs) > :is(button,a){
+  background:transparent!important;border:3px solid transparent!important;box-shadow:none!important;
+  color:var(--ink-dim,#b9b9c4)!important;border-radius:999px!important;min-height:44px}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs) > :is(button,a):is(.on,[aria-selected="true"]){
+  background:#000!important;border-color:var(--tab-c)!important;color:var(--tab-c)!important;
+  box-shadow:0 0 14px color-mix(in srgb,var(--tab-c) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--tab-c) 25%,transparent)!important}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs) > :is(button,a):is(.on,[aria-selected="true"]) :is(b,span,small){color:inherit!important}
+/* deep accents (violet, blue) get a lifted label so the word reads on black */
+#app .world[data-world]{--tab-ink:var(--tab-c)}
+#app .world:is([data-world="gigz"],[data-world="scenez"]){--tab-ink:color-mix(in srgb,var(--tab-c) 62%,#fff)}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs) > :is(button,a):is(.on,[aria-selected="true"]){color:var(--tab-ink)!important}
+/* Scenez has four tabs: tighter so no label clips */
+#app .world[data-world="scenez"] .sz-tabs{gap:2px!important;padding:4px!important}
+#app .world[data-world="scenez"] .sz-tabs > [data-sz-tab]{flex:1 1 auto!important;padding-inline:6px!important;letter-spacing:.03em!important;font-size:14px!important}
+/* Eventz: its rail is actions, not pages, so it gets the frame and idle words;
+   the active ring lands on My schedule while the schedule is showing. */
+#app .world[data-world="eventz"] .et-actions{background:#000!important;border:1px solid color-mix(in srgb,var(--tab-c) 55%,transparent)!important;box-shadow:0 0 14px -4px color-mix(in srgb,var(--tab-c) 50%,transparent)!important;padding:5px!important;gap:6px!important}
+#app .world[data-world="eventz"] .et-actions button{background:transparent!important;border:3px solid transparent!important;color:var(--ink-dim,#b9b9c4)!important;box-shadow:none!important}
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{background:#000!important;border-color:var(--tab-c)!important;color:var(--tab-c)!important;box-shadow:0 0 14px color-mix(in srgb,var(--tab-c) 70%,transparent),inset 0 0 8px color-mix(in srgb,var(--tab-c) 25%,transparent)!important}
+
+/* Two-tone worlds (Dec 9): the ring runs as a gradient, the glow splits left/right.
+   Our Haüz white to cyan, Ridez orange to cyan, Scenez blue white blue red. */
+#app .world[data-world]{--tab-g:linear-gradient(90deg,var(--tab-c),var(--tab-c));--tab-gl:var(--tab-c);--tab-gr:var(--tab-c)}
+#app .world[data-world="houz"]{--tab-c:#00ffff;--tab-g:linear-gradient(90deg,#ffffff,#00ffff);--tab-gl:#ffffff;--tab-gr:#00ffff;--tab-ink:#ffffff}
+#app .world[data-world="ridez"]{--tab-c:#ff7b00;--tab-g:linear-gradient(90deg,#ff7b00,#00ffff);--tab-gl:#ff7b00;--tab-gr:#00ffff;--tab-ink:#ff7b00}
+#app .world[data-world="scenez"]{--tab-g:linear-gradient(90deg,#2e5bff,#ffffff 35%,#2e5bff 65%,#ff2a2a);--tab-gl:#2e5bff;--tab-gr:#ff2a2a}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{
+  border:3px solid transparent!important;
+  background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;
+  box-shadow:-6px 0 14px -2px color-mix(in srgb,var(--tab-gl) 60%,transparent),6px 0 14px -2px color-mix(in srgb,var(--tab-gr) 60%,transparent)!important}
+#app .world:is([data-world="houz"],[data-world="ridez"],[data-world="scenez"]) :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.rz-when){
+  border:1px solid transparent!important;
+  background:linear-gradient(#000,#000) padding-box,linear-gradient(90deg,color-mix(in srgb,var(--tab-gl) 50%,transparent),color-mix(in srgb,var(--tab-gr) 50%,transparent)) border-box!important}
+
+/* Ridez Now / Later picker gets the same switch (it is the world's only switcher) */
+#app .world[data-world="ridez"] .rz-when{display:inline-flex!important;border-radius:999px!important;padding:4px!important;gap:4px!important;box-shadow:0 0 12px -4px color-mix(in srgb,var(--tab-gr) 50%,transparent)!important}
+#app .world[data-world="ridez"] .rz-when > button{min-height:40px;padding:0 14px!important;border-radius:999px!important;border:3px solid transparent!important;background:transparent!important;color:var(--ink-dim,#b9b9c4)!important;font:800 14px/1 var(--enh-display)!important;letter-spacing:.06em;text-transform:uppercase}
+#app .world[data-world="ridez"] .rz-when > button.on{color:var(--tab-ink)!important}
