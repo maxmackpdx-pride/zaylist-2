@@ -141,11 +141,12 @@
 /* Lip tap catcher strip (see armLipTaps) */
 #tapCatcher{position:absolute; top:0; left:0; right:0; height:15px; z-index:30; touch-action:none}
 /* Chrome shrink at 50%+ open: --tzc goes 1 -> 0.6 across 46%..54%.
-   Only the lip padding, the lip icons' inner glyphs and the slider-to-dock
-   gap shrink; button boxes and hit areas keep their size.
+   The lip padding and the slider-to-dock gap ride the full factor;
+   button boxes and hit areas keep their size. Icon glyphs ride --tzci,
+   the same factor floored at 0.75, so no icon ever shrinks past 25%.
    The bottom dock glyphs are the exception: they ride --tzd instead,
    regular size below full, easing to 0.85 only across 90%..100% open. */
 html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzc, 1))}
-.lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzc, 1))}
+.lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzci, 1))}
 .docknav .nav-btn svg{transition:transform .35s ease; transform:scale(var(--tzd, 1))}
 body:not(.drawer-full):not(.apps-hidden) #chrome .dock{padding-top:calc(var(--edge-gap, 24px) * .4 * var(--tzc, 1))}

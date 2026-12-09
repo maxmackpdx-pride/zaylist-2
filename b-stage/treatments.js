@@ -497,6 +497,7 @@
      the About build's single-loop shape. */
   var lastT = 0;
   var tzcCur = 1;
+  var tzciCur = 1;
   var tzdCur = 1;
   function trackChrome() {
     var sheetEl = document.getElementById("sheet");
@@ -511,6 +512,13 @@
       tzcCur = v;
       document.documentElement.style.setProperty("--tzc", v.toFixed(3));
       document.documentElement.classList.toggle("tzc-on", t > 0);
+    }
+    /* Icon glyphs never condense past a 0.75 floor (25% shrink max);
+       the spacing above keeps riding the full --tzc factor. */
+    var vi = v < 0.75 ? 0.75 : v;
+    if (Math.abs(vi - tzciCur) > 0.002) {
+      tzciCur = vi;
+      document.documentElement.style.setProperty("--tzci", vi.toFixed(3));
     }
     /* Bottom dock glyphs keep their regular size at every height below
        full; they ease to 0.85 only across the last stretch into the
