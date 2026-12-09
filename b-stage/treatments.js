@@ -840,6 +840,46 @@
     enhanceRideForm(document.querySelector('[data-form-card="rideoffer"]'));
   }
 
+  /* ================= Lip tap zones (Tucker, Dec 8, 22:04) =================
+     A single tap in the lip strip above the pull bars sends the drawer
+     up one detent; a tap right under the bars sends it down one detent.
+     The move itself is the drawer's own drag machinery: a short
+     synthetic pull through the handle's existing handlers, so the
+     detent set, the spring and the timing are the app's own, and a
+     real drag is untouched. Buttons keep their own taps. At the end
+     stops the pull clamps inside the app, so the tap does nothing. */
+  function armLipTaps() {
+    var handle = document.getElementById("handle");
+    if (!handle || handle.dataset.tapZones) return;
+    handle.dataset.tapZones = "1";
+    var down = null;
+    handle.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) { down = null; return; }
+      down = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    handle.addEventListener("pointerup", function (e) {
+      if (!down) return;
+      var d = down; down = null;
+      if (e.target.closest("button")) return;
+      var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      if (moved > 10 || performance.now() - d.t > 500) return;
+      if (window.__worldLocked) return;
+      var bars = handle.querySelector(".grip-bars");
+      var hr = handle.getBoundingClientRect();
+      var split = bars ? (bars.getBoundingClientRect().top + bars.getBoundingClientRect().bottom) / 2 : hr.top + hr.height * 0.45;
+      var up = e.clientY < split;
+      var y0 = hr.top + hr.height / 2;
+      var dy = up ? -44 : 44;
+      var opts = function (y) {
+        return { bubbles: true, cancelable: true, pointerId: 9871, pointerType: "touch", isPrimary: true, clientX: Math.round(hr.left + hr.width / 2), clientY: Math.round(y) };
+      };
+      handle.dispatchEvent(new PointerEvent("pointerdown", opts(y0)));
+      handle.dispatchEvent(new PointerEvent("pointermove", opts(y0 + dy)));
+      handle.dispatchEvent(new PointerEvent("pointerup", opts(y0 + dy)));
+    });
+    handle.addEventListener("pointercancel", function () { down = null; });
+  }
+
   function init() {
     WORLDS.forEach(function (w) {
       var world = document.querySelector('.world[data-world="' + w.key + '"]');
@@ -861,6 +901,7 @@
       world.insertBefore(built.card, world.firstChild);
     });
     cards.forEach(function (c) { c.measure(); c.render(); });
+    armLipTaps();
     armDateWheels();
     var dwpQueued = false;
     new MutationObserver(function () {
