@@ -22,7 +22,7 @@
 #app .world[data-world="outzide"] .oze .oze-h:first-child,#app .world[data-world="outzide"] .ozt .oze-h:first-child{margin-top:4px}
 
 /* rails */
-#app .world[data-world="outzide"] .oze-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 8px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
+#app .world[data-world="outzide"] .oze-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 8px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 #app .world[data-world="outzide"] .oze-rail::-webkit-scrollbar{display:none}
 #app .world[data-world="outzide"] .oze-card{flex:0 0 auto;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;border:1px solid var(--oz-edge);border-radius:14px;background:#121218;overflow:hidden;transition:border-color 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms cubic-bezier(.2,.8,.2,1)}
 #app .world[data-world="outzide"] .oze-card-lg{width:100%}
@@ -111,9 +111,10 @@
 #app .world[data-world="outzide"] .ozt-time{font:500 16px var(--enh-mono)}
 #app .world[data-world="outzide"] .ozt-seg + .ozt-time{margin-top:8px}
 #app .world[data-world="outzide"] .ozt-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-#app .world[data-world="outzide"] .ozt-seg{display:flex;gap:3px;padding:2px;border:1px solid #26262e;border-radius:12px;background:#0b0b0e}
-#app .world[data-world="outzide"] .ozt-seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:#b9b9c4;font:700 15px/1 var(--enh-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-#app .world[data-world="outzide"] .ozt-seg button.on{background:var(--w-outzide);color:#000;box-shadow:none}
+#app .world[data-world="outzide"] .ozt-seg{display:flex;gap:8px}
+#app .world[data-world="outzide"] .ozt-seg button{--_c:var(--w-outzide);flex:1;min-height:44px;padding:0 16px;border:1px solid #52525c;border-radius:8px;background:transparent;color:var(--text-mid);font:700 .85rem/1 var(--enh-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+#app .world[data-world="outzide"] .ozt-seg button:hover{border-color:var(--_c);color:var(--text-hi)}
+#app .world[data-world="outzide"] .ozt-seg button.on{background:color-mix(in srgb, var(--_c) 88%, #fff);border-color:transparent;color:#07070a;box-shadow:none}
 #app .world[data-world="outzide"] .ozt-sum{display:flex;flex-wrap:wrap;margin:0;font:500 12px/1.7 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;color:#b9b9c4}
 #app .world[data-world="outzide"] .ozt-sum span + span::before{content:"·";margin:0 8px;color:#76767f}
 #app .world[data-world="outzide"] .ozt-card{margin:0 0 10px;padding:12px;border:1px solid var(--oz-edge);border-radius:14px;background:#121218}

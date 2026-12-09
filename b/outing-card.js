@@ -3,7 +3,7 @@
   'use strict';
   function when(outing) {
     const start = new Date(outing.date + 'T' + outing.time);
-    return start.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'})
+    return start.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})
       + ' · ' + start.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'});
   }
   function element(tag, className, text) {

@@ -471,10 +471,7 @@
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
 }
 #app .world[data-world="needz"] .nz-detail a {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; margin: 4px 4px 0 0;
-  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--nz) 55%, transparent);
-  color: var(--nz); text-decoration: none;
-  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em;
+  color: var(--nz); font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
 }
 
 /* Topic chips: one swipeable row, chip recipe, 44px targets. */

@@ -15,13 +15,18 @@
     );
   const own = (map, key) => Object.hasOwn(map, key);
   const uid = () => crypto.randomUUID();
-  const when = (value) =>
-    new Date(value).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+  const when = (value) => {
+    const d = new Date(value);
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    );
+  };
   const safeURL = (url) => {
     try {
       const u = new URL(url);

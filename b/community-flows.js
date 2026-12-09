@@ -42,6 +42,22 @@
       String(d.getDate()).padStart(2, "0"),
     ].join("-");
   };
+  const dateLabel = (value) => {
+    const d = new Date(value);
+    if (isNaN(d)) return String(value || "").slice(0, 10);
+    const hasTime = /T\d{2}:/.test(String(value || ""));
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      (hasTime
+        ? " · " +
+          d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+        : "")
+    );
+  };
   const normalized = (value) =>
     String(value || "")
       .toLowerCase()
@@ -126,6 +142,7 @@
       ...details.map(note),
       row(btn("Confirm", confirm, true), btn("Keep editing", cancel)),
     );
+    dialog.classList.add("cm-dialog");
     root.replaceChildren(dialog);
     dialog.setAttribute("tabindex", "-1");
     dialog.focus();
@@ -591,7 +608,7 @@
             .slice(0, 8)
             .forEach((e) =>
               c.host.append(
-                btn(e.title + " · " + e.date_start.slice(0, 10), () =>
+                btn(e.title + " · " + dateLabel(e.date_start), () =>
                   c.go("G07", {
                     event: String(e.id),
                     occurrence: e.date_start.slice(0, 10),

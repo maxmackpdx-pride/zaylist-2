@@ -339,7 +339,7 @@
     var controls = null;
     if (isCarousel && carN > 1) {
       controls = el("div", "tmorph-controls"); controls.hidden = true;
-      var prevB = el("button", null, "‹"); prevB.type = "button"; prevB.setAttribute("aria-label", "Previous scene");
+      var prevB = el("button", null, ""); prevB.type = "button"; prevB.setAttribute("aria-label", "Previous scene"); prevB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
       controls.appendChild(prevB);
       for (var di = 0; di < carN; di++) {
         var dot = el("button", "cdot" + (di === 0 ? " on" : "")); dot.type = "button";
@@ -347,7 +347,7 @@
         dot.setAttribute("aria-label", "Scene " + (di + 1));
         controls.appendChild(dot);
       }
-      var nextB = el("button", null, "›"); nextB.type = "button"; nextB.setAttribute("aria-label", "Next scene");
+      var nextB = el("button", null, ""); nextB.type = "button"; nextB.setAttribute("aria-label", "Next scene"); nextB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
       controls.appendChild(nextB);
       live.appendChild(controls);
     }
@@ -561,19 +561,12 @@
   }
 
   /* ================= 21st.dev upgrade picks =================
-     Count Up: numbers animate into view, on the morph cards' stat
-     values and the Outzide saved counts. One shot each, reduced
-     motion shows the final number at once. */
+     Stat numbers: the morph cards' stat values and the Outzide saved
+     counts render at their real value immediately. (Round 3, item 26:
+     the count-up animation is gone — the instant render that reduced
+     motion always had is now what everyone sees.) */
   function countUp(elm, num, suffix, decimals) {
-    if (REDUCED) { elm.textContent = num.toLocaleString("en-US") + suffix; return; }
-    var t0 = performance.now();
-    (function step(now) {
-      var tt = (now - t0) / 1300;
-      if (tt >= 1) { elm.textContent = num.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix; return; }
-      var e = 1 - Math.pow(1 - tt, 3);
-      elm.textContent = (num * e).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
-      requestAnimationFrame(step);
-    })(t0);
+    elm.textContent = num.toLocaleString("en-US") + suffix;
   }
   function armCountUp(elm, parse) {
     if (!("IntersectionObserver" in window)) return;

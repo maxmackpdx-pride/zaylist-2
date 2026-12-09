@@ -462,7 +462,7 @@
         background:linear-gradient(90deg,var(--spec-1),var(--spec-2),var(--spec-3),var(--spec-4),var(--spec-5),var(--spec-6))}
 
       .row-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;
-        border-radius:14px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:9px;min-height:56px}
+        border-radius:14px;background:rgba(255,255,255,.05);border:1px solid color-mix(in srgb, var(--accent) 55%, #101014);margin-bottom:12px;min-height:56px}
       .row-card .t{font-size:16px;font-weight:700}
       .row-card .m{font-size:12px;color:var(--ink-dim);margin-top:2px}
       .row-card .chev{margin-left:auto;color:var(--ink-faint);font-size:18px;flex:0 0 auto}
@@ -541,7 +541,7 @@
       .rsvp-chip{padding:9px 13px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);
         color:var(--ink);font-size:13px;font-weight:700;min-height:38px}
       .rsvp-empty{font-size:13px;color:var(--ink-faint);line-height:1.5}
-      .ev-card{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);margin-bottom:9px;overflow:hidden}
+      .ev-card{border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);margin-bottom:12px;overflow:hidden}
       .ev-head{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;padding:12px 13px 6px;min-height:44px}
       .ev-head .t{font-size:16px;font-weight:800;line-height:1.2;display:block}
       .ev-head .m{font-size:12px;color:var(--ink-dim);margin-top:2px;line-height:1.4}
@@ -1807,7 +1807,7 @@
 .sch-date{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:var(--text-hi);margin-top:2px}
 .sch-dots{display:flex;gap:3px;justify-content:center;margin-top:5px;min-height:7px}
 .sch-dot{width:7px;height:7px;border-radius:50%;background:var(--mc,var(--text-hi))}
-.sch-list{display:flex;flex-direction:column;gap:9px}
+.sch-list{display:flex;flex-direction:column;gap:12px}
 .sch-row{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;
   border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
 .sch-edge{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:14px 0 0 14px;background:var(--mc,var(--text-hi))}
@@ -1925,13 +1925,16 @@
 .fc-prefill small{ display:block; font-weight:400; font-size:12px; color:rgba(255,255,255,.6); margin-top:2px; }
 
 /* segmented control (direction / at-max / profile-mode picks) */
-.fc-seg{ display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
+.fc-seg{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
 .fc-seg button{
-  flex:1 1 auto; min-height:44px; padding:9px 10px; border-radius:999px; cursor:pointer;
-  background:rgba(255,255,255,.05); color:var(--text-hi);
-  border:1px solid rgba(255,255,255,.22); font-size:13px; font-weight:800; letter-spacing:.04em;
+  --_c:var(--fc-accent,#FF7B00);
+  flex:1 1 auto; min-height:44px; padding:0 16px; border-radius:8px; cursor:pointer;
+  background:transparent; color:var(--text-mid);
+  border:1px solid #52525c; font-family:"Barlow Condensed","Arial Narrow",sans-serif;
+  font-size:.85rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
 }
-.fc-seg button.on{ background:var(--fc-accent,#FF7B00); border-color:transparent; color:#050506; }
+.fc-seg button:hover{ border-color:var(--_c); color:var(--text-hi); }
+.fc-seg button.on{ background:color-mix(in srgb, var(--_c) 88%, #fff); border-color:transparent; color:#07070a; }
 
 /* required radio-style pick (nudity preference, photo policy, who's-coming) */
 .fc-pick{ margin:0 0 14px; }
@@ -1963,7 +1966,7 @@
 .fc-check input{ margin-top:3px; width:20px; height:20px; accent-color:var(--fc-accent,#FFDD00); flex:0 0 auto; }
 
 .fc-submit{
-  width:100%; min-height:48px; border:none; border-radius:22px; cursor:pointer;
+  width:100%; min-height:56px; border:none; border-radius:22px; cursor:pointer;
   background:var(--fc-accent,#FF7B00); color:#050506;
   font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; letter-spacing:.08em; text-transform:uppercase;
 }
@@ -2404,7 +2407,7 @@ button.db-card{cursor:pointer}
 .cd-card .cc-title{font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-card .cc-sub{font-size:12px;color:rgba(255,255,255,.75);line-height:1.15}
 /* ---- photo-forward row card (places, destinations, housing, gigs) ---- */
-      .pf-card{position:relative;display:flex;gap:13px;width:100%;height:112px;overflow:hidden;text-align:left;padding:11px;border-radius:14px;margin-bottom:10px;cursor:pointer;
+      .pf-card{position:relative;display:flex;gap:13px;width:100%;height:112px;overflow:hidden;text-align:left;padding:11px;border-radius:14px;margin-bottom:12px;cursor:pointer;
         border:1.5px solid color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 6%,#0b0b0e),#0b0b0e 80%);
         box-shadow:0 0 0 1.5px #000,0 12px 24px rgba(0,0,0,.42)}
 .pf-art{flex:0 0 86px;height:86px;border-radius:10px;position:relative;overflow:hidden}
@@ -2420,13 +2423,22 @@ button.db-card{cursor:pointer}
 .price-pill{align-self:flex-start;margin-top:7px;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
         letter-spacing:.1em;padding:5px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);text-transform:uppercase}
 .pf-chev{align-self:center;color:var(--ink-faint);font-size:19px;flex:0 0 auto}
+/* round 3 (item 24): chevrons are inline SVG now, sized per seat */
+.pf-chev svg{display:block;width:17px;height:17px}
+.chev svg{display:block;width:16px;height:16px}
+.nz-row .chev svg{width:18px;height:18px}
+.sz-tab svg{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-left:4px}
+.textlink svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-left:2px}
+.evc-arrow svg{display:block;width:19px;height:19px;margin:auto}
+.lk-ico svg{display:block;width:15px;height:15px}
 /* ---- faces ---- */
       .faces{display:flex;align-items:center}
-.faces .fav{width:34px;height:34px;border-radius:50%;border:2px solid #0b0b0e;display:flex;align-items:center;justify-content:center;
-        font-size:12px;font-weight:800;color:#0c0c0f;margin-left:-9px;flex:0 0 auto}
+.faces .fav{box-sizing:border-box;width:32px;height:32px;border-radius:50%;border:4px solid transparent;display:flex;align-items:center;justify-content:center;
+        font-size:11px;font-weight:800;color:#0c0c0f;margin-left:-9px;flex:0 0 auto;
+        background:linear-gradient(#00ffff,#00ffff) padding-box, conic-gradient(#e40303,#ff8c00,#ffed00,#008026,#24408e,#fff,#f6a9b8,#55cdfc,#784f17,#e40303) border-box}
 .faces .fav:first-child{margin-left:0}
 .faces .fav.more{background:#1c1c22;color:var(--ink-dim);font-size:11px}
-.rail{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.rail{display:flex;gap:16px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
 .rail::-webkit-scrollbar{display:none}
 .rail>*{scroll-snap-align:start}
 /* ---- Afterz pieces ---- */
@@ -2761,7 +2773,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
             <div class="sec-title">Role views</div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Promoter kit <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Promoter kit <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="xbody">
                 <div class="kv"><span>Your nights</span><b>3 listed</b></div>
                 <div class="kv"><span>Guest passes issued</span><b>24</b></div>
@@ -2769,7 +2781,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               </span>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Door staff · Event Mode <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Door staff · Event Mode <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="xbody">
                 <div class="kv"><span>Tonight</span><b>The Locker Room</b></div>
                 <div class="kv"><span>Scanned in</span><b>0 so far</b></div>
@@ -2777,7 +2789,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               </span>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Owner Desk <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Owner Desk <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="xbody">
                 <div class="kv"><span>Venue</span><b>Eagle Portland</b></div>
                 <div class="kv"><span>Redemptions tonight</span><b>Door + bar, one ledger</b></div>
@@ -2798,7 +2810,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         <button class="sz-tab on" type="button" role="tab" aria-selected="true" data-sz-tab="featured" id="szTabFeatured">Discover</button>
         <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="directory" id="szTabDirectory">Directory</button>
         
-        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Scenez Board ›</button>
+        <button class="sz-tab" type="button" role="tab" aria-selected="false" data-sz-tab="board" id="szTabBoard">Scenez Board <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
               <button type="button" data-sz-tab="rooms" id="szTabRooms" role="tab" aria-selected="false">Chat rooms</button>
       </nav>
     </div>
@@ -2913,30 +2925,30 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
                 <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="coffee-beer">
                 <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
                 <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="arium-botanicals">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
                 <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="best-coast-barber">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
                 <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="full-spectrum-therapy">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
                 <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="bars" hidden>
@@ -2944,19 +2956,19 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
                 <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="camp-bar">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">CB</span></div>
                 <div class="pf-main"><span class="pk">Downtown</span><span class="t">Camp Bar PDX</span><span class="m">Gayborhood bar</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="14" data-ch="24">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="ccs">
                 <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
                 <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span><span class="m">Nightclub · dance floor</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="15" data-ch="26">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="food" hidden>
@@ -2964,31 +2976,31 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
                 <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="either-or">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">E/O</span></div>
                 <div class="pf-main"><span class="pk">N Portland</span><span class="t">Either/Or</span><span class="m">Coffee bar · zero-proof drinks</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="14">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="gigis-cafe">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">GG</span></div>
                 <div class="pf-main"><span class="pk">SW Portland</span><span class="t">GiGi&rsquo;s Cafe</span><span class="m">Neighborhood brunch cafe</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="15">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="the-sports-bra">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a2b1c,#141210 70%)"><span class="pf-logo">SB</span></div>
                 <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">The Sports Bra</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="9" data-ch="23">Open now · until 11 PM</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="mis-tacones">
                 <div class="pf-art" style="background:linear-gradient(150deg,#4a1f2e,#171017 70%)"><span class="pf-logo">MT</span></div>
                 <div class="pf-main"><span class="pk">Buckman</span><span class="t">Mis Tacones</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="22">Open now · until 10 PM</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="shops" hidden>
@@ -2996,23 +3008,23 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
                 <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="honeyed-words">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">HW</span></div>
                 <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Honeyed Words</span><span class="m">Queer bookstore</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="backstory-books">
                 <div class="pf-art" style="background:linear-gradient(150deg,#2b1e33,#110c14 70%)"><span class="pf-logo">BB</span></div>
                 <div class="pf-main"><span class="pk">SE Hawthorne</span><span class="t">Backstory Books &amp; Yarn</span><span class="m">Bookstore &amp; yarn shop</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="the-sports-bra">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">RS</span></div>
                 <div class="pf-main"><span class="pk">Buckman</span><span class="t">Red Light</span><span class="m">Vintage &amp; costumes</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="20">Open now · until 8 PM</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="salons" hidden>
@@ -3020,56 +3032,56 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
                 <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="greenhouse-hair">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">GH</span></div>
                 <div class="pf-main"><span class="pk">Slabtown</span><span class="t">Greenhouse Hair Collective</span><span class="m">Hair salon · by appointment</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="limelight-salon">
                 <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">LS</span></div>
                 <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Limelight Salon</span><span class="m">Cuts, color &amp; styling</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="enjoy-co-hair">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">EC</span></div>
                 <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Enjoy Co. Hair Studio</span><span class="m">Barbering &amp; color</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="health" hidden>
               <div class="pf-card" data-place="full-spectrum-therapy">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
                 <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="everybodys-bodywork">
                 <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">EB</span></div>
                 <div class="pf-main"><span class="pk">Roseway</span><span class="t">Everybody&rsquo;s Bodywork</span><span class="m">Massage &amp; bodywork</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="hawks">
                 <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
                 <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">Community spa</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="services" hidden>
               <div class="pf-card" data-place="fuzzy-pits-tattoo">
                 <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">FP</span></div>
                 <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Fuzzy Pits Tattoo</span><span class="m">Tattoo studio</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="inbundance-wealth">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">IW</span></div>
                 <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Inbundance Wealth Management</span><span class="m">Financial planning · by appointment</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
               <div class="pf-card" data-place="courtney-ahn-design">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">CA</span></div>
                 <div class="pf-main"><span class="pk">Portland</span><span class="t">Courtney Ahn Design</span><span class="m">Identity design &amp; illustration</span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
             <div data-pz-panel="fav" hidden>
@@ -3078,7 +3090,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">EG</span></div>
                 <div class="pf-main"><span class="pk">North Lombard</span><span class="t">Eagle Portland</span><span class="m">Saved by you</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="14" data-ch="26">Open now · until 2 AM</span></span></div>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
             </div>
 
@@ -3086,25 +3098,25 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="pf-card" data-place="eagle">
               <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">EG</span></div>
               <div class="pf-main"><span class="pk">North Lombard</span><span class="t">Eagle Portland</span><span class="m">835 N Lombard St</span>
-                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff7b00">K</span><span class="fav" style="background:#2bff00">J</span><span class="fav" style="background:#0066ff">R</span><span class="fav more">+6</span></span><span style="font-size:12px;color:var(--ink-dim)">9 friends saved it</span></span></div>
-              <span class="pf-chev">›</span>
+                <span class="lfrow"><span class="faces"><span class="fav">K</span><span class="fav">J</span><span class="fav">R</span><span class="fav more">+6</span></span><span style="font-size:12px;color:var(--ink-dim)">9 friends saved it</span></span></div>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
             <div class="pf-card" data-place="ccs">
               <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
               <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span>
-                <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff0000">D</span><span class="fav" style="background:#ffdd00">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
-              <span class="pf-chev">›</span>
+                <span class="lfrow"><span class="faces"><span class="fav">D</span><span class="fav">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
 
                           <div class="pf-card" data-place="hawks">
                 <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
                 <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">335 SE 99th Ave</span>
-                  <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff0000">D</span><span class="fav" style="background:#ffdd00">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
-                <span class="pf-chev">›</span>
+                  <span class="lfrow"><span class="faces"><span class="fav">D</span><span class="fav">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               </div>
 <div class="sec-title">Business directory <span class="sort">A–Z · open now first</span></div>
             <div id="pzDirectory"></div>
-            <button class="textlink" id="pzFullDir">Full directory ›</button>
+            <button class="textlink" id="pzFullDir">Full directory <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>
 
             <div class="sec-title">Neighborhood collections</div>
             <div class="chips">
@@ -3114,7 +3126,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
             <div class="sec-title">Member board <span class="sort">Placez board</span></div>
             <button class="db-card" data-open-board="placez">
-              <span class="ck">The Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">The Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Member board</span>
               <span class="cm" style="display:block">Ride posts, gig calls and missed connections from members.</span>
             </button>
@@ -3171,31 +3183,31 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div class="pf-art tall" style="background:linear-gradient(160deg,#274b26,#0d150c 75%)"></div>
               <div class="pf-main"><span class="t">Timberline Trail</span><span class="m">Mt. Hood NF · Hiking</span>
                 <span class="lfrow"><span class="lf ghost">52° · Clear</span></span></div>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
             <div class="pf-card" data-open-spot="trillium">
               <div class="pf-art tall" style="background:linear-gradient(160deg,#173d4d,#0a1418 75%)"></div>
               <div class="pf-main"><span class="t">Trillium Lake</span><span class="m">Mt. Hood NF · Swim &amp; paddle</span>
                 <span class="lfrow"><span class="lf ghost">55° · Calm</span></span></div>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
             <div class="pf-card" data-spot="rooster">
               <div class="pf-art tall" style="background:linear-gradient(160deg,#5c5648,#191713 75%);filter:grayscale(.55)"></div>
               <div class="pf-main"><span class="t" style="color:var(--ink-dim)">Rooster Rock</span><span class="m">Columbia Gorge · Clothing-optional beach</span>
                 <span class="lfrow"><span class="lf ghost nodot">Closed for season</span></span></div>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
             <div class="pf-card" data-spot="sauvie">
               <div class="pf-art tall" style="background:linear-gradient(160deg,#6b5a26,#1a1508 75%)"></div>
               <div class="pf-main"><span class="t">Sauvie Island</span><span class="m">Collins Beach · River day</span>
                 <span class="lfrow"><span class="lf ghost">58° · Breezy</span></span></div>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
             <div class="pf-card" data-spot="silverfalls">
               <div class="pf-art tall" style="background:linear-gradient(160deg,#1d4034,#0a1511 75%)"></div>
               <div class="pf-main"><span class="t">Silver Falls</span><span class="m">State Park · Trail of Ten Falls</span>
                 <span class="lfrow"><span class="lf ghost">49° · Mist</span></span></div>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
             </div>
 
             <div class="sec-title">Turnaround <span class="sort">Timberline high loop</span></div>
@@ -3208,7 +3220,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">Public outings</div>
             <section id="outzidePublicOutings" hidden aria-label="Public outings"></section>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Outzide × Eventz · Sat <span class="chev">›</span></span>
+              <span class="ck">Outzide × Eventz · Sat <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Sauvie Island River Day</span>
               <span class="cm" style="display:block">Hosted outing · Collins Beach · This same card opens from Eventz and its dated Flyer Wall poster.</span>
               <span class="lfrow"><span class="lf">6 spots left</span><button class="mini-btn2 go" data-ask data-ask-done="Saved to My Schedule in Eventz, one record, both worlds.">Save to schedule</button></span>
@@ -3225,7 +3237,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
             <div class="sec-title" id="ozBoard">Board <span class="sort">Outzide board</span></div>
             <button class="db-card" data-open-board="outzide">
-              <span class="ck">Trail Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Trail Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Find a Trail Mate on the board</span>
               <span class="cm" style="display:block">Rides to the spots, Trail Mate asks, outings and reviews.</span>
             </button>
@@ -3290,7 +3302,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <span class="pf-art" style="background:linear-gradient(150deg,#43124d,#170a1d)"></span>
                 <span class="pf-main"><span class="t">Poster design for a record release</span><span class="m">Design a bold, press-ready poster for an upcoming release</span>
                   <span class="price-pill">$250 project</span></span>
-                <span class="pf-chev">›</span>
+                <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
                 <span class="xbody"><p>Press-ready files, two revision rounds, vinyl sleeve variant if it sings.</p>
                   <span class="btnrow"><span class="mini-btn2 go" data-open-inbox>Ask about it · Inbox</span></span></span>
               </div>
@@ -3324,9 +3336,9 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <p style="font-size:13px;line-height:1.55;color:var(--ink-dim);margin:8px 0 0">When a gig fills, it stops taking new inquiries, and answers the people already in. No ghosting, by design.</p>
               </div>
               <div class="sec-title">From Placez <span class="sort">Service trades</span></div>
-              <button class="row-card" data-open-inbox><span><span class="t">Hair styling</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev">›</span></button>
-              <button class="row-card" data-open-inbox><span><span class="t">Web development</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev">›</span></button>
-              <button class="row-card" data-open-inbox><span><span class="t">Massage therapy</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev">›</span></button>
+              <button class="row-card" data-open-inbox><span><span class="t">Hair styling</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="row-card" data-open-inbox><span><span class="t">Web development</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
+              <button class="row-card" data-open-inbox><span><span class="t">Massage therapy</span><div class="m">Booked through Placez · Gigz talent</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
             </div>
             <button class="big-action" data-form="postgig" style="margin-bottom:10px">Post a gig</button>
             <div class="btnrow">
@@ -3334,7 +3346,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
             <div class="sec-title" id="gzBoard">Gigz board</div>
             <button class="db-card" data-open-board="gigz">
-              <span class="ck">Gigz Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Gigz Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Gigz board</span>
               <span class="cm" style="display:block">Crew calls and board posts from the Gigz community.</span>
             </button>
@@ -3353,7 +3365,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
             <div data-seg-pane="sellz">
               <div class="db-card" data-expand role="button" tabindex="0">
-                <span class="ck">Sellz · Gear <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+                <span class="ck">Sellz · Gear <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
                 <span class="ct" style="display:block;margin-top:5px">Leather harness · black, adjustable</span>
                 <span class="cm" style="display:block">Worn twice · <span class="reduced">Just reduced</span> · <span class="was">$80</span> <b style="color:var(--ink)">$60</b></span>
                 <span class="lfrow"><span class="lf ghost">Saved search match · under $60, near you</span></span>
@@ -3366,8 +3378,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <span class="dir-steps" data-dir-steps><b>Pickup:</b> seller shares their location for a public meetup spot, a café on SE Division, Saturday afternoon. You share yours only if you want the halfway point.</span>
                   <span class="xbody" data-more hidden style="display:none;border:0;margin:0;padding:0">
                     <span class="ck">More from this seller</span>
-                    <span class="row-card" style="margin-top:9px"><span><span class="t">Leather cuff set</span><div class="m">$25 · Sellz</div></span><span class="chev">›</span></span>
-                    <span class="row-card"><span><span class="t">Boots, 10.5, resoled</span><div class="m">$45 · Sellz</div></span><span class="chev">›</span></span>
+                    <span class="row-card" style="margin-top:9px"><span><span class="t">Leather cuff set</span><div class="m">$25 · Sellz</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
+                    <span class="row-card"><span><span class="t">Boots, 10.5, resoled</span><div class="m">$45 · Sellz</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
                   </span>
                 </span>
               </div>
@@ -3415,9 +3427,9 @@ textarea.f-in{min-height:74px;resize:vertical}
                     <span class="lfrow"><span class="lf nodot">Commissions open · 2-week lead</span></span></span>
                 </span>
                 <span class="xbody" style="margin:0;padding:12px 14px">
-                  <span class="row-card"><span><span class="t">“Low Sun” · serigraph</span><div class="m">Serigraph · <span class="marker">Edition of 30</span> · $45</div></span><span class="chev">›</span></span>
-                  <span class="row-card"><span><span class="t">“River Mouth” · original</span><div class="m"><span class="marker">Original</span> · one only · $380</div></span><span class="chev">›</span></span>
-                  <span class="row-card"><span><span class="t">“Night Market” · print</span><div class="m"><span class="marker">Print</span> · open edition · $25</div></span><span class="chev">›</span></span>
+                  <span class="row-card"><span><span class="t">“Low Sun” · serigraph</span><div class="m">Serigraph · <span class="marker">Edition of 30</span> · $45</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
+                  <span class="row-card"><span><span class="t">“River Mouth” · original</span><div class="m"><span class="marker">Original</span> · one only · $380</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
+                  <span class="row-card"><span><span class="t">“Night Market” · print</span><div class="m"><span class="marker">Print</span> · open edition · $25</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
                   <span class="btnrow" style="margin-top:10px"><span class="mini-btn2 go" data-form="commission">Request a commission</span></span>
                   <p>The Commissions open badge turns the respond form into a commission request, size, medium, budget.</p>
                 </span>
@@ -3525,10 +3537,10 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div data-zd-pane="rooms" hidden>
                 <div class="sec-title" style="margin-top:2px">Chatrooms</div>
                 <button class="row-card" data-open-inbox><span><span class="t">City Chat · Portland</span><div class="m">The big room · 4 mod spots · 2 open to claim</div></span><span class="tag">Claim a spot</span></button>
-                <button class="row-card" data-open-inbox><span><span class="t">After-hours Forum</span><div class="m">Threads, not a feed · 2 mod spots · 1 open</div></span><span class="chev">›</span></button>
-                <button class="row-card" data-open-inbox><span><span class="t">Party chats</span><div class="m">Private parties · host or ask to join</div></span><span class="chev">›</span></button>
-                <button class="row-card" data-form="zdparty"><span><span class="t">Host a private party</span><div class="m">Start a party chat and take requests</div></span><span class="chev">›</span></button>
-                <button class="row-card" data-goto-world="eventz"><span><span class="t">Public adult events</span><div class="m">Listed in Eventz, 21+ nights</div></span><span class="chev">›</span></button>
+                <button class="row-card" data-open-inbox><span><span class="t">After-hours Forum</span><div class="m">Threads, not a feed · 2 mod spots · 1 open</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button class="row-card" data-open-inbox><span><span class="t">Party chats</span><div class="m">Private parties · host or ask to join</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button class="row-card" data-form="zdparty"><span><span class="t">Host a private party</span><div class="m">Start a party chat and take requests</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
+                <button class="row-card" data-goto-world="eventz"><span><span class="t">Public adult events</span><div class="m">Listed in Eventz, 21+ nights</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
                 <div class="db-card">
                   <span class="ck">How rooms run themselves</span>
                   <p style="font-size:13px;line-height:1.6;color:var(--ink-dim);margin:8px 0 0">
@@ -3731,7 +3743,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
             <div class="sec-title">The Board <span class="sort">Ridez board</span></div>
             <button class="db-card" data-open-board="ridez">
-              <span class="ck">Ride Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ck">Ride Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">The Board</span>
               <span class="cm" style="display:block">Ride posts, carpools, and the designated-driver bench.</span>
             </button>
@@ -3742,19 +3754,19 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">Looking for a room <span class="sort">Newest first</span></div>
             <div class="rail" aria-label="People looking for a room">
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#00ffff">R</span><span class="fav" style="background:#2bff00">J</span><span class="fav" style="background:#ff7b00">T</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav">R</span><span class="fav">J</span><span class="fav">T</span></span></div>
                 <div class="ct" style="font-size:15px">Rae, Jules &amp; Theo</div>
                 <div class="cm">Matched stack · looking together</div>
                 <div class="lfrow"><span class="lf ghost nodot">3 people · fits the $2,400 house at $800 each</span></div>
               </div>
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#0066ff">M</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav">M</span></span></div>
                 <div class="ct" style="font-size:15px">Marisol</div>
                 <div class="cm">Looking since today · SE preferred</div>
                 <div class="lfrow"><span class="lf ghost nodot">Newest looker</span></div>
               </div>
               <div class="db-card" style="flex:0 0 150px;margin:0;height:176px">
-                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav" style="background:#ff0000">A</span><span class="fav" style="background:#ffdd00">P</span></span></div>
+                <div class="lfrow" style="margin:0 0 8px"><span class="faces"><span class="fav">A</span><span class="fav">P</span></span></div>
                 <div class="ct" style="font-size:15px">Ash &amp; Pri</div>
                 <div class="cm">Couple · one room · quiet house</div>
                 <div class="lfrow"><span class="lf ghost nodot">Looking 3 days</span></div>
@@ -3770,7 +3782,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <span class="pf-art tall" style="background:linear-gradient(150deg,#274b4d,#0c1517)"></span>
               <span class="pf-main"><span class="t">Room in Sunnyside</span><span class="m">Private room in a queer-friendly home</span>
                 <span class="price-pill">Sunnyside · $750 / mo</span></span>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               <span class="xbody">
                 <span class="kv"><span>Rent</span><b>$750 / mo</b></span>
                 <span class="kv"><span>Utilities</span><b>$85 / mo avg</b></span>
@@ -3787,7 +3799,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <span class="pf-art tall" style="background:linear-gradient(150deg,#3d3423,#17130a)"></span>
               <span class="pf-main"><span class="t">Shared house in Lents</span><span class="m">Open room in a shared house</span>
                 <span class="price-pill">Lents · $850 / mo</span></span>
-              <span class="pf-chev">›</span>
+              <span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>
               <span class="xbody">
                 <span class="kv"><span>Rent</span><b>$850 / mo</b></span>
                 <span class="kv"><span>Utilities</span><b>included</b></span>
@@ -3859,11 +3871,11 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="world" data-world="needz">
             <div class="sec-title needz-title" style="margin-top:2px">Immediate Help</div>
             <div class="nz-crisis">
-              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">◉ Crisis support</span><div class="m">988 Suicide &amp; Crisis Lifeline · call or text, 24/7</div></span><span class="chev">›</span></button>
+              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">◉ Crisis support</span><div class="m">988 Suicide &amp; Crisis Lifeline · call or text, 24/7</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
               <div class="nz-detail" data-nz-detail hidden>Call or text <a href="tel:988">988</a> any time. Trans Lifeline: <a href="tel:8775658860">877-565-8860</a>. Crisis Text Line: text HOME to 741741.</div>
-              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">⌂ Find shelter</span><div class="m">Tonight's beds and drop-in spaces</div></span><span class="chev">›</span></button>
+              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">⌂ Find shelter</span><div class="m">Tonight's beds and drop-in spaces</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
               <div class="nz-detail" data-nz-detail hidden>Call 211 for tonight's open beds, or open the Housing &amp; safety filter below, cards marked Call first need a call before you go.</div>
-              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">Ψ Food today</span><div class="m">Meals and pantries open today</div></span><span class="chev">›</span></button>
+              <button class="row-card nz-row" style="border:0;background:none;margin:0" data-expand><span><span class="t">Ψ Food today</span><div class="m">Meals and pantries open today</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
               <div class="nz-detail" data-nz-detail hidden>Swipe to the Food filter below, every card says Open Now, Call first, or What to bring before you spend a trip on it.</div>
             </div>
             <div class="sec-title">Browse resources</div>
@@ -3914,7 +3926,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
             <div class="sec-title">Host view <span class="sort">Tonight's window</span></div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Window count · you're hosting <span class="chev">›</span></span>
+              <span class="ck">Window count · you're hosting <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Rooftop Wind-Down · requests</span>
               <span class="bigfact"><span class="bf-v" style="display:block">8</span><span class="bf-l" style="display:block">In the window</span></span>
             </div>
@@ -3956,7 +3968,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div class="road-meta">VELVET ROPE · DOWNTOWN · FULL</div>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Invited · Rooftop <span class="chev">›</span></span>
+              <span class="ck">Invited · Rooftop <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Rooftop Wind-Down</span>
               <span class="cm" style="display:block">SE Portland · Area only</span>
               <span class="lfrow"><span class="lf">3 spots left</span></span>
@@ -3976,7 +3988,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               </span>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Invited · Listening <span class="chev">›</span></span>
+              <span class="ck">Invited · Listening <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Basement Listening Room</span>
               <span class="cm" style="display:block">Vinyl, low lights, phones away</span>
               <span class="lfrow"><span class="lf ghost">You're in</span></span>
@@ -4004,7 +4016,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div id="azRoofNote" class="uber-status az-note" aria-live="polite"></div>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Sat · Kitchen <span class="chev">›</span></span>
+              <span class="ck">Sat · Kitchen <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Sunrise Kitchen</span>
               <span class="cm" style="display:block">Breakfast at dawn, after the night</span>
               <span class="lfrow"><span class="lf ghost">5 spots left</span><button class="mini-btn2 go" data-ask data-ask-done="Request sent, the host decides, and you get an answer either way.">Request a spot</button></span>
@@ -4012,7 +4024,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <span class="xbody"><span class="db-status" data-status></span></span>
             </div>
             <div class="db-card" data-expand role="button" tabindex="0">
-              <span class="ck">Next week · Door <span class="chev">›</span></span>
+              <span class="ck">Next week · Door <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
               <span class="ct" style="display:block;margin-top:5px">Velvet Rope</span>
               <span class="cm" style="display:block">Full · the waitlist is the way in</span>
               <span class="lfrow"><span class="lf ghost">Two ahead of you</span><button class="mini-btn2" data-second data-second-done="Second Please sent, one follow-up, no more. If a spot opens, you're next in line.">Second Please</button></span>
@@ -10182,15 +10194,15 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           /* ---------- opened event card (the demo's card-open law) ---------- */
           var EV={
-            '257':{t:'OMEN Wednesdays! (M4M)',v:'Hawks PDX',w:'Wed, Dec 2, 2026 · 3:00 PM',chip:'TONIGHT',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,cp:1,d:'Wednesday evening male-only gathering with Oregon Men Enjoying Naturism, focused on naturism and community. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '256':{t:'Midweek Hump',v:'Hawks PDX',w:'Wed, Dec 2, 2026 · 10:00 AM',chip:'TODAY',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,d:'Tuesday and Wednesday membership special: double long-term memberships for the same price. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '147':{t:'Thursdays Men4Men / Karaoke',v:'Hawks PDX',w:'Thu, Dec 3, 2026 · 10:00 AM',chip:'TOMORROW',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ffd23d',mc:'#FFD23D',gigz:null,d:'Men4Men 10 a.m.–4 p.m. for people who identify as more masculine. All genders and expressions welcome 4 p.m.–2 a.m. Karaoke on the south patio 7–11 p.m.'},
-            '258':{t:'GENDER GLOW Fridays!',v:'Hawks PDX',w:'Fri, Dec 4, 2026 · 2:00 PM',chip:'FRI · DEC 4',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff3355',mc:'#FF3355',gigz:null,d:'Friday LGBTQIA2S+ mixer with karaoke, blacklight and glow sticks. Queer and questioning guests welcome. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '428':{t:'PDX Rated',v:'Nova PDX',w:'Fri, Dec 4, 2026 · 9:00 PM',chip:'FRI · DEC 4',adm:'Ticketed',age:'21_PLUS',addr:'722 E Burnside St, Portland, OR 97214',tape:'#ff3355',mc:'#FF3355',gigz:1,d:'Queer-inclusive BDSM and clothing-optional EDM dance party at Nova PDX. Ages 21+. Check the organizer for current admission and event rules.'},
-            '259':{t:'TranSocial',v:'Hawks PDX',w:'Sat, Dec 5, 2026 · 10:00 AM',chip:'SAT · DEC 5',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3d9bff',mc:'#3D9BFF',gigz:null,d:'First Saturday: day and night gathering centering trans-identified guests and their friends. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '260':{t:'Bi Sundays & Nude Yoga',v:'Hawks PDX',w:'Sun, Dec 6, 2026 · 10:00 AM',chip:'SUN · DEC 6',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#c084fc',mc:'#FF8A3D',gigz:null,d:'Sunday gathering for bisexual, pansexual and gender-expansive community. Includes courtyard nude yoga; yoga time unconfirmed. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
-            '148':{t:'Tuesday Community Health Clinic',v:'Hawks PDX',w:'Tue, Dec 8, 2026 · 5:00 PM',chip:'TUE · DEC 8',adm:'Free',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3ddc74',mc:'#3DDC74',gigz:null,d:'Free, confidential STI testing, Tuesdays 5–8 p.m. Free testing; confirm clinic access requirements with Hawks.'},
-            '129':{t:'CumUnion Portland',v:'Steam Portland',w:'Sat, Dec 12, 2026 · 10:00 PM',chip:'SAT · DEC 12',adm:'Door fee',age:'18_PLUS',addr:'2885 NE Sandy Blvd, Portland, OR 97232',tape:'#8a3dff',mc:'#8A3DFF',gigz:null,d:'CumUnion Portland at Steam Portland, a private men\'s social club and bathhouse. Ages 18+ with valid government ID. Active membership required.'}
+            '257':{t:'OMEN Wednesdays! (M4M)',v:'Hawks PDX',w:'Wed, Dec 2 · 3:00 PM',chip:'TONIGHT',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,cp:1,d:'Wednesday evening male-only gathering with Oregon Men Enjoying Naturism, focused on naturism and community. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '256':{t:'Midweek Hump',v:'Hawks PDX',w:'Wed, Dec 2 · 10:00 AM',chip:'TODAY',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff8a3d',mc:'#FF8A3D',gigz:null,d:'Tuesday and Wednesday membership special: double long-term memberships for the same price. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '147':{t:'Thursdays Men4Men / Karaoke',v:'Hawks PDX',w:'Thu, Dec 3 · 10:00 AM',chip:'TOMORROW',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ffd23d',mc:'#FFD23D',gigz:null,d:'Men4Men 10 AM–4 PM for people who identify as more masculine. All genders and expressions welcome 4 PM–2 AM Karaoke on the south patio 7–11 PM'},
+            '258':{t:'GENDER GLOW Fridays!',v:'Hawks PDX',w:'Fri, Dec 4 · 2:00 PM',chip:'FRI · DEC 4',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#ff3355',mc:'#FF3355',gigz:null,d:'Friday LGBTQIA2S+ mixer with karaoke, blacklight and glow sticks. Queer and questioning guests welcome. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '428':{t:'PDX Rated',v:'Nova PDX',w:'Fri, Dec 4 · 9:00 PM',chip:'FRI · DEC 4',adm:'Ticketed',age:'21_PLUS',addr:'722 E Burnside St, Portland, OR 97214',tape:'#ff3355',mc:'#FF3355',gigz:1,d:'Queer-inclusive BDSM and clothing-optional EDM dance party at Nova PDX. Ages 21+. Check the organizer for current admission and event rules.'},
+            '259':{t:'TranSocial',v:'Hawks PDX',w:'Sat, Dec 5 · 10:00 AM',chip:'SAT · DEC 5',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3d9bff',mc:'#3D9BFF',gigz:null,d:'First Saturday: day and night gathering centering trans-identified guests and their friends. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '260':{t:'Bi Sundays & Nude Yoga',v:'Hawks PDX',w:'Sun, Dec 6 · 10:00 AM',chip:'SUN · DEC 6',adm:'Door fee',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#c084fc',mc:'#FF8A3D',gigz:null,d:'Sunday gathering for bisexual, pansexual and gender-expansive community. Includes courtyard nude yoga; yoga time unconfirmed. Hawks is a private members-only venue. Ages 18+; valid ID and active membership required.'},
+            '148':{t:'Tuesday Community Health Clinic',v:'Hawks PDX',w:'Tue, Dec 8 · 5:00 PM',chip:'TUE · DEC 8',adm:'Free',age:'18_PLUS',addr:'335 SE 99th Ave, Portland, OR 97216',tape:'#3ddc74',mc:'#3DDC74',gigz:null,d:'Free, confidential STI testing, Tuesdays 5–8 PM Free testing; confirm clinic access requirements with Hawks.'},
+            '129':{t:'CumUnion Portland',v:'Steam Portland',w:'Sat, Dec 12 · 10:00 PM',chip:'SAT · DEC 12',adm:'Door fee',age:'18_PLUS',addr:'2885 NE Sandy Blvd, Portland, OR 97232',tape:'#8a3dff',mc:'#8A3DFF',gigz:null,d:'CumUnion Portland at Steam Portland, a private men\'s social club and bathhouse. Ages 18+ with valid government ID. Active membership required.'}
           };
           var EVORDER=['257','256','147','258','428','259','260','148','129'];
           var evcTitle=document.getElementById('evcTitle'), evcWhen=document.getElementById('evcWhen'), evcBody=document.getElementById('evcBody');
@@ -10308,8 +10320,8 @@ function renderEv(id){
   +'<span class="evc-grab" aria-hidden="true"></span>'
   +'<span class="evc-worldchip">EVENTZ · PORTLAND</span>'
   +'<button class="evc-heart'+(heartOn?' on':'')+'" data-evc-heart aria-label="Interested" aria-pressed="'+(heartOn?'true':'false')+'"><span class="evc-heart-disc">'+heartSvg+'</span></button>'
-  +'<button class="evc-arrow evc-arrow-l" data-evc-nav="'+(prev||'')+'" '+(prev?'':'disabled')+' aria-label="Previous event">‹</button>'
-  +'<button class="evc-arrow evc-arrow-r" data-evc-nav="'+(next||'')+'" '+(next?'':'disabled')+' aria-label="Next event">›</button>'
+  +'<button class="evc-arrow evc-arrow-l" data-evc-nav="'+(prev||'')+'" '+(prev?'':'disabled')+' aria-label="Previous event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg></button>'
+  +'<button class="evc-arrow evc-arrow-r" data-evc-nav="'+(next||'')+'" '+(next?'':'disabled')+' aria-label="Next event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>'
   +'<div class="evc-poster-txt"><div class="evc-bigtitle">'+esc(e.t)+'</div>'
   +'<div class="evc-poster-meta">'+esc(e.v)+' · '+esc(e.w)+'</div></div>'
   +'</div>'
@@ -10735,7 +10747,7 @@ function renderPlace(id, srcEl) {
   } else {
     html += '<p class="evc-line">No events in the demo snapshot at this place.</p>';
   }
-  html += '<button class="row-card" data-open-eventz><span><span class="t">See the events board</span><div class="m">Eventz, every event, one world</div></span><span class="chev">›</span></button></div>';
+  html += '<button class="row-card" data-open-eventz><span><span class="t">See the events board</span><div class="m">Eventz, every event, one world</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button></div>';
 
   html += '<div data-plc-panel="people" hidden>'
     + '<div class="stub-note"><b>Stub, </b> the people at this place (hosts, regulars, who\'s around) aren\'t in the demo data. Nothing is invented to fill it.</div></div>';
@@ -10868,7 +10880,7 @@ document.addEventListener("click", function (e) {
       +'<div class="lk-area"><div class="lk-line"></div><div class="lk-btns">'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="buddy"><span class="lk-ico" aria-hidden="true">◎</span>Find a Trail Mate</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="host"><span class="lk-ico" aria-hidden="true">▲</span>Host an outing here</button>'
-      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="ride"><span class="lk-ico" aria-hidden="true">➤</span>Need a ride to this spot</button>'
+      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="ride"><span class="lk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span>Need a ride to this spot</button>'
       +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="checkin"><span class="lk-ico" aria-hidden="true">✓</span>Check in here</button>'
       +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="chat"><span class="lk-ico" aria-hidden="true">»</span>Location chat</button>'
       +'</div></div>'
@@ -11437,15 +11449,15 @@ document.addEventListener("click", function (e) {
      table; mc = flyer majority color, per Tucker's Dec 7 ruling). The
      main EV table stays the source of record for the open card. */
   var EVZ = {
-    '257':{t:'OMEN Wednesdays! (M4M)',          v:'Hawks PDX',    w:'Wed, Dec 2, 2026 · 3:00 PM',  chip:'TONIGHT',   adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
-    '256':{t:'Midweek Hump',                    v:'Hawks PDX',    w:'Wed, Dec 2, 2026 · 10:00 AM', chip:'TODAY',     adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
-    '147':{t:'Thursdays Men4Men / Karaoke',      v:'Hawks PDX',    w:'Thu, Dec 3, 2026 · 10:00 AM', chip:'TOMORROW',  adm:'Door fee', age:'18_PLUS', mc:'#FFD23D'},
-    '258':{t:'GENDER GLOW Fridays!',            v:'Hawks PDX',    w:'Fri, Dec 4, 2026 · 2:00 PM',  chip:'FRI · DEC 4', adm:'Door fee', age:'18_PLUS', mc:'#FF3355'},
-    '428':{t:'PDX Rated',                       v:'Nova PDX',     w:'Fri, Dec 4, 2026 · 9:00 PM',  chip:'FRI · DEC 4', adm:'Ticketed', age:'21_PLUS', mc:'#FF3355'},
-    '259':{t:'TranSocial',                      v:'Hawks PDX',    w:'Sat, Dec 5, 2026 · 10:00 AM', chip:'SAT · DEC 5', adm:'Door fee', age:'18_PLUS', mc:'#3D9BFF'},
-    '260':{t:'Bi Sundays & Nude Yoga',          v:'Hawks PDX',    w:'Sun, Dec 6, 2026 · 10:00 AM', chip:'SUN · DEC 6', adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
-    '148':{t:'Tuesday Community Health Clinic', v:'Hawks PDX',    w:'Tue, Dec 8, 2026 · 5:00 PM',  chip:'TUE · DEC 8', adm:'Free',     age:'18_PLUS', mc:'#3DDC74'},
-    '129':{t:'CumUnion Portland',               v:'Steam Portland', w:'Sat, Dec 12, 2026 · 10:00 PM', chip:'SAT · DEC 12', adm:'Door fee', age:'18_PLUS', mc:'#8A3DFF'}
+    '257':{t:'OMEN Wednesdays! (M4M)',          v:'Hawks PDX',    w:'Wed, Dec 2 · 3:00 PM',  chip:'TONIGHT',   adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
+    '256':{t:'Midweek Hump',                    v:'Hawks PDX',    w:'Wed, Dec 2 · 10:00 AM', chip:'TODAY',     adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
+    '147':{t:'Thursdays Men4Men / Karaoke',      v:'Hawks PDX',    w:'Thu, Dec 3 · 10:00 AM', chip:'TOMORROW',  adm:'Door fee', age:'18_PLUS', mc:'#FFD23D'},
+    '258':{t:'GENDER GLOW Fridays!',            v:'Hawks PDX',    w:'Fri, Dec 4 · 2:00 PM',  chip:'FRI · DEC 4', adm:'Door fee', age:'18_PLUS', mc:'#FF3355'},
+    '428':{t:'PDX Rated',                       v:'Nova PDX',     w:'Fri, Dec 4 · 9:00 PM',  chip:'FRI · DEC 4', adm:'Ticketed', age:'21_PLUS', mc:'#FF3355'},
+    '259':{t:'TranSocial',                      v:'Hawks PDX',    w:'Sat, Dec 5 · 10:00 AM', chip:'SAT · DEC 5', adm:'Door fee', age:'18_PLUS', mc:'#3D9BFF'},
+    '260':{t:'Bi Sundays & Nude Yoga',          v:'Hawks PDX',    w:'Sun, Dec 6 · 10:00 AM', chip:'SUN · DEC 6', adm:'Door fee', age:'18_PLUS', mc:'#FF8A3D'},
+    '148':{t:'Tuesday Community Health Clinic', v:'Hawks PDX',    w:'Tue, Dec 8 · 5:00 PM',  chip:'TUE · DEC 8', adm:'Free',     age:'18_PLUS', mc:'#3DDC74'},
+    '129':{t:'CumUnion Portland',               v:'Steam Portland', w:'Sat, Dec 12 · 10:00 PM', chip:'SAT · DEC 12', adm:'Door fee', age:'18_PLUS', mc:'#8A3DFF'}
   };
   var EVZ_ORDER = ['257','256','147','258','428','259','260','148','129'];
   var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -11453,11 +11465,12 @@ document.addEventListener("click", function (e) {
 
   function evDate(e){
     if(e.starts) return e.starts;
-    /* "Wed, Dec 2, 2026 · 3:00 PM" -> local Date */
-    var m = /(\w{3}), (\w{3}) (\d{1,2}), (\d{4}) · (\d{1,2}):(\d{2}) (AM|PM)/.exec(e.w);
+    /* "Wed, Dec 2 · 3:00 PM" -> local Date (year dropped from the string
+       in round 3; the demo calendar's year applies when it is absent) */
+    var m = /(\w{3}), (\w{3}) (\d{1,2})(?:, (\d{4}))? · (\d{1,2}):(\d{2}) (AM|PM)/.exec(e.w);
     if(!m) return null;
     var h = parseInt(m[5],10) % 12; if(m[7]==='PM') h += 12;
-    return new Date(parseInt(m[4],10), MON[m[2]], parseInt(m[3],10), h, parseInt(m[6],10), 0);
+    return new Date(m[4] ? parseInt(m[4],10) : 2026, MON[m[2]], parseInt(m[3],10), h, parseInt(m[6],10), 0);
   }
   window.demoEventStart = function(id){ return EVZ[id] ? evDate(EVZ[id]) : null; };
   function ageLabel(a){ return a==='21_PLUS' ? '21+' : '18+'; }
@@ -11551,7 +11564,7 @@ document.addEventListener("click", function (e) {
   });
 
   /* ---------- countdowns: snapshot-anchored, ticking live ---------- */
-  var SNAPSHOT = new Date(2026, 11, 2, 12, 0, 0); /* Wed Dec 2, 2026 · 12:00 PM */
+  var SNAPSHOT = new Date(2026, 11, 2, 12, 0, 0); /* Wed Dec 2 · 12:00 PM */
   var bootedAt = Date.now();
   window.demoCalendarNow = function(){ return new Date(SNAPSHOT.getTime() + Date.now() - bootedAt); };
   function pad(n){ return (n<10?'0':'')+n; }
@@ -12947,7 +12960,7 @@ document.addEventListener('click', function(e){
             return '<div class="pf-card" '+(p.db?('data-place=\"'+p.db+'\"'):('data-open-place=\"'+p.key+'\"'))+'><div class="logo-box" style="background:'+p.g+'">'+p.logo+'</div>'
               +'<div class="pf-main"><span class="pk">'+p.hood.split(' · ')[0]+'</span><span class="t">'+p.name+'</span>'
               +'<span class="lfrow"><span class="lf ghost" data-open-now data-oh="'+p.oh+'" data-ch="'+p.ch+'">Open now</span></span></div>'
-              +'<span class="pf-chev">›</span></div>';
+              +'<span class="pf-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></div>';
           }).join('');
           tick();
         }
@@ -12955,7 +12968,7 @@ document.addEventListener('click', function(e){
         var pzFull=document.getElementById('pzFullDir');
         if(pzFull) pzFull.addEventListener('click', function(){
           pzExpanded=!pzExpanded; renderDir();
-          pzFull.textContent=pzExpanded?'Show less ›':'Full directory ›';
+          pzFull.innerHTML=pzExpanded?'Show less <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>':'Full directory <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
         });
         document.addEventListener('click', function(e){
           var c=e.target.closest('[data-pz-cat]'); if(!c) return;
@@ -13077,7 +13090,7 @@ document.addEventListener('click', function(e){
             var k=el.getAttribute('data-f');
             if(k==='tape'){ el.setAttribute('style', data.tape||''); return; }
             if(k==='faces'){
-              el.innerHTML=(data.faces||[]).map(function(f){ var p=f.split(':'); return '<span class="fav" style="background:'+p[1]+'">'+p[0]+'</span>'; }).join('');
+              el.innerHTML=(data.faces||[]).map(function(f){ var p=f.split(':'); return '<span class="fav">'+p[0]+'</span>'; }).join('');
               return;
             }
             if(data[k]!=null) el.innerHTML=data[k];

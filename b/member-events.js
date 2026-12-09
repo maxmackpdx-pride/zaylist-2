@@ -95,13 +95,24 @@
       ? crypto.randomUUID()
       : Date.now().toString(36) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
-  const dateLabel = (value) =>
-    new Date(value).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+  const dateLabel = (value) => {
+    const d = new Date(value);
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    );
+  };
+  const RING_LABELS = [
+    "Progress", "Rainbow", "Lesbian", "Gay Men", "Bisexual", "Transgender",
+    "Nonbinary", "Pansexual", "Genderfluid", "Genderqueer", "Intersex",
+    "Asexual", "Aromantic", "Agender", "Leather", "Bear", "Chain", "None",
+  ];
+  const normRing = (v) => (RING_LABELS.includes(v) ? v : "Progress");
   const safeUrl = (value) => {
     try {
       const u = new URL(value);
@@ -201,7 +212,7 @@
       scene,
       place,
       source: "Demo B fixture",
-      updated: "December 2, 2026",
+      updated: "Wed, Dec 2",
       desc: "",
       host: id === "locker" ? "promoter" : "",
       ticket: "",
@@ -330,7 +341,7 @@
               talent: "River",
             }[id] || id,
           bio: "",
-          ring: "Spectrum",
+          ring: "Progress",
           photo: "",
           cover: "",
           following: [],
@@ -356,15 +367,24 @@
   function record(s, key) {
     return allEvents(s).find((e) => e.id === String(key || "locker"));
   }
-  const when = (e) =>
-    new Date(e.start + ":00Z").toLocaleString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "UTC",
-    }) + " PT";
+  const when = (e) => {
+    const d = new Date(e.start + ":00Z");
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }) +
+      " PT"
+    );
+  };
   function register(id, title, render) {
     api.register(id, {
       title,
@@ -756,7 +776,7 @@
         cover = allowedImage(self.cover);
       const preview =
         '<article class="me-profile" data-ring="' +
-        h(self.ring) +
+        h(normRing(self.ring)) +
         '">' +
         (cover ? '<img class="me-cover" src="' + cover + '" alt="">' : "") +
         (photo
@@ -792,8 +812,8 @@
                 "Avatar ring",
                 select(
                   "ring",
-                  ["Spectrum", "Cyan", "Violet", "Gold"],
-                  self.ring,
+                  RING_LABELS,
+                  normRing(self.ring),
                 ),
               )
             : field(
@@ -1532,7 +1552,7 @@
       );
     const total = Math.min(p.limit || 30, list.length);
     output(
-      note("Demo clock · Wednesday, Dec 2, 2026 · noon Pacific") +
+      note("Demo clock · Wed, Dec 2 · noon Pacific") +
         buttons(
           ...[
             "What’s next",

@@ -4,6 +4,7 @@
   const api = window.DemoFlows;
   const $ = (s, root = document) => root.querySelector(s);
   const world = (name) => $('.world[data-world="' + name + '"]');
+  const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
   function entries(parent, items, before = null) {
     if (!parent) return;
     const nav = document.createElement("nav");
@@ -13,6 +14,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = title;
+      if (params && params.chev) b.insertAdjacentHTML("beforeend", CHEV_SVG);
       b.dataset.flowEntry = id;
       if (roles) b.dataset.flowRoles = roles;
       b.hidden =
@@ -56,12 +58,12 @@
     glitz: [
       ["Sellz listings", "G19"],
       ["Giftz exchanges", "G18"],
-      ["Glitz Board ›", "G16"],
+      ["Glitz Board", "G16", { chev: 1 }],
     ],
     mizzed: [
       ["Connections and replies", "G17"],
       ["By event", "G17", { eventsOnly: "1" }],
-      ["Mizzed Board ›", "G16"],
+      ["Mizzed Board", "G16", { chev: 1 }],
     ],
     ridez: [["My rides and matches", "G27"]],
     houz: [
