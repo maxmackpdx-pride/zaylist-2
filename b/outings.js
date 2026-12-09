@@ -43,7 +43,7 @@
   }
 
   function save(form, spot) {
-    if (!window.SPOTS || !Object.hasOwn(window.SPOTS, spot) || !validOuting(form)) return null;
+    if (!validOuting(form) || !Object.hasOwn(window.SPOTS || {}, spot)) return null;
     const fields = new FormData(form);
     const read = name => String(fields.get(name) || '').trim();
     const visibility = read('fc-visibility');

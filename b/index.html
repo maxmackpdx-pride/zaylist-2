@@ -3938,8 +3938,8 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="winline"><span class="wl-dot"></span><span><span class="wl-t" data-az-window>Opens 9 PM</span><br /><span class="wl-m" data-az-window-sub>The window line, from the real clock</span></span></div>
             <button class="big-action" data-form="hostafterz">Host an Afterz</button>
             <div class="btnrow">
-              <button class="mini-btn2" data-form="hostafterz">Host — now</button>
-              <button class="mini-btn2" data-form="hostafterz">Host — later</button>
+              <button class="mini-btn2" data-form="hostafterz" data-host-timing="now">Host — now</button>
+              <button class="mini-btn2" data-form="hostafterz" data-host-timing="later">Host — later</button>
               <button class="mini-btn2" data-open-inbox>Open Inbox</button>
             </div>
 
@@ -4067,9 +4067,9 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="sec-title">Your event RSVPs <span class="sort">After 9 PM</span></div>
             <p class="db-note" style="margin:0 2px 10px">Events you've RSVP'd to that run past 9 PM — host an Afterz to one, and the event comes pre-linked.</p>
             <div class="rail">
-              <button class="mini-f" data-form="hostafterz" style="background:linear-gradient(160deg,#b3202f,#5e0a16)"><span class="mf-in"><span class="mf-t">The Locker Room</span><span class="mf-m" style="display:block">Sat · til 2 AM · host an Afterz</span></span></button>
-              <button class="mini-f" data-form="hostafterz" style="background:linear-gradient(160deg,#2c1552,#0e0722)"><span class="mf-in"><span class="mf-t">RUFF</span><span class="mf-m" style="display:block">Fri · til 2 AM · host an Afterz</span></span></button>
-              <button class="mini-f" data-form="hostafterz" style="background:linear-gradient(160deg,#e85d04,#571f00)"><span class="mf-in"><span class="mf-t">OMEN</span><span class="mf-m" style="display:block">Sat · til 3 AM · host an Afterz</span></span></button>
+              <button class="mini-f" data-form="hostafterz" data-host-event="locker" style="background:linear-gradient(160deg,#b3202f,#5e0a16)"><span class="mf-in"><span class="mf-t">The Locker Room</span><span class="mf-m" style="display:block">Sat · til 2 AM · host an Afterz</span></span></button>
+              <button class="mini-f" data-form="hostafterz" data-host-event="ruff" style="background:linear-gradient(160deg,#2c1552,#0e0722)"><span class="mf-in"><span class="mf-t">RUFF</span><span class="mf-m" style="display:block">Fri · til 2 AM · host an Afterz</span></span></button>
+              <button class="mini-f" data-form="hostafterz" data-host-event="omen" style="background:linear-gradient(160deg,#e85d04,#571f00)"><span class="mf-in"><span class="mf-t">OMEN</span><span class="mf-m" style="display:block">Sat · til 3 AM · host an Afterz</span></span></button>
             </div>
 
             <div class="sec-title">Good to know</div>
@@ -4586,50 +4586,6 @@ textarea.f-in{min-height:74px;resize:vertical}
 <div class="formlayer" id="formLayer" aria-hidden="true">
           <div class="fl-scrim" data-form-close></div>
 
-          <form class="form-card" data-form-card="hostafterz" hidden>
-            <div class="form-head"><span class="ft">Host an Afterz</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
-            <p class="form-sub"><b>Consent is the whole night.</b> Anything can be stopped by anyone, anytime, no reason needed. The host enforces it.</p>
-            <div class="f-lab">Name it</div>
-            <input class="f-in" type="text" placeholder="Rooftop Wind-Down" />
-            <div class="f-lab">When</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Now</button><button type="button">Later</button></div>
-            <input class="f-in" type="text" placeholder="Date and time — within 3 days (e.g. Sat, after the event, ~1 AM)" style="margin-top:9px" />
-            <div class="f-lab">Linked event (optional)</div>
-            <select class="f-sel"><option>None — link-only gathering</option><option>The Locker Room — tonight</option><option>RUFF — Friday</option><option>OMEN — Saturday</option></select>
-            <div class="f-lab">Who gets an invitation</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">People I invite</button><button type="button">People nearby</button><button type="button">Everyone at the event</button></div>
-            <div class="f-lab">Nudity</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
-            <div class="f-lab">Sex-positive</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
-            <div class="f-lab">What's planned (optional)</div>
-            <div class="f-chips" data-fgroup-multi><button type="button">Chill vibes</button><button type="button">Music</button><button type="button">Cuddle puddle</button><button type="button">Snacks</button><button type="button">Hot tub</button></div>
-            <div class="f-lab">Spots</div>
-            <input class="f-in" type="number" min="1" max="500" value="12" /><div class="f-lab">At max</div><div class="f-chips" data-fgroup><button type="button" class="on">Request only</button><button type="button">Closed</button></div>
-            <div class="f-lab">Area — shown before acceptance</div>
-            <input class="f-in" type="text" placeholder="e.g. SE Portland" />
-            <div class="f-lab">Exact address — private until accepted</div>
-            <input class="f-in" type="password" autocomplete="off" placeholder="Street address" />
-            <div class="f-lab">Description</div>
-            <textarea class="f-in" placeholder="What the night is"></textarea>
-            <div class="f-lab">House rules</div>
-            <textarea class="f-in" placeholder="Supplies, phones, what is open and off limits — never about kinds of people"></textarea>
-            <div class="f-lab">Please bring — quick adds</div>
-            <div class="f-chips" data-fgroup-multi><button type="button">Ice</button><button type="button">Snacks</button><button type="button">Drinks</button><button type="button">Towels</button><button type="button">Cups</button></div>
-            <input class="f-in" type="text" placeholder="Add your own…" style="margin-top:9px" />
-            <div class="f-lab">This Afterz is for</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Everyone 18+</button><button type="button">Gay men</button><button type="button">Bi/pan men</button><button type="button">Women</button><button type="button">Trans & enby folks</button><button type="button">Bears</button><button type="button">Kink folks</button><button type="button">Couples</button></div>
-            <div class="f-lab">Who's coming shows as</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Zaylist profiles</button><button type="button">ZayDark profiles</button></div>
-            <div class="f-lab">Photo policy</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">No photos ever</button><button type="button">Stated in house rules</button></div>
-            <div class="f-lab">Cohost (optional)</div>
-            <input class="f-in" type="text" placeholder="Name or handle — they hold the door with you" />
-            <label class="f-lab" style="display:flex;gap:10px;align-items:flex-start;text-transform:none;letter-spacing:0"><input type="checkbox" style="margin-top:3px" /> <span>I'm 18+ and I take responsibility for this room: I work the door, every request gets an answer, the address goes out only on acceptance.</span></label>
-            <button type="button" class="big-action" data-form-submit="Your Afterz is live — VIPs are in, requests are open, and the window line is running.">Post the Afterz</button>
-            <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
-          </form>
-
           <form class="form-card" data-form-card="postmizzed" hidden>
             <div class="form-head"><span class="ft">Post a Mizzed</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
             <p class="form-sub">Thirty days on the board. It links back to where it happened.</p>
@@ -4640,36 +4596,6 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="f-lab">What happened</div>
             <textarea class="f-in" placeholder="You were… I was…"></textarea>
             <button type="button" class="big-action" data-form-submit="Posted — your Mizzed is on the board with 30 days on its clock.">Post it</button>
-            <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
-          </form>
-
-          <form class="form-card" data-form-card="hostouting" hidden>
-            <div class="form-head"><span class="ft">Host an outing</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
-            <p class="form-sub">Public outings appear at the destination and as an Outzide × Eventz card.</p>
-            <div class="f-lab">Title</div>
-            <input class="f-in" type="text" placeholder="Name the outing" />
-            <div class="f-lab">Destination</div>
-            <select class="f-sel"><option>Sauvie Island</option><option>Timberline Trail</option><option>Trillium Lake</option><option>Silver Falls</option></select>
-            <div class="f-lab">Who can see it</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Public</button><button type="button">Private</button></div>
-            <div class="f-lab">Day</div>
-            <input class="f-in" type="date" />
-            <div class="f-lab">Start time (Portland)</div>
-            <input class="f-in" type="time" />
-            <div class="f-lab">Difficulty</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">Easy</button><button type="button">Moderate</button><button type="button">Hard</button></div>
-            <div class="f-lab">Spots</div>
-            <input class="f-in" type="number" min="1" max="500" value="8" />
-            <div class="f-lab">Nudity</div>
-            <div class="f-chips" data-fgroup><button type="button" class="on">No</button><button type="button">Yes</button></div>
-            <div class="f-lab">General meeting area — shown publicly</div>
-            <input class="f-in" type="text" placeholder="The park or a landmark" />
-            <div class="f-lab">Private meet point — accepted guests only</div>
-            <input class="f-in" type="text" placeholder="Exact trailhead, lot or landmark" />
-            <div class="f-lab">The plan</div>
-            <textarea class="f-in" placeholder="Route, pace, where you turn back and when, what to bring"></textarea>
-            <p class="form-sub">First meet at the trailhead or somewhere public; tell someone your plan. As host, you're responsible for the plan.</p>
-            <button type="button" class="big-action" data-form-submit="Outing posted — it lives here, at the destination, and on your schedule.">Post the outing</button>
             <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
           </form>
 
@@ -5038,7 +4964,7 @@ textarea.f-in{min-height:74px;resize:vertical}
   re #stage vs #app), after the sheet/layers, and load
   forms.css + forms.js. JS fills #fcBody per kind.
   ============================================================ -->
-<div class="formcard" id="formcard" role="dialog" aria-modal="false" aria-labelledby="fcTitle">
+<div class="formcard" id="formcard" inert aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="fcTitle">
   <div class="fc-accent" id="fcAccent"></div>
   <div class="fc-head">
     <h2 class="fc-title" id="fcTitle">Form</h2>
@@ -10905,7 +10831,9 @@ document.addEventListener("click", function (e) {
       name:'Silver Falls State Park',
       meta:'Campground · Trail of Ten Falls · Silverton, OR · 44.1 mi · Camping · Hiking',
       desc:'Campground · Trail of Ten Falls · Silverton, OR Go-time: EARLY START · ~78 min drive.'
-    }
+    },
+    trillium:{name:'Trillium Lake',meta:'Mt. Hood National Forest · Snowshoe loop',desc:'In winter the road is a snowshoe route. Check access and park at the designated Sno-Park.'},
+    timberline:{name:'Timberline Trail',meta:'Mt. Hood National Forest · Hiking',desc:'An alpine loop around Mount Hood. Check seasonal trail conditions before leaving.'}
   };
   window.SPOTS=SPOTS;
 
@@ -10980,10 +10908,15 @@ document.addEventListener("click", function (e) {
   var closeBtn=document.getElementById('fcClose');
   if(!card||!body) return;
 
-  var dirty=false, pendingClose=false;
+  var dirty=false, pendingClose=false, opener=null;
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function ev(id){ return (typeof EV!=='undefined' && EV && id && EV[id]) ? EV[id] : null; }
+  var linkedFixtures={
+    locker:{t:'The Locker Room',v:'Eagle Portland',w:'Tonight'},
+    ruff:{t:'RUFF',v:'CC Slaughters',w:'Friday'},
+    omen:{t:'OMEN',v:'Hawks PDX',w:'Saturday'}
+  };
+  function ev(id){ return (typeof EV!=='undefined' && EV[id]) || linkedFixtures[id]; }
   function spotName(id){
     if(typeof SPOTS!=='undefined' && SPOTS && SPOTS[id]) return SPOTS[id].name;
     return {rooster:'Rooster Rock',sauvie:'Sauvie Island',silverfalls:'Silver Falls State Park'}[id] || id || '';
@@ -11027,7 +10960,7 @@ document.addEventListener("click", function (e) {
   }
 
   /* ---------- Afterz form (shared: event-attached + standalone) ---------- */
-  var BRING=['Ice','Cups','Towels','Snacks','Lube','Blankets'];
+  var BRING=['Ice','Cups','Towels','Snacks','Drinks','Lube','Blankets'];
   function next3Days(){
     var out=[], now=new Date();
     for(var i=0;i<3;i++){ var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
@@ -11037,22 +10970,23 @@ document.addEventListener("click", function (e) {
   function afterzFields(opts){
     var h='';
     h+='<p class="fc-note"><b>Consent is the whole night.</b> Anything can be stopped by anyone at any time, no reason needed, no hard feelings. That is the rule of the house, and the host enforces it.</p>';
-    if(opts.standalone){
-      h+=field('Title','<input type="text" name="fc-title" placeholder="Name the gathering" required>');
-      var evOpts=opts.hostTiming?'<option value="">No linked event</option>':'<option value="">Link-only gathering — no parent event</option>';
-      if(typeof EV!=='undefined' && EV){ Object.keys(EV).forEach(function(id){ evOpts+='<option value="'+esc(id)+'">'+esc(EV[id].t)+' — '+esc(EV[id].w)+'</option>'; }); }
-      h+=field('Event (optional)','<select name="fc-event">'+evOpts+'</select>',
-        opts.hostTiming?'Host on your own or after a specific event.':'Link-only is fine — no parent event needed.');
-      if(opts.hostTiming){
-        h+=field('Who gets an invitation?','<select name="fc-delivery"><option value="direct">People I invite</option><option value="nearby">People nearby</option><option value="event">People at the linked event</option></select>',
-          'Your VIPs are always invited. Nearby uses the demo members’ area. An invite lets someone request a spot.');
-      }
-    } else {
-      var e=ev(opts.eventId);
-      h+='<p class="fc-prefill">Event it follows<small>'+(e?esc(e.t+' · '+e.w+' · '+e.v):'This event')+' — supplied by the event card, locked.</small></p>';
-      h+='<label class="fc-toggle"><span>Wide invite — everyone at the linked event is invited</span><input type="checkbox" name="fc-wideinvite" checked></label>';
-      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite — automatically and silently.</p>';
+    h+=field('Title','<input type="text" name="fc-title" placeholder="Name the gathering" required>');
+    var e=ev(opts.eventId);
+    if(e){
+      h+='<p class="fc-prefill">Linked event<small>'+esc(e.t+' · '+e.w+' · '+e.v)+'</small></p>';
+      h+='<input type="hidden" name="fc-event" value="'+esc(opts.eventId)+'">';
+      h+='<label class="fc-toggle"><span>Invite everyone at the linked event</span><input type="checkbox" name="fc-wideinvite" checked></label>';
+      h+='<p class="fc-note">Banned-from-Afterz accounts never receive a wide invite.</p>';
+    }else{
+      var events=Object.assign({},linkedFixtures,typeof EV==='undefined'?{}:EV);
+      var evOpts='<option value="">Link-only gathering — no parent event</option>';
+      Object.keys(events).forEach(function(id){ evOpts+='<option value="'+esc(id)+'">'+esc(events[id].t)+' — '+esc(events[id].w)+'</option>'; });
+      h+=field('Linked event (optional)','<select name="fc-event">'+evOpts+'</select>');
+      h+=field('Who gets an invitation?','<select name="fc-delivery"><option value="direct">People I invite</option><option value="nearby">People nearby</option><option value="event">People at the linked event</option></select>',
+        'Your VIPs are always invited. An invite lets someone request a spot.');
     }
+    var later=opts.hostTiming==='later' || !!e;
+    h+=field('When','<select name="fc-timing"><option value="now">Now</option><option value="later"'+(later?' selected':'')+'>Later</option></select>');
     /* the night's settings — there is no theme. Nudity and Sex-positive are
        independent settings; What's planned tags are optional (handoff, Dec 7). */
     h+='<div class="fc-field"><span>Nudity</span>'+seg('nudityset',['No','Yes'],true)+'</div>';
@@ -11061,10 +10995,11 @@ document.addEventListener("click", function (e) {
       +['Chill vibes','Music','Cuddle puddle','Snacks','Hot tub'].map(function(b){ return '<button type="button" class="fc-chip" data-chip="'+esc(b)+'">'+esc(b)+'</button>'; }).join('')
       +'</div></div>';
     var days=next3Days().map(function(d){ return '<option>'+esc(d)+'</option>'; }).join('');
-    if(opts.hostTiming!=='now') h+=field('Date — within the 3-day window','<select name="fc-date">'+days+'</select>',
-      'An Afterz can be posted up to 3 days in advance; the pick stops there.');
-    if(opts.hostTiming==='now') h+='<p class="fc-prefill">Starts now</p>';
-    else h+=field('Time','<input type="text" name="fc-time" '+(opts.hostTiming==='later'?'required ':'')+'placeholder="e.g. After the event, ~1 AM">');
+    h+='<div data-fc-scheduled'+(later?'':' hidden')+'>';
+    h+=field('Date — within the 3-day window','<select name="fc-date"'+(later?'':' disabled')+'>'+days+'</select>',
+      'The date picker stops at the end of the 3-day window.');
+    h+=field('Time','<input type="text" name="fc-time" required'+(later?'':' disabled')+' placeholder="e.g. After the event, ~1 AM">');
+    h+='</div>';
     h+=field('Capacity — guest spots (1–500)','<input type="number" name="fc-cap" min="1" max="500" value="12" required>');
     h+='<div class="fc-field"><span>At max, the room is</span>'+seg('atmax',['Request only','Closed'],true)+'</div>';
     h+=field('Area','<input type="text" name="fc-area" placeholder="e.g. SE Portland" required>',
@@ -11082,10 +11017,10 @@ document.addEventListener("click", function (e) {
     h+=''
       +'<div class="fc-field"><span>This Afterz is for — picked, not typed</span>'+seg('audience',['Everyone 18+','Gay men','Bi/pan men','Women','Trans & enby folks','Bears','Kink folks','Couples'],true)+'<div class="fc-help">Drawn from the shared ZayDark list. The night shows only to that audience — say who it is for, never a list of who is kept out; the form suggests the positive rewrite.</div></div>'
       +'<fieldset class="fc-pick"><legend>Who\u2019s coming shows as</legend>'
-      +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles"><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
+      +'<label><input type="radio" name="fc-showsas" value="Zaylist profiles" checked><span><b>Zaylist profiles</b><small>Everyone requests, appears, and chats as their regular Zaylist self.</small></span></label>'
       +'<label><input type="radio" name="fc-showsas" value="ZayDark profiles"><span><b>ZayDark profiles</b><small>Everyone comes as their ZayDark self for the night.</small></span></label></fieldset>'
       +'<fieldset class="fc-pick"><legend>Photo policy</legend>'
-      +'<label><input type="radio" name="fc-photos" value="No photos ever"><span><b>No photos ever</b></span></label>'
+      +'<label><input type="radio" name="fc-photos" value="No photos ever" checked><span><b>No photos ever</b></span></label>'
       +'<label><input type="radio" name="fc-photos" value="Policy stated in house notes"><span><b>Policy stated in house notes</b></span></label></fieldset>'
       +field('Cohost (optional)','<input type="text" name="fc-cohost" placeholder="Cohost\u2019s name or handle">',
         'A cohost is a safety feature — they hold the door with you and get the same door powers once they accept.')
@@ -11179,9 +11114,16 @@ document.addEventListener("click", function (e) {
       return formWrap(h,'Post buddy ask');
     },
     hostOuting:function(ctx){
-      var name=spotName(ctx&&ctx.spot);
-      var h='<p class="fc-prefill">Host an outing at<small>'+esc(name)+'</small></p>';
+      var name=spotName(ctx.spot);
+      var h=name?'<p class="fc-prefill">Host an outing at<small>'+esc(name)+'</small></p>':'';
       h+=field('Title','<input type="text" name="fc-title" placeholder="Name the outing" required>');
+      if(!name){
+        var options='<option value="">Choose a destination</option>';
+        Object.entries(window.SPOTS).forEach(function(pair){
+          options+='<option value="'+esc(pair[0])+'">'+esc(pair[1].name)+'</option>';
+        });
+        h+=field('Destination','<select name="fc-spot" required>'+options+'</select>');
+      }
       h+='<fieldset class="fc-pick"><legend>Who can see this outing?</legend>'
         +'<label><input type="radio" name="fc-visibility" value="public" required><span><b>Public outing</b><small>Show the outing in Eventz and on the Flyer Wall.</small></span></label>'
         +'<label><input type="radio" name="fc-visibility" value="private" required><span><b>Private outing</b><small>Keep it off the public calendar and Flyer Wall.</small></span></label></fieldset>';
@@ -11301,13 +11243,39 @@ document.addEventListener("click", function (e) {
         c.addEventListener('click',function(){ c.classList.toggle('on'); dirty=true; });
       });
     });
-    body.addEventListener('input',function(){ dirty=true; });
+    body.oninput=function(){ dirty=true; };
     var form=body.querySelector('.fc-form');
+    var timing=form && form.elements['fc-timing'];
+    if(timing) timing.addEventListener('change',function(){
+      var scheduled=form.querySelector('[data-fc-scheduled]');
+      scheduled.hidden=timing.value==='now';
+      form.elements['fc-date'].disabled=scheduled.hidden;
+      form.elements['fc-time'].disabled=scheduled.hidden;
+    });
+    var destination=form && form.elements['fc-spot'];
+    if(destination) destination.addEventListener('change',function(){
+      var area=form.elements['fc-public-area'];
+      if(!area.value || area.value===area.dataset.previousSpot) area.value=spotName(destination.value);
+      area.dataset.previousSpot=spotName(destination.value);
+    });
     if(form) form.addEventListener('submit',function(e){
       e.preventDefault();
+      if(timing){
+        var delivery=form.elements['fc-delivery'];
+        var eventField=form.elements['fc-event'];
+        if(delivery){
+          eventField.setCustomValidity(delivery.value==='event' && !eventField.value?'Choose the event whose attendees you want to invite.':'');
+        }
+        ['fc-title','fc-area','fc-address','fc-time'].forEach(function(name){
+          var field=form.elements[name];
+          field.setCustomValidity(field.value.trim()?'':'Enter a value for this field.');
+        });
+        if(!form.reportValidity()) return;
+        ctx.hostTiming=timing.value;
+      }
       /* native required checks (novalidate is on, so check manually) */
       var missing=[];
-      form.querySelectorAll('[required]').forEach(function(f){
+      form.querySelectorAll('[required]:enabled').forEach(function(f){
         if(f.type==='checkbox'){ if(!f.checked) missing.push(f); }
         else if(f.type==='radio'){ /* handled by group check below */ }
         else if(!String(f.value||'').trim()) missing.push(f);
@@ -11322,17 +11290,10 @@ document.addEventListener("click", function (e) {
       var host18=form.querySelector('input[name="fc-18host"]');
       if(host18 && !host18.checked) missing.push(host18);
       if(missing.length && kind!=='hostOuting'){ missing[0].focus(); missing[0].scrollIntoView({block:'center'}); return; }
-      if((ctx.rideBoard || ctx.hostTiming) && !form.reportValidity()) return;
-      if(ctx.hostTiming && form.elements['fc-delivery'].value==='event' && !form.elements['fc-event'].value){
-        var eventSelect=form.elements['fc-event'];
-        eventSelect.setCustomValidity('Choose the event whose attendees you want to invite.');
-        eventSelect.reportValidity();
-        eventSelect.setCustomValidity('');
-        return;
-      }
+      if(ctx.rideBoard && !form.reportValidity()) return;
       var saved;
       if(kind==='hostOuting'){
-        if(!window.DemoOutings || !(saved=window.DemoOutings.save(form,ctx.spot))) return;
+        if(!window.DemoOutings || !(saved=window.DemoOutings.save(form,ctx.spot || destination?.value))) return;
       }else{
         saved=window.DemoLandingActivity && window.DemoLandingActivity.posted(kind,ctx,form);
       }
@@ -11382,6 +11343,11 @@ document.addEventListener("click", function (e) {
   function openForm(kind, ctx){
     var r=RENDER[kind]; if(!r) return;
     ctx=ctx||{};
+    if(['afterzEvent','afterzStandalone','hostOuting'].includes(kind) && window.DemoFlows?.role()==='visitor'){
+      window.DemoFlows.open('G01',{mode:'signin'});
+      return;
+    }
+    if(!card.classList.contains('open')) opener=document.activeElement;
     var meta=TITLES[kind]||['Form',ORANGE];
     titleEl.textContent=meta[0];
     accentEl.style.background=meta[1];
@@ -11390,9 +11356,13 @@ document.addEventListener("click", function (e) {
     body.scrollTop=0;
     wire(kind,ctx);
     if(typeof snapTo==='function') snapTo('full');
+    card.inert=false;
+    card.setAttribute('aria-hidden','false');
     card.classList.add('open');
+    closeBtn.focus({preventScroll:true});
   }
   function closeForm(force){
+    if(!card.classList.contains('open')) return;
     if(!force && dirty){
       pendingClose=true;
       var d=document.getElementById('fcDiscard');
@@ -11401,6 +11371,10 @@ document.addEventListener("click", function (e) {
     }
     pendingClose=false; dirty=false;
     card.classList.remove('open');
+    card.inert=true;
+    card.setAttribute('aria-hidden','true');
+    if(opener?.isConnected) opener.focus({preventScroll:true});
+    opener=null;
   }
   window.openForm=openForm;
   window.closeForm=closeForm;

@@ -325,8 +325,10 @@
     if (!hosting && !room.invited.includes(actor())) return;
     document.querySelector('#inbox button[data-dm-close="inbox"]').click();
     window.__setWorld('afterz', true);
-    document.querySelector('.world[data-world="afterz"] button[data-landing-view="' + (hosting ? 'host' : 'mine') + '"]').click();
-    const target = room.id === 'kitchen' && !hosting && eligible(room, actor()) ? byId('landingKitchenCard') : byId('activity-room-' + room.id);
+    const acceptedKitchen = room.id === 'kitchen' && !hosting && eligible(room, actor());
+    const tab = hosting ? 'host' : acceptedKitchen ? 'going' : 'invites';
+    document.querySelector('[data-az-go="' + tab + '"]')?.click();
+    const target = acceptedKitchen ? byId('landingKitchenCard') : byId('activity-room-' + room.id);
     target?.scrollIntoView({block:'center'});
     target?.focus({preventScroll:true});
   }
@@ -461,20 +463,21 @@
       } else save();
       return room ? 'Posted to this Afterz and its party chat.' : 'Your ride is on the ' + (kind === 'ride' ? 'rides needed' : 'rides offered') + ' board.';
     }
-    if (kind === 'afterzStandalone' && ctx.hostTiming) {
+    if (kind === 'afterzStandalone' || kind === 'afterzEvent') {
       const event = form.elements['fc-event'];
       const room = {id:uid(), host:actor(), title:value(form,'fc-title'), area:value(form,'fc-area'), address:value(form,'fc-address'),
         when:ctx.hostTiming === 'now' ? 'Now' : value(form,'fc-date') + ' · ' + value(form,'fc-time'),
-        event:event.value, eventTitle:event.value ? event.selectedOptions[0].textContent.split(' — ')[0] : '',
+        event:event.value, eventTitle:event.selectedOptions?.[0]?.textContent.split(' — ')[0] || form.querySelector('.fc-prefill small')?.textContent.split(' · ')[0] || '',
         capacity:Number(value(form,'fc-cap')), atMax:form.querySelector('[data-seg="atmax"] .on').dataset.segVal,
         nudity:form.querySelector('[data-seg="nudityset"] .on').dataset.segVal, sexPositive:form.querySelector('[data-seg="sexpos"] .on').dataset.segVal,
         description:value(form,'fc-desc'), rules:value(form,'fc-notes'), photos:value(form,'fc-photos'), profiles:value(form,'fc-showsas'),
         planned:[...form.querySelectorAll('[data-chips="planned"] .on')].map(chip => chip.dataset.chip).join(', '),
         bring:[...form.querySelectorAll('[data-chips="bring"] .on')].map(chip => chip.dataset.chip).concat(value(form,'fc-bring-own')).filter(Boolean).join(', '),
         audience:form.querySelector('[data-seg="audience"] .on')?.dataset.segVal,
+        cohost:value(form,'fc-cohost'),
         invited:[], requests:{}};
       data.rooms.unshift(room);
-      const route = value(form,'fc-delivery');
+      const route = kind === 'afterzEvent' ? (form.elements['fc-wideinvite'].checked ? 'event' : 'direct') : value(form,'fc-delivery');
       for (const member of members) {
         const nearby = route === 'nearby' && areaKey(member.area) === areaKey(room.area);
         const atEvent = route === 'event' && member.events.includes(room.event);

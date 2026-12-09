@@ -142,8 +142,9 @@
   /* change one member's window inside a group: never removes them */
   Engine.prototype.changeIn=function(t, who, w){
     var m=t.members.filter(function(x){return x.who===who;})[0]; if(!m) return 'none';
-    m.win={start:w.start,end:w.end};
-    this.optins[who+'|'+t.trail]={trail:t.trail, date:t.date, win:m.win};
+    var next={start:w.start,end:w.end}, previous=m.win;
+    this.optins[who+'|'+t.trail]={trail:t.trail, date:t.date, win:next};
+    m.win=next;
     var s=this.shared(t);
     if(s && s.start<s.end){
       var changed=s.start!==t.shared.start||s.end!==t.shared.end;
@@ -151,7 +152,8 @@
       if(changed) t.msgs.push({type:'note', text:'Shared time updated.', shared:{start:s.start,end:s.end}});
       return changed?'updated':'same';
     }
-    /* no common time with the new window: stay in the chat, keep the group's time */
+    /* Keep the established group window when the proposed change doesn't fit. */
+    m.win=previous;
     return 'kept';
   };
   Engine.prototype.leave=function(t, who){
@@ -355,9 +357,11 @@
         +'<button type="button" class="warn" data-ozm-leave>Leave</button></div>';
     }
     if(inG && ui.avail){
+      var opt=E.optins[me+'|'+t.trail];
+      var availability=opt && opt.date===t.date ? opt.win : mine.win;
       h+='<div class="ozm-avail"><div class="ozm-avail-k">Your time for '+esc(dateLabel(t.date))+' · only the shared time is shown</div>'
-        +'<div class="ozm-avail-row"><label><span>From</span><select data-ozm-from>'+timeOpts(mine.win.start)+'</select></label>'
-        +'<label><span>To</span><select data-ozm-to>'+timeOpts(mine.win.end)+'</select></label></div>'
+        +'<div class="ozm-avail-row"><label><span>From</span><select data-ozm-from>'+timeOpts(availability.start)+'</select></label>'
+        +'<label><span>To</span><select data-ozm-to>'+timeOpts(availability.end)+'</select></label></div>'
         +'<div class="ozm-err" data-ozm-err hidden>End time needs to be after the start.</div>'
         +'<div class="ozm-avail-btns"><button type="button" class="go" data-ozm-availsave>Save</button><button type="button" data-ozm-availx>Cancel</button></div></div>';
     }
@@ -441,18 +445,25 @@
       if(window.OzHeart && window.OzHeart.open) window.OzHeart.open('silverfalls',{match:status('silverfalls')});
       return;
     }
-    var key=seedKey(), t=E.threads[key];
-    /* "Rae joins" always starts from the seeded group (shared 9 AM-1 PM) so the change shows */
-    if(k==='join' || !t || !t.members.some(function(m){return m.who===me;})){ seedDefault(); t=E.threads[key]; }
+    var current=reading && reading.slice(2);
+    var key=reading?.startsWith('g:') ? current : E.dms[current]?.from || seedKey();
+    var t=E.threads[key];
+    if(!t || !t.members.some(function(m){return m.who===me;})) return;
     if(k==='join'){
-      var r=E.add('rae','timberline',t.date,{start:10*60,end:15*60});
-      if(r.status==='joined') notify('join', t, 'New match · Rae joined');
-      openChat('g:'+key,{newIdx:t.msgs.length-1, focusNew:true});
+      var r=E.add('rae',t.trail,t.date,{start:10*60,end:15*60});
+      if(r.status==='joined'){
+        notify('join', t, 'New match · Rae joined');
+        openChat('g:'+key,{newIdx:t.msgs.length-1, focusNew:true});
+      } else if(r.status==='waiting'){
+        openChat('g:'+key,{flash:'Rae is waiting for an overlapping time.'});
+      }
       emit(); return;
     }
     if(k==='dm'){
-      var d=E.openDM(me,'jules',t); if(!d.from) d.from=t.key;
-      if(!d.msgs.length) d.msgs.push({type:'msg', who:'jules', text:'Want to carpool up? I’ve got room for one more and a dog.'});
+      var other=t.members.find(function(member){return member.who!==me;});
+      if(!other) return;
+      var d=E.openDM(me,other.who,t); if(!d.from) d.from=t.key;
+      if(!d.msgs.length) d.msgs.push({type:'msg', who:other.who, text:'Want to carpool up? I’ve got room for one more and a dog.'});
       addChat('d:'+d.key);
       openChat('d:'+d.key);
       emit();
