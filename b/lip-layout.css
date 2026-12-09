@@ -1,0 +1,22 @@
+/* Lip layout (Dec 9): see lip-layout.js */
+body.lip-v2 .chrome .dock{display:none!important}
+body.lip-v2 #handle{position:relative;gap:6px;padding-left:12px;padding-right:12px}
+body.lip-v2 #handle > .lip-group{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+body.lip-v2 #handle .lip-moved{flex:0 0 auto!important;min-height:44px!important;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center;background:none;border:0}
+body.lip-v2 #handle .lip-moved svg{width:22px;height:22px}
+body.lip-v2 #handle #aboutBtn svg{width:22px;height:22px}
+body.lip-v2 #handle .nav-btn .inbox-badge,body.lip-v2 #handle .count-disc{transform:scale(.85)}
+/* search takes the pull bars' place; the wheel stays */
+body.lip-v2 #handle .rail-search{display:none;flex:1;min-width:0}
+body.lip-v2.rail-searching #handle #topGrip{display:none}
+body.lip-v2.rail-searching #handle .rail-search{display:flex}
+body.lip-v2 #handle .rail-search .searchbar{height:40px;width:100%;margin:0}
+body.lip-v2.rail-searching .slider{max-height:none!important;opacity:1!important;pointer-events:auto!important}
+body.lip-v2.rail-searching .dock-world{opacity:1!important;pointer-events:auto!important}
+body.lip-v2 #handle .rail-results{display:none;position:absolute;left:12px;right:12px;top:100%;z-index:40;margin:4px auto 0;width:auto;max-height:46vh;overflow-y:auto;
+  background:rgba(0,0,0,.92);border:1px solid rgba(255,255,255,.18);border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.lip-v2.rail-searching #handle .rail-results.show{display:block}
+body.lip-v2 #handle.results-up .rail-results{top:auto;bottom:100%;margin:0 auto 4px}
+body.lip-v2 #handle .rail-search .searchbar{padding:0 10px;gap:6px;display:flex;align-items:center}
+body.lip-v2 #handle .rail-search .searchbar > svg{display:none}
+body.lip-v2 #handle .rail-search .searchbar input{flex:1;min-width:0;width:auto;font-size:15px;text-align:left;padding:0 4px}

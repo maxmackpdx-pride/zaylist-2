@@ -935,6 +935,23 @@
       var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
       if (moved > 10 || performance.now() - d.t > 500) return;
       if (window.__worldLocked) return;
+      /* Dec 9: a tap ON the pull bars waits a beat for a second tap; a double
+         tap goes to full (or closes from full), a lone tap keeps its detent step */
+      var gripEl = document.getElementById("topGrip");
+      if (gripEl && e.pointerId !== 9871 && e.pointerId !== 9872) {
+        var gr = gripEl.getBoundingClientRect();
+        var onBars = e.clientX > gr.left - 14 && e.clientX < gr.right + 14 && e.clientY > gr.top - 14 && e.clientY < gr.bottom + 14;
+        if (onBars) {
+          if (lipTapTimer) { clearTimeout(lipTapTimer); lipTapTimer = null; if (window.__lipDoubleTap) window.__lipDoubleTap(); return; }
+          var ev = { clientX: e.clientX, clientY: e.clientY };
+          lipTapTimer = setTimeout(function () { lipTapTimer = null; stepLip(ev); }, 300);
+          return;
+        }
+      }
+      stepLip(e);
+    });
+    var lipTapTimer = null;
+    function stepLip(e) {
       var bars = handle.querySelector(".grip-bars");
       var hr = handle.getBoundingClientRect();
       var split = bars ? (bars.getBoundingClientRect().top + bars.getBoundingClientRect().bottom) / 2 : hr.top + hr.height * 0.45;
@@ -947,7 +964,7 @@
       handle.dispatchEvent(new PointerEvent("pointerdown", opts(y0)));
       handle.dispatchEvent(new PointerEvent("pointermove", opts(y0 + dy)));
       handle.dispatchEvent(new PointerEvent("pointerup", opts(y0 + dy)));
-    });
+    }
     handle.addEventListener("pointercancel", function () { down = null; });
     // Catcher strip: the gel canvas (CANVAS#gelTop, z-index 9) covers the
     // handle (z-index 6) for the top ~13px, so taps there never reached

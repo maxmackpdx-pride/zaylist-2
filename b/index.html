@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
     <link rel="stylesheet" href="./hub-bento.css?v=hub-3">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
+    <link rel="stylesheet" href="./lip-layout.css?v=lip-3">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
       #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
@@ -6002,6 +6003,17 @@ textarea.f-in{min-height:74px;resize:vertical}
         handle.addEventListener('pointermove', moveDrag);
         handle.addEventListener('pointerup', endDrag);
         handle.addEventListener('pointercancel', endDrag);
+        /* double-tap the pull bars (Tucker, Dec 9): at 50% or higher the
+           drawer goes to full; at full it closes. From closed it opens to 50%.
+           The tap detection lives with the lip tap zones in treatments.js. */
+        window.__stageName=function(){ return targetName; };
+        window.__lipDoubleTap=function(){
+          if(window.__worldLocked) return;
+          var cur=targetName;
+          if(cur==='full') snapTo('peek');
+          else if(cur==='peek'||cur==='hidden') snapTo('browse');
+          else snapTo('full');
+        };
         /* no second pull tab: the chrome carries no grip of its own — staged
            pulls happen on the sheet's top grip, and tapping/sliding the slider
            from closed reopens the sheet to browse (see the slider handlers) */
@@ -14103,8 +14115,9 @@ document.addEventListener('click', function(e){
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
     <script src="./drawer-entries.js?v=you-rows-1"></script>
-    <script src="./treatments.js?v=treatments-10"></script>
+    <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
+    <script src="./lip-layout.js?v=lip-2"></script>
     <script>
       /* Mizzed drops drive the existing chip filters */
       document.addEventListener("change",function(e){var d=e.target.closest&&e.target.closest("[data-mz-drop]");if(!d)return;var g=document.querySelector('[data-filter-group="'+d.getAttribute("data-mz-drop")+'"] [data-filter-val="'+d.value+'"]');if(g)g.click();});
