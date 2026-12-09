@@ -2231,10 +2231,12 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <script src="./enhance.js" defer></script>
 <script src="./outzide-explore.js" defer></script>
 <script src="./hike-please.js" defer></script>
+<script src="./afterz-tabs.js" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css">
 <link rel="stylesheet" href="./enhance-outzide.css">
+<link rel="stylesheet" href="./enhance-afterz.css">
   <style>
 /* ===== merged: Demo B drawer tree CSS (from Demo B Drawer Shell) ===== */
 /* hero size is locked at every drawer open — no shrink on any pull */
@@ -3170,15 +3172,15 @@ textarea.f-in{min-height:74px;resize:vertical}
 
               <div class="oze-how" aria-labelledby="ozeHowT">
                 <div class="oze-how-in">
-                  <span class="oze-how-k">Hike, Please · Buddies</span>
+                  <span class="oze-how-k">Outzide · Buddies</span>
                   <h3 class="oze-how-t" id="ozeHowT">How Buddies works</h3>
                   <ol class="oze-steps">
                     <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="oze-step-n">01</span><span class="oze-step-l">Heart a spot</span></li>
                     <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><span class="oze-step-n">02</span><span class="oze-step-l">Pick when you&rsquo;d go</span></li>
-                    <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="oze-step-n">03</span><span class="oze-step-l">Meet your matches</span></li>
+                    <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="oze-step-n">03</span><span class="oze-step-l">Get matched in Inbox</span></li>
                   </ol>
                   <p class="oze-how-note">Saving is private. Matching starts only when you tap Match me with Buddies.</p>
-                  <button type="button" class="oze-how-go" data-oze-hike>Open Hike, Please</button>
+                  <button type="button" class="oze-how-go" data-oze-inbox>Open Inbox</button>
                 </div>
               </div>
 
@@ -3187,6 +3189,11 @@ textarea.f-in{min-height:74px;resize:vertical}
 
               <div class="sec-title oze-h">Ridez <span class="sort">Get to the trailhead</span></div>
               <div class="oze-ridez">
+                <div class="oze-dest">
+                  <label class="oze-dest-k" for="ozeDestIn">Where to?</label>
+                  <input id="ozeDestIn" class="oze-dest-in" type="text" autocomplete="off" spellcheck="false" placeholder="Type a destination · Timberline, Gorge" data-oze-dest-in role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ozeDestList" />
+                  <ul class="oze-dest-list" id="ozeDestList" role="listbox" aria-label="Destinations" data-oze-dest-list hidden></ul>
+                </div>
                 <p class="oze-carry" data-oze-carry hidden><span class="k">Destination</span><span class="v" data-oze-carry-name></span><button type="button" class="oze-carry-x" data-oze-carry-clear aria-label="Clear destination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></p>
                 <button type="button" class="oze-ride" data-form="rideoffer" data-oze-ride="offer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span class="l">Offer a ride</span><span class="s" data-oze-ride-to>Share your seats</span></button>
                 <button type="button" class="oze-ride" data-form="riderequest" data-oze-ride="need"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span class="l">Need a ride</span><span class="s" data-oze-ride-to>Find a seat</span></button>
@@ -3194,7 +3201,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </section>
             <button class="chip on" style="margin-bottom:12px">⌖ Mt. Hood National Forest ▾</button>
             <div class="chips">
-              <button class="chip on">Trails</button><button class="chip" data-hike-open>Hike, Please</button><button class="chip" data-open-board="outzide">Rides</button>
+              <button class="chip on">Trails</button><button class="chip" data-open-board="outzide">Buddy</button><button class="chip" data-open-board="outzide">Rides</button>
             </div>
             <div class="sec-title">Destinations</div>
             <div class="pf-card" data-open-spot="timberline">
@@ -3253,11 +3260,11 @@ textarea.f-in{min-height:74px;resize:vertical}
               <button class="chip on">All</button><button class="chip">Hiking</button><button class="chip">Swimming</button><button class="chip">Camping</button><button class="chip">Snow</button>
             </div>
 
-            <div class="sec-title" id="ozBoard">Hike, Please <span class="sort">Private matching</span></div>
-            <button class="db-card hp-entry" data-hike-open>
-              <span class="ck">Hike, Please <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
-              <span class="ct" style="display:block;margin-top:5px">Same trail. Same time.</span>
-              <span class="cm" style="display:block">Opt in per trail and pick when you'd go. Matches, the group chat and DMs open right here. Only the shared time is ever shown.</span>
+            <div class="sec-title" id="ozBoard">Board <span class="sort">Outzide board</span></div>
+            <button class="db-card" data-open-board="outzide">
+              <span class="ck">Trail Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ct" style="display:block;margin-top:5px">Find a buddy on the board</span>
+              <span class="cm" style="display:block">Rides to the spots, buddy posts, and an outdoor Mizzed.</span>
             </button>
             <button class="big-action alt" data-form="hostouting">Host an outing</button>
             </div>
@@ -4818,7 +4825,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div data-ol-pane="trip" hidden>
             <div class="btnrow" style="flex-direction:column;align-items:stretch">
-              <button class="mini-btn2 go" data-hike-open>Hike, Please</button>
+              <button class="mini-btn2 go" data-ol-act="Buddy request posted on the Outzide board — it shows here and on the board.">Find a buddy</button>
               <button class="mini-btn2" data-form="hostouting">Host an outing here</button>
               <button class="mini-btn2" data-goto-world="ridez">Need a ride</button>
               <button class="mini-btn2" data-ol-act="Checked in — the location chat is open in your Inbox.">Check in — location chat</button>
@@ -10878,7 +10885,7 @@ document.addEventListener("click", function (e) {
       +'<p class="evc-line">'+esc(s.meta)+'</p>'
       /* LOCKED AREA — services live in the card (plan section C named rule) */
       +'<div class="lk-area"><div class="lk-line"></div><div class="lk-btns">'
-      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="hike"><span class="lk-ico" aria-hidden="true">◎</span>Hike, Please</button>'
+      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="buddy"><span class="lk-ico" aria-hidden="true">◎</span>Find a buddy</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="host"><span class="lk-ico" aria-hidden="true">▲</span>Host an outing here</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="ride"><span class="lk-ico" aria-hidden="true">➤</span>Need a ride to this spot</button>'
       +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="checkin"><span class="lk-ico" aria-hidden="true">✓</span>Check in here</button>'
@@ -10890,7 +10897,7 @@ document.addEventListener("click", function (e) {
       btn.addEventListener('click',function(){
         if(typeof openForm!=='function') return;
         var act=btn.getAttribute('data-sp-act');
-        if(act==='hike'){ if(window.HikePlease) window.HikePlease.open(id); }
+        if(act==='buddy') openForm('buddy',{spot:id});
         else if(act==='host') openForm('hostOuting',{spot:id});
         else if(act==='ride') openForm('ride',{spot:id});
         else if(act==='checkin') openForm('checkin',{spot:id});

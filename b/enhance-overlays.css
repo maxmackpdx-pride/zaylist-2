@@ -1,1 +1,289 @@
-/* enhance-overlays.css — reserved for the next pass. */
+/* enhance-overlays — helper-agent polish layer, loaded after enhance.css. */
+
+/* =====================================================================
+   FULL-SCREEN LAYERS · #home #hub #mizzed #flyerwall #glitzmap
+   #placecard #spotcard.  Visual only: no position, display, z-index or
+   animation change anywhere in this file.
+   ===================================================================== */
+#app > .inbox {
+  --ov-edge: color-mix(in srgb, var(--accent, #ffffff) 30%, rgba(255, 255, 255, 0.12));
+  --ov-bloom: color-mix(in srgb, var(--accent, #ffffff) 9%, transparent);
+}
+#app > .inbox .inbox-panel {
+  background:
+    radial-gradient(120% 34% at 50% 0%, var(--ov-bloom), transparent 72%),
+    #050506;
+}
+#app > .inbox:not(.full) .inbox-panel { border-top: 1px solid var(--ov-edge); }
+
+/* Panel titles: condensed caps. */
+#hub .inbox-panel h2, #app > .inbox .fw-title, #app > .inbox .mz-body h2:not(.home-mark) {
+  font: 800 32px/1 var(--enh-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+#hub .inbox-panel .sub, #app > .inbox .fw-sub, #app > .inbox .inbox-panel > .sub {
+  font: 400 14px/1.5 var(--enh-body);
+  color: #b9b9c4;
+}
+/* Kickers: mono eyebrow. */
+#app > .inbox .part-line {
+  font: 500 10px/1.3 var(--enh-mono);
+  letter-spacing: 0.22em;
+  color: #76767f;
+  text-align: left;
+}
+/* The POV pill sits over the top-right corner: heads start below it. */
+#app > .inbox .fw-head {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 54px);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Back / close: outlined pill, 22px corners, 48px target. */
+#app > .inbox .mz-close {
+  min-height: 48px;
+  border-radius: 22px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font: 700 16px/1 var(--enh-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+#app > .inbox .mz-close:active { background: rgba(255, 255, 255, 0.07); }
+
+/* ---------- Hub: pass cards, tabs, rows ---------- */
+#hub .htab {
+  min-height: 44px; border-radius: 22px;
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#hub .pass {
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+  border: 1px solid color-mix(in srgb, var(--accent, #2bff00) 30%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 10px 30px -18px var(--accent, #2bff00);
+}
+#hub .pass .pt { font: 800 20px/1.05 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }
+#hub .pass .pm2 { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; margin-top: 5px; }
+#hub .pass .pstatus {
+  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.12em; color: #2bff00;
+}
+#hub .stat-row { font: 400 14px/1.4 var(--enh-body); border-top-color: rgba(255, 255, 255, 0.08); align-items: baseline; }
+#hub .stat-row span { font: 500 10px/1.4 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #76767f; }
+#hub .stat-row b { font-weight: 600; text-align: right; }
+
+/* ---------- Home (logged-out globe) ---------- */
+#home .home-line { font: 400 14px/1.55 var(--enh-body); color: #b9b9c4; }
+#home .home-note { font: 500 10px/1.6 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #76767f; }
+#home .home-login {
+  min-height: 52px; border-radius: 22px;
+  font: 800 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#home .home-discover h3 { font: 800 24px/1.05 var(--enh-display); text-transform: uppercase; letter-spacing: 0.01em; }
+#home .home-discover p { font: 500 10px/1.5 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #76767f; }
+#home .home-discover button { min-height: 44px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; }
+
+/* ---------- Glitz Map: gold hairline, steps as cards ---------- */
+#glitzmap { --accent: var(--tok-glitz, #d4af37); }
+#glitzmap .gm-map {
+  border-radius: 16px;
+  border-color: color-mix(in srgb, #d4af37 40%, transparent);
+  box-shadow: 0 14px 40px -24px #d4af37;
+}
+#glitzmap .dir-steps { font: 400 14px/1.5 var(--enh-body); color: #b9b9c4; }
+
+/* ---------- Mizzed layer: the board is one card ---------- */
+#mizzed .board { border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.14); }
+
+/* ---------- Place / spot cards ---------- */
+#placecard .inbox-panel h2, #spotcard .inbox-panel h2,
+#placecard .evc-bigtitle, #spotcard .evc-bigtitle {
+  font: 800 34px/1 var(--enh-display);
+  letter-spacing: 0.01em; text-transform: uppercase;
+}
+
+/* =====================================================================
+   DROP MENUS · #inbox (Messages / Notifications / You) #about #searchview
+   ===================================================================== */
+#sheet > .dropmenu .dm-panel {
+  background:
+    radial-gradient(120% 36% at 50% 0%, color-mix(in srgb, var(--accent, #ffffff) 8%, transparent), transparent 70%),
+    #000000;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #ffffff) 32%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 20px 50px -26px color-mix(in srgb, var(--accent, #ffffff) 55%, transparent);
+}
+#sheet > .dropmenu .dm-close {
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.1em;
+  min-width: 44px;
+}
+#sheet > .dropmenu .dm-title { font: 800 22px/1 var(--enh-display); letter-spacing: 0.24em; }
+#sheet > .dropmenu .dm-sub { font: 400 13.5px/1.5 var(--enh-body); color: #b9b9c4; }
+
+#sheet > .dropmenu .ib-tabs { gap: 8px; padding: 12px 0 4px; }
+#sheet > .dropmenu .ib-tab {
+  min-height: 44px; border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #b9b9c4;
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em;
+}
+#sheet > .dropmenu .ib-tab.on { background: #ffffff; border-color: #ffffff; color: #050506; }
+
+/* Message rows: condensed title, body preview, mono source. */
+#sheet > .dropmenu .dm-item.thread { padding: 14px 2px; border-bottom-color: rgba(255, 255, 255, 0.08); min-height: 64px; }
+#sheet > .dropmenu .dm-item.thread .t {
+  font: 800 19px/1.1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
+}
+#sheet > .dropmenu .dm-item.thread .m { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; margin-top: 4px; }
+#sheet > .dropmenu .dm-item.thread .src {
+  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.12em; color: #76767f; margin-top: 6px;
+}
+#sheet > .dropmenu .dm-item.thread .unread { font: 700 12px/1 var(--enh-mono); }
+#sheet > .dropmenu .dm-item .dt { font-family: var(--enh-display); }
+#sheet > .dropmenu .dm-item .dm2 { font: 400 13px/1.4 var(--enh-body); color: #b9b9c4; }
+#sheet > .dropmenu .dm-item { min-height: 56px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+#sheet > .dropmenu .sec-title .sort { font-family: var(--enh-mono); }
+
+/* Decision cards in Notifications: glass card, hairline, solid primary. */
+#sheet > .dropmenu .road-card {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+}
+#sheet > .dropmenu .road-kind { font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; }
+#sheet > .dropmenu .road-when { font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.12em; color: #76767f; }
+#sheet > .dropmenu .road-body { font: 400 14px/1.5 var(--enh-body); color: #d9dbe0; }
+#sheet > .dropmenu .share-btn {
+  min-height: 44px; border-radius: 22px;
+  font: 700 16px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#sheet > .dropmenu .share-btn.alt { background: transparent; border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff; }
+#sheet > .dropmenu .stub-note { font: 500 10px/1.6 var(--enh-mono); letter-spacing: 0.06em; color: #76767f; }
+
+/* =====================================================================
+   FORM LAYER · #formLayer .form-card (slides from the left, X top right)
+   ===================================================================== */
+#formLayer .form-card {
+  background:
+    radial-gradient(120% 22% at 50% 0%, color-mix(in srgb, var(--accent, #ffffff) 10%, transparent), transparent 70%),
+    #050506;
+  border-color: color-mix(in srgb, var(--accent, #ffffff) 40%, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 0 0 1px #000, 18px 24px 50px rgba(0, 0, 0, 0.6),
+              0 0 40px -22px var(--accent, #ffffff);
+  font-family: var(--enh-body);
+}
+#formLayer .form-head { align-items: center; gap: 12px; margin-bottom: 6px; }
+#formLayer .form-head .ft { font: 800 28px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }
+#formLayer .form-x {
+  width: 44px; height: 44px; min-height: 44px;
+  border: 1px solid color-mix(in srgb, var(--accent, #ffffff) 55%, rgba(255, 255, 255, 0.1));
+  background: rgba(255, 255, 255, 0.04);
+}
+#formLayer .form-sub { font: 400 14px/1.5 var(--enh-body); color: #b9b9c4; }
+#formLayer .f-lab {
+  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent, #b9b9c4); margin: 18px 0 8px;
+}
+#formLayer :is(.f-in, .f-sel, textarea.f-in) {
+  font: 400 15px/1.35 var(--enh-body);
+  min-height: 48px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+#formLayer :is(.f-in, .f-sel, textarea.f-in)::placeholder { color: #76767f; }
+#formLayer :is(.f-in, .f-sel, textarea.f-in):focus {
+  border-color: var(--accent, #ffffff);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #ffffff) 22%, transparent);
+}
+#formLayer .f-chips button {
+  min-height: 44px; padding: 10px 15px; border-radius: 999px;
+  font: 500 11px/1.1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff;
+}
+#formLayer .f-chips button.on { background: var(--accent, #ffffff); border-color: transparent; color: var(--accent-ink, #050506); }
+#formLayer .big-action {
+  min-height: 52px; border-radius: 22px; width: 100%; margin-top: 22px;
+  font: 800 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#formLayer .f-warn { border-radius: 12px; font: 400 13.5px/1.5 var(--enh-body); }
+#formLayer .mini-btn2 {
+  min-height: 44px; border-radius: 22px; background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff;
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#formLayer .mini-btn2.go { background: var(--accent, #ffffff); border-color: transparent; color: var(--accent-ink, #050506); }
+
+/* #formcard (forms door) keeps its enhance.css look; targets only. */
+#formcard .fc-close { min-width: 44px; min-height: 44px; }
+
+/* =====================================================================
+   OPEN LAYER · #openLayer (sample event / place / spot / board cards)
+   ===================================================================== */
+#openLayer { font-family: var(--enh-body); }
+#openLayer .ol-back {
+  min-height: 44px; padding: 8px 16px; border-radius: 22px;
+  background: transparent; border: 1px solid rgba(255, 255, 255, 0.22);
+  font: 700 15px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#openLayer .ol-title { font: 800 34px/1 var(--enh-display); text-transform: uppercase; letter-spacing: 0.01em; }
+#openLayer .ol-sub { font: 400 14px/1.5 var(--enh-body); color: #b9b9c4; }
+#openLayer .evc-motif {
+  border-radius: 16px; padding: 24px 16px 16px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 40px -24px var(--accent, #ffffff);
+}
+#openLayer .evc-bigtitle { font: 800 36px/1 var(--enh-display); text-transform: uppercase; letter-spacing: 0.01em; }
+#openLayer .evc-when { font: 400 14px/1.4 var(--enh-body); }
+#openLayer .evc-venue { font: 400 14px/1.4 var(--enh-body); color: #b9b9c4; }
+#openLayer .evc-addr { font: 500 11px/1.4 var(--enh-mono); letter-spacing: 0.06em; color: #76767f; }
+#openLayer .evc-desc { font: 400 15px/1.55 var(--enh-body); }
+#openLayer .evc-line { font: 400 13.5px/1.5 var(--enh-body); color: #b9b9c4; }
+#openLayer .evc-sched {
+  min-height: 48px; border-radius: 22px; background: #ffffff; color: #050506;
+  font: 800 16px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+#openLayer .btnrow > .mini-btn2 {
+  min-height: 48px; border-radius: 22px; background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.24); color: #ffffff;
+  font: 700 15px/1.1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* =====================================================================
+   FLOAT WARNINGS · #zdWarn #dbWarn #zdNumWarn #zdBlock
+   ===================================================================== */
+.float-scrim .float-card {
+  background:
+    radial-gradient(120% 40% at 50% 0%, rgba(255, 0, 0, 0.12), transparent 70%),
+    #050506;
+  border: 1px solid rgba(255, 0, 0, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px -20px #ff0000;
+}
+.float-kicker { font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; color: #ff0000; }
+.float-title { font: 800 27px/1.05 var(--enh-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.float-body { font: 400 14px/1.5 var(--enh-body); color: #b9b9c4; }
+.float-scrim .float-btns button {
+  min-height: 48px; border-radius: 22px;
+  font: 800 16px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.float-scrim .float-btns button.ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff; }
+.float-scrim .float-btns button.go { background: #ff0000; border-color: transparent; color: #ffffff; }
+.float-note { font: 500 10px/1.4 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #76767f; }
+
+/* ---- Open pages: scale + continuity (Dec 8) ----
+   Sizing, type and spacing only. Nothing here touches display, position,
+   transform, z-index or transitions, so every page opens and closes as before. */
+/* one back/close bar */
+#app .openlayer .ol-back{min-height:44px;padding:8px 14px;font:700 14px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+/* one page-title scale (30px) and kicker */
+#app .openlayer .ol-title,#app #eventcard .evc-title,#app .formcard .fc-title{font-family:var(--enh-display);font-weight:900;font-size:30px;line-height:1;letter-spacing:.01em;text-transform:uppercase}
+#app .openlayer .ol-sub{font:400 13px/1.45 var(--enh-body);color:var(--ink-dim)}
+/* one section head (20px) */
+#app .openlayer .sec-title,#app #eventcard .evc-h{font-family:var(--enh-display);font-weight:900;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+/* one button recipe, a touch smaller */
+#app .openlayer .big-action,#app .openlayer .mini-btn2,#app .formcard .fc-foot button,#app #eventcard .evc-foot button{font-family:var(--enh-display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;min-height:44px;border-radius:22px}
+/* one card recipe */
+#app .openlayer .db-card,#app .openlayer .pf-card,#app .openlayer .road-card{border-radius:16px}
+/* form pages: lighter head and padding */
+#app .formcard .fc-body{padding:12px 16px 10px}
+#app .formcard .fc-head{padding-top:12px;padding-bottom:10px}
+#app .formcard .fc-field{margin-bottom:12px}

@@ -79,3 +79,20 @@
   new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; scan(); }); })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 })();
+
+/* Outzide tabs: Explore / Trip Helper (Dec 8 build) */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-oz-tab]');
+  if (!t) return;
+  var world = t.closest('[data-world="outzide"]');
+  if (!world) return;
+  var key = t.getAttribute('data-oz-tab');
+  world.querySelectorAll('[data-oz-tab]').forEach(function (b) {
+    var on = b.getAttribute('data-oz-tab') === key;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  world.querySelectorAll('[data-oz-pane]').forEach(function (p) {
+    p.hidden = p.getAttribute('data-oz-pane') !== key;
+  });
+});

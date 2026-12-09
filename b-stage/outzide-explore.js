@@ -1,7 +1,8 @@
 /* Outzide Explore + Trip Helper + shared heart/saves (Dec 8 build).
    Owns: the Explore top (In season rail, How Buddies works, More
    destinations, Ridez shortcuts), the Trip Helper pane, and the heart
-   sheet. Exposes window.OzSpots and window.OzSaves for Hike, Please.
+   sheet. Exposes window.OzSpots and window.OzSaves for Buddies matching
+   (hike-please.js, window.OzMatch: matches arrive in the Inbox).
    Drive times are sample numbers: no routing service is wired in. */
 (function () {
   "use strict";
@@ -83,7 +84,8 @@
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>'
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
   };
   var ACT = { hike: "Hike", snow: "Snow", water: "Water", soak: "Soak" };
   function dur(min) {
@@ -121,13 +123,14 @@
 
   /* ---- Heart control (shared by every card this file draws) -------- */
   function heartLabel(s, on) {
-    if (s.trail) return on ? "On trail list" : "Add to trail list";
-    return on ? "Saved" : "Save spot";
+    if (on) return "Saved";
+    return s.trail ? "Add to trail list" : "Save spot";
   }
-  function heart(s, opts) {
-    var on = !!saves[s.id], compact = opts && opts.compact;
-    return '<button type="button" class="oz-heart' + (compact ? " oz-heart-ic" : "") + (on ? " on" : "") + '" data-oz-heart="' + s.id + '" aria-pressed="' + on + '" aria-label="' + esc(heartLabel(s, on) + " · " + s.name) + '">' +
-      svg(IC.heart) + (compact ? "" : '<span class="l">' + esc(heartLabel(s, on)) + "</span>") + "</button>";
+  // Icon only, everywhere: a 44px round heart. The words live in aria-label.
+  function heart(s) {
+    var on = !!saves[s.id];
+    return '<button type="button" class="oz-heart oz-heart-ic' + (on ? " on" : "") + '" data-oz-heart="' + s.id + '" aria-pressed="' + on + '" aria-label="' + esc(heartLabel(s, on) + " · " + s.name) + '">' +
+      svg(IC.heart) + "</button>";
   }
   function count(s) { return '<span class="oz-count" data-oz-count="' + s.id + '">' + savedCount(s) + " saved</span>"; }
   function actBadge(s) {
@@ -200,8 +203,47 @@
   }
   function pick(id) { picked = id && byId[id] ? id : null; markPicked(); }
 
+  /* ---- Ridez destination: type to autofill from OzSpots ------------- */
+  var destHits = [], destAt = -1;
+  function destEls() {
+    var root = document.getElementById("ozExplore");
+    return root ? { input: root.querySelector("[data-oze-dest-in]"), list: root.querySelector("[data-oze-dest-list]") } : {};
+  }
+  function destClose() {
+    var d = destEls();
+    if (d.list) { d.list.hidden = true; d.list.innerHTML = ""; }
+    if (d.input) { d.input.setAttribute("aria-expanded", "false"); d.input.removeAttribute("aria-activedescendant"); }
+    destHits = []; destAt = -1;
+  }
+  function destDraw() {
+    var d = destEls();
+    if (!d.input || !d.list) return;
+    var q = d.input.value.trim().toLowerCase();
+    if (!q) { destClose(); return; }
+    // Name matches first (starts-with before contains), then area matches.
+    destHits = SPOTS.map(function (s) {
+      var n = s.name.toLowerCase(), a = s.area.toLowerCase();
+      var r = n.indexOf(q) === 0 ? 0 : n.indexOf(q) > -1 ? 1 : a.indexOf(q) > -1 ? 2 : -1;
+      return { s: s, r: r };
+    }).filter(function (x) { return x.r > -1; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 5).map(function (x) { return x.s; });
+    if (destAt >= destHits.length) destAt = destHits.length - 1;
+    d.list.innerHTML = destHits.length ? destHits.map(function (s, i) {
+      return '<li role="option" id="ozeDestO' + i + '" aria-selected="' + (i === destAt) + '"><button type="button" tabindex="-1" data-oze-dest-pick="' + s.id + '">' +
+        '<span class="n">' + esc(s.name) + '</span><span class="a">' + esc(s.area) + "</span></button></li>";
+    }).join("") : '<li class="none" role="presentation">No destination matches</li>';
+    d.list.hidden = false;
+    d.input.setAttribute("aria-expanded", "true");
+    if (destAt > -1) d.input.setAttribute("aria-activedescendant", "ozeDestO" + destAt); else d.input.removeAttribute("aria-activedescendant");
+  }
+  function destPick(id) {
+    var d = destEls();
+    pick(id);
+    if (d.input) d.input.value = "";
+    destClose();
+  }
+
   /* ---- Heart sheet (a modal dialog, like Demo B's flow sheets) ----- */
-  var dlg = null, cur = null, draft = null, mode = "new";
+  var dlg = null, cur = null, draft = null, mode = "new", matchRes = null;
   function ensureSheet() {
     if (dlg) return dlg;
     dlg = document.createElement("dialog");
@@ -232,12 +274,16 @@
       }
       if (t.hasAttribute("data-ozh-remove")) { OzSaves.remove(cur.id); closeSheet(); return; }
       if (t.hasAttribute("data-ozh-match")) {
-        var id = cur.id;
-        closeSheet();
-        if (window.HikePlease && window.HikePlease.optIn) window.HikePlease.optIn(id);
+        // Opt in with the saved days and times; a match lands in the Inbox.
+        var sv0 = saves[cur.id];
+        if (!sv0 || !window.OzMatch) return;
+        matchRes = window.OzMatch.optIn(cur.id, { days: sv0.days, times: sv0.times });
+        mode = "match"; drawSheet();
+        return;
       }
+      if (t.hasAttribute("data-ozh-inbox")) { closeSheet(); if (window.OzMatch) window.OzMatch.openInbox(); return; }
     });
-    dlg.addEventListener("close", function () { cur = null; });
+    dlg.addEventListener("close", function () { cur = null; matchRes = null; });
     return dlg;
   }
   function syncSave() {
@@ -250,11 +296,19 @@
   }
   function drawSheet() {
     var s = cur, sv = saves[s.id];
-    var kicker = mode === "edit" ? "Edit your save" : mode === "done" ? "Saved · private" : s.trail ? "Add to trail list" : "Save this spot";
+    var kicker = mode === "edit" ? "Edit your save" : mode === "done" ? "Saved · private" : mode === "match" ? "Buddies" : s.trail ? "Add to trail list" : "Save this spot";
     var html = '<div class="ozh-head"><div class="ozh-ttl"><span class="ozh-k">' + esc(kicker) + '</span><h3 class="ozh-t" id="ozHsT">' + esc(s.name) + "</h3>" +
       '<span class="ozh-m">' + esc(s.area) + " · " + count(s) + "</span></div>" +
       '<button type="button" class="ozh-x" data-ozh-close aria-label="Close">' + svg(IC.x) + "</button></div>";
-    if (mode === "done") {
+    if (mode === "match") {
+      var r = matchRes || { status: "waiting" }, got = r.status === "matched" || r.status === "member";
+      html += '<div class="ozh-done ozh-match' + (got ? " got" : "") + '"><span class="ozh-ok">' + svg(got ? IC.users : IC.clock) + "</span><div><strong>" +
+        (got ? (r.status === "matched" ? "You&rsquo;ve been matched" : "You&rsquo;re in the group") : "Waiting for a match") + "</strong>" +
+        "<span>" + esc(got ? r.line : "You\u2019ll get an Inbox notification") + "</span></div></div>" +
+        '<p class="ozh-note">' + svg(IC.lock) + "<span>" + (got ? "The group chat is in Inbox Messages. Only the shared time is shown." : "No public board, no public schedules. Only a match sees the shared time.") + "</span></p>" +
+        '<div class="ozh-btns">' + (got ? '<button type="button" class="ozh-primary" data-ozh-inbox>Open Inbox</button><button type="button" class="ozh-ghost" data-ozh-done>Done</button>'
+          : '<button type="button" class="ozh-primary" data-ozh-done>Done</button>') + "</div>";
+    } else if (mode === "done") {
       html += '<div class="ozh-done"><span class="ozh-ok">' + svg(IC.check) + "</span><div><strong>" + esc(s.trail ? "On your trail list" : "Saved") + "</strong>" +
         "<span>" + esc(choiceLine(sv)) + "</span></div></div>" +
         '<p class="ozh-note">' + svg(IC.lock) + "<span>Only you see this. Nobody is matched until you ask.</span></p>" +
@@ -273,19 +327,26 @@
         }).join("") + "</div>" +
         '<p class="ozh-note">' + svg(IC.lock) + '<span data-ozh-hint></span></p>' +
         '<div class="ozh-btns"><button type="button" class="ozh-primary" data-ozh-save>' + (mode === "edit" ? "Save changes" : "Save") + "</button>" +
-        (mode === "edit" ? '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + 'Match me with Buddies</button><button type="button" class="ozh-remove" data-ozh-remove>' + svg(IC.x) + "Remove save</button>" : "") +
+        (mode === "edit" ? '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + 'Match me with Buddies</button>' + matchLine(s.id) + '<button type="button" class="ozh-remove" data-ozh-remove>' + svg(IC.x) + "Remove save</button>" : "") +
         "</div>";
     }
     dlg.innerHTML = '<div class="ozh-grab" aria-hidden="true"></div>' + html;
     syncSave();
   }
-  function openSheet(id) {
+  function matchLine(id) {
+    var st = window.OzMatch && window.OzMatch.status(id);
+    if (!st || st.status === "none") return "";
+    return '<p class="ozh-status">' + (st.status === "matched" ? "Matched · " + esc(st.line) + " · in your Inbox" : "Waiting for a match · you&rsquo;ll get an Inbox notification") + "</p>";
+  }
+  function openSheet(id, opts) {
     var s = byId[id];
     if (!s) return;
     ensureSheet();
     cur = s;
     var sv = saves[id];
     mode = sv ? "edit" : "new";
+    // opts.match: show a matching status (used by the Inbox chat's Demo row)
+    if (sv && opts && opts.match) { mode = "match"; matchRes = opts.match; }
     draft = sv ? { days: sv.days.slice(), times: sv.times.slice() } : { days: [], times: [] };
     drawSheet();
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
@@ -297,12 +358,10 @@
 
   function refreshHearts(id) {
     document.querySelectorAll('[data-oz-heart="' + id + '"]').forEach(function (b) {
-      var s = byId[id], on = !!saves[id], compact = b.classList.contains("oz-heart-ic");
+      var s = byId[id], on = !!saves[id];
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
       b.setAttribute("aria-label", heartLabel(s, on) + " · " + s.name);
-      var l = !compact && b.querySelector(".l");
-      if (l) l.textContent = heartLabel(s, on);
     });
     document.querySelectorAll('[data-oz-count="' + id + '"]').forEach(function (c) { c.textContent = savedCount(byId[id]) + " saved"; });
   }
@@ -355,6 +414,12 @@
     }
     renderSaved();
   }
+  function savedMatch(id) {
+    var st = window.OzMatch && window.OzMatch.status(id);
+    if (st && st.status === "matched") return '<button type="button" class="ozt-match got" data-oze-inbox>' + svg(IC.users) + "Matched · open Inbox</button>";
+    if (st && st.status === "waiting") return '<p class="ozt-wait">Waiting for a match · you&rsquo;ll get an Inbox notification</p>';
+    return '<button type="button" class="ozt-match" data-ozh-matchrow="' + esc(id) + '">' + svg(IC.users) + "Match me with Buddies</button>";
+  }
   function renderSaved() {
     var box = document.querySelector("#ozTrip [data-ozt-saved]");
     if (!box) return;
@@ -369,7 +434,7 @@
         (s.photo ? '<img class="ozt-th" src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' : "") +
         '<div class="ozt-ttl"><span class="ozt-t">' + esc(s.name) + '</span><span class="ozt-m ozt-when">' + esc(choiceLine(sv)) + "</span></div>" +
         (byId[sv.id] ? heart(s, { compact: true }) : "") +
-        '<button type="button" class="ozt-match" data-ozh-matchrow="' + esc(s.id) + '">' + svg(IC.users) + "Match me with Buddies</button>" +
+        savedMatch(s.id) +
       "</article>";
     }).join("");
   }
@@ -407,8 +472,15 @@
     var h = t.closest("[data-oz-heart]");
     if (h && h.closest('.world[data-world="outzide"]')) { e.preventDefault(); openSheet(h.getAttribute("data-oz-heart")); return; }
     var mr = t.closest("[data-ozh-matchrow]");
-    if (mr) { if (window.HikePlease && window.HikePlease.optIn) window.HikePlease.optIn(mr.getAttribute("data-ozh-matchrow")); return; }
-    if (t.closest("[data-oze-hike]")) { if (window.HikePlease && window.HikePlease.open) window.HikePlease.open(); return; }
+    if (mr) {
+      var mid = mr.getAttribute("data-ozh-matchrow"), msv = saves[mid];
+      if (msv && window.OzMatch) { window.OzMatch.optIn(mid, { days: msv.days, times: msv.times }); renderSaved(); }
+      return;
+    }
+    if (t.closest("[data-oze-inbox]")) { if (window.OzMatch) window.OzMatch.openInbox(); return; }
+    var dp = t.closest("#ozExplore [data-oze-dest-pick]");
+    if (dp) { destPick(dp.getAttribute("data-oze-dest-pick")); return; }
+    if (!t.closest("#ozExplore .oze-dest")) destClose();
     var p = t.closest("#ozExplore [data-oze-pick]");
     if (p) { pick(p.getAttribute("data-oze-pick")); return; }
     if (t.closest("#ozExplore [data-oze-carry-clear]")) { pick(null); return; }
@@ -436,6 +508,20 @@
     }
     if (t.closest('[data-oz-tab="trip"]')) renderTrip();
   });
+  document.addEventListener("input", function (e) {
+    if (e.target.matches && e.target.matches("#ozExplore [data-oze-dest-in]")) { destAt = -1; destDraw(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!e.target.matches || !e.target.matches("#ozExplore [data-oze-dest-in]")) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!destHits.length) return;
+      e.preventDefault();
+      destAt = (destAt + (e.key === "ArrowDown" ? 1 : destHits.length - 1) + (destAt < 0 && e.key === "ArrowUp" ? 1 : 0)) % destHits.length;
+      destDraw();
+    } else if (e.key === "Enter") {
+      if (destHits.length) { e.preventDefault(); destPick(destHits[destAt > -1 ? destAt : 0].id); }
+    } else if (e.key === "Escape") destClose();
+  });
   function onField(e) {
     var t = e.target;
     if (!t.closest || !t.closest("#ozTrip")) return;
@@ -455,8 +541,10 @@
   document.addEventListener("change", onField);
 
   OzSaves.onChange(function (id) { refreshHearts(id); renderSaved(); });
+  function hookMatch() { if (window.OzMatch && !hookMatch.done) { hookMatch.done = true; window.OzMatch.onChange(renderSaved); } }
 
   function init() {
+    hookMatch();
     renderExplore();
     renderTrip();
     setInterval(function () {
@@ -465,4 +553,6 @@
     }, 60000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // hike-please.js (window.OzMatch) loads after this file.
+  window.addEventListener("load", function () { hookMatch(); renderSaved(); });
 })();

@@ -268,3 +268,22 @@
 .float-scrim .float-btns button.ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff; }
 .float-scrim .float-btns button.go { background: #ff0000; border-color: transparent; color: #ffffff; }
 .float-note { font: 500 10px/1.4 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #76767f; }
+
+/* ---- Open pages: scale + continuity (Dec 8) ----
+   Sizing, type and spacing only. Nothing here touches display, position,
+   transform, z-index or transitions, so every page opens and closes as before. */
+/* one back/close bar */
+#app .openlayer .ol-back{min-height:44px;padding:8px 14px;font:700 14px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+/* one page-title scale (30px) and kicker */
+#app .openlayer .ol-title,#app #eventcard .evc-title,#app .formcard .fc-title{font-family:var(--enh-display);font-weight:900;font-size:30px;line-height:1;letter-spacing:.01em;text-transform:uppercase}
+#app .openlayer .ol-sub{font:400 13px/1.45 var(--enh-body);color:var(--ink-dim)}
+/* one section head (20px) */
+#app .openlayer .sec-title,#app #eventcard .evc-h{font-family:var(--enh-display);font-weight:900;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+/* one button recipe, a touch smaller */
+#app .openlayer .big-action,#app .openlayer .mini-btn2,#app .formcard .fc-foot button,#app #eventcard .evc-foot button{font-family:var(--enh-display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;min-height:44px;border-radius:22px}
+/* one card recipe */
+#app .openlayer .db-card,#app .openlayer .pf-card,#app .openlayer .road-card{border-radius:16px}
+/* form pages: lighter head and padding */
+#app .formcard .fc-body{padding:12px 16px 10px}
+#app .formcard .fc-head{padding-top:12px;padding-bottom:10px}
+#app .formcard .fc-field{margin-bottom:12px}
