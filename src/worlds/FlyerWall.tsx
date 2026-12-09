@@ -128,7 +128,7 @@ export default function FlyerWall({nav,onPoster}:{nav:Nav;onPoster?:(row:EventRo
       <label>Event type<select value={tag} onChange={e=>setTag(e.target.value)}><option value="">All types</option>{tags.map(t=><option key={t}>{t}</option>)}</select></label></div></details></header>
     {error&&<p role="alert">{error} <button onClick={refresh} className="btn-word">Retry</button></p>}
     {loading&&!events.length&&!gigs.length&&<p role="status">Loading the wall…</p>}
-    {!loading&&!error&&!visible.length&&!jobs.length&&<p className="wz-empty">No postings match these filters.</p>}
+    {!loading&&!error&&!visible.length&&!jobs.length&&<p className="wz-empty">Nothing on the wall fits these filters yet. <button type="button" className="btn-word" onClick={()=>{setFilter("All dates");setTag("");}}>Show all dates and types</button></p>}
     <EventSubmissions nav={nav} board={post=><GrowingGrid key={filter+tag} label="Flyers" className="mixed-wall-grid" items={mix(arrangeFlyers(visible,day(now)),jobs,!!post)} render={(cell,i)=>{
       if(cell.type==="event")return <WallFlyer key={"e"+cell.event.id} event={cell.event} index={i} open={onPoster??eventCard}/>;
       if(cell.type==="gig")return gigCell(cell.gig);

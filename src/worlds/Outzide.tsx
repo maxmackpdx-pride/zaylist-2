@@ -1344,7 +1344,7 @@ export default function Outzide({
                     </button>
                   ))}
                   {filteredDirectory.length === 0 && directory.length > 0 && (
-                    <p className="oz-empty">No destinations match “{query}”.</p>
+                    <p className="oz-empty">No destination matches “{query}” yet. <button type="button" className="btn-word" onClick={() => setQuery("")}>Show all destinations</button></p>
                   )}
                 </div>
               </div>

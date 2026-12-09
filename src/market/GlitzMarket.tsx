@@ -42,6 +42,7 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
   useEffect(()=>{if(!pendingMarket)return;setCompose(false);setFamily(pendingMarket.family);setSelected(String(pendingMarket.id));clearPendingMarket?.();},[pendingMarket,clearPendingMarket]);
   useEffect(()=>{window.addEventListener("zaylist:market-changed",refresh);return()=>window.removeEventListener("zaylist:market-changed",refresh);},[refresh]);
   function switchFamily(f:Family){if (f===family) return; setFamily(f);setSelected(null);setCompose(false);setIntent("");setArtist("");setCategory("");setCondition("");setMax("");setView("browse");}
+  function clearFilters(){setArtist("");setIntent("");setCategory("");setCondition("");setMax("");setView("browse");}
   const filtered=(list||[]).filter(l=>{
     return (!artist || l.artistHandle===artist) && (!intent || l.type===intent) && (!category || l.category===category) && (!condition || l.condition===condition) && (!max || l.cents!=null && l.cents<=Number(max)*100) &&
       (view==="saved"?l.saved:view==="mine"?l.mine:view==="archive"?["sold","found","gifted","expired"].includes(l.status):!["sold","found","gifted","expired"].includes(l.status));
@@ -108,7 +109,7 @@ export default function GlitzMarket({pendingMarket,clearPendingMarket}:{pendingM
           <label>Maximum price in dollars<input type="number" min="0" step=".01" value={max} onChange={e=>setMax(e.target.value)}/></label></>}
       </div>
     </details>}
-    {error || bakeError ? <AccessMessage error={error||new Error("Snapshot listings could not be loaded.")} retry={staticPreview?()=>setBakeAttempt(n=>n+1):refresh}/> : !list ? <p role="status">Loading…</p> : !filtered.length ? <p>{list.length?"No matches for these filters.":family==="artitz"?"No artwork published yet.":family==="giftz"?"No gifts or requests yet.":"No items listed yet."}</p> :
+    {error || bakeError ? <AccessMessage error={error||new Error("Snapshot listings could not be loaded.")} retry={staticPreview?()=>setBakeAttempt(n=>n+1):refresh}/> : !list ? <p role="status">Loading…</p> : !filtered.length ? <p>{list.length?<>{family==="artitz"?"No artwork fits these filters yet.":family==="giftz"?"No gifts or requests fit these filters yet.":"Nothing listed fits these filters yet."} <button type="button" className="btn-word" onClick={clearFilters}>Clear filters</button></>:family==="artitz"?"No artwork published yet.":family==="giftz"?"No gifts or requests yet.":"No items listed yet."}</p> :
       <DrawerCollection title={galleryTitle} showHeading={false} rows={filtered}
         key={[family,view,artist,category,condition,max,intent].join("|")} render={item=>
           <button type="button" key={item.id} className="market-front" onClick={()=>setSelected(item.id)}>
