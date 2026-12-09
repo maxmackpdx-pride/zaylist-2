@@ -5,6 +5,7 @@
   var handle=document.getElementById('handle'); if(!handle) return;
   var groups=handle.querySelectorAll(':scope > .lip-group'); if(groups.length<2) return;
   var left=groups[0], right=groups[1];
+  left.classList.add('lip-left'); right.classList.add('lip-right');
   var $=function(id){return document.getElementById(id);};
   ['homeBtn','aboutBtn','searchBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); left.appendChild(b); } });
   var av=$('avatarBtn');
@@ -36,4 +37,26 @@
   x.addEventListener('click',function(){ sb.click(); });
   bar.appendChild(x);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.body.classList.contains('rail-searching')) sb.click(); });
+})();
+/* Dec 9, 15:05: an empty search box goes away when you leave it, and the pull
+   bars come back */
+(function(){
+  var inp=document.getElementById('railSearchInput'), sb=document.getElementById('searchBtn');
+  if(!inp||!sb) return;
+  inp.addEventListener('blur',function(){
+    setTimeout(function(){
+      if(document.body.classList.contains('rail-searching') && !inp.value.trim() && document.activeElement!==inp) sb.click();
+    },180);
+  });
+})();
+/* taps elsewhere don't always blur on this page (the sheet keeps the pointer),
+   so a tap outside an empty search box closes it too */
+(function(){
+  var rs=document.getElementById('railSearch'), rr=document.getElementById('railResults'), inp=document.getElementById('railSearchInput'), sb=document.getElementById('searchBtn');
+  if(!rs||!inp||!sb) return;
+  document.addEventListener('pointerdown',function(e){
+    if(!document.body.classList.contains('rail-searching')) return;
+    if(rs.contains(e.target)||(rr&&rr.contains(e.target))||sb.contains(e.target)) return;
+    if(!inp.value.trim()) sb.click();
+  },true);
 })();

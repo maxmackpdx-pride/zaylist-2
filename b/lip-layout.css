@@ -29,8 +29,8 @@ body.lip-v2 #handle .rail-search input::-webkit-search-cancel-button{-webkit-app
   background:no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c4' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
 /* push-off animation */
 body.lip-v2 #handle > .lip-group{transition:transform .5s cubic-bezier(.34,1.42,.44,1),opacity .35s ease}
-body.lip-v2.rail-searching #handle > .lip-group:first-of-type{transform:translateX(-140%);opacity:0;pointer-events:none}
-body.lip-v2.rail-searching #handle > .lip-group:last-of-type{transform:translateX(140%);opacity:0;pointer-events:none}
+body.lip-v2.rail-searching #handle > .lip-left{transform:translateX(-140%);opacity:0;pointer-events:none}
+body.lip-v2.rail-searching #handle > .lip-right{transform:translateX(140%);opacity:0;pointer-events:none}
 body.lip-v2 #handle .rail-search{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:5}
 body.lip-v2.rail-searching #handle .rail-search{display:flex;animation:lipSearchIn .55s cubic-bezier(.34,1.42,.44,1) both}
 body.lip-v2.rail-searching #handle .rail-search.closing{animation:lipSearchOut .28s ease forwards}
@@ -47,3 +47,38 @@ body.lip-v2 #handle .lip-search-close svg{width:18px;height:18px;stroke:#b9b9c4;
   body.lip-v2 #handle > .lip-group{transition:opacity .2s}
   body.lip-v2.rail-searching #handle .rail-search,body.lip-v2.rail-searching #handle .rail-search.closing{animation:none}
 }
+
+/* Dec 9, 15:02: no lit ring on Search; a slightly bigger avatar; icons sized and
+   placed by eye, not by number. The circle (info) and the lens read big, so they
+   run a touch smaller; the wide ticket and envelope run a touch larger; the
+   outer icons tuck into their corners so the edges look even. */
+body.lip-v2.rail-searching #handle #searchBtn{background:none!important;box-shadow:none!important}
+body.lip-v2 #handle{padding-left:10px!important;padding-right:12px!important}
+body.lip-v2 #handle > .lip-left{gap:0}
+body.lip-v2 #handle > .lip-right{gap:2px}
+body.lip-v2 #handle #homeBtn{width:38px;justify-content:flex-start;padding-left:4px!important}
+body.lip-v2 #handle #homeBtn svg{width:23px;height:23px}
+body.lip-v2 #handle #aboutBtn{width:40px;min-width:0}
+body.lip-v2 #handle #aboutBtn svg{width:21px;height:21px}
+body.lip-v2 #handle #searchBtn{width:40px}
+body.lip-v2 #handle #searchBtn svg{width:21px;height:21px;transform:translate(-1px,-1px)}
+body.lip-v2 #handle #ticketBtn{width:42px}
+body.lip-v2 #handle #ticketBtn svg{width:24px;height:24px}
+body.lip-v2 #handle #mailBtn{width:42px}
+body.lip-v2 #handle #mailBtn svg{width:23px;height:23px}
+body.lip-v2 #handle #avatarBtn{width:29px!important;height:29px!important;min-height:29px!important;font-size:17px!important;margin-left:4px}
+body.lip-v2 #handle > .lip-right{margin-right:14px}
+body.lip-v2 #handle #avatarBtn{margin-left:6px}
+body.lip-v2 #handle #topGrip{min-width:0!important;width:0!important;flex:1 1 0!important;overflow:visible}
+/* groups hug their corners; the pull bars sit dead centre on their own */
+body.lip-v2 #handle #topGrip{position:relative!important;justify-self:center;width:auto!important;flex:none!important}
+body.lip-v2 #handle .lip-right{margin-left:auto!important;margin-right:2px!important;padding:0!important;justify-content:flex-end}
+body.lip-v2 #handle .lip-left{padding:0!important}
+/* the lip is a grid in this build: left group, centre bars, right group */
+body.lip-v2 #handle{display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center}
+body.lip-v2 #handle .lip-left{grid-column:1;grid-row:1}
+body.lip-v2 #handle #topGrip{grid-column:2;grid-row:1}
+body.lip-v2 #handle .lip-right{grid-column:3;grid-row:1;justify-self:end}
+/* less room under the wheel (Dec 9, 15:04) */
+:root,html,body,.app{--demo-clearance:env(safe-area-inset-bottom,0px)!important}
+body.lip-v2 #handle .lip-right{margin-right:5px!important}
