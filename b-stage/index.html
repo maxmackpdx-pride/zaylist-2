@@ -298,9 +298,19 @@
          sheet riding the snap, layered under the top overshoot */
       @keyframes bellowsPulse{0%{transform:scaleY(1)}38%{transform:scaleY(1.014)}68%{transform:scaleY(.997)}100%{transform:scaleY(1)}}
       .sheet.bellowing{animation:bellowsPulse .72s cubic-bezier(.34,1.42,.44,1)}
+      /* the landing bounce (Tucker, Dec 8, 22:11): a ZayDark or
+         Outzide landing at the 80% stop gets one slight extra bounce
+         at the top of its travel, the sheet rising a breath past the
+         stop and settling back, layered over the snap's own bellows
+         curve. Afterz and Eventz land at the same stop without it.
+         The class is added only for those two landings and removed
+         when the bounce ends, so no other snap ever carries it. */
+      @keyframes landBounce{0%{transform:translateY(0) scaleY(1)}50%{transform:translateY(0) scaleY(1)}72%{transform:translateY(-9px) scaleY(1.008)}87%{transform:translateY(2.5px) scaleY(.998)}100%{transform:translateY(0) scaleY(1)}}
+      .sheet.land-bounce{animation:landBounce .78s cubic-bezier(.34,1.3,.44,1)}
       @media (prefers-reduced-motion:reduce){
         .sheet{transition:top .2s ease,border-radius .2s ease}
         .sheet.bellowing{animation:none}
+        .sheet.land-bounce{animation:none}
       }
       /* the accent bar IS the sheet's top edge — not a line laid on top of
          it. A solid accent block whose own 26px radius keeps the colour
@@ -5217,16 +5227,18 @@ textarea.f-in{min-height:74px;resize:vertical}
            sitting directly above the slider; the one stage past it hides
            only the app row — the lip follows the collapsed chrome down and
            stays on screen above the slider there too */
-        function heights(){ var lip=(handle&&handle.offsetHeight)||58; var ah=appH(); var c=ah-chromeH()-lip; return {full:0, tall:ah*0.25, browse:ah*0.50, peek:c, hidden:c}; }
+        function heights(){ var lip=(handle&&handle.offsetHeight)||58; var ah=appH(); var c=ah-chromeH()-lip; return {full:0, high:ah*0.20, tall:ah*0.25, browse:ah*0.50, peek:c, hidden:c}; }
         /* the drawer stops, top to bottom (Tucker, Dec 1): full (100%,
-           all the way to the top, top offset 0) → tall (75%) → half
-           (50%, the resting stop) → lip → apps hidden. Heights are
-           shares of the app box, so browse IS 50% and tall IS 75% at
-           every viewport. A handle swipe moves ONE stage — half to
-           full now takes two swipes, through the 75% stop — and the
-           scroll behaviours below move between half and 75% (and back
-           to half) on their own, all on the same smooth snap. */
-        var STAGES=['full','tall','browse','peek','hidden'];
+           all the way to the top, top offset 0) → high (80%, added
+           Dec 8, 22:11 as the landing stop for the worlds Tucker set
+           at 80%) → tall (75%) → half (50%, the resting stop) → lip →
+           apps hidden. Heights are shares of the app box, so browse IS
+           50% and tall IS 75% at every viewport. A handle swipe moves
+           ONE stage: half to full now takes three swipes, through the
+           75% and 80% stops. The scroll behaviours below move between
+           half and 75% (and back to half) on their own, all on the
+           same smooth snap. */
+        var STAGES=['full','high','tall','browse','peek','hidden'];
         /* no stop name on the lip (Tucker, Dec 7): nobody needs to be
            told how open the drawer is — the lip's left slot sits empty */
         var sheetTop=((appEl&&appEl.clientHeight)||window.innerHeight)*0.50, targetName='browse';
@@ -5473,7 +5485,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         function endDrag(){
           if(dragY===null) return;
           var dy=dragLastY-dragY; dragY=null;
-          var i=STAGES.indexOf(dragStage); if(i<0)i=2;
+          var i=STAGES.indexOf(dragStage); if(i<0)i=3;
           if(dy<=-36 && i>0) i--;            /* swipe up: exactly one stage */
           else if(dy>=36 && i<STAGES.length-1) i++; /* pull down: exactly one stage */
           var name=STAGES[i];
@@ -9294,7 +9306,30 @@ textarea.f-in{min-height:74px;resize:vertical}
           var wasLocked=!!LOCKED_WORLDS[prevWorldName];
           window.__worldLocked=!!LOCKED_WORLDS[name];
           body.classList.toggle('world-locked', window.__worldLocked);
-          if(window.__worldLocked || (wasLocked && prevWorldName!==name)){
+          /* PER-WORLD LANDING HEIGHTS (Tucker, Dec 8, 22:11): a world
+             landing seats the drawer at that world's own default stop:
+             full for Mizzed, Glitz, Hub, Gigz and Needz; the 80% stop
+             for ZayDark and Outzide with a slight bounce at the top of
+             the travel, and for Afterz and Eventz without it; half for
+             Placez and Ridez. Scenez and Our Haüz have no ruling yet,
+             so they keep the behaviour they had: persistence, plus the
+             locked-world carry below. A landing default is only the
+             landing: once seated, the drawer is the user's again until
+             the next world switch. */
+          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'high',outzide:'high',afterz:'high',eventz:'high',placez:'browse',ridez:'browse'};
+          var LAND_BOUNCE={zaydark:1,outzide:1};
+          var landStop=LAND_STOPS[name];
+          if(window.__worldLocked || landStop){
+            suppressSnapHint=true;
+            if(landStop && LAND_BOUNCE[name]){
+              sheet.classList.remove('land-bounce'); void sheet.offsetWidth;
+              sheet.classList.add('land-bounce');
+              setTimeout(function(){ sheet.classList.remove('land-bounce'); }, 860);
+            }
+            snapTo(window.__worldLocked ? 'full' : landStop);
+            suppressSnapHint=false;
+          }
+          else if(wasLocked && prevWorldName!==name){
             suppressSnapHint=true;
             snapTo('full');
             suppressSnapHint=false;
@@ -9348,11 +9383,14 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(fromSlider && prevWorldIdx>=0){ var nwIdx=order.indexOf(name); if(nwIdx>=0 && nwIdx!==prevWorldIdx && typeof pulseEdgeLean==='function') pulseEdgeLean(circDelta(nwIdx-prevWorldIdx)>0?1:-1); }
           if(i>=0) setMapProgress(i);
           applySheet(sheetTop);
-          /* DRAWER PERSISTENCE (Claude's prototype, copied): changing
-             worlds does NOT reset the drawer — whatever stop it sits
-             at, full to closed, is the stop the new world opens at.
-             The centre sequence owns the hint timing for a world
-             landing, so a landing never pulses DRAG on its own. */
+          /* DRAWER LANDING HEIGHTS (Tucker, Dec 8, 22:11): changing
+             worlds seats the drawer at the new world's default stop
+             (see LAND_STOPS in the landing block above): full, the 80%
+             stop, or half, by world. Scenez and Our Haüz, unruled,
+             keep the old persistence: whatever stop the drawer sits at
+             is the stop they open at. The centre sequence owns the
+             hint timing for a world landing, so a landing never pulses
+             DRAG on its own. */
           /* the centre sequence, same on every world: while the wheel is
              still travelling, the passing world's name simply holds the
              slot (the landing starts the 5s count); at rest, the count
