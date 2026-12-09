@@ -142,3 +142,17 @@
 #app .world[data-world="hub"] .hb-tabs > button:not(.on) b{color:transparent!important}
 /* ZayDark: a little more room either side of each word (LOOKING sat tight) */
 #app .world[data-world="zaydark"] .zd-views > button{padding-inline:12px!important}
+
+/* Glitz (Dec 9, 14:10): tabs run Artitz, Giftz, Sellz. Each section carries its
+   own gold gradient on the selected ring and on that section's buttons:
+   Artitz gold to white, Giftz gold to violet, Sellz gold to Needz green. */
+#app .world[data-world="glitz"]{--gz-a:#d4af37;--gz-b:#ffffff}
+#app .world[data-world="glitz"]:has([data-seg="giftz"].on){--gz-b:#7b00ff}
+#app .world[data-world="glitz"]:has([data-seg="sellz"].on){--gz-b:#2bff00}
+#app .world.world.world.world.world[data-world="glitz"]{--tab-g:linear-gradient(90deg in oklab,var(--gz-a) 0%,var(--gz-a) 40%,var(--gz-b) 100%);--tab-gl:var(--gz-a);--tab-gr:var(--gz-b)}
+#app .world.world[data-world="glitz"][data-world] .segtabs.segtabs > button.on.on{border-width:3px!important;margin:0!important;
+  background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;
+  box-shadow:-6px 0 16px -2px color-mix(in srgb,var(--gz-a) 60%,transparent),6px 0 16px -2px color-mix(in srgb,var(--gz-b) 55%,transparent)!important}
+#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2{border:1.5px solid transparent!important;
+  background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;color:#fff!important}
+#app .world[data-world="glitz"] [data-seg-pane] .mini-btn2.go{border:0!important;background:var(--tab-g)!important;color:#000!important}
