@@ -12293,19 +12293,17 @@ document.addEventListener("click", function (e) {
             if((b = e.target.closest('[data-az-loc]'))){ b.disabled = true; b.textContent = 'Location open'; azNote(b, '.az-loc-note', window.DemoLandingActivity.kitchenAddress()); return; }
             if((b = e.target.closest('[data-az-chat]'))){ window.DemoLandingActivity.kitchenChat(); return; }
             if((b = e.target.closest('[data-az-ride]'))){
-              /* The buttons carry data-form, so the build's own form handler
-                 opens the Ridez flow sheet — the same rideoffer / riderequest
-                 cards the Outzide explore card opens. This branch only
-                 carries the gathering into the sheet's destination field,
-                 the way the explore card carries its spot and event ride
-                 doors carry their event. No input event is fired: a carried
-                 value is not a member edit, so closing the untouched sheet
-                 won't ask to discard. */
-              var rideKind = b.getAttribute('data-az-ride') === 'offer' ? 'rideoffer' : 'riderequest';
+              /* The buttons carry data-form, so the build's own capture
+                 handler opens the Ridez flow sheet (G27) — the same sheet
+                 the Outzide explore card's ride buttons open. This branch
+                 only carries the gathering into the sheet's "Related event"
+                 field once it renders, the way the explore card carries
+                 its spot into the same field. No input event is fired: a
+                 carried value is not a member edit. */
               var azTries = 0, azHeld = 0;
               (function azFill(){
-                var fc = document.querySelector('.form-card[data-form-card="' + rideKind + '"]:not([hidden])');
-                var el = fc && fc.querySelectorAll('input.f-in')[1];
+                var sheets = document.querySelectorAll('dialog.flow-sheet[open]');
+                var el = sheets.length ? sheets[sheets.length - 1].querySelector('input[name="event"]') : null;
                 if(el){
                   if(el.value === 'Kitchen Table Cards') azHeld++;
                   else if(!el.value){ el.value = 'Kitchen Table Cards'; azHeld = 0; }
