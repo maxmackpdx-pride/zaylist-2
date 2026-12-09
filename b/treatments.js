@@ -1216,7 +1216,7 @@
       if (started) return;
       started = true;
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-1";
+      css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-2";
       document.head.appendChild(css);
       fetch("about-redesign/content.html").then(function (r) { return r.text(); }).then(function (html) {
         var holder = el("div", "abr-holder abr");
