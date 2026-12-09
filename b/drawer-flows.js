@@ -139,6 +139,8 @@
     }, 4500);
   }
   const shared = {
+    G01: ["textInvite", "inviteAction", "mode"],
+    G28: ["textInvite", "inviteAction"],
     G03: ["member"],
     G06: ["scope", "date", "type", "age", "admission", "q"],
     G07: ["event", "occurrence"],

@@ -518,8 +518,11 @@
         ctx.data.sessionUserByPov.user = id;
         ctx.save();
         window.__setPov?.("user");
+        if (p.textInvite) window.__setWorld?.("afterz", true);
         if (p.returnId && p.returnId !== "G01")
           jump(p.returnId, p.returnParams || {});
+        else if (p.textInvite)
+          jump("G28", { textInvite:p.textInvite, inviteAction:p.inviteAction });
         else jump("G04");
       }
       const title = {
@@ -643,6 +646,7 @@
           "<h3>" +
             h(title) +
             "</h3>" +
+            (p.textInvite ? note("Your Afterz invite will be here after you join or sign in.") : "") +
             (mode === "signin" && accounts.length
               ? buttons(
                   ...accounts.map((id) =>
@@ -687,7 +691,7 @@
             ) +
             buttons(
               btn("mode", "Demo Google sign-in", "google"),
-              btn("mode", "Create account", "create"),
+              mode === "create" ? btn("mode", "Sign in instead", "signin") : btn("mode", "Create account", "create"),
               btn("mode", "Forgot password", "reset"),
             ),
           actions,

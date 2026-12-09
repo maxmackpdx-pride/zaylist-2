@@ -130,12 +130,13 @@
     if (spaceLeft(room) === 0 && room.atMax === 'Closed') return false;
     room.requests[actor()] = 'pending';
     const link = {room: room.id, guest: actor()};
-    notice(room.host, 'Afterz', room.title, who(actor()) + ' requested a spot.', link);
+    if (!room.importedInvite) notice(room.host, 'Afterz', room.title, who(actor()) + ' requested a spot.', link);
     notice(actor(), 'Afterz', room.title, 'You requested a spot.', link);
     save();
     return true;
   }
   function spaceLeft(room) {
+    if (room.importedInvite) return 0;
     return Math.max(0, room.capacity - (room.occupied || 0) - Object.values(room.requests).filter(status => status === 'accepted').length);
   }
   function decide(room, guest, accepted) {
@@ -326,13 +327,65 @@
       }
     });
   }
+  function textInvite(room, status) {
+    if (room.closed || room.host !== actor()) return;
+    if (!room.textInviteCode) {
+      room.textInviteCode = uid();
+      try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch {}
+    }
+    window.AfterzTextInvite?.share({
+      ...room, room:room.id, code:room.textInviteCode
+    }).then(result => {
+      if (result === 'copied') status.textContent = 'Invite link copied.';
+    });
+  }
+  function claimTextInvite(invite, restoring = false) {
+    const person = actor();
+    if (!invite || person === 'visitor') return null;
+    const original = findRoom(invite.room);
+    if (original && (original.closed || (invite.code !== 'sample-kitchen' && original.textInviteCode !== invite.code))) return null;
+    const id = 'text-' + invite.code;
+    let room = original || findRoom(id);
+    if (!room) {
+      room = {
+        id, title:invite.title, area:invite.area, when:invite.when, description:invite.description,
+        eventTitle:invite.eventTitle, planned:invite.planned, nudity:invite.nudity || 'Unspecified',
+        sexPositive:invite.sexPositive || 'Unspecified', alcohol:invite.alcohol, substances:invite.substances,
+        host:'text-invite-host', atMax:'Request only', importedInvite:true, requests:{}, invited:[]
+      };
+      data.rooms.unshift(room);
+    }
+    if (room.closed) return null;
+    if (person !== room.host) {
+      if (!restoring) window.AfterzTextInvite?.rememberInvite(person,invite);
+      if (!room.invited.includes(person)) {
+        room.invited.push(person);
+        if (!restoring) save();
+      }
+    }
+    return {
+      id:room.id, title:room.title, when:room.when, area:room.area, description:room.description,
+      admitted:eligible(room,person), status:room.requests[person], imported:room.importedInvite === true
+    };
+  }
+  function textInviteAction(id, intent) {
+    const room = findRoom(id);
+    if (!room) return false;
+    if (intent === 'spot') return requestSpot(room);
+    if (!eligible(room,actor())) return false;
+    if (intent === 'chat') roomChat(room);
+    else if (intent === 'ride') addRide(room,'need');
+    else return false;
+    return true;
+  }
+
   function roomCard(room, hosting) {
     const status = room.requests[actor()];
     const invited = room.invited.includes(actor());
     const inviteStatus = room.inviteRequests?.[actor()];
     const label = hosting ? 'Hosting' : ({pending: 'Request pending', accepted: 'You’re in', declined: 'Request declined'}[status] || (invited ? 'Invited' : 'Request an invite'));
     const node = card(label, room.title, [room.when, room.area, room.eventTitle].filter(Boolean).join(' · '));
-    node.append(element('p', 'Nudity: ' + room.nudity + ' · Sex-positive: ' + room.sexPositive + ' · ' + spaceLeft(room) + ' spots left'));
+    node.append(element('p', 'Nudity: ' + room.nudity + ' · Sex-positive: ' + room.sexPositive + ' · ' + (room.importedInvite ? 'Availability confirmed by the host' : spaceLeft(room) + ' spots left')));
     if (room.description) node.append(element('p', room.description));
     for (const [label, text] of [['Alcohol allowed',room.alcohol],['Other substances allowed',room.substances],['Planned',room.planned],['Please bring',room.bring],['House rules',room.rules],['Photos',room.photos],['Profiles',room.profiles]]) {
       if (text) node.append(element('p', label + ' · ' + text));
@@ -347,6 +400,11 @@
       if (options.length) node.append(pick, action('Send invite', () => { if (invite(room, pick.value)) save(); }));
     }
     if (hosting) {
+      if (!room.closed && /^[a-f0-9-]{36}$/.test(room.id)) {
+        const status = element('p');
+        status.setAttribute('aria-live','polite');
+        node.append(action('Text an invite link', () => textInvite(room,status)),status);
+      }
       node.append(element('p', room.invited.length + ' invited · ' + Object.values(room.requests).filter(s => s === 'pending').length + ' spot requests waiting'));
       for (const [guest, state] of Object.entries(room.inviteRequests || {})) {
         if (state !== 'pending') continue;
@@ -406,7 +464,14 @@
     }
     return node;
   }
+  function restoreTextInvites() {
+    const person = actor();
+    if (person === 'visitor') return;
+    for (const invite of window.AfterzTextInvite?.savedInvites(person) || []) claimTextInvite(invite,true);
+  }
+
   function renderBoards() {
+    restoreTextInvites();
     for (const [talent, target] of [[false,'landingGigPosts'],[true,'landingTalentPosts']]) {
       const rows = data.gigs.filter(g => g.talent === talent).map(gig => {
         const node = card(talent ? 'Talent for hire' : 'Available gig', gig.title, gig.details);
@@ -584,6 +649,7 @@
   if (byId('azRoofMine')) new MutationObserver(showInvitationState).observe(byId('azRoofMine'), {attributes:true, attributeFilter:['hidden']});
   // These projections back both the installed room and its contextual request drawer.
   function roomList() {
+    restoreTextInvites();
     const person=actor();
     if(person==='visitor')return [];
     return data.rooms.filter(r => r.host===person || r.invited.includes(person) ||
@@ -593,7 +659,7 @@
         const status=r.closed?'closed':isHost?'hosting':r.requests[person] || (r.invited.includes(person)?'invited':canDiscover(r, person)?'invite required':'available');
         return {id:r.id,title:r.title,area:r.area,when:r.when,capacity:r.capacity,left:spaceLeft(r),host:r.host,isHost,status,
           address:eligible(r,person)?r.address||'':'', requests:isHost?{...r.requests}:{}, event:r.event||'',
-          hasInvitePolicy:Array.isArray(r.discovery), summary:r.description||'',visibility:r.visibility||'Accepted guests'};
+          hasInvitePolicy:Array.isArray(r.discovery) || r.importedInvite === true, summary:r.description||'',visibility:r.visibility||'Accepted guests'};
       });
   }
   function createRoom(values) {
@@ -653,9 +719,10 @@
     if(!t)return false;
     openInbox('msg',t.context,t.id);return true;
   }
-  window.DemoLandingActivity = {vipList,setVIPs,inboxRows,openInboxRow,roomList,createRoom,roomAction,openRoomById:id=>{ const room=findRoom(id); if(room)openRoom(room); },posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
+  window.DemoLandingActivity = {vipList,setVIPs,inboxRows,openInboxRow,roomList,createRoom,roomAction,claimTextInvite,textInviteAction,openRoomById:id=>{ const room=findRoom(id); if(room)openRoom(room); },posted, requestFixture, remindSunrise, kitchenRide, leaveKitchen,
     kitchenChat: () => roomChat(findRoom('kitchen')),
     kitchenAddress: () => eligible(findRoom('kitchen'), actor()) ? findRoom('kitchen').address : ''
   };
   render();
+  document.addEventListener('DOMContentLoaded',render,{once:true});
 })();

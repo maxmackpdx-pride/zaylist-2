@@ -1274,6 +1274,39 @@
       return paragraph(
         "Gatherings are unavailable. Reopen Afterz to try again.",
       );
+    if (p.textInvite) {
+      const links = window.AfterzTextInvite;
+      const invite = links?.publicDetails(p.invite) || links?.readPending(p.textInvite);
+      const saved = api.claimTextInvite(invite);
+      if (!saved) return paragraph("This Afterz invite is unavailable.");
+      const run = (intent) => {
+        if (intent === "spot") {
+          if (!api.textInviteAction(saved.id, intent)) c.msg("This spot request is unavailable.");
+          c.refresh();
+          return;
+        }
+        window.addEventListener("popstate", () => {
+          window.__setWorld?.("afterz", true);
+          api.textInviteAction(saved.id, intent);
+        }, { once: true });
+        c.close();
+      };
+      const spot = saved.status === "pending" ? "Your spot request is saved."
+        : saved.status === "declined" ? "The host declined your spot request."
+        : "Request a spot to get on the guest list.";
+      return section(saved.title,
+        paragraph([saved.when, saved.area].join(" · ")) +
+        (saved.description ? paragraph(saved.description) : "") +
+        paragraph("Invite saved to your Zaylist profile on this device.") +
+        (saved.admitted
+          ? (p.inviteAction === "ride"
+            ? c.b("Request a ride", () => run("ride")) + c.b("Join group chat", () => run("chat"))
+            : c.b("Join group chat", () => run("chat")) + c.b("Request a ride", () => run("ride")))
+          : paragraph(spot) +
+            paragraph("Chat and rides open after the host approves your spot.") +
+            (saved.imported ? paragraph("Demo only. Requests from a shared link are saved here on this device.") : "") +
+            (!saved.status ? c.b("I’m 18+ · Request a spot", () => run("spot")) : "")));
+    }
     if (p.view === "vips") {
       const people = api.vipList();
       return section(
@@ -1327,7 +1360,7 @@
           [room.when, room.area, room.status].filter(Boolean).join(" · "),
         ) +
           paragraph(room.summary || "") +
-          paragraph(room.left + " of " + room.capacity + " places available"),
+          (room.capacity ? paragraph(room.left + " of " + room.capacity + " places available") : ""),
       );
       if (room.hasInvitePolicy && st !== "closed") {
         return out + c.b("Open Afterz card", () => {
