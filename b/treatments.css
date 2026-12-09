@@ -148,5 +148,18 @@
    regular size below full, easing to 0.85 only across 90%..100% open. */
 html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzc, 1))}
 .lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzci, 1))}
+/* The info button is the exception: its glyph never rides the condense
+   factor. At 19px base x 0.75 it rendered at 14.3px — far smaller than
+   every peer glyph (dock icons are 24px base). It now renders at its
+   full 24px in every drawer state; the button box stays 44x44. */
+#aboutBtn svg{transform:none}
+/* About redesign embed: the injected holder carries the redesign's own
+   .abr scope so abr.css applies as designed (without it the content
+   rendered unstyled and the wheel canvas, sized off its own rect,
+   grew itself to the layout clamp). The standalone page's root box
+   (height:100%, overflow:hidden) does not apply to the embed: inside
+   the drawer panel the holder grows with its content and the panel
+   stays the scroller. */
+.abr-holder.abr{height:auto; overflow:visible}
 .docknav .nav-btn svg{transition:transform .35s ease; transform:scale(var(--tzd, 1))}
 body:not(.drawer-full):not(.apps-hidden) #chrome .dock{padding-top:calc(var(--edge-gap, 24px) * .4 * var(--tzc, 1))}

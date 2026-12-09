@@ -1226,7 +1226,7 @@
       css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-1";
       document.head.appendChild(css);
       fetch("about-redesign/content.html").then(function (r) { return r.text(); }).then(function (html) {
-        var holder = el("div", "abr-holder");
+        var holder = el("div", "abr-holder abr");
         holder.innerHTML = html.split("@@ABR@@").join("about-redesign/");
         var head = panel.querySelector(".dm-head");
         if (head && head.nextSibling) panel.insertBefore(holder, head.nextSibling);
