@@ -734,7 +734,7 @@ function gelCompassSelector(ctx, cx, cy, rad, alpha, bloom) {
   ctx.lineTo(cx + 2.6, cy - (rad - 5.2));
   ctx.closePath(); ctx.fillStyle = "#ff7b00"; ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.font = "800 9.5px \"Archivo\", sans-serif";
+  ctx.font = "800 9.5px \"Barlow Condensed\", sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#ff7b00";
   ctx.fillText("N", cx, cy - rad + 10.5);
@@ -942,9 +942,9 @@ function gelHouseSelector(ctx, cx, cy, size, alpha, bloom, rain) {
   if (rain < 0.99) ctx.stroke();
   if (rain > 0.01) {
     const rg = ctx.createLinearGradient(cx - ov, cy, cx + ov, cy);
-    rg.addColorStop(0, "#ff3355"); rg.addColorStop(0.2, "#ff8a3d");
-    rg.addColorStop(0.4, "#ffd23d"); rg.addColorStop(0.58, "#3ddc74");
-    rg.addColorStop(0.76, "#3d9bff"); rg.addColorStop(0.9, "#7b00ff");
+    rg.addColorStop(0, "#ff3355"); rg.addColorStop(0.2, "#ff7b00");
+    rg.addColorStop(0.4, "#ffd23d"); rg.addColorStop(0.58, "#2bff00");
+    rg.addColorStop(0.76, "#0066ff"); rg.addColorStop(0.9, "#7b00ff");
     rg.addColorStop(1, "#ff3355");
     ctx.save();
     ctx.globalAlpha = alpha * rain;
@@ -1177,7 +1177,7 @@ function gelHouzSig(ctx, cx, cy, age, sessA, inPhase, khMul) {
     /* self-writing dimension numerals: "68" */
     const numStr = "68";
     ctx.save();
-    ctx.font = "600 7px \"Archivo Narrow\", monospace";
+    ctx.font = "600 7px \"JetBrains Mono\", monospace";
     ctx.textAlign = "center"; ctx.textBaseline = "bottom";
     for (let ni = 0; ni < numStr.length; ni++) {
       const np = gelSmooth(0.95 + ni * 0.30, 1.30 + ni * 0.30, age);
