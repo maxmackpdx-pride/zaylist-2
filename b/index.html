@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
     <link rel="stylesheet" href="./hub-bento.css?v=hub-3">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
+    <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
@@ -3088,6 +3089,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <button type="button" data-et-action="mizzed">Mizzed</button>
             </nav>
             <button type="button" class="et-more" id="etSchedule" hidden>Back to all events</button>
+            <section id="ezr" class="ezr" aria-label="Events calendar"></section>
             <div id="etLineup"></div>
             <button type="button" id="etMore" aria-controls="etLineup" hidden>Load more</button>
             <section id="etHearted" aria-label="Hearted events" hidden></section>
@@ -14118,6 +14120,7 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-6"></script>
+    <script src="./eventz-redesign.js?v=ezr-1"></script>
     <script>
       /* Mizzed drops drive the existing chip filters */
       document.addEventListener("change",function(e){var d=e.target.closest&&e.target.closest("[data-mz-drop]");if(!d)return;var g=document.querySelector('[data-filter-group="'+d.getAttribute("data-mz-drop")+'"] [data-filter-val="'+d.value+'"]');if(g)g.click();});
