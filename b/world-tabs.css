@@ -84,3 +84,17 @@
 /* Hub: white label, rainbow bloom stays, a touch wider like JOIN */
 #app .world[data-world="hub"] .hb-tabs > button.on{color:#fff!important;box-shadow:none!important}
 #app .world[data-world="hub"] .hb-tabs > button.on::after{inset:-3px!important;filter:blur(10px)!important;opacity:.85!important}
+
+/* Inner ring (Dec 9): a thin line in the pure token colour just inside the lit
+   ring, with a hair of OLED black between, so the switch reads as a double tube. */
+#app .world[data-world]{--tab-inner:linear-gradient(var(--tab-c),var(--tab-c))}
+#app .world[data-world="hub"]{--tab-inner:var(--tab-g)}
+#app .world[data-world="houz"]{--tab-inner:linear-gradient(#00ffff,#00ffff)}
+#app .world[data-world="ridez"]{--tab-inner:linear-gradient(#ff7b00,#ff7b00)}
+#app .world[data-world="scenez"]{--tab-inner:linear-gradient(#2e5bff,#2e5bff)}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"]),
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]{position:relative}
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"])::before,
+#app .world[data-world="eventz"]:has(#etSchedule:not([hidden])) .et-actions [data-et-action="schedule"]::before{
+  content:"";position:absolute;inset:2px;border-radius:999px;padding:1.5px;background:var(--tab-inner);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
