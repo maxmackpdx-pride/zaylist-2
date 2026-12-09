@@ -2235,7 +2235,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=2">
+    <link rel="stylesheet" href="./eventz-tickets.css?v=1">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -12293,24 +12293,9 @@ document.addEventListener("click", function (e) {
             if((b = e.target.closest('[data-az-loc]'))){ b.disabled = true; b.textContent = 'Location open'; azNote(b, '.az-loc-note', window.DemoLandingActivity.kitchenAddress()); return; }
             if((b = e.target.closest('[data-az-chat]'))){ window.DemoLandingActivity.kitchenChat(); return; }
             if((b = e.target.closest('[data-az-ride]'))){
-              /* The buttons carry data-form, so the build's own capture
-                 handler opens the Ridez flow sheet (G27) — the same sheet
-                 the Outzide explore card's ride buttons open. This branch
-                 only carries the gathering into the sheet's "Related event"
-                 field once it renders, the way the explore card carries
-                 its spot into the same field. No input event is fired: a
-                 carried value is not a member edit. */
-              var azTries = 0, azHeld = 0;
-              (function azFill(){
-                var sheets = document.querySelectorAll('dialog.flow-sheet[open]');
-                var el = sheets.length ? sheets[sheets.length - 1].querySelector('input[name="event"]') : null;
-                if(el){
-                  if(el.value === 'Kitchen Table Cards') azHeld++;
-                  else if(!el.value){ el.value = 'Kitchen Table Cards'; azHeld = 0; }
-                  else return; /* the member typed something: leave it */
-                }
-                if(azHeld < 4 && ++azTries < 40) setTimeout(azFill, 50);
-              })();
+              /* The ride doors are handled by the capture listener below:
+                 the build's own capture handler claims data-form clicks
+                 (and stops the event) before it can bubble here. */
               return;
             }
             if((b = e.target.closest('[data-az-leave]'))){ window.DemoLandingActivity.leaveKitchen(); b.disabled = true; b.textContent = 'Left'; azNote(b, '.az-leave-note', 'You left — your spot freed and your access to the location and chat ended.'); return; }
@@ -12707,7 +12692,7 @@ document.addEventListener('click', function(e){
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=2"></script>
+<script src="./eventz-tickets.js?v=1"></script>
     <script>
 
       /* ================================================================
@@ -13208,6 +13193,29 @@ document.addEventListener('click', function(e){
           if(e.target.closest('[data-zd-numwarn]')){ openFloat('zdNumWarn'); return; }
           if(e.target.closest('[data-zd-block]')){ openFloat('zdBlock'); return; }
         });
+        /* Kitchen Table Cards ride doors: the buttons carry data-form, so
+           the build's own capture handler opens the Ridez flow sheet (G27)
+           — the same sheet the Outzide explore card's ride buttons open —
+           and stops the click before it bubbles. This capture listener
+           (registered on window, ahead of that handler, the same pattern
+           outzide-explore.js uses) only carries the gathering into the
+           sheet's "Related event" field once it renders. No input event is
+           fired: a carried value is not a member edit. */
+        window.addEventListener('click', function(e){
+          var b=e.target && e.target.closest ? e.target.closest('#landingKitchenCard [data-az-ride]') : null;
+          if(!b) return;
+          var azTries=0, azHeld=0;
+          (function azFill(){
+            var sheets=document.querySelectorAll('dialog.flow-sheet[open]');
+            var el=sheets.length ? sheets[sheets.length-1].querySelector('input[name="event"]') : null;
+            if(el){
+              if(el.value==='Kitchen Table Cards') azHeld++;
+              else if(!el.value){ el.value='Kitchen Table Cards'; azHeld=0; }
+              else return; /* the member typed something: leave it */
+            }
+            if(azHeld<4 && ++azTries<40) setTimeout(azFill,50);
+          })();
+        }, true);
         /* floats */
         function openFloat(id){
           var el=document.getElementById(id); if(!el) return;
