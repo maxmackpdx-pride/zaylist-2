@@ -4,6 +4,7 @@
   const api = window.DemoFlows;
   const $ = (s, root = document) => root.querySelector(s);
   const world = (name) => $('.world[data-world="' + name + '"]');
+  const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
   function entries(parent, items, before = null) {
     if (!parent) return;
     const nav = document.createElement("nav");
@@ -13,6 +14,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = title;
+      if (params && params.chev) b.insertAdjacentHTML("beforeend", CHEV_SVG);
       b.dataset.flowEntry = id;
       if (roles) b.dataset.flowRoles = roles;
       b.hidden =
@@ -42,11 +44,6 @@
       ["Add a place", "G13", { view: "add" }],
       ["Map layers", "G26"],
     ],
-    eventz: [
-      ["Filter events", "G06"],
-      ["My schedule", "G08", { view: "schedule" }],
-      ["Submit an event", "G10"],
-    ],
     outzide: [
       ["Explore destinations", "G23"],
       ["Plan a visit", "G24"],
@@ -61,11 +58,12 @@
     glitz: [
       ["Sellz listings", "G19"],
       ["Giftz exchanges", "G18"],
-      ["My Boardz", "G16"],
+      ["Glitz Board", "G16", { chev: 1 }],
     ],
     mizzed: [
       ["Connections and replies", "G17"],
-      ["My Boardz", "G16"],
+      ["By event", "G17", { eventsOnly: "1" }],
+      ["Mizzed Board", "G16", { chev: 1 }],
     ],
     ridez: [["My rides and matches", "G27"]],
     houz: [
@@ -156,7 +154,6 @@
     riderequest: ["G27", { mode: "Get a ride" }],
     rideoffer: ["G27", { mode: "Give a ride" }],
     ridehome: ["G27", { mode: "Ride Home" }],
-    hostafterz: ["G28", { compose: true }],
   };
   function capture(e) {
     const target = e.target;
@@ -194,14 +191,25 @@
             youItem.textContent.trim() === "My Posts" ? "My posts" : "Saved",
         });
     }
-    const key = target.closest("[data-form]")?.dataset.form;
-    if (key === "hostouting")
-      return launch(
-        "G24",
-        target.closest("#openLayerBody")
-          ? { id: chosen.spot, view: "host" }
-          : { view: "choose-host" },
-      );
+    const formButton = target.closest("[data-form]");
+    const key = formButton?.dataset.form;
+    if (typeof window.openForm === "function" && (key === "hostafterz" || key === "hostouting")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const detail = target.closest("#openLayerBody");
+      if (key === "hostouting") {
+        window.openForm("hostOuting", detail ? { spot: chosen.spot } : {});
+      } else {
+        const event = formButton.dataset.hostEvent ||
+          formButton.closest(".ev-card")?.querySelector("[data-open-event]")?.dataset.openEvent ||
+          (detail ? chosen.event : "");
+        window.openForm(event ? "afterzEvent" : "afterzStandalone", {
+          event,
+          hostTiming: formButton.dataset.hostTiming,
+        });
+      }
+      return;
+    }
     if (forms[key]) return launch(...forms[key]);
     const ev = target.closest("[data-open-event],[data-ev],[data-expand-cd]");
     if (ev && !ev.closest("#evcBody"))
@@ -210,7 +218,7 @@
     if (place)
       chosen.place = placeKey(place.dataset.openPlace || place.dataset.place);
     const spot = target.closest("[data-open-spot],[data-spot]");
-    if (spot) chosen.spot = spotKey(spot.dataset.openSpot || spot.dataset.spot);
+    if (spot) chosen.spot = spot.dataset.openSpot || spot.dataset.spot;
     const scene = target.closest("[data-sz-open-scene]");
     if (scene) chosen.scene = scene.dataset.szOpenScene;
     const board = target.closest("[data-open-board]");
@@ -229,7 +237,7 @@
     if (target.closest("[data-evc-share],[data-evc-foot-tickets]"))
       return launch("G09", { event: chosen.event });
     if (target.closest('[data-sp-act="checkin"],[data-sp-act="chat"]'))
-      return launch("G24", { id: chosen.spot });
+      return launch("G24", { id: spotKey(chosen.spot) });
   }
   document.addEventListener("click", capture, true);
   // Detail renderers rebuild their own panels. Attach actions only when a fresh record is drawn.
