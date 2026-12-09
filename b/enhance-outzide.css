@@ -25,7 +25,7 @@
 #app .world[data-world="outzide"] .oze-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:2px 18px 8px;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
 #app .world[data-world="outzide"] .oze-rail::-webkit-scrollbar{display:none}
 #app .world[data-world="outzide"] .oze-card{flex:0 0 auto;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;border:1px solid var(--oz-edge);border-radius:16px;background:#121218;overflow:hidden;transition:border-color .2s,box-shadow .2s}
-#app .world[data-world="outzide"] .oze-card-lg{width:min(60vw,232px)}
+#app .world[data-world="outzide"] .oze-card-lg{width:100%}
 #app .world[data-world="outzide"] .oze-card-sm{width:150px}
 #app .world[data-world="outzide"] .oze-card.picked{border-color:#ff7b00;box-shadow:0 0 0 1px #ff7b00}
 #app .world[data-world="outzide"] .oze-open{display:flex;flex-direction:column;align-items:stretch;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}

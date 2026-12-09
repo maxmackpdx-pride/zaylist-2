@@ -528,7 +528,7 @@
       .rsvp-btn.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .ev-when-chip{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.09em;color:var(--ink-faint);text-transform:uppercase}
       .fw-counters{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0 2px}
-      .fw-counter{font-size:10.5px;font-weight:800;letter-spacing:.1em;padding:6px 9px;border-radius:6px;
+      .fw-counter{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.1em;padding:6px 9px;border-radius:6px;min-height:44px;
         border:1px solid var(--ce,#f2f4f2);color:var(--ink);text-transform:uppercase}
       .fw-type{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-dim)}
       .fw-type select{background:rgba(242,244,242,.06);color:var(--ink);border:1px solid rgba(242,244,242,.22);
@@ -567,13 +567,13 @@
       .evc-venue{font-size:13.5px;color:var(--ink-dim)}
       .evc-addr{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink-faint);margin-top:2px}
       .evc-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0 10px}
-      .evc-tab{padding:8px 13px;border-radius:999px;border:1px solid rgba(242,244,242,.2);font-size:11.5px;font-weight:800;letter-spacing:.09em;min-height:36px;text-transform:uppercase}
+      .evc-tab{padding:8px 13px;border-radius:999px;border:1px solid rgba(242,244,242,.2);font-size:11.5px;font-weight:800;letter-spacing:.09em;min-height:44px;text-transform:uppercase}
       .evc-tab.on{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
       .evc-desc{font-size:14px;line-height:1.55;color:var(--ink)}
       .evc-line{font-size:13px;color:var(--ink-dim);line-height:1.5;margin-top:7px}
       .evc-counters{display:flex;gap:8px;margin-top:14px}
       .evc-foot{display:flex;align-items:center;gap:9px;margin-top:16px}
-      .evc-arrow{width:42px;height:42px;border-radius:50%;border:1px solid rgba(242,244,242,.25);font-size:19px;flex:0 0 auto}
+      .evc-arrow{width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,244,242,.25);font-size:19px;flex:0 0 auto}
       .evc-arrow[disabled]{opacity:.3}
       .evc-sched{flex:1;padding:11px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:13px;min-height:44px}
       .evc-sched.on{background:rgba(242,244,242,.12);color:var(--ink);outline:1px solid var(--accent)}
@@ -1563,8 +1563,8 @@
 .evc-arrow-l{left:10px}
 .evc-arrow-r{right:10px}
 
-/* canonical heart — Every Card One Family: 36px button / 30px disc / 16px glyph, top-right */
-.evc-heart{position:absolute;top:12px;right:12px;width:36px;height:36px;min-height:36px;
+/* canonical heart — Every Card One Family: 44px button / 30px disc / 16px glyph, top-right */
+.evc-heart{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:44px;
   border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:4;padding:0}
 .evc-heart-disc{width:30px;height:30px;border-radius:50%;background:rgba(5,5,6,.48);
   display:flex;align-items:center;justify-content:center;
@@ -1584,7 +1584,7 @@
 .evc-avatar{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
   justify-content:center;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:#0c0c0f}
 .evc-hostline{font-size:14px;font-weight:700;color:var(--ink)}
-.evc-follow{margin-left:auto;padding:8px 14px;border-radius:999px;min-height:38px;
+.evc-follow{margin-left:auto;padding:8px 14px;border-radius:999px;min-height:44px;
   border:1px solid color-mix(in srgb,var(--evc-acc) 65%,transparent);color:var(--ink);
   font-size:12.5px;font-weight:800;letter-spacing:.05em}
 .evc-follow.on{background:var(--evc-acc);border-color:transparent;color:#0c0c0f}
@@ -2235,7 +2235,6 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=1">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -2814,20 +2813,113 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           </div>
 
-<!-- ============ EVENTZ ============ -->
-          <div class="world active" data-world="eventz">
-            <div class="et-toolbar">
-              <button type="button" data-et-week="-1" aria-label="Previous week">‹</button>
-              <span class="et-range" id="etRange"></span>
-              <button type="button" data-et-week="1" aria-label="Next week">›</button>
-              <button type="button" data-et-map aria-label="Show the Portland map">Portland map</button>
+<!-- ============ EVENTZ · PAGE-ONLY WORLD (reached by doors: [data-open-eventz]) ============ -->
+          <div class="world" data-world="eventz">
+            <div class="sec-title" style="margin-top:2px">What's next</div>
+            <button class="cd-card" data-expand-cd>
+              <span class="cd-art" style="background:linear-gradient(140deg,#b3202f,#4d0812 75%)"></span>
+              <span class="cd-scrim"></span>
+              <span class="cd-in">
+                <span class="cc-kicker">Starts in</span>
+                <span class="cc-value" data-cd-to data-cd-prefix="">—</span>
+                <span class="cc-title">The Locker Room</span>
+                <span class="cc-sub">Yes Coach · Eagle Portland · Tonight 9 PM</span>
+              </span>
+            </button>
+            <div class="rail" aria-label="Mini flyers">
+              <button class="mini-f" data-open-event="locker" style="background:linear-gradient(160deg,#b3202f,#5e0a16)"><span class="mf-in"><span class="mf-t">The Locker Room</span><span class="mf-m" style="display:block">Tonight · 9 PM</span></span></button>
+              <button class="mini-f" data-open-event="ruff" style="background:linear-gradient(160deg,#2c1552,#0e0722)"><span class="mf-in"><span class="mf-t">RUFF</span><span class="mf-m" style="display:block">Fri · 10 PM</span></span></button>
+              <button class="mini-f" data-ev="257" style="background:linear-gradient(160deg,#e85d04,#571f00)"><span class="mf-in"><span class="mf-t">OMEN</span><span class="mf-m" style="display:block">Sat · 9 PM</span></span></button>
+              <button class="mini-f" data-open-event="baddies" style="background:linear-gradient(160deg,#0f5f6e,#06222a)"><span class="mf-in"><span class="mf-t">Baddies Night</span><span class="mf-m" style="display:block">Dec 12</span></span></button>
             </div>
-            <div class="et-days" id="etDays" role="group" aria-label="Choose a day"></div>
-            <div class="et-lineup-head">
-              <h2 id="etDate"></h2>
-              <button type="button" id="etSchedule" aria-pressed="false">My schedule</button>
+
+            <div data-evz-pane="events">
+            <div data-evz-sec="featured">
+            <div class="sec-title">Featured events</div>
+            <div class="ev-card">
+              <button class="ev-head" data-open-event="locker"><span style="flex:1;min-width:0"><span class="t">The Locker Room</span><span class="m" style="display:block">Yes Coach monthly · Eagle Portland · Tonight 9 PM – 2 AM</span>
+                <span class="m" style="display:block;color:var(--accent)">Doors moved to 10 — host update</span></span>
+                <span class="ev-when-chip" style="color:#b3202f">Flyer red</span></button>
+              <div class="ev-actions">
+                <button class="heart" data-heart aria-label="Save The Locker Room"><svg viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.2 5c1.5 0 3 .8 3.8 2 .8-1.2 2.3-2 3.8-2 2.6 0 4.7 2.2 4.7 4.9 0 3.7-2.9 7.1-8.5 10.8Z"/></svg></button>
+                <button class="rsvp-btn" data-rsvp>Interested</button>
+                <button class="rsvp-btn" data-goto-world="ridez">Find a ride</button>
+                <button class="rsvp-btn" data-form="hostafterz">Afterz</button>
+              </div>
             </div>
-            <div id="etLineup"></div>
+            </div>
+            <div data-evz-sec="tonight">
+            <div class="sec-title">Tonight</div>
+<div class="ws-card" data-ev="257" role="button" tabindex="0" style="--mc:#FF8A3D" aria-label="Open OMEN Wednesdays at Hawks PDX">
+                  <div class="ws-main">
+                    <span class="ws-chip">Tonight</span>
+                    <div class="ws-t">OMEN Wednesdays! (M4M)</div>
+                    <div class="ws-m">Hawks PDX · 3:00 PM · Door fee · 18+</div>
+                  </div>
+                  <div class="ws-cdwrap"><div class="ws-label">Starts in</div><div class="ws-cd" data-cd="257">--:--:--</div></div>
+                  <button class="heart tr" aria-label="Heart OMEN Wednesdays"><svg viewBox="0 0 24 24"><path d="M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z"/></svg></button>
+                </div>
+            <div class="ev-card">
+              <button class="ev-head" data-open-event="ruff"><span style="flex:1;min-width:0"><span class="t">RUFF — late set</span><span class="m" style="display:block">PDX Collar Guard · CC Slaughters · 11 PM</span></span>
+                <span class="ev-when-chip" style="color:#8a3dff">Flyer violet</span></button>
+              <div class="ev-actions">
+                <button class="heart" data-heart aria-label="Save RUFF"><svg viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.2 5c1.5 0 3 .8 3.8 2 .8-1.2 2.3-2 3.8-2 2.6 0 4.7 2.2 4.7 4.9 0 3.7-2.9 7.1-8.5 10.8Z"/></svg></button>
+                <button class="rsvp-btn" data-rsvp>Interested</button>
+                <button class="rsvp-btn" data-goto-world="ridez">Find a ride</button>
+              </div>
+            </div>
+            </div>
+            <div data-evz-sec="week">
+            <div class="sec-title">This week</div>
+            <div class="ev-card">
+              <button class="ev-head" data-ev="257"><span style="flex:1;min-width:0"><span class="t">OMEN</span><span class="m" style="display:block">Hawks PDX · Saturday 9 PM · Demo event</span></span>
+                <span class="ev-when-chip" style="color:#ff8a3d">Flyer orange</span></button>
+              <div class="ev-actions">
+                <button class="heart" data-heart aria-label="Save OMEN"><svg viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.2 5c1.5 0 3 .8 3.8 2 .8-1.2 2.3-2 3.8-2 2.6 0 4.7 2.2 4.7 4.9 0 3.7-2.9 7.1-8.5 10.8Z"/></svg></button>
+                <button class="rsvp-btn" data-rsvp>Interested</button>
+                <button class="rsvp-btn" data-goto-world="ridez">Find a ride</button>
+              </div>
+            </div>
+            </div>
+            <div data-evz-sec="weekend">
+            <div class="sec-title">Weekend</div>
+            <div class="ev-card">
+              <button class="ev-head" data-open-event="sauvie"><span style="flex:1;min-width:0"><span class="t">Sauvie Island River Day</span><span class="m" style="display:block">Outzide × Eventz · Collins Beach · Saturday 10 AM</span></span>
+                <span class="ev-when-chip" style="color:#3d9bff">Flyer blue</span></button>
+              <div class="ev-actions">
+                <button class="heart" data-heart aria-label="Save River Day"><svg viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.2 5c1.5 0 3 .8 3.8 2 .8-1.2 2.3-2 3.8-2 2.6 0 4.7 2.2 4.7 4.9 0 3.7-2.9 7.1-8.5 10.8Z"/></svg></button>
+                <button class="rsvp-btn" data-rsvp>Save to schedule</button>
+              </div>
+            </div>
+            </div>
+            <div data-evz-sec="ahead">
+            <div class="sec-title">Plan ahead</div>
+            <div class="ev-card">
+              <button class="ev-head" data-open-event="baddies"><span style="flex:1;min-width:0"><span class="t">Baddies Night</span><span class="m" style="display:block">QT PDX Events · CC Slaughters · Dec 12 — first edition since Nov 14</span></span>
+                <span class="ev-when-chip" style="color:#3ddc74">Flyer teal</span></button>
+              <div class="ev-actions">
+                <button class="heart" data-heart aria-label="Save Baddies Night"><svg viewBox="0 0 24 24"><path d="M12 20.7C6.4 17 3.5 13.6 3.5 9.9 3.5 7.2 5.6 5 8.2 5c1.5 0 3 .8 3.8 2 .8-1.2 2.3-2 3.8-2 2.6 0 4.7 2.2 4.7 4.9 0 3.7-2.9 7.1-8.5 10.8Z"/></svg></button>
+                <button class="rsvp-btn" data-rsvp>Interested</button>
+              </div>
+            </div>
+
+            </div>
+          </div>
+            <div class="sec-title">My Schedule <span class="sort">Mine · this week</span></div>
+            <div class="segtabs"><button class="on" data-mine="mine">Mine</button><button data-mine="all">All</button></div>
+            <div class="cal-week" id="calWeek"></div>
+            <div class="chips">
+              <button class="chip">Free</button><button class="chip">Ticketed</button><button class="chip">Door fee</button><button class="chip">21+</button>
+            </div>
+            <div data-sched="mine">
+              <div class="row-card"><span><span class="t">The Locker Room</span><div class="m">Tonight · Eagle Portland · You're in</div></span><span class="tag">21+</span></div>
+              <div class="row-card"><span><span class="t">Sauvie Island River Day</span><div class="m">Saturday · Outzide outing, saved here too</div></span><span class="tag">Free</span></div>
+            </div>
+            <div data-sched="all" hidden>
+              <div class="row-card"><span><span class="t">RUFF — late set</span><div class="m">Tonight · CC Slaughters</div></span><span class="tag">Door fee</span></div>
+              <div class="row-card"><span><span class="t">OMEN</span><div class="m">Saturday · Hawks PDX</div></span><span class="tag">Ticketed</span></div>
+              <div class="row-card"><span><span class="t">Baddies Night</span><div class="m">Dec 12 · CC Slaughters</div></span><span class="tag">21+</span></div>
+            </div>
           </div>
 
           <!-- ============ PLACEZ + EVENTS · THE HYBRID HOME ============ -->
@@ -2836,7 +2928,7 @@ textarea.f-in{min-height:74px;resize:vertical}
      no Events section, no Needz section, no Mizzed roads, no Ridez/Needz chips.
      Ridez lives inside the place open card (placez.js); Gigz stays in the Services
      panel, headed in violet. Salvage source: base build lines 1504–1665. -->
-<div class="world" data-world="placez">
+<div class="world active" data-world="placez">
             <div class="sec-title">Businesses &amp; services</div>
             <div class="pz-find">
             <label class="pz-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pzSearch" type="search" autocomplete="off" placeholder="Search bars, salons, shops, services" aria-label="Search businesses and services"></label>
@@ -3884,12 +3976,6 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <button class="share-btn alt" data-az-ride="offer" style="flex:1">Offer a ride</button>
                   <button class="share-btn alt" data-az-ride="need" style="flex:1">Need a ride</button>
                 </div>
-                <div class="az-ride-form" hidden>
-                  <input class="fc-input" data-az-ride-field="from" type="text" aria-label="Departure area" required placeholder="From — area or cross-streets" style="margin-top:8px">
-                  <input class="fc-input" data-az-ride-field="seats" type="number" min="1" max="6" required aria-label="Number of seats" placeholder="Seats" style="margin-top:8px">
-                  <input class="fc-input" data-az-ride-field="tip" type="text" placeholder="Tip handles (optional)" style="margin-top:8px">
-                  <button class="share-btn" data-az-ride-post style="margin-top:8px;width:100%">Post it to this gathering</button>
-                </div>
                 <div class="uber-status az-ride-note" aria-live="polite"></div><div id="landingKitchenRides"></div>
                 <button class="share-btn alt" data-az-leave style="margin-top:10px;width:100%">Leave this Afterz</button>
                 <div class="uber-status az-leave-note"></div>
@@ -4013,7 +4099,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         </div>
         <nav class="dock" aria-label="Personal layer dock">
           <div class="docknav">
-            <button class="nav-btn" id="homeBtn" aria-label="Home — Eventz"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+            <button class="nav-btn" id="homeBtn" aria-label="Home — the Zaylist homepage globe, logged out"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
             <button class="nav-btn" id="searchBtn" aria-label="Search — across all worlds"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
             <button class="nav-btn has-count" id="ticketBtn" aria-label="Flyer Wall — 2 events today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13.5 7.5v1.6M13.5 11.2v1.6M13.5 14.9v1.6"/></svg></button>
             <button class="nav-btn has-count" id="mailBtn" aria-label="Mail — 4 unread — open the one inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span class="count-disc" data-count="4" aria-hidden="true">4</span></button>
@@ -5043,13 +5129,13 @@ textarea.f-in{min-height:74px;resize:vertical}
            circular: progress is an unbounded float, world indices
            are taken modulo the wheel, and every distance is the
            short way around. */
-        var order=['eventz','hub','placez','afterz','outzide','zaydark','mizzed','ridez','houz','needz','gigz','glitz','scenez'];
+        var order=['hub','placez','afterz','outzide','zaydark','mizzed','ridez','houz','needz','gigz','glitz','scenez','eventz'];
         var NW=order.length;
         function wrapProg(p){ var w=p%NW; return w<0?w+NW:w; }
         function wrapIdx(i){ var w=i%NW; return w<0?w+NW:w; }
         /* the short way around the wheel: result in (-NW/2, NW/2] */
         function circDelta(d){ var w=wrapProg(d); return w>NW/2?w-NW:w; }
-        var current='eventz';
+        var current='placez';
         var mapProgress=0;
         var mapZoom=1; /* the map controls' zoom factor, folded into every panString call */
 
@@ -5710,7 +5796,7 @@ textarea.f-in{min-height:74px;resize:vertical}
            as surface tension takes over near the centre — swell and
            round up into perfect circles, gaining contrast as they
            gather. Nothing snaps; everything has weight and pull. */
-        var gel={ target:0, disp:0, vel:0, dragging:false,
+        var gel={ target:1, disp:1, vel:0, dragging:false,
           dotDisp:[], dotVel:[], lastT:0, pulseAt:-1e9, wasMoving:false, lastWorldIdx:0,
           zdLandAt:-1e9, lastFlick:1,
           /* ZayDark arrival rework: zdWide eases 0..1 while ZayDark
@@ -9369,7 +9455,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             startLocationSequence();
           }
         }
-        positionSlider(0);
+        positionSlider(1);
         document.querySelectorAll('.stop').forEach(function(s){
           s.addEventListener('click', function(){ setWorld(s.dataset.world, true); });
         });
@@ -9929,12 +10015,7 @@ textarea.f-in{min-height:74px;resize:vertical}
            wheel: it goes to HOME — and logged out, home is the Zaylist
            homepage globe. Logging in from the globe lands on the Hub,
            the logged-in home, at its own stop on the wheel. */
-        document.getElementById('homeBtn').addEventListener('click', function(){
-          setWorld('eventz', true);
-          window.EventzTickets?.showSchedule(false);
-          scrollEl.scrollTop=0;
-          snapTo('full');
-        });
+        document.getElementById('homeBtn').addEventListener('click', function(){ openLayer('home'); });
         var homeLogin=document.getElementById('homeLogin');
         if(homeLogin) homeLogin.addEventListener('click', function(){ closeLayer('home'); setWorld('hub', true); snapTo('browse'); });
         document.querySelectorAll('[data-close]').forEach(function(el){
@@ -10025,7 +10106,6 @@ textarea.f-in{min-height:74px;resize:vertical}
             });
           }
           function syncRsvp(id, title){
-            queueMicrotask(function(){ document.dispatchEvent(new Event('demo:event-schedule-changed')); });
             document.querySelectorAll('[data-rsvp="'+id+'"]').forEach(function(b){
               var on=!!rsvpSet[id];
               b.classList.toggle('on', on);
@@ -10376,7 +10456,6 @@ function renderEv(id){
     evHearts[id]=!evHearts[id];
     heart.classList.toggle('on', !!evHearts[id]);
     heart.setAttribute('aria-pressed', evHearts[id]?'true':'false');
-    document.dispatchEvent(new CustomEvent('demo:event-interest-changed',{detail:id}));
   });
 
   var fol=evcBody.querySelector('[data-evc-follow]');
@@ -10472,27 +10551,6 @@ function renderEv(id){
             if(source && !source.isConnected) source=document.querySelector('[data-sch-outing="'+CSS.escape(back.id)+'"]') || document.querySelector('[data-sch-scope].on');
             if(source) source.focus({preventScroll:true});
           });
-          window.EventzDrawer={
-            records:EV,
-            open:function(id, trigger){
-              if(!EV[id]) return window.openDemoOuting(id, trigger);
-              renderEv(id);
-              openLayer('eventcard');
-              evcBody.scrollTop=0;
-              document.querySelector('#eventcard [data-close]').focus({preventScroll:true});
-              document.querySelector('#eventcard [data-close]').addEventListener('click',function(){
-                trigger.focus({preventScroll:true});
-              },{once:true});
-            },
-            saved:function(id){ return !!rsvpSet[id]; },
-            interested:function(id){ return !!renderEv._hearts?.[id]; },
-            toggleInterest:function(id){
-              var hearts=renderEv._hearts||(renderEv._hearts={});
-              hearts[id]=!hearts[id];
-              return hearts[id];
-            },
-            showMap:function(){ snapTo('peek'); }
-          };
           document.querySelectorAll('[data-ev]').forEach(function(el){
             el.addEventListener('click', function(e){
               if(e.target.closest('.heart')||e.target.closest('[data-rsvp]')) return;
@@ -11429,7 +11487,7 @@ document.addEventListener("click", function (e) {
     rootEl.style.setProperty('--top-next', '#D9FFFF');
     try{ if(typeof feelLand === 'function') feelLand('eventz'); }catch(e){}
     playArrival();
-    window.EventzTickets?.showSchedule(which==='schedule');
+    if(which==='schedule') switchEvzTab('schedule');
   };
 
   /* doors: any [data-open-eventz] anywhere, present or future;
@@ -12299,14 +12357,25 @@ document.addEventListener("click", function (e) {
             if((b = e.target.closest('[data-az-loc]'))){ b.disabled = true; b.textContent = 'Location open'; azNote(b, '.az-loc-note', window.DemoLandingActivity.kitchenAddress()); return; }
             if((b = e.target.closest('[data-az-chat]'))){ window.DemoLandingActivity.kitchenChat(); return; }
             if((b = e.target.closest('[data-az-ride]'))){
-              var card3 = b.closest('.road-card'); var f = card3 && card3.querySelector('.az-ride-form');
-              if(f){ f.hidden = false; f.dataset.kind=b.dataset.azRide; var post = f.querySelector('[data-az-ride-post]'); if(post){ post.disabled = false; post.textContent = b.getAttribute('data-az-ride') === 'offer' ? 'Post the ride offer' : 'Post the ride request'; } }
-              return;
-            }
-            if((b = e.target.closest('[data-az-ride-post]'))){
-              if(!window.DemoLandingActivity.kitchenRide(b.closest('.az-ride-form'))) return;
-              b.disabled = true; b.textContent = 'Posted';
-              azNote(b, '.az-ride-note', 'Posted to this gathering only — nobody outside it sees it. The safety warning rides on the offer and on the acceptance, before any meeting point shows.');
+              /* The gathering's ride doors open the build's Ridez flow sheet
+                 (the same rideoffer / riderequest cards the Outzide explore
+                 card opens), carrying this gathering as the destination —
+                 the way event ride doors carry their event. */
+              var rideKind = b.getAttribute('data-az-ride') === 'offer' ? 'rideoffer' : 'riderequest';
+              if(typeof openForm === 'function'){
+                openForm(rideKind);
+                var azTries = 0, azHeld = 0;
+                (function azFill(){
+                  var fc = document.querySelector('.form-card[data-form-card="' + rideKind + '"]:not([hidden])');
+                  var el = fc && fc.querySelectorAll('input.f-in')[1];
+                  if(el){
+                    if(el.value === 'Kitchen Table Cards') azHeld++;
+                    else if(!el.value){ el.value = 'Kitchen Table Cards'; azHeld = 0; }
+                    else return; /* the member typed something: leave it */
+                  }
+                  if(azHeld < 4 && ++azTries < 40) setTimeout(azFill, 50);
+                })();
+              }
               return;
             }
             if((b = e.target.closest('[data-az-leave]'))){ window.DemoLandingActivity.leaveKitchen(); b.disabled = true; b.textContent = 'Left'; azNote(b, '.az-leave-note', 'You left — your spot freed and your access to the location and chat ended.'); return; }
@@ -12515,8 +12584,7 @@ document.addEventListener("click", function (e) {
              stop under the finger and read as a reboot — the snap
              waits until the gesture is over */
           if(!gel.dragging && dragY===null) applySheet(heights()[targetName]); });
-        setWorld('eventz');
-        snapTo('full');
+        setWorld('placez');
         /* first landing runs the same centre sequence as every world:
            setWorld above starts it — Placez in the slot for 6s, fade,
            the pull lines, then the DRAG hint (both ways from browse) */
@@ -12702,8 +12770,7 @@ document.addEventListener('click', function(e){
 <script src="./world-activity.js?v=host-forms-20261208"></script>
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
-<script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=1"></script>
+<script src="./outing-views.js"></script>
     <script>
 
       /* ================================================================
@@ -13352,6 +13419,6 @@ document.addEventListener('click', function(e){
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=eventz-tickets-1"></script>
+    <script src="./drawer-entries.js?v=host-forms-20261208"></script>
 </body>
 </html>

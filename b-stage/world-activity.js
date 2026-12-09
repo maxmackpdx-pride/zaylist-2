@@ -251,7 +251,8 @@
     if (panel.dataset.member !== actor()) {
       panel.dataset.member = actor();
       panel.querySelector('.az-more').hidden = true;
-      panel.querySelector('.az-ride-form').hidden = true;
+      const rideForm = panel.querySelector('.az-ride-form');
+      if (rideForm) rideForm.hidden = true;
       panel.querySelectorAll('input').forEach(input => { input.value=''; });
       panel.querySelectorAll('.uber-status').forEach(status => { status.textContent=''; });
       panel.querySelector('[data-az-expand]').textContent = 'Open your night';

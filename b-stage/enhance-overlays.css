@@ -296,3 +296,9 @@
 #app #eventcard .evc-tab,
 #app #openLayer .segtabs button { min-height:44px; }
 #app #formcard [data-fc-scheduled][hidden] { display:none; }
+
+/* Place card: the locked area (incl. Location chat) always scrolls fully
+   clear of the Back button, and Back stacks above the scrolling body so
+   the two can never share a tap point. */
+#app #placecard .fw-body { padding-bottom: 84px; }
+#app #placecard .mz-close { position: relative; z-index: 2; }
