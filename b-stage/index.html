@@ -2229,9 +2229,12 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./outings.css">
     <link rel="stylesheet" href="./enhance.css">
     <script src="./enhance.js" defer></script>
+<script src="./outzide-explore.js" defer></script>
+<script src="./hike-please.js" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css">
+<link rel="stylesheet" href="./enhance-outzide.css">
   <style>
 /* ===== merged: Demo B drawer tree CSS (from Demo B Drawer Shell) ===== */
 /* hero size is locked at every drawer open — no shrink on any pull */
@@ -2628,7 +2631,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="mapWorld"></g></svg>
         <div class="map-vignette"></div>
       </div>
-      <div class="map-tag"><span class="dot"></span> <span id="mapTagText">Placez + Events map · places &amp; their nights · always behind</span></div>
+      <div class="map-tag"><span class="dot"></span> <span id="mapTagText">Placez map · businesses &amp; services · always behind</span></div>
       <div class="map-readout" id="mapReadout"></div>
 
       <!-- ============ MAP CONTROLS — zoom, locate, layers: on the map, above the sheet; they surface at the closed stop ============ -->
@@ -2924,13 +2927,92 @@ textarea.f-in{min-height:74px;resize:vertical}
      Ridez lives inside the place open card (placez.js); Gigz stays in the Services
      panel, headed in violet. Salvage source: base build lines 1504–1665. -->
 <div class="world active" data-world="placez">
-            <div class="sec-title">Places in this area</div>
-            <div class="pz-cats" role="group" aria-label="Place categories">
-              <button class="chip on" data-pz-cat="food">Food</button>
+            <div class="sec-title">Businesses &amp; services</div>
+            <div class="pz-find">
+            <label class="pz-search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="pzSearch" type="search" autocomplete="off" placeholder="Search bars, salons, shops, services" aria-label="Search businesses and services"></label>
+            <div class="pz-cats" role="group" aria-label="Business categories">
+              <button class="chip on" data-pz-cat="all">All</button>
+              <button class="chip" data-pz-cat="bars">Bars</button>
+              <button class="chip" data-pz-cat="food">Food &amp; cafés</button>
               <button class="chip" data-pz-cat="shops">Shops</button>
+              <button class="chip" data-pz-cat="salons">Salons &amp; barbers</button>
+              <button class="chip" data-pz-cat="health">Health &amp; wellness</button>
+              <button class="chip" data-pz-cat="services">Services</button>
               <button class="chip" data-pz-cat="fav">Favorites</button>
             </div>
-            <div data-pz-panel="food">
+            </div>
+            <p class="pz-empty" id="pzNoMatch" hidden>No businesses match that search. Try a category chip.</p>
+            <div data-pz-panel="all">
+              <div class="sec-title">Featured businesses</div>
+              <div class="pf-card" data-place="badlands">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
+                <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="coffee-beer">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
+                <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="arium-botanicals">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
+                <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="best-coast-barber">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
+                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="full-spectrum-therapy">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
+                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+            </div>
+            <div data-pz-panel="bars" hidden>
+              <div class="pf-card" data-place="badlands">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">BD</span></div>
+                <div class="pf-main"><span class="pk">Old Town</span><span class="t">Badlands</span><span class="m">Video bar &amp; dance club</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="16" data-ch="26">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="camp-bar">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">CB</span></div>
+                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Camp Bar PDX</span><span class="m">Gayborhood bar</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="14" data-ch="24">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="ccs">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">CC</span></div>
+                <div class="pf-main"><span class="pk">Old Town</span><span class="t">CC Slaughters</span><span class="m">Nightclub · dance floor</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="15" data-ch="26">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+            </div>
+            <div data-pz-panel="food" hidden>
+              <div class="pf-card" data-place="coffee-beer">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">CB</span></div>
+                <div class="pf-main"><span class="pk">Portland</span><span class="t">Coffee Beer</span><span class="m">Queer-owned vegan coffee shop</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="20">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="either-or">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">E/O</span></div>
+                <div class="pf-main"><span class="pk">N Portland</span><span class="t">Either/Or</span><span class="m">Coffee bar · zero-proof drinks</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="14">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="gigis-cafe">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">GG</span></div>
+                <div class="pf-main"><span class="pk">SW Portland</span><span class="t">GiGi&rsquo;s Cafe</span><span class="m">Neighborhood brunch cafe</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="8" data-ch="15">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
               <div class="pf-card" data-place="the-sports-bra">
                 <div class="pf-art" style="background:linear-gradient(150deg,#3a2b1c,#141210 70%)"><span class="pf-logo">SB</span></div>
                 <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">The Sports Bra</span>
@@ -2945,10 +3027,83 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
             <div data-pz-panel="shops" hidden>
+              <div class="pf-card" data-place="arium-botanicals">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">AB</span></div>
+                <div class="pf-main"><span class="pk">Eliot</span><span class="t">Arium Botanicals</span><span class="m">Houseplant shop</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="11" data-ch="18">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="honeyed-words">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">HW</span></div>
+                <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Honeyed Words</span><span class="m">Queer bookstore</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="backstory-books">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2b1e33,#110c14 70%)"><span class="pf-logo">BB</span></div>
+                <div class="pf-main"><span class="pk">SE Hawthorne</span><span class="t">Backstory Books &amp; Yarn</span><span class="m">Bookstore &amp; yarn shop</span></div>
+                <span class="pf-chev">›</span>
+              </div>
               <div class="pf-card" data-place="the-sports-bra">
                 <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">RS</span></div>
                 <div class="pf-main"><span class="pk">Buckman</span><span class="t">Red Light</span><span class="m">Vintage &amp; costumes</span>
                   <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="20">Open now · until 8 PM</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+            </div>
+            <div data-pz-panel="salons" hidden>
+              <div class="pf-card" data-place="best-coast-barber">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">BC</span></div>
+                <div class="pf-main"><span class="pk">Downtown</span><span class="t">Best Coast Barber Co.</span><span class="m">Barbershop &amp; salon</span>
+                  <span class="lfrow"><span class="lf ghost" data-open-now data-oh="10" data-ch="19">Open now</span></span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="greenhouse-hair">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1c3322,#0d1410 70%)"><span class="pf-logo">GH</span></div>
+                <div class="pf-main"><span class="pk">Slabtown</span><span class="t">Greenhouse Hair Collective</span><span class="m">Hair salon · by appointment</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="limelight-salon">
+                <div class="pf-art" style="background:linear-gradient(150deg,#33231a,#120d0a 70%)"><span class="pf-logo">LS</span></div>
+                <div class="pf-main"><span class="pk">NE Portland</span><span class="t">Limelight Salon</span><span class="m">Cuts, color &amp; styling</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="enjoy-co-hair">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a1f2b,#140d11 70%)"><span class="pf-logo">EC</span></div>
+                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Enjoy Co. Hair Studio</span><span class="m">Barbering &amp; color</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+            </div>
+            <div data-pz-panel="health" hidden>
+              <div class="pf-card" data-place="full-spectrum-therapy">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1f2d2a,#0e1413 70%)"><span class="pf-logo">FS</span></div>
+                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Full Spectrum Therapy</span><span class="m">LGBTQ+ affirming therapy</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="everybodys-bodywork">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2e2a1a,#12110b 70%)"><span class="pf-logo">EB</span></div>
+                <div class="pf-main"><span class="pk">Roseway</span><span class="t">Everybody&rsquo;s Bodywork</span><span class="m">Massage &amp; bodywork</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="hawks">
+                <div class="pf-art" style="background:linear-gradient(150deg,#4d2c0d,#170d04 70%)"><span class="pf-logo">HP</span></div>
+                <div class="pf-main"><span class="pk">SE Portland</span><span class="t">Hawks PDX</span><span class="m">Community spa</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+            </div>
+            <div data-pz-panel="services" hidden>
+              <div class="pf-card" data-place="fuzzy-pits-tattoo">
+                <div class="pf-art" style="background:linear-gradient(150deg,#2c1e33,#100c14 70%)"><span class="pf-logo">FP</span></div>
+                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Fuzzy Pits Tattoo</span><span class="m">Tattoo studio</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="inbundance-wealth">
+                <div class="pf-art" style="background:linear-gradient(150deg,#1e2c3a,#101318 70%)"><span class="pf-logo">IW</span></div>
+                <div class="pf-main"><span class="pk">Central Eastside</span><span class="t">Inbundance Wealth Management</span><span class="m">Financial planning · by appointment</span></div>
+                <span class="pf-chev">›</span>
+              </div>
+              <div class="pf-card" data-place="courtney-ahn-design">
+                <div class="pf-art" style="background:linear-gradient(150deg,#3a2a1c,#14100c 70%)"><span class="pf-logo">CA</span></div>
+                <div class="pf-main"><span class="pk">Portland</span><span class="t">Courtney Ahn Design</span><span class="m">Identity design &amp; illustration</span></div>
                 <span class="pf-chev">›</span>
               </div>
             </div>
@@ -2982,7 +3137,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <span class="lfrow"><span class="faces"><span class="fav" style="background:#ff3355">D</span><span class="fav" style="background:#ffd23d">M</span><span class="fav more">+4</span></span><span style="font-size:12px;color:var(--ink-dim)">6 friends saved it</span></span></div>
                 <span class="pf-chev">›</span>
               </div>
-<div class="sec-title">Directory <span class="sort">A–Z · open now first</span></div>
+<div class="sec-title">Business directory <span class="sort">A–Z · open now first</span></div>
             <div id="pzDirectory"></div>
             <button class="textlink" id="pzFullDir">Full directory ›</button>
 
@@ -3003,9 +3158,43 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           <!-- ============ OUTZIDE ============ -->
           <div class="world" data-world="outzide">
+            <div class="oz-tabs" role="tablist">
+              <button class="oz-tab on" role="tab" aria-selected="true" data-oz-tab="explore">Explore</button>
+              <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="trip">Trip Helper</button>
+            </div>
+            <div class="oz-pane" data-oz-pane="explore">
+            <!-- Outzide Explore top (Dec 8 build): rails are drawn by outzide-explore.js -->
+            <section class="oze" id="ozExplore" aria-label="Explore Outzide">
+              <div class="sec-title oze-h">In season <span class="sort">Winter · December</span></div>
+              <div class="oze-rail oze-rail-lg" data-oze-rail="season" role="list" aria-label="In season destinations"></div>
+
+              <div class="oze-how" aria-labelledby="ozeHowT">
+                <div class="oze-how-in">
+                  <span class="oze-how-k">Hike, Please · Buddies</span>
+                  <h3 class="oze-how-t" id="ozeHowT">How Buddies works</h3>
+                  <ol class="oze-steps">
+                    <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="oze-step-n">01</span><span class="oze-step-l">Heart a spot</span></li>
+                    <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span><span class="oze-step-n">02</span><span class="oze-step-l">Pick when you&rsquo;d go</span></li>
+                    <li><span class="oze-step-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="oze-step-n">03</span><span class="oze-step-l">Meet your matches</span></li>
+                  </ol>
+                  <p class="oze-how-note">Saving is private. Matching starts only when you tap Match me with Buddies.</p>
+                  <button type="button" class="oze-how-go" data-oze-hike>Open Hike, Please</button>
+                </div>
+              </div>
+
+              <div class="sec-title oze-h">More destinations <span class="sort">Swipe</span></div>
+              <div class="oze-rail oze-rail-sm" data-oze-rail="more" role="list" aria-label="More destinations"></div>
+
+              <div class="sec-title oze-h">Ridez <span class="sort">Get to the trailhead</span></div>
+              <div class="oze-ridez">
+                <p class="oze-carry" data-oze-carry hidden><span class="k">Destination</span><span class="v" data-oze-carry-name></span><button type="button" class="oze-carry-x" data-oze-carry-clear aria-label="Clear destination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></p>
+                <button type="button" class="oze-ride" data-form="rideoffer" data-oze-ride="offer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span class="l">Offer a ride</span><span class="s" data-oze-ride-to>Share your seats</span></button>
+                <button type="button" class="oze-ride" data-form="riderequest" data-oze-ride="need"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span class="l">Need a ride</span><span class="s" data-oze-ride-to>Find a seat</span></button>
+              </div>
+            </section>
             <button class="chip on" style="margin-bottom:12px">⌖ Mt. Hood National Forest ▾</button>
             <div class="chips">
-              <button class="chip on">Trails</button><button class="chip" data-open-board="outzide">Buddy</button><button class="chip" data-open-board="outzide">Rides</button>
+              <button class="chip on">Trails</button><button class="chip" data-hike-open>Hike, Please</button><button class="chip" data-open-board="outzide">Rides</button>
             </div>
             <div class="sec-title">Destinations</div>
             <div class="pf-card" data-open-spot="timberline">
@@ -3065,12 +3254,43 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="sec-title" id="ozBoard">Board <span class="sort">Outzide board</span></div>
-            <button class="db-card" data-open-board="outzide">
-              <span class="ck">Trail Board <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
-              <span class="ct" style="display:block;margin-top:5px">Find a buddy on the board</span>
-              <span class="cm" style="display:block">Rides to the spots, buddy posts, and an outdoor Mizzed.</span>
+            <button class="db-card hp-entry" data-hike-open>
+              <span class="ck">Hike, Please <span class="chev" style="margin-left:auto;color:var(--ink-faint);font-size:17px">›</span></span>
+              <span class="ct" style="display:block;margin-top:5px">Same trail. Same time.</span>
+              <span class="cm" style="display:block">Opt in per trail and pick when you'd go. Matches, the group chat and DMs open right here. Only the shared time is ever shown.</span>
             </button>
             <button class="big-action alt" data-form="hostouting">Host an outing</button>
+            </div>
+            <div class="oz-pane" data-oz-pane="trip" hidden>
+              <!-- Outzide Trip Helper (Dec 8 build): results and saves are drawn by outzide-explore.js -->
+              <section class="ozt" id="ozTrip" aria-label="Trip Helper">
+                <div class="sec-title oze-h">Trip Helper <span class="sort">Sample drive times</span></div>
+                <div class="ozt-field">
+                  <span class="ozt-k" id="oztStartK">Where are you starting?</span>
+                  <button type="button" class="ozt-loc" data-ozt-loc aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg><span class="l" data-ozt-loc-l>Use current location</span></button>
+                  <input class="ozt-in" type="text" data-ozt-start aria-labelledby="oztStartK" placeholder="Or type a start · neighborhood or address" autocomplete="off" />
+                </div>
+                <div class="ozt-row2">
+                  <div class="ozt-field">
+                    <span class="ozt-k" id="oztLeaveK">Leave</span>
+                    <div class="ozt-seg" role="group" aria-labelledby="oztLeaveK">
+                      <button type="button" class="on" data-ozt-leave="now" aria-pressed="true">Now</button>
+                      <button type="button" data-ozt-leave="later" aria-pressed="false">Later</button>
+                    </div>
+                    <input class="ozt-in ozt-time" type="time" data-ozt-leave-time value="09:00" aria-label="Leave at" hidden />
+                  </div>
+                  <label class="ozt-field">
+                    <span class="ozt-k">Home by</span>
+                    <input class="ozt-in ozt-time" type="time" data-ozt-home value="18:00" />
+                  </label>
+                </div>
+                <p class="ozt-sum" data-ozt-sum aria-live="polite"></p>
+                <div class="sec-title oze-h">Trips you can make <span class="sort">Sample times</span></div>
+                <div class="ozt-list" data-ozt-results></div>
+                <div class="sec-title oze-h">Your saved locations <span class="sort">Only you see these</span></div>
+                <div class="ozt-list" data-ozt-saved></div>
+              </section>
+            </div>
           </div>
 
           <!-- ============ GIGZ ============ -->
@@ -4598,7 +4818,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div data-ol-pane="trip" hidden>
             <div class="btnrow" style="flex-direction:column;align-items:stretch">
-              <button class="mini-btn2 go" data-ol-act="Buddy request posted on the Outzide board — it shows here and on the board.">Find a buddy</button>
+              <button class="mini-btn2 go" data-hike-open>Hike, Please</button>
               <button class="mini-btn2" data-form="hostouting">Host an outing here</button>
               <button class="mini-btn2" data-goto-world="ridez">Need a ride</button>
               <button class="mini-btn2" data-ol-act="Checked in — the location chat is open in your Inbox.">Check in — location chat</button>
@@ -4855,7 +5075,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div class="search-results" id="menuSearchResults" role="listbox" aria-label="Cross-world search results"></div>
           <div class="dm-items" id="searchWorlds">
-            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez + Events</span></button>
+            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez</span></button>
             <button class="dm-item" style="--i:1" data-dm-world="afterz"><span class="dt"><span class="sw" style="background:#ffdd00"></span>Afterz</span></button>
             <button class="dm-item" style="--i:2" data-dm-world="outzide"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Outzide</span></button>
             <button class="dm-item" style="--i:3" data-dm-world="ridez"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Ridez</span></button>
@@ -4884,7 +5104,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <p class="dm-sub">Portland's queer night on one map that never leaves — the Hub and eleven worlds on one continuous wheel, one inbox that answers for all of them. Tap a world to go to it.</p>
           <div class="dm-items">
-            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez + Events</span><span class="dm2">Places &amp; their nights · Needz inside</span></button>
+            <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:#f2f4f2"></span>Placez</span><span class="dm2">Businesses &amp; services · bars, salons, shops</span></button>
             <button class="dm-item" style="--i:1" data-dm-world="afterz"><span class="dt"><span class="sw" style="background:#ffdd00"></span>Afterz</span><span class="dm2">The room after the night</span></button>
             <button class="dm-item" style="--i:2" data-dm-world="outzide"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Outzide</span><span class="dm2">Destinations, people, rides</span></button>
             <button class="dm-item" style="--i:3" data-dm-world="ridez"><span class="dt"><span class="sw" style="background:#ff7b00"></span>Ridez</span><span class="dm2">Request · match · route</span></button>
@@ -4925,7 +5145,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
         var WORLDS={
           hub:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:-6,y:-12,s:1.03,label:'Hub',slot:'Hub',ph:'Search your passes',mapLabel:'The Hub · your passes · the logged-in home'},
-          placez:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',ph:'Search places, neighborhoods',mapLabel:'Placez map · places & their people · always behind'},
+          placez:{accent:'#f2f4f2',soft:'rgba(242,244,242,.14)',ink:'#0c0c0f',x:0,y:0,s:1.02,label:'Placez',slot:'Placez',ph:'Search businesses, services, neighborhoods',mapLabel:'Placez map · businesses & services · always behind'},
           afterz:{accent:'#ffdd00',soft:'rgba(255,221,0,.15)',ink:'#191304',x:0,y:-30,s:1.05,label:'Afterz',slot:'Afterz',ph:'Search the room, the waitlist',mapLabel:'Afterz map · the room, after hours · always behind'},
           outzide:{accent:'#ff7b00',soft:'rgba(255,123,0,.16)',ink:'#1d0e00',x:16,y:14,s:.94,label:'Outzide',slot:'Outzide',ph:'Search parks, trails, swim spots',mapLabel:'Outzide map · gorge, trails, high country · always behind'},
           zaydark:{accent:'#ff0000',soft:'rgba(255,0,0,.16)',ink:'#f2f4f2',x:10,y:18,s:1.07,label:'ZayDark',slot:'ZayDark',ph:'Search rooms — never people, never addresses',mapLabel:'ZayDark map · presence only · no addresses, no names'},
@@ -10658,7 +10878,7 @@ document.addEventListener("click", function (e) {
       +'<p class="evc-line">'+esc(s.meta)+'</p>'
       /* LOCKED AREA — services live in the card (plan section C named rule) */
       +'<div class="lk-area"><div class="lk-line"></div><div class="lk-btns">'
-      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="buddy"><span class="lk-ico" aria-hidden="true">◎</span>Find a buddy</button>'
+      +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="hike"><span class="lk-ico" aria-hidden="true">◎</span>Hike, Please</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="host"><span class="lk-ico" aria-hidden="true">▲</span>Host an outing here</button>'
       +'<button type="button" class="lk-btn" style="--lk:#FF7B00" data-sp-act="ride"><span class="lk-ico" aria-hidden="true">➤</span>Need a ride to this spot</button>'
       +'<button type="button" class="lk-btn" style="--lk:#2E5BFF" data-sp-act="checkin"><span class="lk-ico" aria-hidden="true">✓</span>Check in here</button>'
@@ -10670,7 +10890,7 @@ document.addEventListener("click", function (e) {
       btn.addEventListener('click',function(){
         if(typeof openForm!=='function') return;
         var act=btn.getAttribute('data-sp-act');
-        if(act==='buddy') openForm('buddy',{spot:id});
+        if(act==='hike'){ if(window.HikePlease) window.HikePlease.open(id); }
         else if(act==='host') openForm('hostOuting',{spot:id});
         else if(act==='ride') openForm('ride',{spot:id});
         else if(act==='checkin') openForm('checkin',{spot:id});
@@ -12695,7 +12915,25 @@ document.addEventListener('click', function(e){
           $$('[data-pz-cat]').forEach(function(x){ x.classList.toggle('on', x===c); });
           var v=c.getAttribute('data-pz-cat');
           $$('[data-pz-panel]').forEach(function(p){ p.hidden=p.getAttribute('data-pz-panel')!==v; });
+          var sBox=document.getElementById('pzSearch'); if(sBox && sBox.value){ sBox.value=''; pzSearch(); }
         });
+        /* Placez business search — filters every business card across the category panels */
+        function pzSearch(){
+          var box=document.getElementById('pzSearch'); if(!box) return;
+          var q=box.value.trim().toLowerCase(), world=box.closest('.world'), seen={}, any=false;
+          world.classList.toggle('pz-searching', !!q);
+          $$('[data-pz-panel]',world).forEach(function(panel){
+            var key=panel.getAttribute('data-pz-panel'), chip=$('[data-pz-cat="'+key+'"]',world);
+            var cat=(key==='all'||!chip)?'':chip.textContent.toLowerCase();
+            $$('.pf-card',panel).forEach(function(card){
+              var id=card.getAttribute('data-place')||'', show=!q;
+              if(q && !seen[id] && (card.textContent+' '+cat).toLowerCase().indexOf(q)>-1){ show=true; seen[id]=1; }
+              card.hidden=!show; if(show&&q) any=true;
+            });
+          });
+          var nm=document.getElementById('pzNoMatch'); if(nm) nm.hidden=!(q && !any);
+        }
+        document.addEventListener('input', function(e){ if(e.target && e.target.id==='pzSearch') pzSearch(); });
 
         /* ---------------- filters (Mizzed / Needz) ---------------- */
         var filterState={mzWorld:'all',mzWhen:'all',nzTopic:'all'};
