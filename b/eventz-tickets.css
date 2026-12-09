@@ -21,7 +21,7 @@
 .et-actions button { border-radius:999px; }
 .et-day-group, #etHearted { margin:20px 0 24px; }
 .et-day-heading {
-  margin:0 0 12px; display:flex; align-items:center; gap:9px;
+  margin:0 0 12px; display:flex; align-items:center; gap:8px;
   font:800 var(--et-size-section)/1.1 var(--enh-display); letter-spacing:.04em; text-transform:uppercase;
 }
 .et-day-heading::after { content:""; flex:1; border-top:1px solid var(--et-line); }

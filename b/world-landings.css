@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 14px 0 9px;
+  margin: 14px 0 8px;
   color: #fafafa;
   font: 800 clamp(23px, 6vw, 30px)/1.05 var(--landing-display);
 }
@@ -123,7 +123,7 @@
 .landing-place-row {
   display: flex;
   align-items: stretch;
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   border: 1px solid var(--landing-line);
   border-radius: 10px;
   background: var(--landing-surface);
@@ -131,7 +131,7 @@
 }
 .landing-place, .landing-save { border: 0; background: transparent; color: #fafafa; }
 .landing-place { display: flex; flex: 1; min-width: 0; align-items: center; padding: 0; text-align: left; }
-.landing-place > span { display: grid; gap: 2px; padding: 9px 12px; }
+.landing-place > span { display: grid; gap: 2px; padding: 8px 12px; }
 .landing-place strong { font: 800 22px/1.05 var(--landing-display); }
 .landing-place .m { font: 400 13px/1.3 var(--landing-face); color: var(--landing-muted); }
 .landing-place img { width: 78px; align-self: stretch; object-fit: cover; }
@@ -142,10 +142,10 @@
 .world .landing-event-lead {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
-  gap: 9px;
+  gap: 8px;
   align-items: end;
   min-height: 138px;
-  padding: 18px 13px 12px;
+  padding: 18px 12px 12px;
   background: linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.7) 57%,rgba(0,0,0,.5)),
     url("./landing-art/event-257.webp") center 38% / cover;
 }
@@ -154,7 +154,7 @@
 .landing-event-lead .ws-cdwrap { align-self: end; }
 .landing-flyers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 14px; }
 .landing-flyer {
-  display: flex; flex-direction: column; align-items: start; gap: 5px;
+  display: flex; flex-direction: column; align-items: start; gap: 6px;
   min-width: 0; padding: 0 0 8px; overflow: hidden; text-align: left;
   border: 1px solid var(--landing-line); border-radius: 10px; background: var(--landing-surface); color: white;
 }
@@ -187,11 +187,11 @@
   align-self: stretch; border-radius: 0; height: auto; flex-basis: 30%;
   background: var(--landing-photo) center / cover !important;
 }
-.world:not(.has-open) > [data-landing-photo] > div:nth-child(2) { padding: 9px 0; }
+.world:not(.has-open) > [data-landing-photo] > div:nth-child(2) { padding: 8px 0; }
 .world:not(.has-open) > [data-landing-photo] .m { padding-right: 0; }
 .world:not(.has-open) > [data-landing-photo] .curb { display: none; }
 .landing-brief h3 { margin: 4px 0; color: white; font: 800 25px/1.06 var(--landing-display); }
-.landing-brief p { margin: 7px 0 14px; }
+.landing-brief p { margin: 8px 0 14px; }
 
 .world[data-world="needz"] .landing-crisis {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -240,8 +240,8 @@
 /* The same record can be opened from any Placez view. */
 .landing-place-row:has(img) .landing-place img { max-height: 86px; }
 .landing-place-row:first-child .landing-place img { width: 28%; }
-.landing-gig { margin-bottom: 9px; border: 1px solid var(--landing-line); border-left: 3px solid #7b00ff; background: var(--landing-surface); border-radius: 6px 10px 10px 6px; }
-.landing-gig summary { position: relative; display: grid; gap: 4px; padding: 14px 44px 13px 14px; list-style: none; cursor: pointer; }
+.landing-gig { margin-bottom: 8px; border: 1px solid var(--landing-line); border-left: 3px solid #7b00ff; background: var(--landing-surface); border-radius: 6px 10px 10px 6px; }
+.landing-gig summary { position: relative; display: grid; gap: 4px; padding: 14px 44px 12px 14px; list-style: none; cursor: pointer; }
 .landing-gig summary::-webkit-details-marker { display: none; }
 .landing-gig summary::after { content: "+"; position: absolute; right: 15px; top: 30%; color: #bf9aff; font: 24px/1 var(--landing-face); }
 .landing-gig[open] summary::after { content: "−"; }
@@ -250,7 +250,7 @@
 .landing-gig summary span { color: #c4a6ff; font: 600 13px/1.3 var(--landing-face); }
 .landing-gig[open] summary span { display: none; }
 .landing-gig > div { padding: 0 14px 12px; font: 400 15px/1.45 var(--landing-face); color: var(--landing-muted); }
-.landing-gig > div p { margin: 7px 0; }
+.landing-gig > div p { margin: 8px 0; }
 .landing-gig ul { padding-left: 19px; }
 .landing-housing-tools { display: flex; gap: 8px; margin: 10px 0; }
 .landing-housing-tools select, .landing-post-house {
@@ -272,7 +272,7 @@
 /* Housing fronts lead with price and area; the open listing owns its full metadata. */
 .world[data-world="houz"] .landing-rent { display: none; }
 .world[data-world="houz"]:not(.has-open) .landing-rent {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; margin-top: 6px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 6px;
   color: #b9c6c7; font: 400 14px/1.3 var(--landing-face);
 }
 .world[data-world="houz"]:not(.has-open) .landing-rent strong { color: #8be7e6; font-weight: 600; }
@@ -297,7 +297,7 @@
   --landing-line: #35353a; --landing-muted: #c2c2c9; --landing-surface: #111215;
 }
 .activity-card {
-  min-width: 0; padding: 14px; margin: 7px 0; border: 1px solid var(--landing-line);
+  min-width: 0; padding: 14px; margin: 8px 0; border: 1px solid var(--landing-line);
   border-radius: 10px; background: var(--landing-surface); color: #f8f8fa;
   overflow-wrap: anywhere; text-align: left; font: 400 15px/1.4 var(--landing-face);
 }
@@ -311,7 +311,7 @@
   font: 600 15px/1.24 var(--landing-face);
 }
 .activity-button:disabled { opacity: .55; cursor: default; }
-.activity-links, .activity-context { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 8px 0; }
+.activity-links, .activity-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .activity-context { justify-content: space-between; font: 800 21px var(--landing-display); color: #fff; }
 .activity-links button { margin: 0; }
 .activity-thread textarea {
@@ -320,7 +320,7 @@
   border-radius: 10px; font: 400 16px/1.4 var(--landing-face);
 }
 .activity-vip, .activity-timing label {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-right: 12px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 12px;
   color: #f2f2f5; font: 600 15px/1.3 var(--landing-face); cursor: pointer;
 }
 .activity-timing { margin: 10px 0 0; padding: 0; border: 0; }

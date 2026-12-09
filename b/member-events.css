@@ -84,7 +84,7 @@
 .me-field,
 .me-profile {
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 .me-form {
   gap: 14px;

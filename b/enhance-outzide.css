@@ -1,7 +1,7 @@
 /* Outzide Explore, Trip Helper, heart and Inbox matching styles (Dec 8 build). Loaded last. */
 
 /* ---- Outzide: Explore / Trip Helper tabs (Dec 8 build) ---- */
-#app .world[data-world="outzide"] .oz-tabs{display:flex;gap:6px;margin:4px 0 12px;border:1px solid var(--line);border-radius:999px;padding:5px;background:var(--surface)}
+#app .world[data-world="outzide"] .oz-tabs{display:flex;gap:6px;margin:4px 0 12px;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--surface)}
 #app .world[data-world="outzide"] .oz-tab{flex:1;min-height:44px;border:0;border-radius:999px;background:none;color:var(--ink-dim);font:700 15px/1 var(--enh-display);letter-spacing:.08em;text-transform:uppercase}
 #app .world[data-world="outzide"] .oz-tab.on{background:var(--w-outzide);color:#000}
 #app .world[data-world="outzide"] .oz-pane[hidden]{display:none}
@@ -289,7 +289,7 @@
 #inbox .ozm-sys.note .ozm-sys-s{margin-top:0;color:#b9b9c4}
 #inbox .ozm-sys-s b{color:#fff;font-weight:600}
 #inbox .ozm-facts{display:flex;flex-direction:column;gap:6px;margin-top:12px;font:500 12px/1.35 var(--enh-mono);letter-spacing:.06em;text-transform:uppercase;color:#b9b9c4}
-#inbox .ozm-facts span{display:flex;align-items:center;gap:7px}
+#inbox .ozm-facts span{display:flex;align-items:center;gap:8px}
 #inbox .ozm-facts .ozm-ic{color:#ff7b00}
 #inbox .ozm-facts b{color:#fff;font-weight:500}
 #inbox .ozm-new{animation:ozmNew 1.4s ease-out 1}

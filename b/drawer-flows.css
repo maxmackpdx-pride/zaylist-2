@@ -114,7 +114,7 @@
 }
 .flow-content :where(label) {
   display: block;
-  margin: 7px 0;
+  margin: 8px 0;
 }
 .flow-content a {
   color: var(--flow-accent);
@@ -138,7 +138,7 @@
   background: #2a2b30;
   color: white;
   margin: 0;
-  padding: 13px 18px;
+  padding: 12px 18px;
   box-shadow: 0 -2px 10px #0006;
 }
 .flow-discard > div {
@@ -176,7 +176,7 @@
   margin: 14px 0 6px;
 }
 .home-discover p {
-  margin: 4px 0 9px;
+  margin: 4px 0 8px;
   color: #bbbfc8;
   font-size: 13px;
 }
@@ -221,7 +221,7 @@
 .flow-network {
   flex: none;
   margin: 0;
-  padding: 7px 18px;
+  padding: 8px 18px;
   background: #30302b;
   color: #f3efd5;
   font-size: 14px;
@@ -259,7 +259,7 @@
 .gov-toast .gt-desc { font: 400 14px/1.45 "Barlow", sans-serif; opacity: 0.9; margin-top: 2px; }
 .gov-toast .gt-title:empty, .gov-toast .gt-desc:empty { display: none; }
 .gov-toast .gt-action {
-  margin-top: 10px;
+  margin-top: 8px;
   min-height: 36px;
   padding: 6px 14px;
   border: 1px solid currentColor;
