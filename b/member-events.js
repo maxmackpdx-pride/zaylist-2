@@ -41,8 +41,66 @@
     '" ' +
     extra +
     ">";
-  const select = (name, values, current) =>
-    '<select name="' + name + '">' + option(values, current) + "</select>";
+  const ME_CHEV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Item 21 choice control: 7 options or fewer render as chips, more than
+     7 as a browse list (a field button showing the current choice, opening
+     a scrollable list of full-size rows). A proxy input carries the value
+     under the field's name, so FormData readers work unchanged. */
+  const select = (name, values, current) => {
+    const cur = values.includes(current) ? current : values[0];
+    const proxy =
+      '<input type="text" class="me-choice-proxy" name="' +
+      name +
+      '" value="' +
+      h(cur) +
+      '" tabindex="-1" aria-hidden="true">';
+    if (values.length <= 7)
+      return (
+        '<span class="me-choice" data-me-choice>' +
+        proxy +
+        values
+          .map(
+            (v) =>
+              '<button type="button" class="me-button' +
+              (v === cur ? " selected" : "") +
+              '" data-me-val="' +
+              h(v) +
+              '" aria-pressed="' +
+              (v === cur) +
+              '">' +
+              h(v) +
+              "</button>",
+          )
+          .join("") +
+        "</span>"
+      );
+    return (
+      '<span class="me-choice me-choice-wide" data-me-choice>' +
+      '<button type="button" class="me-button me-choice-btn" data-me-open aria-haspopup="listbox" aria-expanded="false"><span data-me-cur>' +
+      h(cur) +
+      "</span>" +
+      ME_CHEV +
+      "</button>" +
+      proxy +
+      '<span class="me-choice-rows" role="listbox" hidden>' +
+      values
+        .map(
+          (v) =>
+            '<button type="button" class="me-choice-row' +
+            (v === cur ? " selected" : "") +
+            '" role="option" aria-selected="' +
+            (v === cur) +
+            '" data-me-val="' +
+            h(v) +
+            '">' +
+            h(v) +
+            "</button>",
+        )
+        .join("") +
+      "</span></span>"
+    );
+  };
   const textarea = (name, value = "", extra = "") =>
     '<textarea name="' + name + '" ' + extra + ">" + h(value) + "</textarea>";
   const btn = (cmd, label, key = "", style = "") =>
@@ -427,6 +485,45 @@
             if (!b || !host.contains(b)) return;
             const fn = actions[b.dataset.mcmd];
             if (fn) fn(b.dataset.key, b);
+          });
+          host.addEventListener("click", (event) => {
+            const wrap = event.target.closest("[data-me-choice]");
+            if (!wrap || !host.contains(wrap)) return;
+            const input = wrap.querySelector(".me-choice-proxy");
+            const openBtn = event.target.closest("[data-me-open]");
+            if (openBtn && wrap.contains(openBtn)) {
+              const rows = wrap.querySelector(".me-choice-rows");
+              const willOpen = rows.hidden;
+              rows.hidden = !willOpen;
+              openBtn.setAttribute("aria-expanded", String(willOpen));
+              return;
+            }
+            const pick = event.target.closest("[data-me-val]");
+            if (!pick || !wrap.contains(pick)) return;
+            const val = pick.dataset.meVal;
+            wrap.querySelectorAll("[data-me-val]").forEach((b) => {
+              const on = b === pick;
+              b.classList.toggle("selected", on);
+              if (b.hasAttribute("aria-pressed"))
+                b.setAttribute("aria-pressed", String(on));
+              if (b.getAttribute("role") === "option")
+                b.setAttribute("aria-selected", String(on));
+            });
+            const rows = wrap.querySelector(".me-choice-rows");
+            if (rows) {
+              rows.hidden = true;
+              const ob = wrap.querySelector("[data-me-open]");
+              if (ob) {
+                ob.setAttribute("aria-expanded", "false");
+                const curEl = ob.querySelector("[data-me-cur]");
+                if (curEl) curEl.textContent = val;
+              }
+            }
+            if (input && input.value !== val) {
+              input.value = val;
+              input.dispatchEvent(new Event("change", { bubbles: true }));
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
           });
           host.addEventListener("submit", (event) => {
             const el = event.target.closest("[data-mform]");

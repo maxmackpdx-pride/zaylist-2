@@ -837,7 +837,7 @@
       .dm-item.thread .t{font-size:16px;font-weight:800;letter-spacing:.01em}
       .dm-searchbar{margin-top:4px}
       .dropmenu .search-results{margin-bottom:6px}
-      @media (max-width:400px){.dropmenu{top:64px}}
+      .dropmenu{top:clamp(64px, calc(64px + (100vw - 400px) * 0.0667), 68px)}
       @media (prefers-reduced-motion:reduce){
         .dm-panel,.dm-scrim{transition-duration:.01s}
         .dropmenu.in .dm-item{animation-duration:.01s;animation-delay:0s}
@@ -1414,7 +1414,13 @@
          while every other world's stayed hidden — that drift is gone */
       .grip-label{opacity:0}
       .peek-btn{padding:8px 10px}
-      @media (max-width:400px){.avatar-btn{width:20.6px;height:20.6px;min-height:20.6px}.avatar-btn::before{inset:-2px}.grip-bars span{width:26px}body.apps-hidden .grip-bars span{width:13px}body.apps-hidden .avatar-btn{transform:translateY(-2px) scale(.752)}body.apps-hidden .avatar-t{transform:translateY(2.66px)}.peek-btn{padding:7px 8px;font-size:11px}}
+      .avatar-btn{width:clamp(20.6px, calc(20.6px + (100vw - 400px) * 0.045), 23.3px);height:clamp(20.6px, calc(20.6px + (100vw - 400px) * 0.045), 23.3px);min-height:clamp(20.6px, calc(20.6px + (100vw - 400px) * 0.045), 23.3px)}
+      .avatar-btn::before{inset:clamp(-2.2px, calc(-2px - (100vw - 400px) * 0.00333), -2px)}
+      .grip-bars span{width:clamp(26px, calc(26px + (100vw - 400px) * 0.2), 38px)}
+      body.apps-hidden .grip-bars span{width:clamp(13px, calc(13px + (100vw - 400px) * 0.1), 19px)}
+      body.apps-hidden .avatar-btn{transform:translateY(-2px) scale(clamp(.665, calc(.752 - (100vw - 400px) * 0.00145), .752))}
+      body.apps-hidden .avatar-t{transform:translateY(clamp(2.66px, calc(2.66px + (100vw - 400px) * 0.00583), 3.01px))}
+      .peek-btn{padding:clamp(7px, calc(7px + (100vw - 400px) * 0.0167), 8px) clamp(8px, calc(8px + (100vw - 400px) * 0.0333), 10px);font-size:clamp(11px, calc(11px + (100vw - 400px) * 0.0167), 12px)}
       /* card-open law: a card grows until it fills the drawer; closing shrinks it back to its slot */
       .openable{transition:height .55s cubic-bezier(.22,1,.3,1),transform .4s,box-shadow .4s}
       .world.has-open>*:not(.fill){display:none !important}
@@ -2025,6 +2031,36 @@
 }
 .fc-seg button:hover{ border-color:var(--_c); color:var(--text-hi); }
 .fc-seg button.on{ background:color-mix(in srgb, var(--_c) 88%, #fff); border-color:transparent; color:#07070a; }
+
+/* item 21 browse-list choice (more than 7 options): a field button showing
+   the current choice, opening a scrollable list of full-size rows */
+.fc-choice{ position:relative; }
+.fc-choice-btn{
+  width:100%; box-sizing:border-box; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:rgba(255,255,255,.06); color:var(--text-hi);
+  border:1px solid rgba(255,255,255,.22); border-radius:12px;
+  padding:11px 12px; font:inherit; font-size:15px; cursor:pointer; text-align:left;
+}
+.fc-choice-btn svg{ width:18px; height:18px; flex:0 0 auto; opacity:.75; }
+.fc-choicewrap{ position:relative; }
+input.fc-choice-proxy{
+  position:absolute !important; left:0; top:0; width:100% !important; height:100% !important;
+  min-height:0 !important; opacity:0 !important; pointer-events:none !important;
+  border:0 !important; padding:0 !important; background:transparent !important; outline:none !important;
+}
+.fc-choice-list{
+  margin-top:8px; max-height:264px; overflow-y:auto;
+  border:1px solid rgba(255,255,255,.22); border-radius:12px; background:rgba(16,16,22,.6);
+  display:flex; flex-direction:column;
+}
+.fc-choice-list[hidden]{ display:none; }
+.fc-choice-row{
+  min-height:44px; padding:11px 12px; text-align:left; cursor:pointer;
+  background:transparent; border:0; border-bottom:1px solid rgba(255,255,255,.08);
+  color:var(--text-mid); font:inherit; font-size:15px;
+}
+.fc-choice-row:last-child{ border-bottom:0; }
+.fc-choice-row.on{ background:color-mix(in srgb, var(--fc-accent,#FF7B00) 22%, transparent); color:var(--text-hi); }
 
 /* required radio-style pick (nudity preference, photo policy, who's-coming) */
 .fc-pick{ margin:0 0 14px; }
@@ -4883,7 +4919,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="form-head"><span class="ft">Post a Mizzed</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
             <p class="form-sub">Thirty days on the board. It links back to where it happened.</p>
             <div class="f-lab">Where was it</div>
-            <select class="f-sel"><option>Placez · Eagle Portland</option><option>Outzide · Trillium Lake</option><option>Scenez · CC Slaughters</option><option>ZayDark · City Chat</option></select>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Placez · Eagle Portland</button><button type="button">Outzide · Trillium Lake</button><button type="button">Scenez · CC Slaughters</button><button type="button">ZayDark · City Chat</button></div>
             <div class="f-lab">When</div>
             <div class="f-chips" data-fgroup><button type="button" class="on">Tonight</button><button type="button">This weekend</button><button type="button">Last week</button></div>
             <div class="f-lab">What happened</div>
@@ -4933,7 +4969,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="form-head"><span class="ft">Ride Home</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
             <p class="form-sub">A ride home from tonight's event, drivers see it as a Ride Home request.</p>
             <div class="f-lab">From the event</div>
-            <select class="f-sel"><option>The Locker Room · Eagle Portland</option><option>RUFF · CC Slaughters</option><option>OMEN · Hawks PDX</option></select>
+            <div class="f-chips" data-fgroup><button type="button" class="on">The Locker Room · Eagle Portland</button><button type="button">RUFF · CC Slaughters</button><button type="button">OMEN · Hawks PDX</button></div>
             <div class="f-lab">Home to</div>
             <input class="f-in" type="text" placeholder="Neighborhood · exact address after acceptance" />
             <button type="button" class="big-action" data-form-submit="Ride Home requested, it rides on the event, and drivers nearby can offer.">Request Ride Home</button>
@@ -5006,7 +5042,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="f-lab">Size</div>
             <input class="f-in" type="text" placeholder="18 × 24 in" />
             <div class="f-lab">Medium</div>
-            <select class="f-sel"><option>Serigraph</option><option>Original · paint</option><option>Original · ink</option></select>
+            <div class="f-chips" data-fgroup><button type="button" class="on">Serigraph</button><button type="button">Original · paint</button><button type="button">Original · ink</button></div>
             <div class="f-lab">Budget</div>
             <input class="f-in" type="text" placeholder="$150–$300" />
             <div class="f-lab">The idea</div>
@@ -11310,6 +11346,32 @@ document.addEventListener("click", function (e) {
     options.forEach(function(o,i){ h+='<button type="button" data-seg-val="'+esc(o)+'"'+((firstOn&&i===0)?' class="on"':'')+'>'+esc(o)+'</button>'; });
     return h+'</div>';
   }
+  /* Item 21 choice control: 7 options or fewer render as the build's own
+     .fc-seg chip row; more than 7 render as a browse list — a field button
+     showing the current choice, opening a scrollable list of full-size
+     rows. Either way a proxy input carries the value under the field's
+     name, so every existing form reader (form.elements, FormData, the
+     [required] scan, setCustomValidity/reportValidity) works unchanged. */
+  function choice(name, options, current, opts){
+    opts=opts||{};
+    var cur=current==null?(options.length?options[0].v:''):current;
+    if(opts.placeholder && current==null) cur='';
+    var vis=options.filter(function(o){ return !(opts.placeholder&&o.v===''); });
+    var proxy='<input type="text" class="fc-choice-proxy" name="'+esc(name)+'" value="'+esc(cur)+'" tabindex="-1" aria-hidden="true" data-choice-input'+(opts.required?' required':'')+'>';
+    if(vis.length<=7){
+      var h='<div class="fc-seg fc-choicewrap" data-seg="'+esc(name)+'" role="group" aria-label="'+esc(name)+'">'+proxy;
+      vis.forEach(function(o){ h+='<button type="button" data-seg-val="'+esc(o.v)+'"'+(o.v===cur?' class="on"':'')+'>'+esc(o.t)+'</button>'; });
+      return h+'</div>';
+    }
+    var curOpt=options.filter(function(o){ return o.v===cur; })[0]||options[0];
+    var h='<div class="fc-choice" data-choice>'
+      +'<button type="button" class="fc-choice-btn" aria-haspopup="listbox" aria-expanded="false"><span class="fc-choice-cur">'+esc(curOpt?curOpt.t:'')+'</span>'
+      +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>'
+      +proxy
+      +'<div class="fc-choice-list" role="listbox" hidden>';
+    options.forEach(function(o){ h+='<button type="button" class="fc-choice-row'+(o.v===cur?' on':'')+'" role="option" aria-selected="'+(o.v===cur?'true':'false')+'" data-val="'+esc(o.v)+'">'+esc(o.t)+'</button>'; });
+    return h+'</div></div>';
+  }
   function nudityPick(){
     return '<fieldset class="fc-pick"><legend>Nudity preference, required</legend>'
       +'<label><input type="radio" name="fc-nudity" value="Nude-friendly" required><span><b>Nude-friendly</b><small>Clothing-optional is the plan, a nude beach, a hot spring, skinny-dipping, a clothing-optional trail or camp. Nudity expected and welcome.</small></span></label>'
@@ -11345,20 +11407,20 @@ document.addEventListener("click", function (e) {
       h+='<input type="hidden" name="fc-event" value="'+esc(opts.eventId)+'">';
     }else{
       var events=Object.assign({},linkedFixtures,typeof EV==='undefined'?{}:EV);
-      var evOpts='<option value="">No linked event</option>';
-      Object.keys(events).forEach(function(id){ evOpts+='<option value="'+esc(id)+'">'+esc(events[id].t)+' · '+esc(events[id].w)+'</option>'; });
-      h+=field('Linked event (optional)','<select name="fc-event">'+evOpts+'</select>');
+      var evList=[{v:'',t:'No linked event'}];
+      Object.keys(events).forEach(function(id){ evList.push({v:id,t:events[id].t+' · '+events[id].w}); });
+      h+=field('Linked event (optional)',choice('fc-event',evList,''));
     }
-    h+=field('Who should see this Afterz?','<select name="fc-delivery"><option value="direct">People I invite</option><option value="nearby">People around me</option><option value="event"'+(e?' selected':'')+'>People at this event</option></select>',
+    h+=field('Who should see this Afterz?',choice('fc-delivery',[{v:'direct',t:'People I invite'},{v:'nearby',t:'People around me'},{v:'event',t:'People at this event'}],e?'event':'direct'),
       'Your VIPs always get an invite.');
-    h+=field('Who needs to request an invite?','<select name="fc-invite-gate"><option value="friends">Everyone except my friends</option><option value="friends-of-friends">Everyone except my friends and their friends</option></select>',
+    h+=field('Who needs to request an invite?',choice('fc-invite-gate',[{v:'friends',t:'Everyone except my friends'},{v:'friends-of-friends',t:'Everyone except my friends and their friends'}],'friends'),
       'People you invite directly can request a spot right away. You still approve each spot.');
-    var guestInvites='<option value="0">Off</option><option value="1">1 invite each</option><option value="2">2 invites each</option>';
-    h+=field('Invites VIPs can send','<select name="fc-vip-invites">'+guestInvites+'</select>');
-    h+=field('Invites friends can send','<select name="fc-friend-invites">'+guestInvites+'</select>',
+    var guestOpts=[{v:'0',t:'Off'},{v:'1',t:'1 invite each'},{v:'2',t:'2 invites each'}];
+    h+=field('Invites VIPs can send',choice('fc-vip-invites',guestOpts,'0'));
+    h+=field('Invites friends can send',choice('fc-friend-invites',guestOpts,'0'),
       'Guest invites let someone request a spot. If someone is both a friend and a VIP, the higher limit applies.');
     var later=opts.hostTiming==='later' || !!e;
-    h+=field('When','<select name="fc-timing"><option value="now">Now</option><option value="later"'+(later?' selected':'')+'>Later</option></select>');
+    h+=field('When',choice('fc-timing',[{v:'now',t:'Now'},{v:'later',t:'Later'}],later?'later':'now'));
     h+='<div class="fc-field"><span>Nudity</span>'+seg('nudityset',['No','Yes'],true)+'</div>';
     h+='<div class="fc-field"><span>Sex-positive</span>'+seg('sexpos',['No','Yes'],true)+'</div>';
     h+='<div class="fc-field"><span>Alcohol allowed?</span>'+seg('Alcohol allowed?',['No','Yes'],true)+'</div>';
@@ -11488,11 +11550,11 @@ document.addEventListener("click", function (e) {
       var h=name?'<p class="fc-prefill">Host an outing at<small>'+esc(name)+'</small></p>':'';
       h+=field('Title','<input type="text" name="fc-title" placeholder="Name the outing" required>');
       if(!name){
-        var options='<option value="">Choose a destination</option>';
+        var spotOpts=[{v:'',t:'Choose a destination'}];
         Object.entries(window.SPOTS).forEach(function(pair){
-          options+='<option value="'+esc(pair[0])+'">'+esc(pair[1].name)+'</option>';
+          spotOpts.push({v:pair[0],t:pair[1].name});
         });
-        h+=field('Destination','<select name="fc-spot" required>'+options+'</select>');
+        h+=field('Destination',choice('fc-spot',spotOpts,'',{placeholder:true,required:true}));
       }
       h+='<fieldset class="fc-pick"><legend>Who can see this outing?</legend>'
         +'<label><input type="radio" name="fc-visibility" value="public" required><span><b>Public outing</b><small>Show the outing in Eventz and on the Flyer Wall.</small></span></label>'
@@ -11604,6 +11666,12 @@ document.addEventListener("click", function (e) {
       segEl.querySelectorAll('button').forEach(function(b){
         b.addEventListener('click',function(){
           segEl.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); });
+          var ci=segEl.querySelector('[data-choice-input]');
+          if(ci && ci.value!==b.getAttribute('data-seg-val')){
+            ci.value=b.getAttribute('data-seg-val');
+            ci.dispatchEvent(new Event('change',{bubbles:true}));
+            ci.dispatchEvent(new Event('input',{bubbles:true}));
+          }
           dirty=true;
         });
       });
@@ -11611,6 +11679,30 @@ document.addEventListener("click", function (e) {
     body.querySelectorAll('[data-chips]').forEach(function(wrap){
       wrap.querySelectorAll('.fc-chip').forEach(function(c){
         c.addEventListener('click',function(){ c.classList.toggle('on'); dirty=true; });
+      });
+    });
+    body.querySelectorAll('[data-choice]').forEach(function(wrap){
+      var btn=wrap.querySelector('.fc-choice-btn'), list=wrap.querySelector('.fc-choice-list'),
+          input=wrap.querySelector('.fc-choice-proxy'), cur=wrap.querySelector('.fc-choice-cur');
+      if(!btn||!list||!input) return;
+      btn.addEventListener('click',function(){
+        var willOpen=list.hidden;
+        body.querySelectorAll('.fc-choice-list').forEach(function(l){ l.hidden=true; });
+        body.querySelectorAll('.fc-choice-btn').forEach(function(b){ b.setAttribute('aria-expanded','false'); });
+        list.hidden=!willOpen; btn.setAttribute('aria-expanded',willOpen?'true':'false');
+      });
+      list.querySelectorAll('.fc-choice-row').forEach(function(row){
+        row.addEventListener('click',function(){
+          list.querySelectorAll('.fc-choice-row').forEach(function(r){ var on=r===row; r.classList.toggle('on',on); r.setAttribute('aria-selected',on?'true':'false'); });
+          if(cur) cur.textContent=row.textContent;
+          list.hidden=true; btn.setAttribute('aria-expanded','false');
+          if(input.value!==row.getAttribute('data-val')){
+            input.value=row.getAttribute('data-val');
+            input.dispatchEvent(new Event('change',{bubbles:true}));
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+          }
+          dirty=true;
+        });
       });
     });
     body.oninput=function(){ dirty=true; };
@@ -11696,7 +11788,7 @@ document.addEventListener("click", function (e) {
     if(kind==='afterzEvent'){ var e=ev(ctx&&ctx.event); return 'Afterz following '+(e?e.t:'this event')+' · Nudity: '+(segVal(form,'nudityset')||'No')+' · Sex-positive: '+(segVal(form,'sexpos')||'No')+'.'; }
     if(kind==='afterzStandalone'){
       var t=form.querySelector('input[name="fc-title"]');
-      var sel=form.querySelector('select[name="fc-event"]');
+      var sel=form.querySelector('input[name="fc-event"]');
       var linked=sel&&sel.value?(' linked to '+(ev(sel.value)?ev(sel.value).t:sel.value)):' as a link-only gathering';
       return 'Afterz \u201c'+((t&&t.value)||'Untitled')+'\u201d · Nudity: '+(segVal(form,'nudityset')||'No')+' · Sex-positive: '+(segVal(form,'sexpos')||'No')+linked+'.';
     }

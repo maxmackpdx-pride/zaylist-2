@@ -317,3 +317,15 @@
 #inbox .ozm-demo-k{margin-right:2px;font:500 12px/1 var(--enh-mono);letter-spacing:.22em;text-transform:uppercase;color:#b9b9c4}
 #inbox .ozm-demo button{min-height:44px;padding:0 10px;border:1px solid #26262e;border-radius:22px;background:#0b0b0e;color:#b9b9c4;font:500 12px/1 var(--enh-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 #inbox .ozm-convo button:focus-visible,#inbox .ozm-convo select:focus-visible{outline:2px solid #ff7b00;outline-offset:2px}
+
+/* Item 21: the From/To time pickers (59 options each) render as browse
+   lists — a field button plus a scrollable list of full-size rows. */
+#inbox .ozm-tfield{position:relative}
+#inbox .ozm-tfield>span{display:block;margin-bottom:5px;font:500 12px/1 var(--enh-mono);letter-spacing:.2em;text-transform:uppercase;color:#b9b9c4}
+#inbox .ozm-tbtn{width:100%;min-height:46px;padding:0 10px;border:1px solid #26262e;border-radius:12px;background:#0b0b0e;color:#fff;font:400 15px var(--enh-body);text-align:left;cursor:pointer}
+#inbox .ozm-tproxy{position:absolute;left:0;top:20px;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;outline:none}
+#inbox .ozm-tlist{margin-top:8px;max-height:220px;overflow-y:auto;border:1px solid #26262e;border-radius:12px;background:#0b0b0e;display:flex;flex-direction:column}
+#inbox .ozm-tlist[hidden]{display:none}
+#inbox .ozm-trow{min-height:44px;padding:10px 12px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:#e8e8ee;font:400 15px var(--enh-body);text-align:left;cursor:pointer}
+#inbox .ozm-trow:last-child{border-bottom:0}
+#inbox .ozm-trow.on{background:rgba(255,123,0,.18);color:#fff}

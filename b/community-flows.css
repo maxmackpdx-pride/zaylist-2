@@ -135,3 +135,67 @@
   outline: 2px solid var(--flow-accent, #60e9ff);
   outline-offset: 2px;
 }
+
+/* Item 21 choice control (replaces the native select): chips at 7 options
+   or fewer, a browse list of full-size rows above that. */
+.cm-choice {
+  position: relative;
+  min-width: 0;
+}
+.cm-screen input.cm-choice-proxy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+.cm-choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cm-screen .cm-btn.cm-choice-chip.on,
+.cm-screen .cm-btn.cm-choice-row.on {
+  background: var(--_c);
+  color: #07070a;
+}
+.cm-screen .cm-btn.cm-choice-btn {
+  width: 100%;
+  justify-content: space-between;
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cm-choice-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.cm-choice-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 264px;
+  overflow-y: auto;
+}
+.cm-choice-rows[hidden] {
+  display: none;
+}
+.cm-screen .cm-btn.cm-choice-row {
+  width: 100%;
+  justify-content: flex-start;
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}

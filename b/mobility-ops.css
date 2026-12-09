@@ -120,3 +120,59 @@
   flex-shrink: 0;
   accent-color: var(--flow-accent);
 }
+
+/* Item 21 choice control (replaces the native select): chips at 7 options
+   or fewer, a browse list of full-size rows above that. */
+.mo-page .mo-xc {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mo-page .mo-xc-wide {
+  display: block;
+}
+.mo-page .mo-xc-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.mo-page .mo-xc-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.mo-page .mo-xc-chip.on,
+.mo-page .mo-xc-row.on {
+  border-color: var(--flow-accent);
+  box-shadow: inset 3px 0 var(--flow-accent);
+}
+.mo-page .mo-xc-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 264px;
+  overflow-y: auto;
+}
+.mo-page .mo-xc-rows[hidden] {
+  display: none;
+}
+.mo-page .mo-xc-row {
+  width: 100%;
+}
+.mo-page input.mo-xc-proxy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  outline: none;
+}

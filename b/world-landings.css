@@ -44,6 +44,7 @@
 }
 .world .landing-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -234,10 +235,7 @@
 .world[data-world="afterz"] > .road-card .road-kind,
 .world[data-world="gigz"] .road-card > .road-body:first-of-type { color: #fafafa; }
 
-@media (max-width: 360px) {
-  .world .landing-title { flex-wrap: wrap; }
-  .world .landing-switch button { font-size: 13px; }
-}
+.world .landing-switch button { font-size: clamp(13px, calc(13px + (100vw - 360px) * 0.0333), 15px); }
 
 /* The same record can be opened from any Placez view. */
 .landing-place-row:has(img) .landing-place img { max-height: 86px; }

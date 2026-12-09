@@ -199,3 +199,63 @@
   justify-self: center;
   max-width: 100%;
 }
+
+/* Item 21 choice control (replaces the native select): chips at 7 options
+   or fewer, a browse list of full-size rows above that. */
+.me-choice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.me-choice-wide {
+  display: block;
+}
+.me-choice-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+.me-choice-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.me-field input.me-choice-proxy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+.me-choice-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 264px;
+  overflow-y: auto;
+}
+.me-choice-rows[hidden] {
+  display: none;
+}
+.me-choice-row {
+  appearance: none;
+  min-height: 44px;
+  padding: 9px 14px;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--flow-accent) 35%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  font: 700 0.94rem/1.2 var(--font-body, Barlow, sans-serif);
+  color: inherit;
+  cursor: pointer;
+}
+.me-choice-row.selected {
+  border-color: var(--flow-accent);
+  background: color-mix(in srgb, var(--flow-accent) 18%, transparent);
+}
