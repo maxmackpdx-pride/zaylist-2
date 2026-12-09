@@ -20,9 +20,8 @@
   font:800 20px/1.1 var(--enh-display); letter-spacing:.06em; text-transform:uppercase;
 }
 .et-day-heading::after { content:""; flex:1; border-top:1px solid var(--et-line); }
-.et-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 9px; }
-.et-grid .et-flyer { padding:0; min-width:0; }
-.et-flyer .ab-pin { --pin-c:var(--et-flyer-color); pointer-events:none; }
+.et-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:29px 9px; padding-top:12px; }
+.et-grid .et-flyer { padding:0; min-width:0; container-type:inline-size; }
 .et-flyer .et-open {
   isolation:isolate; position:relative; flex:1; width:100%; min-height:0;
   display:flex; align-items:flex-end; overflow:hidden; text-align:left;
@@ -53,3 +52,45 @@
 .et-more { padding-inline:14px; margin-top:12px; border:1px solid var(--et-line); border-radius:25px; }
 .et-empty { font:500 15px/1.4 var(--enh-body); }
 .world[data-world="eventz"] > .flow-entries { margin-top:14px; }
+
+/* Production Flyer Wall hardware, scoped to the Eventz grid. */
+.et-fastener { position:absolute; z-index:5; pointer-events:none; left:50%; }
+.et-pin { top:-29px; width:40px; height:48px; transform:translateX(-50%); }
+.et-pin svg {
+  width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(1px 2px 1px rgba(0,0,0,.95)) drop-shadow(4px 7px 3px rgba(0,0,0,.8));
+}
+.et-pin-contact { fill:rgba(0,0,0,.8); filter:blur(.8px); transform:translate(2px,1px); }
+.et-pin-hardware { transform-origin:20px 40px; rotate:-9deg; }
+.et-flyer:nth-child(4n + 1) .et-pin-hardware { rotate:12deg; }
+.et-pin-needle { fill:#aeb7c4; stroke:var(--et-paper); stroke-width:.5px; }
+.et-pin-side { fill:color-mix(in srgb,var(--et-fastener-color) 25%,#000); }
+.et-pin-face { fill:color-mix(in srgb,var(--et-fastener-color) 65%,#000); }
+.et-pin-neck { fill:color-mix(in srgb,var(--et-fastener-color) 40%,#000); }
+.et-pin-cap-side { fill:color-mix(in srgb,var(--et-fastener-color) 55%,#000); }
+.et-pin-cap { fill:color-mix(in srgb,var(--et-fastener-color) 75%,var(--et-paper)); }
+.et-pin-shine { fill:none; stroke:var(--et-paper); stroke-width:1px; opacity:.7; }
+.et-tape {
+  top:-2.9cqw; width:33cqw; height:8.3cqw; transform:translateX(-50%) rotate(-3deg);
+}
+.et-tape i { display:block; position:absolute; inset:0; }
+.et-tape-solid {
+  background:linear-gradient(100deg,color-mix(in srgb,var(--et-fastener-color) 60%,transparent),
+    color-mix(in srgb,var(--et-fastener-color) 42%,transparent) 55%,
+    color-mix(in srgb,var(--et-fastener-color) 55%,transparent)),
+    repeating-linear-gradient(90deg,#ffffff21 0 1px,transparent 1px 6px);
+  clip-path:polygon(0 14%,3% 0,97% 5%,100% 86%,96% 100%,4% 95%);
+  box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+.et-tape-wire {
+  border:1px solid var(--et-fastener-color);
+  background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--et-fastener-color) 50%,transparent) 0 1px,transparent 1px 5px);
+}
+.et-pin-wire { fill:none; stroke:var(--et-fastener-color); stroke-width:.8px; stroke-linejoin:round; }
+.et-tape-wire, .et-pin-wire { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .et-tape-solid, .et-pin-solid { animation:et-fastener-solid 8.6s steps(1,end) var(--et-fastener-phase) infinite; }
+  .et-tape-wire, .et-pin-wire { animation:et-fastener-wire 8.6s steps(1,end) var(--et-fastener-phase) infinite; }
+}
+@keyframes et-fastener-solid { 0%,63%,81%,100% { opacity:1; } 60%,66% { opacity:0; } }
+@keyframes et-fastener-wire { 0%,63%,81%,100% { opacity:0; } 60%,66% { opacity:1; } }
