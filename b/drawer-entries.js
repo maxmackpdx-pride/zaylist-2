@@ -42,11 +42,6 @@
       ["Add a place", "G13", { view: "add" }],
       ["Map layers", "G26"],
     ],
-    eventz: [
-      ["Filter events", "G06"],
-      ["My schedule", "G08", { view: "schedule" }],
-      ["Submit an event", "G10"],
-    ],
     outzide: [
       ["Explore destinations", "G23"],
       ["Plan a visit", "G24"],
@@ -65,6 +60,7 @@
     ],
     mizzed: [
       ["Connections and replies", "G17"],
+      ["By event", "G17", { eventsOnly: "1" }],
       ["My Boardz", "G16"],
     ],
     ridez: [["My rides and matches", "G27"]],
@@ -82,7 +78,7 @@
     if (room === "hub")
       anchor = node.querySelector(".db-note")?.nextElementSibling;
     else if (room === "needz") anchor = node.querySelector("#needzList");
-    else if (room !== "eventz") anchor = node.children[room === "scenez" ? 1 : 2] || null;
+    else anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }
   const you = $('[data-ib-pane="you"] .dm-items');

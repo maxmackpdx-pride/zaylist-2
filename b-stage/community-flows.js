@@ -1430,8 +1430,14 @@
   function composer(c, flow, existing) {
     const { s, host, user, role } = c,
       cfg = boards[flow],
-      draftKey = keyFor(flow + (existing?.id || ""), user),
+      eventId = flow === "G17" && (existing?.event || c.params.eventId),
+      event = eventId && window.EventzTickets?.pastEvent(eventId),
+      draftKey = keyFor(flow + (existing?.id || (eventId ? ":" + eventId : "")), user),
       base = { ...existing, ...s.drafts[draftKey] };
+    if (eventId && !existing && !window.EventzTickets?.postingTimeLeft(event)) {
+      add(host, title("Posting closed"), note("You have 7 days after the event ends to post."), btn("Back", c.back));
+      return;
+    }
     if (role === "visitor") {
       add(
         host,
@@ -1442,7 +1448,7 @@
     }
     if (existing && existing.owner !== user) return unavailable(c, "Editor");
     const paused = flow === "G18" && s.pauses[user];
-    let draft = { kind: c.params.kind, ...base };
+    let draft = { kind: c.params.kind, area: event?.venue, ...base };
     function render() {
       host.replaceChildren(
         title(existing ? "Edit " + cfg.name : cfg.name + " · new post"),
@@ -1474,9 +1480,11 @@
         ),
         field("Approximate area", "area", "text", null, draft.area),
       ];
-      if (flow === "G17")
+      if (flow === "G17") {
+        const context = field(event ? "Linked event" : "Context or event", "context", "text", null, event?.title || draft.context);
+        if (event) context.querySelector("input").readOnly = true;
         fields.push(
-          field("Context or event", "context", "text", null, draft.context),
+          context,
           field(
             "Reply through",
             "expires",
@@ -1485,6 +1493,7 @@
             draft.expires || date(7),
           ),
         );
+      }
       if (flow === "G18")
         fields.push(
           field(
@@ -1631,6 +1640,11 @@
     function showPreview() {
       const rec = { ...draft };
       delete rec.upload;
+      if (event) {
+        Object.assign(rec, {
+          event: event.id, eventTitle: event.title, eventStart: event.start.toISOString(), context: event.title,
+        });
+      }
       const pic = photoNode(rec.photo, rec.title);
       const preview = article(
         pic,
@@ -1660,6 +1674,10 @@
           btn(
             existing ? "Save changes" : "Publish post",
             () => {
+              if (eventId && !existing && !window.EventzTickets?.postingTimeLeft(event)) {
+                host.replaceChildren(title("Posting closed"), note("You have 7 days after the event ends to post."), btn("Back", c.back));
+                return;
+              }
               const post = existing || {
                 id: uid(),
                 flow,
@@ -1671,7 +1689,7 @@
               if (!existing) s.posts.unshift(post);
               delete s.drafts[draftKey];
               c.save();
-              same(c, { id: post.id });
+              same(c, { id: post.id, ...(eventId ? { eventsOnly: "1", eventId } : {}) });
             },
             true,
           ),
@@ -1715,7 +1733,8 @@
           toggle(saved, p.id);
           write(c);
         }),
-        btn("Back to " + cfg.name, () => c.go(p.flow, {})),
+        btn("Back to " + cfg.name, () => c.go(p.flow,
+          p.flow === "G17" && p.event ? { eventsOnly: "1", eventId: p.event } : {})),
       ),
     );
     photoPresenter(p.flow)?.detail(host, p);
@@ -1734,7 +1753,9 @@
       return;
     }
     if (p.event)
-      host.append(btn("Linked event", () => c.go("G07", { event: p.event })));
+      host.append(btn("Linked event", () => p.flow === "G17"
+        ? same(c, { eventsOnly: "1", eventId: p.event })
+        : c.go("G07", { event: p.event })));
     if (s.reports[keyFor(p.id, user)])
       host.append(tag("Report · " + s.reports[keyFor(p.id, user)].status));
     if (!own && c.role !== "visitor")
@@ -2037,6 +2058,51 @@
       }
     }
   }
+  function eventConnections(c) {
+    const { host, s, params } = c;
+    const calendar = window.EventzTickets;
+    const posts = s.posts.filter(p => p.flow === "G17" && p.event
+      && (!params.eventId || p.event === params.eventId) && statusOf(p) === "Available");
+    const event = params.eventId && calendar?.pastEvent(params.eventId);
+    const format = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+    if (params.eventId) {
+      add(host,
+        title(event?.title || posts[0]?.eventTitle || "Event connections"),
+        event && note([format.format(event.start), event.venue].join(" · ")),
+        event && note("Posting window · " + calendar.postingLabel(event)),
+        event && calendar.postingTimeLeft(event) > 0 && btn("Post a Mizzed connection", () => {
+          if (!requireMember(c)) return;
+          same(c, { ...params, view: "compose" });
+        }, true),
+        btn("All event connections", () => same(c, { eventsOnly: "1" })),
+      );
+    } else {
+      add(host, title("Missed connections by event"));
+    }
+    if (!posts.length) {
+      host.append(note("No event connections posted yet."));
+      return;
+    }
+    const groups = new Map();
+    for (const post of posts) {
+      if (!groups.has(post.event)) groups.set(post.event, []);
+      groups.get(post.event).push(post);
+    }
+    const dateFor = post => Date.parse(post.eventStart) || 0;
+    const sorted = [...groups.values()].sort((a, b) => dateFor(b[0]) - dateFor(a[0]));
+    for (const group of sorted) {
+      const first = group[0];
+      if (!params.eventId) {
+        const label = [first.eventTitle, dateFor(first) && format.format(dateFor(first))].filter(Boolean).join(" · ");
+        host.append(btn(label, () => same(c, { eventsOnly: "1", eventId: first.event })));
+      }
+      for (const post of group) {
+        host.append(listRow(post.title, post.description,
+          () => same(c, { ...params, id:post.id }), "Read connection"));
+      }
+    }
+  }
+
   function boardsScreen(c, src) {
     seedPosts(c, src);
     const { s, user, role, host, params, cmId: flow } = c,
@@ -2058,6 +2124,7 @@
         ? composer(c, flow, post)
         : boardDetail(c, post);
     }
+    if (flow === "G17" && params.eventsOnly) return eventConnections(c);
     const toolbar = row(
       btn(
         flow === "G19" ? "Sell yours" : "New post",

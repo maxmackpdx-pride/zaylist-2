@@ -147,7 +147,7 @@
     G14: ["id"],
     G15: ["id"],
     G16: ["id"],
-    G17: ["id"],
+    G17: ["id", "eventsOnly", "eventId"],
     G18: ["id"],
     G19: ["id"],
     G20: ["id"],

@@ -2235,7 +2235,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
-    <link rel="stylesheet" href="./eventz-tickets.css?v=eventz-type">
+    <link rel="stylesheet" href="./eventz-tickets.css?v=eventz-calendar-1">
 <link rel="stylesheet" href="./enhance-outzide.css">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
@@ -2816,15 +2816,22 @@ textarea.f-in{min-height:74px;resize:vertical}
 
 <!-- ============ EVENTZ ============ -->
           <div class="world active" data-world="eventz">
-            <div class="et-ranges" role="group" aria-label="When">
-              <button type="button" data-et-range="tonight" aria-pressed="true">Tonight</button>
-              <button type="button" data-et-range="weekend" aria-pressed="false">Weekend</button>
-              <button type="button" data-et-range="all" aria-pressed="false">All dates</button>
-            </div>
+            <nav class="et-actions" aria-label="Eventz">
+              <button type="button" data-et-action="schedule">My schedule</button>
+              <button type="button" data-et-action="submit">Submit an event</button>
+              <button type="button" data-et-action="mizzed">Missed connections</button>
+            </nav>
             <button type="button" class="et-more" id="etSchedule" hidden>Back to all events</button>
             <div id="etLineup"></div>
             <button type="button" id="etMore" class="et-more" hidden>Load more</button>
             <section id="etHearted" aria-label="Hearted events" hidden></section>
+            <section id="etPast" aria-labelledby="etPastTitle">
+              <h2 class="et-day-heading" id="etPastTitle">Past events</h2>
+              <button type="button" id="etPastToggle" class="et-more" aria-expanded="false" aria-controls="etPastWall">
+                <span>Last 7 days</span><span aria-hidden="true">Swipe right →</span>
+              </button>
+              <div id="etPastWall" hidden></div>
+            </section>
           </div>
 
           <!-- ============ PLACEZ + EVENTS · THE HYBRID HOME ============ -->
@@ -9528,7 +9535,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         function swipeStartsBlocked(target){
           var el=target;
           while(el && el!==sheet){
-            if(el.id==='gelTop'||el.id==='handle') return true;
+            if(el.id==='gelTop'||el.id==='handle'||el.id==='etPast') return true;
             if(el.classList && el.classList.contains('dropmenu')) return true;
             if(el.matches && el.matches('button,a,input,select,textarea,[contenteditable]')) return true;
             if(el.scrollWidth>el.clientWidth+4){
@@ -12689,7 +12696,7 @@ document.addEventListener('click', function(e){
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-1"></script>
-<script src="./eventz-tickets.js?v=eventz-type"></script>
+<script src="./eventz-tickets.js?v=eventz-calendar-1"></script>
     <script>
 
       /* ================================================================
@@ -13353,14 +13360,14 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script src="./drawer-flows.js"></script>
+    <script src="./drawer-flows.js?v=eventz-calendar-1"></script>
     <script src="./member-events.js"></script>
-    <script src="./community-flows.js?v=photos-1"></script>
+    <script src="./community-flows.js?v=eventz-calendar-1"></script>
     <script src="./mobility-ops.js"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=eventz-tickets-1"></script>
+    <script src="./drawer-entries.js?v=eventz-calendar-1"></script>
 </body>
 </html>
