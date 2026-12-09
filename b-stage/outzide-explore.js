@@ -156,7 +156,7 @@
         '<span class="oze-ph"><img src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' + actBadge(s) + "</span>" +
         '<span class="oze-body"><span class="oze-t">' + esc(s.name) + "</span>" +
         '<span class="oze-m">' + (s.flags.closed ? "Closed for season" : esc(s.area)) + "</span>" +
-        '<span class="oze-m oze-m2">' + dur(s.driveMin) + " · " + count(s) + "</span></span>" +
+        '<span class="oze-m oze-m2 oze-split"><span>' + dur(s.driveMin) + "</span>" + count(s) + "</span></span>" +
       "</button>" +
       '<div class="oze-act">' + heart(s) + "</div>" +
     "</article>";
@@ -381,21 +381,23 @@
   window.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("#ozExplore [data-oze-ride]");
     if (!b || !picked) return;
-    var name = byId[picked].name, tries = 0;
+    // The flow may redraw its form after opening, so keep the value in
+    // place until it has held for a few ticks (about 2 s at most).
+    var name = byId[picked].name, val = "Outzide · " + name, tries = 0, held = 0;
     (function fill() {
       var sheets = document.querySelectorAll("dialog.flow-sheet[open]");
       var inp = sheets.length && sheets[sheets.length - 1].querySelector('input[name="event"]');
       var form = !inp && (document.querySelector('.form-card[data-form-card="' + b.getAttribute("data-form") + '"]:not([hidden])'));
-      if (inp) {
-        if (!inp.value) { inp.value = "Outzide · " + name; inp.dispatchEvent(new Event("input", { bubbles: true })); }
-        return;
+      var el = inp || (form && form.querySelectorAll("input.f-in")[1]);
+      var want = inp ? val : name;
+      if (el) {
+        if (el.value === want) held++;
+        // No input event: a carried value is not a member edit, so closing
+        // the untouched flow must not ask to discard changes.
+        else if (!el.value) { el.value = want; held = 0; }
+        else return; // the member typed something: leave it
       }
-      if (form) {
-        var to = form.querySelectorAll("input.f-in")[1];
-        if (to && !to.value) { to.value = name; to.dispatchEvent(new Event("input", { bubbles: true })); }
-        return;
-      }
-      if (++tries < 40) setTimeout(fill, 50);
+      if (held < 4 && ++tries < 40) setTimeout(fill, 50);
     })();
   }, true);
 

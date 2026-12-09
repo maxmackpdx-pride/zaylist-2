@@ -26,7 +26,7 @@
 #app .world[data-world="outzide"] .oze-rail::-webkit-scrollbar{display:none}
 #app .world[data-world="outzide"] .oze-card{flex:0 0 auto;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;border:1px solid var(--oz-edge);border-radius:16px;background:#121218;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 #app .world[data-world="outzide"] .oze-card-lg{width:min(78vw,300px)}
-#app .world[data-world="outzide"] .oze-card-sm{width:164px}
+#app .world[data-world="outzide"] .oze-card-sm{width:176px}
 #app .world[data-world="outzide"] .oze-card.picked{border-color:#ff7b00;box-shadow:0 0 0 1px #ff7b00}
 #app .world[data-world="outzide"] .oze-open{display:flex;flex-direction:column;align-items:stretch;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #app .world[data-world="outzide"] .oze-open:focus-visible{outline:2px solid #ff7b00;outline-offset:-2px}
@@ -47,10 +47,12 @@
 #app .world[data-world="outzide"] .oze-m{display:block;font:500 10px/1.4 var(--enh-mono);letter-spacing:.12em;text-transform:uppercase;color:#b9b9c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .world[data-world="outzide"] .oze-m2{color:#76767f}
 #app .world[data-world="outzide"] .oze-m2 .oz-count{color:inherit;font-size:inherit;letter-spacing:inherit}
+#app .world[data-world="outzide"] .oze-split{display:flex;justify-content:space-between;gap:6px}
+#app .world[data-world="outzide"] .oze-split > *{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #app .world[data-world="outzide"] .oze-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font:400 13px/1.35 var(--enh-body);color:#b9b9c4}
 #app .world[data-world="outzide"] .oze-act{display:flex;align-items:center;gap:10px;margin-top:auto;padding:10px 14px 14px}
 #app .world[data-world="outzide"] .oze-card-sm .oze-act{padding:8px 10px 10px}
-#app .world[data-world="outzide"] .oze-card-sm .oz-heart{width:100%;padding:0 8px;font-size:13px;letter-spacing:.08em}
+#app .world[data-world="outzide"] .oze-card-sm .oz-heart{width:100%;gap:6px;padding:0 6px;font-size:13px;letter-spacing:.05em}
 #app .world[data-world="outzide"] .oze-card-lg .oz-count{margin-left:auto}
 
 /* the heart control: same everywhere in Outzide */
