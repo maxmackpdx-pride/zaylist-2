@@ -22,26 +22,6 @@
   const today = window.demoCalendarNow();
   today.setHours(0,0,0,0);
   const pageSize = 4;
-  // The same weekday palette and pin paths used by the production Flyer Wall.
-  const fastenerColors = ['#ff7b00','#7b00ff','#0066ff','#ffdd00','#00ffff','#ff1fa0','#2bff00'];
-  const pinArt = `<svg viewBox="0 0 40 48" aria-hidden="true" focusable="false">
-    <ellipse class="et-pin-contact" cx="21" cy="41" rx="6" ry="2"/>
-    <g class="et-pin-hardware">
-      <path class="et-pin-needle" d="M18 27 24 29 20 40Z"/>
-      <g class="et-pin-solid">
-        <path class="et-pin-side" d="m10 24 7-8 1-8 10 3-4 9 6 10-11 4-10-5Z"/>
-        <path class="et-pin-face" d="m10 24 10-3 10 9-11 4-10-5Z"/>
-        <path class="et-pin-neck" d="m17 16 1-8 10 3-4 9-4 1Z"/>
-        <path class="et-pin-cap-side" d="m12 7 3-4 16 5 1 6-9 4-11-5Z"/>
-        <path class="et-pin-cap" d="m12 7 10-4 9 5-9 5Z"/>
-        <path class="et-pin-shine" d="m14 7 8-2 6 3M11 25l8-2 5 4"/>
-      </g>
-      <g class="et-pin-wire">
-        <path d="m12 7 10-4 9 5 1 6-9 4-11-5V7Zm0 0 10 6 9-5m-9 5 1 5m-6-2 3 5 4-1 4-9M17 16l-7 8-1 5 10 5 11-4-6-10M10 24l10-3 10 9m-11 4 1-13"/>
-        <path d="m16 5 11 6m-8-7 11 5M14 10l9 5 8-4M16 18l8 5m-10-2 12 5m-14 0 7 4 8-3m-13-4 5 11m4-12 2 9"/>
-      </g>
-    </g>
-  </svg>`;
   let range = 'tonight';
   let savedOnly = false;
   let visibleCount = pageSize;
@@ -74,18 +54,7 @@
       .sort((a,b) => a.start - b.start);
   }
 
-  function fastener(event, index) {
-    const isTape = index % 2 === 1;
-    const node = element('span', isTape ? 'et-fastener et-tape' : 'et-fastener et-pin');
-    node.setAttribute('aria-hidden','true');
-    node.style.setProperty('--et-fastener-color', fastenerColors[event.start.getDay()]);
-    node.style.setProperty('--et-fastener-phase', (-index * 1.7) + 's');
-    if (isTape) node.append(element('i','et-tape-solid'),element('i','et-tape-wire'));
-    else node.innerHTML = pinArt;
-    return node;
-  }
-
-  function flyer(event, index) {
+  function flyer(event) {
     const card = element('article', 'fx-poster et-flyer p-black');
     if (event.color) card.style.setProperty('--et-flyer-color', event.color);
     const open = element('button', 'et-open');
@@ -106,7 +75,7 @@
     copy.append(element('strong', 'fx-name', event.title),
       element('span', 'fx-venue', event.cancelled ? 'Cancelled' : event.venue + ' · ' + timeFormat.format(event.start)));
     open.append(copy);
-    card.append(fastener(event, index), open, heartButton(event));
+    card.append(open, heartButton(event));
     return card;
   }
 
