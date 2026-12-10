@@ -887,109 +887,65 @@
     }
     const initialized = () => {
       if (!c.active()) return;
-      const target = c.page.querySelector(".mo-map"),
-        status = c.page.querySelector(".mo-map-status");
-      const lib = window.maplibregl;
+      const target = c.page.querySelector(".mo-map");
+      const status = c.page.querySelector(".mo-map-status");
       const list = c.page.querySelector(".mo-map-list");
-      if (list) {
-        list.scrollTop = c.db.mapScroll || 0;
-        list.addEventListener(
-          "scroll",
-          () => {
-            c.db.mapScroll = list.scrollTop;
-          },
-          { passive: true },
-        );
-      }
-      if (!target || !lib?.Map || navigator.onLine === false) {
-        status.textContent = "Basemap unavailable. Browse the list below.";
-        return;
-      }
-      try {
-        const camera = c.db.camera || {};
-        map = new lib.Map({
-          container: target,
-          style:
-            "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
-          center: camera.center || [-122.65, 45.53],
-          zoom: camera.zoom || 9,
-          attributionControl: { compact: true },
-          interactive: true,
-        });
-        map.on("load", () => {
-          status.textContent = "Select a pin or browse the matching list.";
-        });
-        map.on("moveend", () => {
-          if (!c.active()) return;
-          const pos = map.getCenter();
-          c.db.camera = { center: [pos.lng, pos.lat], zoom: map.getZoom() };
+      const camera = c.db.camera || {};
+      list.scrollTop = c.db.mapScroll || 0;
+      list.addEventListener("scroll", () => {
+        c.db.mapScroll = list.scrollTop;
+      }, { passive: true });
+
+      let io;
+      const scene = window.DemoBMap.mount(target, {
+        title: "Map layers and locations",
+        onUnavailable() {
+          status.textContent = "Map unavailable. Browse the list below.";
+        },
+        onCamera() {
+          if (!map || !c.active()) return;
+          const { lng, lat } = map.getCenter();
+          c.db.camera = { center: [lng, lat], zoom: map.getZoom() };
           c.save();
-        });
-        map.on("error", () => {
-          status.textContent =
-            "Some map tiles are unavailable. All selected layers remain in the list.";
-        });
-        for (const group of groups.values()) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "mo-map-pin";
-          btn.textContent = group.length > 1 ? group.length : "•";
-          btn.setAttribute(
-            "aria-label",
-            group[0][0] +
-              (group.length > 1
-                ? " and " + (group.length - 1) + " other results here"
-                : ""),
-          );
-          btn.onclick = () => {
-            const list = c.page.querySelector(".mo-map-list");
-            const item = list.querySelector(
-              '[data-point="' + CSS.escape(group[0][4]) + '"] button',
-            );
-            item?.focus();
-            item?.scrollIntoView({ block: "nearest" });
-            highlight(group[0][4]);
-          };
-          new lib.Marker({ element: btn })
-            .setLngLat([group[0][2], group[0][3]])
-            .addTo(map);
-          marks.push({ button: btn, group });
-        }
-        if (c.db.mapSelected) highlight(c.db.mapSelected);
-        let disposed = false;
-        const observer = new MutationObserver(() => {
-          if (!c.active()) dispose();
-        });
-        function dispose() {
-          if (disposed) return;
-          disposed = true;
-          observer.disconnect();
-          io?.disconnect();
-          map.remove();
-        }
-        let io;
-        if (window.IntersectionObserver) {
-          io = new IntersectionObserver(
-            (items) => {
-              const visible = items.find((x) => x.isIntersecting);
-              if (visible) highlight(visible.target.dataset.point);
-            },
-            { root: c.page.querySelector(".mo-map-list"), threshold: 0.85 },
-          );
-          c.page
-            .querySelectorAll("[data-point]")
-            .forEach((node) => io.observe(node));
-        }
-        observer.observe(c.root.closest("dialog") || document.body, {
-          subtree: true,
-          childList: true,
-          attributes: true,
-          attributeFilter: ["open"],
-        });
-        c.cleanup = dispose;
-      } catch {
-        status.textContent = "Basemap unavailable. Browse locations below.";
+        },
+        onReady(next, renderer) {
+          map = next;
+          marks = [];
+          if (!map || !c.active()) return;
+          map.jumpTo({ center: camera.center || [-122.65, 45.53], zoom: camera.zoom ?? 9, pitch: 0, bearing: 0 });
+          for (const group of groups.values()) {
+            const [title, , lng, lat, id] = group[0];
+            // Markers belong to the same document as the renderer.
+            const button = map.getContainer().ownerDocument.createElement("button");
+            button.type = "button";
+            button.className = "mo-map-pin";
+            button.textContent = group.length > 1 ? group.length : "•";
+            button.setAttribute("aria-label", title +
+              (group.length > 1 ? " and " + (group.length - 1) + " other results here" : ""));
+            button.onclick = () => {
+              const item = list.querySelector('[data-point="' + CSS.escape(id) + '"] button');
+              item?.focus();
+              item?.scrollIntoView({ block: "nearest" });
+              highlight(id);
+            };
+            new renderer.Marker({ element: button }).setLngLat([lng, lat]).addTo(map);
+            marks.push({ button, group });
+          }
+          if (c.db.mapSelected) highlight(c.db.mapSelected);
+          status.textContent = "Select a pin or browse the matching list.";
+        },
+      });
+      if (window.IntersectionObserver) {
+        io = new IntersectionObserver((items) => {
+          const visible = items.find(item => item.isIntersecting);
+          if (visible) highlight(visible.target.dataset.point);
+        }, { root: list, threshold: 0.85 });
+        list.querySelectorAll("[data-point]").forEach(node => io.observe(node));
       }
+      c.cleanup = () => {
+        io?.disconnect();
+        scene.dispose();
+      };
     };
     requestAnimationFrame(initialized);
     return (

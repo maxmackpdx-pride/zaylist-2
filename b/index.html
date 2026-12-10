@@ -62,7 +62,6 @@
       });
     })();
     </script>
-    <link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -2368,12 +2367,9 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
 #layer-scenez.sz-host .sz-ripple{top:6px}
 </style>
   <style>
-      /* ===== INTEGRATION GLUE (Muse, Dec 7 2026): live demo map behind the artifact sheet ===== */
+      /* The production map renderer sits under the Demo B sheet. */
       #liveMap{position:absolute;inset:0;background:#000}
-      #liveMap .maplibregl-canvas{display:block}
-      #liveMap .maplibregl-ctrl-attrib{background:rgba(0,0,0,.45);color:rgba(255,255,255,.55);font-size:9px;padding:1px 5px;border-radius:6px 0 0 0}
-      #liveMap .maplibregl-ctrl-attrib a{color:rgba(255,255,255,.55)}
-      #liveMap .maplibregl-ctrl-attrib-button{filter:invert(1);opacity:.5}
+      #liveMapStatus:not([hidden]){position:absolute;top:88px;left:14px;margin:0;padding:6px 10px;background:var(--bg,#000);color:var(--ink,#fff);font-size:12px;pointer-events:none}
     </style>
   <style>
       /* ===== HAÜZ MATCHING (Batch C, Dec 7 2026 — inventory #51 built in):
@@ -2843,7 +2839,8 @@ textarea.f-in{min-height:74px;resize:vertical}
 
       <!-- ================= THE ONE MAP ================= -->
       <div class="map">
-        <div id="liveMap"></div>
+        <div id="liveMap" data-room="eventz"></div>
+        <p id="liveMapStatus" role="status" hidden></p>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="mapWorld"></g></svg>
         <div class="map-vignette"></div>
       </div>
@@ -5519,7 +5516,6 @@ textarea.f-in{min-height:74px;resize:vertical}
         function circDelta(d){ var w=wrapProg(d); return w>NW/2?w-NW:w; }
         var current='eventz';
         var mapProgress=0;
-        var mapZoom=1; /* the map controls' zoom factor, folded into every panString call */
 
         /* ================= SOUND + HAPTICS — src/wheel/feel.js, ported verbatim =================
            REAL SOURCE (Dock_pages_redraw_from_spec_1.zip, codex-handoff/src/wheel/feel.js),
@@ -5672,7 +5668,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             var d=Math.abs(circDelta(idx-wp2)); var op=d>=1?0:(1-d); layer.setAttribute('opacity', op.toFixed(2));
           });
           var hs=heights(); var t=(sheetTop-hs.browse)/(hs.peek-hs.browse); if(t<0)t=0; if(t>1)t=1;
-          mapWorld.style.transform=panString(prog, (1-(0.06*t))*mapZoom);
+          mapWorld.style.transform=panString(prog, 1-(0.06*t));
         }
 
         /* ---------- sheet breathing ---------- */
@@ -5756,7 +5752,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(mapCtlEl) mapCtlEl.style.bottom=((appH()-top)+12)+'px';
           body.classList.toggle('peeking', top>=hs.peek-2);
           body.classList.toggle('drawer-full', top<=2);
-          mapWorld.style.transform = panString(mapProgress, (1-(0.06*t))*mapZoom);
+          mapWorld.style.transform = panString(mapProgress, 1-(0.06*t));
           updateHero();
         }
         /* the DRAG hint runs on EVERY landing — first landing on home and
@@ -9772,6 +9768,9 @@ textarea.f-in{min-height:74px;resize:vertical}
           var prevWorldIdx=order.indexOf(current);
           var prevWorldName=current;
           current=name;
+          var liveMapStage=document.getElementById('liveMap');
+          liveMapStage.dataset.room=name;
+          document.dispatchEvent(new Event('demo:map-room'));
           gel.worldBuilt=true;
           if(name==='eventz'&&window.__evzArrive)window.__evzArrive();
           gel.pageAnchor=(order.indexOf(name)<0) ? wrapIdx(Math.round(gel.target)) : -1; /* page-only worlds (Eventz): the resting stop must not stomp the door-opened world */
@@ -10464,14 +10463,12 @@ textarea.f-in{min-height:74px;resize:vertical}
         document.getElementById('scanBtn').addEventListener('click', function(){ document.getElementById('scanNote').classList.add('show'); });
 
         /* ---------- map controls: zoom, locate, layers (Rev 16 · The Platform — Map) ---------- */
-        document.getElementById('mapZoomIn').addEventListener('click', function(){ mapZoom=Math.min(1.6, +(mapZoom+0.2).toFixed(2)); setMapProgress(mapProgress); });
-        document.getElementById('mapZoomOut').addEventListener('click', function(){ mapZoom=Math.max(0.7, +(mapZoom-0.2).toFixed(2)); setMapProgress(mapProgress); });
-        document.getElementById('mapLocate').addEventListener('click', function(){ mapZoom=1; setMapProgress(mapProgress); });
         var mapLayersBtn=document.getElementById('mapLayers');
         mapLayersBtn.addEventListener('click', function(){
           var off=appEl.classList.toggle('pins-off');
           mapLayersBtn.classList.toggle('off', off);
           mapLayersBtn.setAttribute('aria-pressed', off?'true':'false');
+          document.dispatchEvent(new Event('demo:map-pins'));
         });
 
         /* ---------- ZayDark identity warning (Rev 16 · Room 05) ----------
@@ -13245,61 +13242,6 @@ document.addEventListener("click", function (e) {
            the pull lines, then the DRAG hint (both ways from browse) */
       })();
     </script>
-  <script defer src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
-    <script>
-    /* ===== INTEGRATION GLUE (Muse, Dec 7 2026) =====
-       The demo's map (DFcSeODj lineage: CARTO dark-matter style, Portland
-       centre, Mapterhorn 3D terrain, Outzide view) mounted behind this
-       artifact's sheet, WITH the flicker fix: the sheet is observed and the
-       map padding is applied ONCE, 120ms after the sheet goes quiet —
-       settle-only padding, never per-frame during a drag. */
-    (function(){
-      if(!window.maplibregl) return;
-      var w=Math.max(320, window.innerWidth||390);
-      var view={center:[-122.42,45.54], zoom:Math.max(8.1,Math.min(9.6,8.4+Math.log2(Math.max(320,w)/390))), pitch:35, bearing:0};
-      var map=new maplibregl.Map({
-        container:'liveMap',
-        style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-        center:view.center, zoom:view.zoom, pitch:view.pitch, bearing:view.bearing,
-        attributionControl:{compact:true}
-      });
-      window.__liveMap=map;
-      map.on('style.load', function(){
-        try{
-          if(!map.getSource('outz-terrain')){
-            map.addSource('outz-terrain',{type:'raster-dem',tiles:['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],tileSize:512,encoding:'terrarium',maxzoom:13,attribution:'<a href="https://mapterhorn.com/attribution/">&copy; Mapterhorn elevation sources</a>'});
-            map.setTerrain({source:'outz-terrain',exaggeration:1});
-          }
-        }catch(e){}
-      });
-      /* ---- the flicker fix: settle-only padding (120ms after quiet) ---- */
-      var sheet=document.getElementById('sheet');
-      var padTimer=null, lastPad='';
-      window.__padCalls=0;
-      function applyPadding(){
-        var h=window.innerHeight;
-        var sheetH=h-sheet.getBoundingClientRect().top;
-        var bottom=Math.min(h*0.64, sheetH+14);
-        var key='88|'+Math.round(bottom);
-        if(key===lastPad) return;
-        lastPad=key;
-        map.setPadding({top:88,bottom:bottom,left:14,right:14});
-        window.__padCalls++;
-      }
-      window.__settlePad={delayMs:120,calls:function(){return window.__padCalls;}};
-      if(sheet && window.ResizeObserver){
-        new ResizeObserver(function(){
-          if(padTimer) clearTimeout(padTimer);
-          padTimer=setTimeout(applyPadding,120);
-        }).observe(sheet);
-      }
-      map.on('load', applyPadding);
-      var zi=document.getElementById('mapZoomIn'), zo=document.getElementById('mapZoomOut'), loc=document.getElementById('mapLocate');
-      if(zi) zi.addEventListener('click',function(){map.zoomIn();});
-      if(zo) zo.addEventListener('click',function(){map.zoomOut();});
-      if(loc) loc.addEventListener('click',function(){map.easeTo(view);});
-    })();
-    </script>
     <script>
     /* ===== Batch C (Dec 7, 2026): Haüz matching — ask-to-chat out of the
        formed group, the combined ask at the listing, the nudge's off
@@ -14105,7 +14047,8 @@ document.addEventListener('click', function(e){
     <script src="./drawer-flows.js?v=text-invite-1"></script>
     <script src="./member-events.js?v=text-invite-1"></script>
     <script src="./community-flows.js?v=eventz-calendar-1"></script>
-    <script src="./mobility-ops.js?v=text-invite-1"></script>
+    <script type="module" src="./map-engine.js?v=production-80a3886"></script>
+    <script src="./mobility-ops.js?v=production-80a3886"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>

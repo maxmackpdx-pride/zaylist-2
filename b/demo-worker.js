@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261208-photos-1";
+const edition = "zaylist-demo-b-20261210-map-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -25,6 +25,9 @@ const files = [
   "../sellz/demo/walnut-stools.webp",
   "../sellz/demo/queer-zines.webp",
   "./mobility-ops.js",
+  "./map-engine.js",
+  "./map-event-time.js",
+  "../maps/portland-streets.webp",
   "./mobility-ops.css",
   "./outings.js",
   "./outings.css",
@@ -48,6 +51,7 @@ const files = [
   "../data/mizzed.json",
 ].map((path) => new URL(path, shell).href);
 const published = new Set(files);
+const mapAssets = new URL("./map-engine/", shell).href;
 self.addEventListener("install", (e) =>
   e.waitUntil(caches.open(edition).then((cache) => cache.addAll(files))),
 );
@@ -74,6 +78,16 @@ self.addEventListener("fetch", (e) => {
     [shell, shell + "index.html"].includes(u.href)
       ? shell
       : u.href;
+  if (key.startsWith(mapAssets)) {
+    e.respondWith(caches.open(edition).then(async cache => {
+      const saved = await cache.match(e.request);
+      if (saved) return saved;
+      const response = await fetch(e.request);
+      if (response.ok) await cache.put(e.request, response.clone()).catch(() => {});
+      return response;
+    }));
+    return;
+  }
   if (!published.has(key)) return;
   e.respondWith(
     fetch(e.request)

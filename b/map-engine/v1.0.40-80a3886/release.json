@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/maxmackpdx-pride/zaylist-maps.git",
+  "commit": "80a3886c6400402f84df7ef2890e29fd9df7f531",
+  "upstreamSurfaceSha256": "beb187eb5ad426e980e4ed07a8452e13b87d71f27900f382277482a8cbfb9af2",
+  "version": "1.0.40",
+  "hostContract": "zaylist-map-host/v1",
+  "apiContract": "zaylist-map-api/v1",
+  "renderer": "MapLibre GL JS 6.16.0",
+  "mapSha256": "f92ceba5cbed83c462e348fba3ab4752ff8785cc60f8d98cea89fb7c338547f4"
+}
