@@ -83,3 +83,17 @@ body.lip-v2 #handle .lip-right{grid-column:3;grid-row:1;justify-self:end}
 /* less room under the wheel (Dec 9, 15:04) */
 :root,html,body,.app{--demo-clearance:env(safe-area-inset-bottom,0px)!important}
 body.lip-v2 #handle .lip-right{margin-right:5px!important}
+
+/* Dec 9, 23:56 (Tucker): home and info leave the lip; avatar leads the left
+   group, search beside it; ticket and mail on the right. All four icons grow
+   25% off the by-eye sizes above: avatar disc 29 -> 36.25, search glyph
+   21 -> 26.25, ticket 24 -> 30 wide (and its glyph is redrawn longer, like
+   a ticket), mail 23 -> 28.75. Button heights keep their 44px tap floor;
+   the avatar's spectrum ring (::before) is not part of the growth. */
+body.lip-v2 #handle #avatarBtn{width:36.25px!important;height:36.25px!important;min-height:36.25px!important;font-size:21.25px!important;margin-left:0}
+body.lip-v2 #handle #searchBtn{width:44px}
+body.lip-v2 #handle #searchBtn svg{width:26.25px;height:26.25px}
+body.lip-v2 #handle #ticketBtn{width:48px}
+body.lip-v2 #handle #ticketBtn svg{width:30px;height:22.5px}
+body.lip-v2 #handle #mailBtn{width:46px}
+body.lip-v2 #handle #mailBtn svg{width:28.75px;height:28.75px}

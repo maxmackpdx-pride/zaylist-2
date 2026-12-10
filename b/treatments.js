@@ -1227,13 +1227,15 @@
     }, true);
   }
 
-  /* ================= About redesign behind the i button =============
-     Lazy: nothing loads until the first tap on #aboutBtn. The content
+  /* ================= About redesign behind the You menu's About row =============
+     Lazy: nothing loads until the first tap on #youAbout (the About row
+     at the top of the avatar dropdown; the lip's i button was removed
+     Dec 9, 23:56). The content
      is injected into #about .dm-panel after its .dm-head, and the
      existing "Help and information" flow-entries nav is MOVED (the
      same node, its bound onclick intact) to sit after the redesign. */
   function armAbout() {
-    var btn = document.getElementById("aboutBtn");
+    var btn = document.getElementById("youAbout");
     var panel = document.querySelector("#about .dm-panel");
     if (!btn || !panel || btn.dataset.abrArm) return;
     btn.dataset.abrArm = "1";

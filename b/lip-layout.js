@@ -1,15 +1,18 @@
 /* Lip layout (Tucker, Dec 9): the bottom icon row moves up onto the drawer lip.
-   Left: Home, About (info), Search. Centre: the pull bars (search opens in their
-   place). Right: Ticket, Mail, avatar. The dock row is retired. */
+   Dec 9, 23:56: home and info (About) leave the lip. Left: avatar, Search.
+   Centre: the pull bars (search opens in their place). Right: Ticket, Mail.
+   Home is a double-tap on the centre of the world slider (bottom of this
+   file); About is the top row of the You menu. The dock row is retired. */
 (function(){
   var handle=document.getElementById('handle'); if(!handle) return;
   var groups=handle.querySelectorAll(':scope > .lip-group'); if(groups.length<2) return;
   var left=groups[0], right=groups[1];
   left.classList.add('lip-left'); right.classList.add('lip-right');
   var $=function(id){return document.getElementById(id);};
-  ['homeBtn','aboutBtn','searchBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); left.appendChild(b); } });
   var av=$('avatarBtn');
-  ['ticketBtn','mailBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); right.insertBefore(b,av); } });
+  if(av) left.appendChild(av);
+  ['searchBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); left.appendChild(b); } });
+  ['ticketBtn','mailBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); right.appendChild(b); } });
   /* search opens where the pull bars sit, results drop under the lip */
   var grip=$('topGrip'), rs=$('railSearch'), rr=$('railResults');
   if(grip&&rs) grip.insertAdjacentElement('afterend',rs);
@@ -58,5 +61,43 @@
     if(!document.body.classList.contains('rail-searching')) return;
     if(rs.contains(e.target)||(rr&&rr.contains(e.target))||sb.contains(e.target)) return;
     if(!inp.value.trim()) sb.click();
+  },true);
+})();
+/* Dec 9, 23:56 (Tucker): double-tap the CENTRE of the world slider goes
+   home to the Hub — it replaces the removed lip home button. Input only:
+   the gel's motion, lag, stretch and settle are untouched. A tap counts
+   only if the pointer barely moved (a drag or swipe across the centre
+   never fires it), and both taps must land in the slider's middle third
+   within 350ms of each other. The switch itself is deferred ~250ms past
+   the second tap's pointerup: the gel's own tap handling resolves first
+   (its end-of-drag re-targets the stop the tap began on), and only then
+   does the Hub switch run, so the two never fight over the wheel. A new
+   press on the slider inside that window cancels the pending switch. */
+(function(){
+  var slider=document.getElementById('slider'); if(!slider) return;
+  var down=null, lastTap=null, pendingHub=null;
+  slider.addEventListener('pointerdown',function(e){
+    if(pendingHub){ clearTimeout(pendingHub); pendingHub=null; }
+    down={x:e.clientX,y:e.clientY};
+  },true);
+  slider.addEventListener('pointercancel',function(){ down=null; lastTap=null; },true);
+  slider.addEventListener('pointerup',function(e){
+    if(!down) return;
+    var moved=Math.hypot(e.clientX-down.x, e.clientY-down.y);
+    down=null;
+    if(moved>10){ lastTap=null; return; }
+    var r=slider.getBoundingClientRect();
+    var cx=r.left+r.width/2;
+    if(Math.abs(e.clientX-cx)>r.width/6){ lastTap=null; return; }
+    var now=Date.now();
+    if(lastTap && now-lastTap.t<350 && Math.abs(e.clientX-lastTap.x)<=28){
+      lastTap=null;
+      pendingHub=setTimeout(function(){
+        pendingHub=null;
+        if(window.__setWorld) window.__setWorld('hub', true);
+      },250);
+    } else {
+      lastTap={x:e.clientX,t:now};
+    }
   },true);
 })();

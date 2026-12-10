@@ -126,7 +126,7 @@
       ? "Browse the public demo or sign in to save your schedule."
       : "Your passes, activity and workspaces are in the Hub.";
     $("#home").setAttribute("aria-label", "Zaylist home");
-    $("#homeBtn").setAttribute("aria-label", "Home");
+    var __hb = $("#homeBtn"); if (__hb) __hb.setAttribute("aria-label", "Home");
   }
   updateHome();
   document.addEventListener("demo:afterz-pov", () => {
