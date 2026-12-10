@@ -329,3 +329,9 @@
 #inbox .ozm-trow{min-height:44px;padding:10px 12px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:#e8e8ee;font:400 15px var(--enh-body);text-align:left;cursor:pointer}
 #inbox .ozm-trow:last-child{border-bottom:0}
 #inbox .ozm-trow.on{background:rgba(255,123,0,.18);color:#fff}
+
+/* heart + carabiner: orange heart (outline, filled when saved) with a cyan carabiner clipped through it */
+#app .world[data-world="outzide"] .oz-heart .oz-hc{width:28px;height:28px;fill:none;overflow:visible}
+#app .world[data-world="outzide"] .oz-heart .hc-h{fill:none}
+#app .world[data-world="outzide"] .oz-heart.on .hc-h{fill:#ff7b00}
+#app .world[data-world="outzide"] .oz-heart.on .oz-hc{fill:none;transform:none}

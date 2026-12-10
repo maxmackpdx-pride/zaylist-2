@@ -126,11 +126,16 @@
     if (on) return "Saved";
     return s.trail ? "Add to trail list" : "Save spot";
   }
+  // The Outzide heart: the regular heart with an orange-and-cyan carabiner clipped through it.
+  var HEART_CARABINER = '<svg class="oz-hc" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="ozhcClip"><circle cx="29" cy="15" r="4.2"/></clipPath></defs>'
+    + '<path class="hc-h" d="M20 40 C20 40 6 31.5 6 20.5 A8 8 0 0 1 20 15 A8 8 0 0 1 34 20.5 C34 31.5 20 40 20 40Z" stroke="#ff7b00" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<g transform="translate(31,14.2) rotate(30)"><path d="M-5.4,-3.3 L-5.4,3.1 A5.4 5.4 0 0 0 5.4,3.1 L1.2,-5.2 A3.3 3.3 0 0 0 -4.96,-6.85" fill="none" stroke="#000" stroke-width="5.2" stroke-linecap="round"/><path d="M-5.4,-3.3 L-5.4,3.1 A5.4 5.4 0 0 0 5.4,3.1 L1.2,-5.2 A3.3 3.3 0 0 0 -4.96,-6.85" fill="none" stroke="#00ffff" stroke-width="2.6" stroke-linecap="round"/></g>'
+    + '<g clip-path="url(#ozhcClip)"><path class="hc-h" d="M20 40 C20 40 6 31.5 6 20.5 A8 8 0 0 1 20 15 A8 8 0 0 1 34 20.5 C34 31.5 20 40 20 40Z" stroke="#ff7b00" stroke-width="2.6" stroke-linejoin="round"/></g></svg>';
   // Icon only, everywhere: a 44px round heart. The words live in aria-label.
   function heart(s) {
     var on = !!saves[s.id];
     return '<button type="button" class="oz-heart oz-heart-ic' + (on ? " on" : "") + '" data-oz-heart="' + s.id + '" aria-pressed="' + on + '" aria-label="' + esc(heartLabel(s, on) + " · " + s.name) + '">' +
-      svg(IC.heart) + "</button>";
+      HEART_CARABINER + "</button>";
   }
   function count(s) { return '<span class="oz-count" data-oz-count="' + s.id + '">' + savedCount(s) + " saved</span>"; }
   function actBadge(s) {
