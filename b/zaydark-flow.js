@@ -1,104 +1,114 @@
-/* ZayDark entry flow (Tucker, Dec 9).
-   Enter ZayDark: one question, "Looking?", Yes / No in handwriting, nothing selected.
-   Yes: Anonymous or Yourself, then map / grid / both, then the profile (Yourself, only
-   if it isn't saved yet) or a few basics (Anonymous), then time online. The drawer then
-   rises one stop and the views appear: Looking, Grid, Chat, Host, Swipe, none selected.
-   No: the views appear and you browse hidden.
-   Coming back while still live skips the question and restarts the timer. */
+/* ZayDark entry (Tucker, Dec 9 rev 2).
+   How you show: Masked / Unmasked.
+   Masked:   Where you're visible (Map / Grid) -> Your line (what you're open to) -> How long.
+   Unmasked: Where you're visible (Map / Grid / Swipes / All) -> Your line only if no saved
+             profile (name, one line, That's me; saved = skipped) -> How long.
+   Then visible, the timer starts, the drawer rises one stop and the tabs appear
+   (Looking, Grid, Chat, Host, Swipe) with none selected.
+   Coming back while visible skips the flow and restarts the timer.
+   Looking carries Masked / Unmask / Check in / Turn off. Nights filter at full open. */
 (function(){
   var world=document.querySelector('.world[data-world="zaydark"]'); if(!world) return;
-  var main=document.getElementById('zdMain'), intro=document.getElementById('zdIntro'), setup=document.getElementById('zdSetup');
-  if(!main||!intro||!setup) return;
-  var KEY='zd.profile.saved', st={}, liveUntil=0, hours=4;
+  var main=document.getElementById('zdMain'), setup=document.getElementById('zdSetup');
+  if(!main||!setup) return;
+  var KEY='zd.profile.saved', st={}, liveUntil=0, hours='4';
   var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+  var WHERE={masked:[['map','Map'],['grid','Grid']],unmasked:[['map','Map'],['grid','Grid'],['swipes','Swipes'],['all','All']]};
+  var NAME={masked:'Masked',unmasked:'Unmasked',map:'Map',grid:'Grid',swipes:'Swipes',all:'All','1':'1 hr','2':'2 hrs','4':'4 hrs','6am':'Til 6 AM'};
 
+  function trail(){ var t=document.getElementById('zdTrail'); if(t) t.textContent=['show','where','time'].filter(function(k){return st[k];}).map(function(k){return NAME[st[k]];}).join('  ·  '); }
   function selectNone(){
     world.querySelectorAll('[data-zd-view]').forEach(function(x){ x.classList.remove('on'); });
     world.querySelectorAll('[data-zd-pane]').forEach(function(p){ p.hidden=true; });
   }
-  var LABEL={as:{anon:'Anonymous',self:'As me'},where:{map:'Map',grid:'Grid',both:'Map and grid'},time:{'1':'1 hr','2':'2 hrs','4':'4 hrs','6am':'Til 6 AM'}};
-  function trail(){
-    var t=document.getElementById('zdTrail'); if(!t) return;
-    t.textContent=['as','where','time'].filter(function(k){return st[k];}).map(function(k){return LABEL[k][st[k]];}).join('  ·  ');
-  }
-  function step(name){
-    setup.hidden=false;
-    setup.querySelectorAll('[data-zd-step]').forEach(function(s){ s.hidden=s.getAttribute('data-zd-step')!==name; });
-  }
+  function step(name){ setup.querySelectorAll('[data-zd-step]').forEach(function(s){ s.hidden=s.getAttribute('data-zd-step')!==name; }); }
   function rise(){
     var cur=window.__stageName&&window.__stageName();
-    var up={peek:'browse',hidden:'browse',browse:'tall',tall:'high',high:'high',full:'full'}[cur]||'high'; /* a little more, never all the way: full open is where the events live */
+    var up={peek:'browse',hidden:'browse',browse:'tall',tall:'high',high:'high',full:'full'}[cur]||'high';
     if(window.__snapTo) window.__snapTo(up);
   }
   function endsAt(h){
     if(h==='6am'){ var d=new Date(); d.setHours(6,0,0,0); if(d<=new Date()) d.setDate(d.getDate()+1); return d.getTime(); }
     return Date.now()+parseFloat(h)*3600000;
   }
-  function goLive(){
-    liveUntil=endsAt(hours);
-    var hc=document.getElementById('zdHiddenCard'), pres=document.getElementById('zdPresence');
-    if(hc) hc.hidden=true;
-    if(pres){ pres.hidden=false; var t=pres.querySelector('[data-zd-timer]'); if(t) t._end=liveUntil; }
+  function paintLive(){
+    var box=document.getElementById('zdLive'), hc=document.getElementById('zdHiddenCard'), pres=document.getElementById('zdPresence');
+    var on=liveUntil&&Date.now()<liveUntil;
+    if(box) box.hidden=!on;
+    if(hc) hc.hidden=!!on;
+    if(pres) pres.hidden=true; /* the old long presence card is replaced by the four controls */
+    if(!box||!on) return;
+    box.querySelector('[data-zd-live-mode]').textContent=NAME[st.show||'masked'];
+    box.querySelector('[data-zd-live-where]').textContent=NAME[st.where||'map'];
+    box.querySelectorAll('[data-zd-ctl]').forEach(function(b){
+      var c=b.getAttribute('data-zd-ctl');
+      b.classList.toggle('on',(c==='masked'&&st.show!=='unmasked')||(c==='unmask'&&st.show==='unmasked'));
+    });
+    tick();
   }
-  function reveal(){
-    main.classList.remove('zd-pre');
-    selectNone();
-    setTimeout(rise,120);
+  function tick(){
+    var el=document.querySelector('#zdLive [data-zd-live-left]'); if(!el) return;
+    var ms=liveUntil-Date.now();
+    if(ms<=0){ liveUntil=0; paintLive(); return; }
+    var h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000), s=Math.floor(ms%60000/1000);
+    el.textContent=h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
   }
+  setInterval(tick,1000);
+  function goLive(){ liveUntil=endsAt(hours); paintLive(); }
+  function reveal(){ main.classList.remove('zd-pre'); selectNone(); setTimeout(rise,120); }
   function reset(){
-    st={}; trail(); intro.classList.remove('answered'); main.classList.add('zd-pre'); setup.hidden=true; selectNone();
+    st={}; trail(); main.classList.add('zd-pre'); selectNone(); step('show');
     setup.querySelectorAll('.on').forEach(function(b){ b.classList.remove('on'); });
   }
   function enter(){
-    if(liveUntil && Date.now()<liveUntil){ goLive(); main.classList.remove('zd-pre'); return; } /* back in while live: timer restarts */
+    if(liveUntil && Date.now()<liveUntil){ liveUntil=endsAt(hours); paintLive(); main.classList.remove('zd-pre'); return; }
     reset();
+  }
+  function afterWhere(){
+    if(st.show==='unmasked' && store.get(KEY)) { step('time'); return; }
+    var un=st.show==='unmasked';
+    setup.querySelectorAll('[data-zd-unmasked-only]').forEach(function(x){ x.hidden=!un; });
+    var n=setup.querySelector('[data-zd-line-note]'); if(n) n.textContent=un?'Name and one line. Saved for next time.':"What you're open to.";
+    step('line');
   }
 
   world.addEventListener('click',function(e){
-    var a=e.target.closest('[data-zd-answer]');
-    if(a){
-      intro.classList.add('answered');
-      if(a.getAttribute('data-zd-answer')==='no'){ liveUntil=0; reveal(); }
-      else step('as');
-      return;
-    }
     var p=e.target.closest('[data-zd-pick]');
     if(p){
       var k=p.getAttribute('data-zd-pick'), v=p.getAttribute('data-val');
       p.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b===p); });
       st[k]=v; trail();
       setTimeout(function(){
-        if(k==='as') step('where');
-        else if(k==='where'){
-          if(st.as==='self' && store.get(KEY)) step('time');
-          else{
-            var self=st.as==='self';
-            setup.querySelectorAll('[data-zd-self-only]').forEach(function(x){ x.hidden=!self; });
-            var t=setup.querySelector('[data-zd-profile-title]'), n=setup.querySelector('[data-zd-profile-note]');
-            if(t) t.textContent=self?'Who they meet':'Leave a line';
-            if(n) n.textContent=self?'Saved once. Used every night you come as you.':'Nothing here leads back to you.';
-            step('profile');
-          }
-        }
-        else if(k==='time'){ hours=v; goLive(); setup.hidden=true; reveal(); }
-      },260);
+        if(k==='show'){
+          var box=setup.querySelector('[data-zd-where-opts]');
+          box.innerHTML=WHERE[v].map(function(o){ return '<button type="button" data-zd-pick="where" data-val="'+o[0]+'">'+o[1]+'</button>'; }).join('');
+          step('where');
+        } else if(k==='where') afterWhere();
+        else if(k==='time'){ hours=v; goLive(); reveal(); }
+      },240);
       return;
     }
-    var m=e.target.closest('.zd-multi button');
-    if(m){ m.classList.toggle('on'); return; }
-    if(e.target.closest('[data-zd-save-profile]')){
-      if(st.as==='self') store.set(KEY,'1');
-      step('time');
+    if(e.target.closest('[data-zd-save-line]')){ if(st.show==='unmasked') store.set(KEY,'1'); step('time'); return; }
+    var c=e.target.closest('[data-zd-ctl]');
+    if(c){
+      var a=c.getAttribute('data-zd-ctl');
+      if(a==='masked'){ st.show='masked'; paintLive(); }
+      else if(a==='unmask'){ st.show='unmasked'; paintLive(); }
+      else if(a==='checkin'){ var ci=world.querySelector('[data-zd-checkin]'); if(ci) ci.click(); }
+      else if(a==='off'){ liveUntil=0; paintLive(); }
+      return;
+    }
+    var f=e.target.closest('[data-zd-nights]');
+    if(f){
+      var want=f.getAttribute('data-zd-nights');
+      f.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b===f); });
+      world.querySelectorAll('[data-zd-night]').forEach(function(r){ r.hidden=!(want==='all'||r.getAttribute('data-zd-night')===want); });
     }
   });
 
-  /* every arrival in ZayDark re-runs the entry */
   var was=false;
-  new MutationObserver(function(){
-    var on=world.classList.contains('active');
-    if(on && !was) enter();
-    was=on;
-  }).observe(world,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(function(){ var on=world.classList.contains('active'); if(on&&!was) enter(); was=on; })
+    .observe(world,{attributes:true,attributeFilter:['class']});
   reset();
-  if(world.classList.contains('active')){ was=true; }
+  if(world.classList.contains('active')) was=true;
 })();
