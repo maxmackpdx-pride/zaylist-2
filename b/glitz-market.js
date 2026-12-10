@@ -1,0 +1,499 @@
+/* Glitz Market (Tucker, Dec 9 2026): every Glitz page runs on the Flip
+   Gallery from the 21st.dev flip-gallery component, adapted to a market.
+   One big viewer and a row of thumbnails, no slot ever empty. Picking a
+   thumbnail, Prev, Next or the autoplay swaps the two with GSAP Flip: the
+   picture in the viewer shrinks into the slot the chosen one leaves while
+   the chosen one grows into the viewer. Every picture lives in one layer
+   for good and Flip.fit flies it onto its place, so nothing reloads.
+
+   Market additions: category chips refill the gallery, the featured
+   listing's deal sits under it (offer, claim, commission, renew), and
+   "Everything in ..." lists the whole section. The old pane cards stay in
+   the page, hidden, so nothing that reads them breaks. Autoplay stops for
+   good on a pane once you touch it, so the deal never changes under you. */
+(() => {
+  "use strict";
+  const world = document.querySelector('.world[data-world="glitz"]');
+  if (!world || !window.gsap || !window.Flip) return;
+  const gsap = window.gsap, Flip = window.Flip;
+  gsap.registerPlugin(Flip);
+
+  const base = new URL("./", document.currentScript.src);
+  const P = (n) => new URL("glitz-photos/items/" + n + ".webp", base).href;
+  const R = (h) => "https://cdn.21st.dev/assets/mirror/" + h.slice(0, 2) + "/" + h + ".webp";
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RING = 2 * Math.PI * 15;
+  const money = (v) => "$" + v;
+
+  /* ---------------- the listings ---------------- */
+  const SECTIONS = {
+    artitz: {
+      intro: "Art from makers near you. Meet the maker, pay in person.",
+      cats: ["Prints", "Originals", "Glass & light", "Objects"],
+      all: ["a1", "a4", "a2", "a5", "a7"],
+      more: "Everything in Artitz",
+      items: [
+        { id: "a1", title: "Low Sun", cat: "Prints", src: P("low-sun"), alt: "A framed geometric sun serigraph in mustard, plum and burnt orange", price: 45, note: "Serigraph · edition of 30 · signed", seller: "Studio Marrow", area: "Kerns", commissions: true },
+        { id: "a2", title: "River Mouth", cat: "Originals", src: P("river-mouth"), alt: "A framed painting of a river in blue, teal and rust", price: 380, note: "Acrylic on panel · one only", seller: "Studio Marrow", area: "Kerns", commissions: true },
+        { id: "a3", title: "Night Market", cat: "Prints", src: P("night-market"), alt: "A framed print of glowing market stalls at night", price: 25, note: "Print · open edition · 11 × 14", seller: "Studio Marrow", area: "Kerns", commissions: true },
+        { id: "a4", title: "Prism", cat: "Glass & light", src: R("b4ad57085f2dd16120f6db90e0e09f7e26d078309889fa85ef08d329bcf574c0"), alt: "Two iridescent glass shapes floating on black", price: 140, note: "Two blown-glass pieces · iridescent", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a5", title: "Orbit", cat: "Glass & light", src: R("2e04f5439b0d8778bfbf579f6130d0daf032811ce3cb9c1a23e7ffadb3c2fddf"), alt: "A violet and blue ring of light on black", price: 160, note: "A ring of light for the desk", seller: "Neon Ward", area: "Central Eastside" },
+        { id: "a6", title: "Bloom", cat: "Glass & light", src: R("d66539ff49a2ab0efd8e8bf33e5e70ade3be812ac57711ec2ca651d8126eed40"), alt: "Blue glass discs crossing like petals on white", price: 95, note: "Glass discs, stacked like petals", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a8", title: "Ember", cat: "Glass & light", src: R("4da96820eeef0754647399d60899886cb21a7162e2899b7b763f9d150cba86cc"), alt: "Orange discs and stones balanced with clear glass", price: 120, note: "Stone, glass and fired clay · one only", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a9", title: "Wave", cat: "Originals", src: R("349b4f831469b675e357ef182a787e062023c01f65da7840ef400d1f27f55af4"), alt: "Black and white wavy lines on black", price: 120, note: "Pen plot on black stock · one only", seller: "Line Cook", area: "Montavilla" },
+        { id: "a10", title: "Afterlight", cat: "Prints", src: R("3990f65fc20c3055582fd76a34fcadc4d6acdc1aed70e2f98450d220a71ae583"), alt: "A wave of red and blue light on black", price: 35, note: "Light study · giclée · 12 × 18", seller: "Neon Ward", area: "Central Eastside" },
+        { id: "a7", title: "Queer zines", cat: "Objects", src: P("queer-zines"), alt: "A spread of small risograph zines on a table", price: 18, note: "Risograph · the full run, 8 issues", seller: "Riso Room", area: "Montavilla" },
+        { id: "a11", title: "Loop", cat: "Objects", src: R("7f4928eee8092a0e66dcb5480f8b5d34e85b76fb7da6d163998e0bd8831e5e74"), alt: "Chrome loops twisting on black", price: 220, note: "Chrome loop · cast in one piece", seller: "Neon Ward", area: "Central Eastside" },
+      ],
+    },
+    giftz: {
+      intro: "Free stuff, passed hand to hand. Claim it and it's held 24 hours for you.",
+      cats: ["Home", "Outdoors", "Plants", "Clothes"],
+      all: ["g1", "g3", "g5", "g2", "g4"],
+      more: "Everything in Giftz",
+      post: ["Give something", "G18"],
+      items: [
+        { id: "g1", title: "Moving boxes", cat: "Home", src: P("moving-boxes"), alt: "A stack of flattened cardboard moving boxes", note: "Twenty, broken down, clean", seller: "Wren", area: "Sunnyside", state: "open" },
+        { id: "g2", title: "Reading lamp", cat: "Home", src: P("reading-lamp"), alt: "A small warm reading lamp on a side table", note: "Warm bulb included · works great", seller: "Dee", area: "Hawthorne", state: "open" },
+        { id: "g3", title: "Camping tent", cat: "Outdoors", src: P("camping-tent"), alt: "A green two-person tent on a lawn", note: "Two person · all poles and stakes", seller: "Mo", area: "Woodlawn", state: "held", holdMins: 1140 },
+        { id: "g4", title: "Plant cuttings", cat: "Plants", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "You", area: "Sunnyside porch", state: "mine", queue: 2 },
+        { id: "g5", title: "Cycling jacket", cat: "Clothes", src: P("cycling-jacket"), alt: "A silver reflective cycling jacket on a hanger", note: "Reflective · size M", seller: "Ari", area: "Alberta", state: "open" },
+      ],
+    },
+    sellz: {
+      intro: "Secondhand from people near you. Meet in public, pay in person.",
+      cats: ["Gear", "Clothing", "Vinyl", "Home"],
+      all: ["s1", "s5", "s3", "s6", "s4"],
+      more: "Everything in Sellz",
+      post: ["Sell something", "G19"],
+      items: [
+        { id: "s1", title: "Leather harness", cat: "Gear", src: P("leather-harness"), alt: "A black leather harness laid flat", price: 60, was: 80, flag: "Just reduced", note: "Black, adjustable · worn twice", seller: "Jules", area: "SE Division" },
+        { id: "s2", title: "Leather cuff set", cat: "Gear", src: P("leather-cuffs"), alt: "A pair of black leather wrist cuffs with silver buckles", price: 25, note: "Pair · silver buckles", seller: "Jules", area: "SE Division" },
+        { id: "s3", title: "Boots", cat: "Clothing", src: P("boots"), alt: "Black lace-up boots on a wood floor", price: 45, note: "Size 10.5 · resoled this year", seller: "Jules", area: "SE Division" },
+        { id: "s4", title: "Denim jacket", cat: "Clothing", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "You", area: "Your listing", mine: true },
+        { id: "s5", title: "Disco crate", cat: "Vinyl", src: P("record-crate"), alt: "A wooden crate of used vinyl records", price: 120, flag: "Posted today", note: "Forty 12″ records · played, loved", seller: "Sol", area: "St. Johns" },
+        { id: "s6", title: "Walnut stools", cat: "Home", src: P("walnut-stools"), alt: "Two walnut bar stools in a kitchen", price: 90, note: "Pair · counter height", seller: "Bea", area: "Foster-Powell" },
+        { id: "s7", title: "Hush headphones", cat: "Home", src: R("d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04"), alt: "Sage over-ear headphones", price: 70, note: "Over-ear · forty hours a charge", seller: "Kit", area: "Kenton" },
+      ],
+    },
+    mine: {
+      intro: "What you have up, and how it's doing.",
+      cats: ["Sellz", "Giftz"],
+      all: ["m1", "m2"],
+      post: ["New listing", "G19"],
+      items: [
+        { id: "m1", title: "Denim jacket", cat: "Sellz", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "Live", area: "Sellz", views: 34, saves: 6, days: 12 },
+        { id: "m2", title: "Plant cuttings", cat: "Giftz", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Free · two in the claim queue", seller: "Live", area: "Giftz", views: 12, saves: 3, days: 20 },
+      ],
+    },
+  };
+
+  /* ---------------- helpers ---------------- */
+  const h = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const pad = (v) => String(v).padStart(2, "0");
+  const hearted = new Set();
+  const holds = {}; // item id -> end time (ms)
+  function priceLine(sec, it) {
+    if (sec === "giftz" || (sec === "mine" && it.cat === "Giftz")) return '<b class="gm-price">Free</b>';
+    if (it.price == null) return "";
+    return (it.was ? '<s class="gm-was">' + money(it.was) + "</s>" : "") + '<b class="gm-price">' + money(it.price) + "</b>";
+  }
+  function hms(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+  }
+  function heartSvg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.9-1.8 4.5-9.3 9.1-9.3 9.1z"/></svg>';
+  }
+
+  /* ---------------- one gallery ---------------- */
+  function Gallery(host, sec, onFeature, onTouch) {
+    const root = h("section", "gm-gal");
+    root.setAttribute("aria-roledescription", "carousel");
+    root.setAttribute("aria-label", sec + " gallery");
+    root.innerHTML =
+      '<div class="gm-viewer" data-viewer>' +
+      '<div class="gm-over">' +
+      '<button type="button" class="gm-heart" aria-pressed="false" aria-label="Save">' + heartSvg() + "</button>" +
+      '<div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p></div>' +
+      '<div class="gm-ctrl"><button type="button" class="gm-prev">Prev</button>' +
+      '<div class="gm-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="gm-ring-bg"/><circle cx="18" cy="18" r="15" class="gm-ring-fg" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '"/></svg><span class="gm-n" aria-hidden="true">01</span></div>' +
+      '<button type="button" class="gm-next">Next</button></div></div></div></div>' +
+      '<ul class="gm-thumbs"></ul>' +
+      '<div class="gm-layer" aria-hidden="true"></div>' +
+      '<p class="gm-sr" aria-live="polite"></p>';
+    host.appendChild(root);
+    const $ = (s) => root.querySelector(s);
+    const layer = $(".gm-layer"), thumbs = $(".gm-thumbs"), cap = $(".gm-cap"), ring = $(".gm-ring-fg");
+    const heart = $(".gm-heart");
+    let items = [], view = { active: 0, slots: [] }, placed = view;
+    let busy = false, words = null, timer = null, stopped = REDUCED, away = true, hover = false;
+
+    const frames = () => Array.from(layer.children);
+    const placeOf = (i, v) => (i === v.active ? $("[data-viewer]") : thumbs.querySelector('[data-slot="' + v.slots.indexOf(i) + '"]'));
+    function settle() {
+      if (!root.offsetParent) return;
+      frames().forEach((f, i) => {
+        const to = placeOf(i, placed);
+        if (to) Flip.fit(f, to, { scale: false });
+      });
+    }
+    new ResizeObserver(settle).observe(root);
+
+    function label(i) {
+      const it = items[i];
+      if (!it) return;
+      $(".gm-kick").textContent = it.kick || it.cat;
+      $(".gm-title").textContent = it.title;
+      $(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
+      heart.setAttribute("aria-pressed", hearted.has(it.id) ? "true" : "false");
+      heart.setAttribute("aria-label", (hearted.has(it.id) ? "Saved: " : "Save ") + it.title);
+      onFeature(it);
+    }
+    function load(list, startId) {
+      if (timer) timer.kill();
+      if (words) words.kill();
+      busy = false;
+      items = list;
+      const start = Math.max(0, items.findIndex((x) => x.id === startId));
+      view = { active: start, slots: items.map((_, i) => i).filter((i) => i !== start) };
+      placed = view;
+      layer.innerHTML = "";
+      thumbs.innerHTML = "";
+      thumbs.style.setProperty("--n", Math.max(4, view.slots.length));
+      view.slots.forEach((i, k) => {
+        const li = h("li");
+        const b = h("button");
+        b.type = "button";
+        b.dataset.slot = k;
+        li.appendChild(b);
+        thumbs.appendChild(li);
+      });
+      items.forEach((it) => {
+        const f = h("div", "gm-frame");
+        f.dataset.title = it.title;
+        const img = h("img");
+        img.alt = "";
+        img.decoding = "async";
+        img.draggable = false;
+        img.addEventListener("error", () => f.classList.add("gm-miss"), { once: true });
+        img.src = it.src;
+        f.appendChild(img);
+        layer.appendChild(f);
+      });
+      relabelThumbs();
+      settle();
+      label(view.active);
+      $(".gm-sr").textContent = "";
+      root.classList.toggle("gm-single", items.length < 2);
+      if (!REDUCED) {
+        gsap.fromTo(frames(), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", stagger: 0.04 });
+        gsap.fromTo(cap.children, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.05 });
+      }
+      arm();
+    }
+    function relabelThumbs() {
+      thumbs.querySelectorAll("button").forEach((b) => {
+        const it = items[view.slots[+b.dataset.slot]];
+        if (it) b.setAttribute("aria-label", "Show " + it.title);
+      });
+    }
+    function show(target, byUser) {
+      if (byUser) touch();
+      const n = items.length;
+      if (n < 2) return;
+      const to = ((target % n) + n) % n;
+      if (to === view.active || busy) return;
+      const from = view.active;
+      view = { active: to, slots: view.slots.map((s) => (s === to ? from : s)) };
+      placed = view;
+      relabelThumbs();
+      const fs = frames();
+      $(".gm-sr").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
+      if (REDUCED) { settle(); label(to); arm(); return; }
+      busy = true;
+      gsap.set(fs[to], { zIndex: 3 });
+      gsap.set(fs[from], { zIndex: 2 });
+      Flip.fit(fs[from], placeOf(from, view), { scale: false, duration: 0.9, ease: "power3.inOut" });
+      Flip.fit(fs[to], placeOf(to, view), {
+        scale: false, duration: 0.9, ease: "power3.inOut",
+        onComplete: () => { busy = false; gsap.set(fs, { zIndex: 1 }); },
+      });
+      if (words) words.kill();
+      const lines = Array.from(cap.children);
+      words = gsap.timeline()
+        .to(lines, { yPercent: -50, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 })
+        .add(() => label(to))
+        .fromTo(lines, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.06, immediateRender: false }, "+=0.15");
+      arm(true);
+    }
+    // Autoplay: the ring fills over 4.5 s, then the next picture comes in.
+    function arm(afterSwap) {
+      if (timer) timer.kill();
+      $(".gm-n").textContent = pad(view.active + 1);
+      if (stopped || items.length < 2) { gsap.set(ring, { strokeDashoffset: RING }); return; }
+      timer = gsap.fromTo(ring, { strokeDashoffset: RING }, { strokeDashoffset: 0, duration: 4.5, ease: "none", delay: afterSwap ? 0.55 : 0, onComplete: () => show(view.active + 1) });
+      hold();
+    }
+    function hold() { if (timer) (hover || away ? timer.pause() : timer.resume()); }
+    function touch() {
+      if (stopped) return;
+      stopped = true;
+      root.classList.add("gm-still");
+      if (timer) timer.kill();
+      gsap.to(ring, { strokeDashoffset: RING, duration: 0.3 });
+      onTouch && onTouch();
+    }
+    new IntersectionObserver(([e]) => { away = !e.isIntersecting; hold(); }, { threshold: 0.35 }).observe(root);
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; hold(); } });
+    root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = false; hold(); } });
+    root.addEventListener("focusin", () => { hover = true; hold(); });
+    root.addEventListener("focusout", () => { hover = false; hold(); });
+    $(".gm-prev").addEventListener("click", (e) => { e.stopPropagation(); show(view.active - 1, true); });
+    $(".gm-next").addEventListener("click", (e) => { e.stopPropagation(); show(view.active + 1, true); });
+    thumbs.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-slot]");
+      if (!b) return;
+      e.stopPropagation();
+      show(view.slots[+b.dataset.slot], true);
+    });
+    // A pressed thumbnail's picture eases in a touch.
+    thumbs.addEventListener("pointerover", (e) => nudge(e, 1.06));
+    thumbs.addEventListener("pointerout", (e) => nudge(e, 1));
+    function nudge(e, s) {
+      const b = e.target.closest("[data-slot]");
+      const img = b && frames()[view.slots[+b.dataset.slot]]?.firstElementChild;
+      if (img) gsap.to(img, { scale: s, duration: 0.7, ease: "power3.out" });
+    }
+    heart.addEventListener("click", (e) => {
+      e.stopPropagation();
+      touch();
+      const it = items[view.active];
+      const on = !hearted.has(it.id);
+      on ? hearted.add(it.id) : hearted.delete(it.id);
+      heart.setAttribute("aria-pressed", String(on));
+      if (on && !REDUCED) gsap.fromTo(heart, { scale: 0.8 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
+      onFeature(items[view.active], on ? "<b>Saved.</b> It's in your Hub with your other hearts." : "<b>Removed</b> from your hearts.");
+    });
+    return { root, load, show: (id) => show(items.findIndex((x) => x.id === id), true), settle, touch, current: () => items[view.active] };
+  }
+
+  /* ---------------- one market pane ---------------- */
+  function buildPane(sec) {
+    const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
+    const cfg = SECTIONS[sec];
+    if (!pane || !cfg || pane.querySelector(".gm")) return null;
+    Array.from(pane.children).forEach((c) => c.classList.add("gm-legacy"));
+    const wrap = h("div", "gm");
+    wrap.dataset.gm = sec;
+    pane.prepend(wrap);
+    wrap.appendChild(h("p", "gm-intro", esc(cfg.intro)));
+
+    const items = cfg.items.map((it) => ({
+      ...it,
+      priceHtml: priceLine(sec, it),
+      kick: [it.cat, it.flag].filter(Boolean).join(" · "),
+    }));
+    const byId = (id) => items.find((x) => x.id === id);
+    const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat));
+    let cat = "All";
+
+    const chips = h("div", "gm-cats");
+    chips.setAttribute("role", "tablist");
+    chips.setAttribute("aria-label", sec + " categories");
+    ["All"].concat(cfg.cats).forEach((c) => {
+      const b = h("button", c === "All" ? "on" : "", esc(c) + ' <span class="gm-c">' + (c === "All" ? items.length : inCat(c).length) + "</span>");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(c === "All"));
+      b.dataset.cat = c;
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+
+    const deal = h("div", "gm-deal");
+    deal.setAttribute("aria-live", "polite");
+    const gal = Gallery(wrap, sec, (it, msg) => renderDeal(it, msg), null);
+    wrap.appendChild(deal);
+
+    function pickCat(c, startId) {
+      if (c === cat && !startId) return;
+      cat = c;
+      chips.querySelectorAll("button").forEach((b) => {
+        const on = b.dataset.cat === c;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      gal.load(inCat(c), startId);
+    }
+    chips.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cat]");
+      if (!b) return;
+      gal.touch();
+      pickCat(b.dataset.cat);
+      b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
+    });
+
+    /* the deal under the gallery, per section */
+    let offer = 0;
+    function status(html) {
+      const s = deal.querySelector(".gm-status");
+      if (!s) return;
+      s.innerHTML = html;
+      s.classList.add("show");
+      if (!REDUCED) gsap.fromTo(s, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    }
+    function btn(label, cls, attrs) {
+      return '<button type="button" class="mini-btn2' + (cls ? " " + cls : "") + '"' + (attrs || "") + ">" + label + "</button>";
+    }
+    function renderDeal(it, msg) {
+      if (!it) return;
+      offer = 0;
+      let body = "";
+      const who = '<p class="gm-meta"><b>' + esc(it.seller) + "</b>" + (it.area ? " · " + esc(it.area) : "") + "</p>";
+      if (sec === "sellz" && it.mine) {
+        body = who + '<p class="gm-note">' + esc(it.note) + '. This one is yours: 34 views, 6 saves.</p><div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn("Mark sold", "", ' data-gm="sold"') + "</div>";
+      } else if (sec === "sellz") {
+        const p = it.price;
+        body = who + '<p class="gm-note">' + esc(it.note) + ".</p>" +
+          '<p class="gm-lab">Make an offer</p><div class="offer-chips gm-offer">' +
+          [["Asking", p], ["−10%", Math.round(p * 0.9)], ["−20%", Math.round(p * 0.8)]]
+            .map((o, i) => '<button type="button" data-off="' + i + '" data-v="' + o[1] + '"' + (i ? "" : ' class="on"') + ">" + o[0] + " · " + money(o[1]) + "</button>").join("") +
+          '</div><div class="btnrow">' + btn("Send offer · " + money(p), "go", ' data-gm="offer"') + btn("Pickup directions", "", ' data-gm="dir"') + "</div>" +
+          '<p class="gm-steps"><b>Pickup:</b> the seller suggests a public meetup spot near ' + esc(it.area) + ". You share your location only if you want the halfway point.</p>" +
+          '<p class="gm-fine">Payment is in person. Nothing is paid through Zaylist.</p>';
+      } else if (sec === "giftz") {
+        const end = holds[it.id];
+        let line, acts;
+        if (it.state === "mine") {
+          line = "Your gift. " + it.queue + " people are in the claim queue.";
+          acts = btn("Pass to the next in line", "go", ' data-gm="pass"');
+        } else if (end) {
+          line = 'Held for you: <b class="gm-timer" data-end="' + end + '">' + hms(end - Date.now()) + "</b> left. Pickup details are open.";
+          acts = btn("Pickup directions", "go", ' data-gm="dir"') + btn("Release it", "", ' data-gm="release"');
+        } else if (it.state === "held") {
+          line = 'Claimed by someone else: <b class="gm-timer" data-end="' + (Date.now() + it.holdMins * 60000) + '"></b> left on their hold. When it lapses, it passes to the next hand.';
+          acts = btn(it.queued ? "You're next ✓" : "Join the queue", "go", ' data-gm="queue"');
+        } else {
+          line = "Unclaimed. Claim it and it's held 24 hours for you.";
+          acts = btn("Claim it", "go", ' data-gm="claim"') + btn("Pickup directions", "", ' data-gm="dir"');
+        }
+        body = who + '<p class="gm-note">' + esc(it.note) + ".</p><p class=\"gm-hold\">" + line + '</p><div class="btnrow">' + acts + "</div>" +
+          '<p class="gm-steps"><b>Pickup:</b> the giver shares the porch location once your hold starts.</p>';
+      } else if (sec === "artitz") {
+        body = who + '<p class="gm-note">' + esc(it.note) + ".</p>" +
+          (it.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") +
+          '<div class="btnrow">' + btn("Message the maker", "go", ' data-gm="msg"') +
+          (it.commissions ? btn("Request a commission", "", ' data-form="commission"') : btn("More from " + esc(it.seller), "", ' data-gm="more"')) + "</div>" +
+          '<p class="gm-fine">Meet the maker to see it in person. Payment is in person, never through Zaylist.</p>';
+      } else if (sec === "mine") {
+        body = '<div class="gm-stats"><span><b>' + it.views + "</b>views</span><span><b>" + it.saves + "</b>saves</span><span><b>" + it.days + "</b>days left</span></div>" +
+          '<div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn(it.cat === "Giftz" ? "Mark given" : "Mark sold", "", ' data-gm="sold"') + "</div>";
+      }
+      deal.innerHTML = body + '<p class="gm-status"></p>';
+      deal.dataset.item = it.id;
+      tick();
+      if (msg) status(msg);
+    }
+    deal.addEventListener("click", (e) => {
+      const it = byId(deal.dataset.item);
+      if (!it) return;
+      const o = e.target.closest("[data-off]");
+      if (o) {
+        gal.touch();
+        offer = +o.dataset.off;
+        deal.querySelectorAll("[data-off]").forEach((x) => x.classList.toggle("on", x === o));
+        const go = deal.querySelector('[data-gm="offer"]');
+        if (go) go.textContent = "Send offer · " + money(o.dataset.v);
+        return;
+      }
+      const a = e.target.closest("[data-gm]");
+      if (!a) return;
+      gal.touch();
+      const act = a.dataset.gm;
+      if (act === "dir") { deal.querySelector(".gm-steps")?.classList.toggle("show"); return; }
+      if (act === "offer") {
+        const v = deal.querySelector("[data-off].on")?.dataset.v || it.price;
+        a.textContent = "Offer sent ✓";
+        a.disabled = true;
+        status("<b>Offer sent: " + money(v) + ".</b> " + esc(it.seller) + " answers in your Inbox. Pickup is a public meetup.");
+        return;
+      }
+      if (act === "claim") { holds[it.id] = Date.now() + 24 * 3600000; renderDeal(it, "<b>Claimed.</b> Your 24-hour hold is running, then it passes to the next hand."); return; }
+      if (act === "release") { delete holds[it.id]; renderDeal(it, "<b>Released.</b> It's back for the next person."); return; }
+      if (act === "queue") { it.queued = true; renderDeal(it, "<b>You're next.</b> If the hold lapses, it passes to you, and you'll hear in your Inbox."); return; }
+      if (act === "pass") { status("<b>Passed on.</b> The next person in the queue has 24 hours to pick it up."); return; }
+      if (act === "msg") { status("<b>Thread open</b> with " + esc(it.seller) + " in your Inbox."); return; }
+      if (act === "more") { pickCat(it.cat); return; }
+      if (act === "renew") { status("<b>Renewed.</b> Back at the top for another 30 days."); return; }
+      if (act === "sold") { status(it.cat === "Giftz" ? "<b>Marked given.</b> It leaves Giftz and the queue is told." : "<b>Marked sold.</b> It leaves Sellz, and the buyer gets the pickup thread."); return; }
+    });
+    function tick() {
+      deal.querySelectorAll(".gm-timer").forEach((t) => { t.textContent = hms(+t.dataset.end - Date.now()); });
+    }
+    setInterval(() => { if (pane.offsetParent) tick(); }, 1000);
+
+    /* everything in the section */
+    if (cfg.more) {
+      const more = h("div", "gm-more");
+      more.appendChild(h("h3", "gm-h", esc(cfg.more)));
+      const grid = h("div", "gm-grid");
+      items.forEach((it) => {
+        const c = h("button", "gm-card");
+        c.type = "button";
+        c.dataset.id = it.id;
+        c.innerHTML = '<span class="gm-ph"><img alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="gm-ct">' + esc(it.title) + '</span><span class="gm-cm">' + it.priceHtml + "<i>" + esc(it.area || it.seller) + "</i></span>";
+        const img = c.querySelector("img");
+        img.addEventListener("error", () => c.querySelector(".gm-ph").classList.add("gm-miss"), { once: true });
+        img.src = it.src;
+        c.setAttribute("aria-label", it.title + ", " + it.cat);
+        grid.appendChild(c);
+      });
+      more.appendChild(grid);
+      wrap.appendChild(more);
+      grid.addEventListener("click", (e) => {
+        const c = e.target.closest("[data-id]");
+        if (!c) return;
+        const it = byId(c.dataset.id);
+        gal.touch();
+        const target = cat !== "All" && it.cat === cat ? cat : cfg.all.includes(it.id) && cat === "All" ? "All" : it.cat;
+        if (target === cat) gal.show(it.id);
+        else pickCat(target, it.id);
+        gal.root.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
+      });
+    }
+
+    if (sec === "mine") {
+      const ss = h("div", "gm-more");
+      ss.innerHTML = '<h3 class="gm-h">Saved searches</h3>' +
+        '<div class="gm-row"><span>Leather harness under $60, near me</span><i>Sellz</i></div>' +
+        '<div class="gm-row"><span>Moving boxes</span><i>Giftz</i></div>' +
+        '<p class="gm-fine">A match lands as an Inbox note.</p>' +
+        '<div class="btnrow"><button type="button" class="mini-btn2" data-form="savedsearch">Save a search</button></div>';
+      wrap.appendChild(ss);
+    }
+    if (cfg.post) {
+      const p = h("button", "mini-btn2 go gm-post", esc(cfg.post[0]));
+      p.type = "button";
+      p.addEventListener("click", () => window.DemoFlows?.open(cfg.post[1], { view: "compose" }));
+      wrap.appendChild(p);
+    }
+
+    gal.load(inCat("All"));
+    return gal;
+  }
+
+  const gals = ["artitz", "giftz", "sellz", "mine"].map(buildPane).filter(Boolean);
+  world.classList.add("gm-on");
+  // A pane that was hidden measures nothing; fit its pictures once it shows.
+  world.addEventListener("click", (e) => {
+    if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => g.settle()));
+  });
+})();
