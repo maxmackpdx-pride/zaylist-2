@@ -339,7 +339,7 @@
     var controls = null;
     if (isCarousel && carN > 1) {
       controls = el("div", "tmorph-controls"); controls.hidden = true;
-      var prevB = el("button", null, "‹"); prevB.type = "button"; prevB.setAttribute("aria-label", "Previous scene");
+      var prevB = el("button", null, ""); prevB.type = "button"; prevB.setAttribute("aria-label", "Previous scene"); prevB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>';
       controls.appendChild(prevB);
       for (var di = 0; di < carN; di++) {
         var dot = el("button", "cdot" + (di === 0 ? " on" : "")); dot.type = "button";
@@ -347,7 +347,7 @@
         dot.setAttribute("aria-label", "Scene " + (di + 1));
         controls.appendChild(dot);
       }
-      var nextB = el("button", null, "›"); nextB.type = "button"; nextB.setAttribute("aria-label", "Next scene");
+      var nextB = el("button", null, ""); nextB.type = "button"; nextB.setAttribute("aria-label", "Next scene"); nextB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
       controls.appendChild(nextB);
       live.appendChild(controls);
     }
@@ -498,6 +498,7 @@
   var lastT = 0;
   var tzcCur = 1;
   var tzciCur = 1;
+  var tzcbCur = 1;
   var tzdCur = 1;
   function trackChrome() {
     var sheetEl = document.getElementById("sheet");
@@ -519,6 +520,14 @@
     if (Math.abs(vi - tzciCur) > 0.002) {
       tzciCur = vi;
       document.documentElement.style.setProperty("--tzci", vi.toFixed(3));
+    }
+    /* The pull bar's factor: the same ride floored at 0.8, so the
+       bar shrinks at most 20% (Tucker's condense law, Dec 9:
+       spacing does the condensing, visuals keep their size). */
+    var vb = v < 0.8 ? 0.8 : v;
+    if (Math.abs(vb - tzcbCur) > 0.002) {
+      tzcbCur = vb;
+      document.documentElement.style.setProperty("--tzcb", vb.toFixed(3));
     }
     /* Bottom dock glyphs keep their regular size at every height below
        full; they ease to 0.85 only across the last stretch into the
@@ -561,19 +570,12 @@
   }
 
   /* ================= 21st.dev upgrade picks =================
-     Count Up: numbers animate into view, on the morph cards' stat
-     values and the Outzide saved counts. One shot each, reduced
-     motion shows the final number at once. */
+     Stat numbers: the morph cards' stat values and the Outzide saved
+     counts render at their real value immediately. (Round 3, item 26:
+     the count-up animation is gone — the instant render that reduced
+     motion always had is now what everyone sees.) */
   function countUp(elm, num, suffix, decimals) {
-    if (REDUCED) { elm.textContent = num.toLocaleString("en-US") + suffix; return; }
-    var t0 = performance.now();
-    (function step(now) {
-      var tt = (now - t0) / 1300;
-      if (tt >= 1) { elm.textContent = num.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix; return; }
-      var e = 1 - Math.pow(1 - tt, 3);
-      elm.textContent = (num * e).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
-      requestAnimationFrame(step);
-    })(t0);
+    elm.textContent = num.toLocaleString("en-US") + suffix;
   }
   function armCountUp(elm, parse) {
     if (!("IntersectionObserver" in window)) return;
@@ -933,6 +935,23 @@
       var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
       if (moved > 10 || performance.now() - d.t > 500) return;
       if (window.__worldLocked) return;
+      /* Dec 9: a tap ON the pull bars waits a beat for a second tap; a double
+         tap goes to full (or closes from full), a lone tap keeps its detent step */
+      var gripEl = document.getElementById("topGrip");
+      if (gripEl && e.pointerId !== 9871 && e.pointerId !== 9872) {
+        var gr = gripEl.getBoundingClientRect();
+        var onBars = e.clientX > gr.left - 14 && e.clientX < gr.right + 14 && e.clientY > gr.top - 14 && e.clientY < gr.bottom + 14;
+        if (onBars) {
+          if (lipTapTimer) { clearTimeout(lipTapTimer); lipTapTimer = null; if (window.__lipDoubleTap) window.__lipDoubleTap(); return; }
+          var ev = { clientX: e.clientX, clientY: e.clientY };
+          lipTapTimer = setTimeout(function () { lipTapTimer = null; stepLip(ev); }, 300);
+          return;
+        }
+      }
+      stepLip(e);
+    });
+    var lipTapTimer = null;
+    function stepLip(e) {
       var bars = handle.querySelector(".grip-bars");
       var hr = handle.getBoundingClientRect();
       var split = bars ? (bars.getBoundingClientRect().top + bars.getBoundingClientRect().bottom) / 2 : hr.top + hr.height * 0.45;
@@ -945,7 +964,7 @@
       handle.dispatchEvent(new PointerEvent("pointerdown", opts(y0)));
       handle.dispatchEvent(new PointerEvent("pointermove", opts(y0 + dy)));
       handle.dispatchEvent(new PointerEvent("pointerup", opts(y0 + dy)));
-    });
+    }
     handle.addEventListener("pointercancel", function () { down = null; });
     // Catcher strip: the gel canvas (CANVAS#gelTop, z-index 9) covers the
     // handle (z-index 6) for the top ~13px, so taps there never reached
@@ -1223,10 +1242,10 @@
       if (started) return;
       started = true;
       var css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-1";
+      css.rel = "stylesheet"; css.href = "about-redesign/abr.css?v=abr-2";
       document.head.appendChild(css);
       fetch("about-redesign/content.html").then(function (r) { return r.text(); }).then(function (html) {
-        var holder = el("div", "abr-holder");
+        var holder = el("div", "abr-holder abr");
         holder.innerHTML = html.split("@@ABR@@").join("about-redesign/");
         var head = panel.querySelector(".dm-head");
         if (head && head.nextSibling) panel.insertBefore(holder, head.nextSibling);

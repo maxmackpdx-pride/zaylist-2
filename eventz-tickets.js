@@ -11,9 +11,9 @@
   const art = {
     147:'event-demo-147.webp', 148:'event-demo-148.webp', 129:'event-demo-129.webp',
     256:'event-demo-256.webp', 260:'event-demo-260.webp',
-    257:'event-demo-257-wide.webp', 258:'event-258.webp', 259:'event-259.webp', 428:'event-428.webp'
+    257:'event-demo-257-wide.webp', 258:'event-258.webp', 259:'event-259.webp', 428:'event-428.webp',
+    2681:'event-2681.webp', 2682:'event-2682.webp', 2684:'event-2684.webp', 2685:'event-2685.webp', 2686:'event-2686.webp', 2687:'event-2687.webp', 2688:'event-2688.webp', 2689:'event-2689.webp', 2690:'event-2690.webp', 2691:'event-2691.webp', 2692:'event-2692.webp', 2693:'event-2693.webp', 2694:'event-2694.webp', 2695:'event-2695.webp'
   };
-  const heartIcon = document.querySelector('#flyerwall .fx-heart svg');
   const actions = world.querySelector('.et-actions');
   const past = world.querySelector('#etPast');
   const pastWall = world.querySelector('#etPastWall');
@@ -21,7 +21,8 @@
   const endDates = {
     256:'2026-12-03T02:00', 257:'2026-12-03T02:00', 147:'2026-12-04T02:00',
     258:'2026-12-05T08:00', 259:'2026-12-06T09:00', 260:'2026-12-07T06:00',
-    148:'2026-12-08T20:00', 129:'2026-12-13T04:00'
+    148:'2026-12-08T20:00', 129:'2026-12-13T04:00',
+    2681:'2027-01-24T19:30', 2682:'2027-01-31T19:30', 2683:'2027-01-20T11:00', 2684:'2027-01-16T21:00', 2685:'2027-01-18T14:55', 2686:'2027-01-05T20:00', 2687:'2027-01-19T20:00', 2688:'2027-01-05T19:00', 2689:'2027-01-06T16:00', 2690:'2027-01-20T16:00', 2691:'2027-01-30T10:30', 2692:'2027-01-01T02:00', 2693:'2027-01-07T02:00', 2694:'2027-01-07T21:00', 2695:'2027-01-08T02:00'
   };
   const recentHawksEvents = ['256','257','147','258','259','260'];
   const wallHearts = [...document.querySelectorAll('#flyerwall [data-ev] .fx-heart')];
@@ -57,6 +58,18 @@
     node.className = className;
     if (text) node.textContent = text;
     return node;
+  }
+
+  /* Card heart + press reaction, ported by copy from "New Event Cards —
+     Mini and Wide Short" (~/workspace/ts-spaces/new-event-cards-mini-and-wide-short). */
+  const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+
+  /* Press & hold bloom (holds while pressed) */
+  function bindPress(card) {
+    card.addEventListener('pointerdown', () => card.classList.add('pressing'));
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => {
+      card.addEventListener(t, () => card.classList.remove('pressing'));
+    });
   }
 
   function records() {
@@ -105,81 +118,120 @@
     window.DemoFlows?.open('G17', {eventsOnly:'1', eventId});
   }
 
+  /* MINI card, ported by copy from the space source: full-bleed flyer,
+     title + time on the bottom plate, no heart — a mini is just the flyer.
+     The et-flyer class stays as the hook for treatments.js (first tap
+     expands in the grid, second tap opens). */
   function flyer(event, archived = false, showDay = false) {
-    const card = element('article', 'fx-poster et-flyer p-black' + (archived ? ' et-archived' : ''));
+    const card = element('article', 'card mini et-flyer' + (archived ? ' et-archived' : ''));
     if (event.color) card.style.setProperty('--et-flyer-color', event.color);
-    const open = element('button', 'et-open');
-    open.type = 'button';
-    open.setAttribute('aria-label', archived ? 'Missed connections for ' + event.title : 'Open ' + event.title);
-    open.addEventListener('click', () => archived ? openMizzed(event.id) : drawer.open(event.id, open));
+    card.dataset.event = event.id;
+    card.tabIndex = 0;
+    const timeText = archived ? dateFormat.format(event.start)
+      : dayShort.format(event.start) + ' · ' + timeFormat.format(event.start);
+    card.setAttribute('aria-label', archived ? 'Mizzed for ' + event.title
+      : event.title + ', ' + timeText + ' at ' + event.venue + '. Activate to open.');
+    if (drawer.interested(event.id)) card.classList.add('is-interested');
     if (event.poster) {
-      const poster = element('img', 'et-poster');
+      const art = element('div', 'm-art');
+      const poster = element('img');
       poster.alt = '';
-      poster.addEventListener('load', () => {
-        card.classList.toggle('et-landscape', poster.naturalWidth > poster.naturalHeight * 1.1);
-      });
       poster.addEventListener('error', () => poster.remove());
       poster.src = event.poster;
-      open.append(poster);
+      art.append(poster);
+      card.append(art);
     }
-    const copy = element('span', 'fx-foot et-copy');
-    copy.append(element('strong', 'fx-name', event.title),
-      element('span', 'fx-venue', archived ? dateFormat.format(event.start)
-        : event.cancelled ? 'Cancelled' : [
-          showDay && dayShort.format(event.start), timeFormat.format(event.start), event.venue
-        ].filter(Boolean).join(' · ')));
+    const plate = element('div', 'm-plate');
+    plate.append(element('p', 'm-title', event.title),
+      element('p', 'm-time', archived ? timeText.toUpperCase()
+        : event.cancelled ? 'CANCELLED' : timeText.toUpperCase()));
+    card.append(plate);
     if (archived) {
       const deadline = element('span', 'et-posting-time', postingLabel(event));
       deadline.dataset.etPastId = event.id;
-      open.append(deadline);
+      card.append(deadline);
     }
-    open.append(copy);
-    card.append(open);
-    if (!archived) card.append(heartButton(event));
+    const openIt = () => archived ? openMizzed(event.id) : drawer.open(event.id, card);
+    card.addEventListener('click', openIt);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); }
+    });
+    bindPress(card);
     return card;
   }
 
   function heartButton(event) {
-    const heart = element('button', 'heart fx-heart et-heart', heartIcon ? '' : 'Interested');
+    const heart = element('button', 'heart');
     heart.type = 'button';
     heart.dataset.etInterest = event.id;
-    if (heartIcon) heart.append(heartIcon.cloneNode(true));
-    heart.setAttribute('aria-label', 'Interested in ' + event.title);
     heart.setAttribute('aria-pressed', String(drawer.interested(event.id)));
-    heart.addEventListener('click', () => {
+    heart.setAttribute('aria-label', (drawer.interested(event.id) ? 'Remove ' : 'Mark ') + event.title + (drawer.interested(event.id) ? ' from Interested' : ' as Interested'));
+    const disc = element('span', 'h-disc');
+    disc.innerHTML = HEART_SVG;
+    heart.append(disc);
+    heart.addEventListener('click', e => {
+      e.stopPropagation();
       drawer.toggleInterest(event.id);
+      heart.classList.remove('pop');
+      void heart.offsetWidth;
+      heart.classList.add('pop');
       updateHearts(event.id);
       if (!heart.isConnected) {
-        const target = lineup.querySelector('[data-et-interest="' + CSS.escape(event.id) + '"]')
-          || hearted.querySelector('.et-heart') || actions.querySelector('button');
+        const target = hearted.querySelector('[data-et-interest="' + CSS.escape(event.id) + '"]')
+          || actions.querySelector('button');
         target.focus({preventScroll:true});
       }
     });
+    /* Keep the card's press bloom from firing when pressing the heart */
+    heart.addEventListener('pointerdown', e => e.stopPropagation());
     return heart;
   }
 
+  /* WIDE SHORT card, ported by copy from the space source: full-bleed
+     poster under shades, countdown is the hero, heart top-right. */
   function countdownCard(event) {
-    const card = element('article','et-wide-short');
-    if (event.color) card.style.setProperty('--et-flyer-color',event.color);
-    const open = element('button','et-count-open');
-    open.type = 'button';
-    open.setAttribute('aria-label','Open ' + event.title);
-    open.addEventListener('click', () => drawer.open(event.id,open));
+    const card = element('article', 'card wide');
+    if (event.color) card.style.setProperty('--et-flyer-color', event.color);
+    card.dataset.event = event.id;
+    card.tabIndex = 0;
+    const timeText = dayShort.format(event.start) + ' · ' + timeFormat.format(event.start);
+    card.setAttribute('aria-label', event.title + ', ' + timeText + ' at ' + event.venue + '. Activate to open.');
+    if (drawer.interested(event.id)) card.classList.add('is-interested');
     if (event.poster) {
-      const poster = element('img','et-count-poster');
+      const art = element('div', 'w-art');
+      const poster = element('img');
       poster.alt = '';
       poster.src = event.poster;
       poster.addEventListener('error', () => poster.remove());
-      open.append(poster);
+      art.append(poster);
+      card.append(art);
     }
-    const description = element('span','et-count-copy');
-    description.append(element('strong','et-count-title',event.title),
-      element('span','et-count-meta',event.venue + ' · ' + timeFormat.format(event.start)));
-    const clock = element('span','et-clock');
-    clock.dataset.start = String(event.start.getTime());
-    clock.setAttribute('role','timer');
-    open.append(description,clock);
-    card.append(open,heartButton(event));
+    card.append(element('div', 'w-shade-all'), element('div', 'w-shade-l'), element('div', 'w-shade-b'));
+    const main = element('div', 'w-main');
+    const count = element('div', 'w-count');
+    count.dataset.countdown = event.id;
+    count.dataset.start = String(event.start.getTime());
+    count.setAttribute('role', 'timer');
+    count.setAttribute('aria-label', 'Countdown to ' + event.title);
+    const group = (unit, label, extra) => {
+      const g = element('span', 'cd-group' + (extra ? ' ' + extra : ''));
+      const num = element('span', 'cd-num', unit === 'HRS' ? '0' : '00');
+      num.dataset.cd = label;
+      g.append(num, element('span', 'cd-unit', unit));
+      return g;
+    };
+    count.append(group('HRS', 'h', 'cd-h'), element('span', 'cd-sep cd-h', ':'),
+      group('MIN', 'm'), element('span', 'cd-sep', ':'),
+      group('SEC', 's'), element('span', 'cd-doors', 'DOORS'));
+    main.append(element('p', 'w-title', event.title), count,
+      element('p', 'w-meta', timeText.toUpperCase() + ' · ' + event.venue.toUpperCase()));
+    card.append(main, heartButton(event));
+    const openIt = () => drawer.open(event.id, card);
+    card.addEventListener('click', openIt);
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); }
+    });
+    bindPress(card);
     return card;
   }
 
@@ -205,25 +257,18 @@
       lastArchiveMinute = Math.floor(now / 60000);
       refreshPast(false);
     }
-    hearted.querySelectorAll('[data-start]').forEach(clock => {
-      const seconds = Math.max(0, Math.ceil((Number(clock.dataset.start) - now) / 1000));
-      if (clock.dataset.remaining === String(seconds)) return;
-      clock.dataset.remaining = String(seconds);
-      if (!seconds) {
-        clock.textContent = 'DOORS';
-        clock.setAttribute('aria-label','Doors');
-        return;
-      }
-      const hours = Math.floor(seconds / 3600);
-      const parts = [[Math.floor(seconds / 60) % 60,'MIN'],[seconds % 60,'SEC']];
-      if (hours) parts.unshift([hours,'HRS']);
-      clock.replaceChildren(...parts.map(([value,unit]) => {
-        const group = element('span','et-clock-unit');
-        group.append(element('strong','',unit === 'HRS' ? String(value) : String(value).padStart(2,'0')),
-          element('small','',unit));
-        return group;
-      }));
-      clock.setAttribute('aria-label',parts.map(([value,unit]) => value + ' ' + unit.toLowerCase()).join(' '));
+    /* Countdown tick, ported by copy from the space source: never shows a
+       days unit, flips to DOORS at zero. */
+    hearted.querySelectorAll('[data-countdown]').forEach(el => {
+      const left = Number(el.dataset.start) - now;
+      if (left <= 0) { el.classList.add('doors'); return; }
+      const s = Math.max(0, Math.round(left / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      el.classList.toggle('no-h', h === 0);
+      el.querySelector('[data-cd="h"]').textContent = h;
+      el.querySelector('[data-cd="m"]').textContent = (m < 10 ? '0' : '') + m;
+      el.querySelector('[data-cd="s"]').textContent = (sec < 10 ? '0' : '') + sec;
+      el.setAttribute('aria-label', 'Countdown: ' + (h ? h + ' hours ' : '') + m + ' minutes ' + sec + ' seconds');
     });
   }
 
@@ -244,8 +289,17 @@
 
   function updateHearts(id) {
     wallHearts.forEach(updateWallHeart);
-    lineup.querySelector('[data-et-interest="' + CSS.escape(id) + '"]')
-      ?.setAttribute('aria-pressed', String(drawer.interested(id)));
+    /* Interested state sync, ported from the space source: the heart fills
+       in the card's own accent and the card's edge warms, across sizes. */
+    world.querySelectorAll('[data-event="' + CSS.escape(id) + '"]').forEach(card => {
+      card.classList.toggle('is-interested', drawer.interested(id));
+    });
+    world.querySelectorAll('[data-et-interest="' + CSS.escape(id) + '"]').forEach(heart => {
+      const on = drawer.interested(id);
+      heart.setAttribute('aria-pressed', String(on));
+      const title = (records().find(event => event.id === id) || {}).title || '';
+      heart.setAttribute('aria-label', (on ? 'Remove ' : 'Mark ') + title + (on ? ' from Interested' : ' as Interested'));
+    });
     renderHearts(records());
   }
 
@@ -357,7 +411,7 @@
     const firstNext = visibleCount;
     visibleCount += pageSize;
     render();
-    lineup.querySelectorAll('.et-open')[firstNext]?.focus();
+    lineup.querySelectorAll('.mini')[firstNext]?.focus();
   });
   // Two sample favorites make the new countdown cards visible on the first demo visit.
   for (const id of ['257','147']) if (drawer.records[id] && !drawer.interested(id)) drawer.toggleInterest(id);

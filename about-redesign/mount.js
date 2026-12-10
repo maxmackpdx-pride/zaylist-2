@@ -658,7 +658,7 @@ function mountAboutRedesign(root, scrollElParam, ABR_BASE) {
         ctx.strokeStyle = `rgba(255,51,85,${alpha})`;
         ctx.lineWidth = 1.6 / k;
         if (bloom > 0.15) {
-            ctx.shadowColor = "#ff3355";
+            ctx.shadowColor = "#ff0000";
             ctx.shadowBlur = bloom;
         }
         ctx.stroke();
@@ -904,7 +904,7 @@ function mountAboutRedesign(root, scrollElParam, ABR_BASE) {
         ctx.fillStyle = "#ff7b00";
         ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.font = "800 9.5px \"Archivo\", sans-serif";
+        ctx.font = "800 9.5px \"Barlow Condensed\", \"Arial Narrow\", system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#ff7b00";
@@ -1181,13 +1181,13 @@ function mountAboutRedesign(root, scrollElParam, ABR_BASE) {
             ctx.stroke();
         if (rain > 0.01) {
             const rg = ctx.createLinearGradient(cx - ov, cy, cx + ov, cy);
-            rg.addColorStop(0, "#ff3355");
-            rg.addColorStop(0.2, "#ff8a3d");
-            rg.addColorStop(0.4, "#ffd23d");
-            rg.addColorStop(0.58, "#3ddc74");
-            rg.addColorStop(0.76, "#3d9bff");
+            rg.addColorStop(0, "#ff0000");
+            rg.addColorStop(0.2, "#ff7b00");
+            rg.addColorStop(0.4, "#ffdd00");
+            rg.addColorStop(0.58, "#2bff00");
+            rg.addColorStop(0.76, "#0066ff");
             rg.addColorStop(0.9, "#7b00ff");
-            rg.addColorStop(1, "#ff3355");
+            rg.addColorStop(1, "#ff0000");
             ctx.save();
             ctx.globalAlpha = alpha * rain;
             ctx.strokeStyle = rg;
@@ -1473,7 +1473,7 @@ function mountAboutRedesign(root, scrollElParam, ABR_BASE) {
             /* self-writing dimension numerals: "68" */
             const numStr = "68";
             ctx.save();
-            ctx.font = "600 7px \"Archivo Narrow\", monospace";
+            ctx.font = "600 7px \"Barlow Condensed\", \"Arial Narrow\", system-ui, sans-serif";
             ctx.textAlign = "center";
             ctx.textBaseline = "bottom";
             for (let ni = 0; ni < numStr.length; ni++) {

@@ -335,6 +335,21 @@
     for(var m=5*60;m<=24*60+10*60;m+=30) o+='<option value="'+m+'"'+(m===sel?' selected':'')+'>'+esc(fmt(m))+'</option>';
     return o;
   }
+  /* Item 21: the From/To pickers carry 59 half-hour options — over the
+     7-option line, so each renders as a browse list: a field button
+     showing the current choice, opening a scrollable list of full-size
+     rows. A proxy input keeps the [data-ozm-from]/[data-ozm-to] value
+     contract the save handler and the change listener read. */
+  function timeField(which, sel){
+    var rows='';
+    for(var m=5*60;m<=24*60+10*60;m+=30){
+      rows+='<button type="button" class="ozm-trow'+(m===sel?' on':'')+'" role="option" aria-selected="'+(m===sel)+'" data-ozm-trow="'+which+'" data-val="'+m+'">'+esc(fmt(m))+'</button>';
+    }
+    return '<div class="ozm-tfield"><span>'+(which==='from'?'From':'To')+'</span>'
+      +'<button type="button" class="ozm-tbtn" data-ozm-tbtn="'+which+'" aria-haspopup="listbox" aria-expanded="false">'+esc(fmt(sel))+'</button>'
+      +'<input type="text" class="ozm-tproxy" data-ozm-'+which+' value="'+sel+'" tabindex="-1" aria-hidden="true">'
+      +'<div class="ozm-tlist" role="listbox" hidden>'+rows+'</div></div>';
+  }
   function demoRow(){
     return '<div class="ozm-demo" role="group" aria-label="Demo states"><span class="ozm-demo-k">Demo</span>'
       +'<button type="button" data-ozm-demo="waiting">Waiting</button>'
@@ -360,12 +375,11 @@
       var opt=E.optins[me+'|'+t.trail];
       var availability=opt && opt.date===t.date ? opt.win : mine.win;
       h+='<div class="ozm-avail"><div class="ozm-avail-k">Your time for '+esc(dateLabel(t.date))+' · only the shared time is shown</div>'
-        +'<div class="ozm-avail-row"><label><span>From</span><select data-ozm-from>'+timeOpts(availability.start)+'</select></label>'
-        +'<label><span>To</span><select data-ozm-to>'+timeOpts(availability.end)+'</select></label></div>'
+        +'<div class="ozm-avail-row">'+timeField('from',availability.start)+timeField('to',availability.end)+'</div>'
         +'<div class="ozm-err" data-ozm-err hidden>End time needs to be after the start.</div>'
         +'<div class="ozm-avail-btns"><button type="button" class="go" data-ozm-availsave>Save</button><button type="button" data-ozm-availx>Cancel</button></div></div>';
     }
-    if(ui.flash){ h+='<p class="ozm-flash" role="status">'+ui.flash+'</p>'; ui.flash=''; }
+    if(ui.flash){ var f=ui.flash; ui.flash=''; if(window.GovToast){ var ta=document.createElement('textarea'); ta.innerHTML=f; GovToast.show({desc:ta.value}); } }
     var o=t.members.map(function(m){return m.who;}).filter(function(w){return w!==me;});
     if(inG && o.length){
       h+='<div class="ozm-people"><span class="ozm-people-k">Tap a name to message privately</span>'
@@ -487,6 +501,23 @@
     if(!t) return;
     if(tg.closest('[data-ozm-avail]')){ ui.menu=false; ui.avail=true; renderInbox(); return; }
     if(tg.closest('[data-ozm-availx]')){ ui.avail=false; renderInbox(); return; }
+    if((b=tg.closest('[data-ozm-tbtn]'))){
+      var tf=b.closest('.ozm-tfield'), tl=tf.querySelector('.ozm-tlist'), willOpen=tl.hidden;
+      document.querySelectorAll('#ozMatchThreads .ozm-tlist').forEach(function(l){ l.hidden=true; });
+      document.querySelectorAll('#ozMatchThreads [data-ozm-tbtn]').forEach(function(x){ x.setAttribute('aria-expanded','false'); });
+      tl.hidden=!willOpen; b.setAttribute('aria-expanded',String(willOpen));
+      if(willOpen){ var onRow=tl.querySelector('.ozm-trow.on'); if(onRow) onRow.scrollIntoView({block:'nearest'}); }
+      return;
+    }
+    if((b=tg.closest('[data-ozm-trow]'))){
+      var tf2=b.closest('.ozm-tfield'), which=b.getAttribute('data-ozm-trow'),
+          inp=tf2.querySelector('[data-ozm-'+which+']'), tbtn=tf2.querySelector('[data-ozm-tbtn]');
+      tf2.querySelectorAll('.ozm-trow').forEach(function(r){ var on=r===b; r.classList.toggle('on',on); r.setAttribute('aria-selected',String(on)); });
+      tbtn.textContent=b.textContent;
+      tf2.querySelector('.ozm-tlist').hidden=true; tbtn.setAttribute('aria-expanded','false');
+      if(inp.value!==b.getAttribute('data-val')){ inp.value=b.getAttribute('data-val'); inp.dispatchEvent(new Event('change',{bubbles:true})); }
+      return;
+    }
     if(tg.closest('[data-ozm-availsave]')){
       var box=document.querySelector('#ozMatchThreads .ozm-avail');
       var st=+box.querySelector('[data-ozm-from]').value, en=+box.querySelector('[data-ozm-to]').value;

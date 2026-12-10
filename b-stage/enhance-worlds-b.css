@@ -27,7 +27,7 @@
 /* Cards: glass over near-black, red edge at ~38%, soft bloom, radius 16. */
 #app .world[data-world="zaydark"] :is(.db-card, .zd-hidden-card, .deck-card) {
   border: 1px solid color-mix(in srgb, var(--zd) 38%, transparent);
-  border-radius: 16px;
+  border-radius: 14px;
   background:
     radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--zd) 9%, transparent), transparent 60%),
     linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
@@ -35,14 +35,14 @@
 }
 #app .world[data-world="zaydark"] .db-card { padding: 16px; }
 #app .world[data-world="zaydark"] .db-card .ck {
-  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--zd);
+  font: 500 12px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--zd);
 }
 #app .world[data-world="zaydark"] .db-card .ct {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
 }
 #app .world[data-world="zaydark"] .db-card p { font-family: var(--enh-body); }
 #app .world[data-world="zaydark"] .db-note {
-  font: 500 10px/1.5 var(--enh-mono); letter-spacing: 0.06em; color: #76767f;
+  font: 500 12px/1.5 var(--enh-mono); letter-spacing: 0.06em; color: #76767f;
 }
 
 /* Gate + hidden card. */
@@ -53,7 +53,7 @@
 }
 #app .world[data-world="zaydark"] .zd-hidden-card .m { font: 400 14px/1.4 var(--enh-body); color: #b9b9c4; }
 #app .world[data-world="zaydark"] .f-lab {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #b9b9c4;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #b9b9c4;
   margin: 14px 0 8px;
 }
 #app .world[data-world="zaydark"] .f-in {
@@ -63,17 +63,17 @@
 
 /* Buttons: solid red primary, everything else outlined; 22px pills. */
 #app .world[data-world="zaydark"] .big-action {
-  min-height: 52px; border-radius: 26px;
+  min-height: 52px; border-radius: 999px;
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
   box-shadow: 0 6px 22px -10px var(--zd);
 }
 #app .world[data-world="zaydark"] .big-action.alt {
-  background: transparent; color: #f2f4f2; box-shadow: none;
+  background: transparent; color: var(--text-hi); box-shadow: none;
   border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent);
 }
 #app .world[data-world="zaydark"] .btnrow { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="zaydark"] .btnrow > .mini-btn2 {
-  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: #f2f4f2;
+  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent);
   font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.06em; text-transform: uppercase;
   white-space: normal; text-align: center; padding: 6px 14px;
@@ -87,14 +87,14 @@
 #app .world[data-world="zaydark"] .f-chips { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="zaydark"] .f-chips button {
   min-height: 44px; padding: 0 16px; border-radius: 999px;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #f2f4f2;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-hi);
   background: transparent; border: 1px solid rgba(255, 255, 255, 0.2);
 }
 #app .world[data-world="zaydark"] .f-chips button.on {
   background: color-mix(in srgb, var(--zd) 22%, transparent); border-color: var(--zd); color: #fff;
 }
 #app .world[data-world="zaydark"] .lf {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.1em;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.1em;
 }
 #app .world[data-world="zaydark"] .lf.ghost {
   background: color-mix(in srgb, var(--zd) 14%, transparent); color: var(--zd);
@@ -109,7 +109,7 @@
 #app .world[data-world="zaydark"] .db-card .m { font: 400 13px/1.35 var(--enh-body) !important; color: #b9b9c4 !important; }
 #app .world[data-world="zaydark"] .grid2 { gap: 10px; }
 #app .world[data-world="zaydark"] .grid2 .gcell {
-  border: 1px solid color-mix(in srgb, var(--zd) 38%, transparent); border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--zd) 38%, transparent); border-radius: 14px;
   box-shadow: 0 0 14px color-mix(in srgb, var(--zd) 8%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
   min-height: 140px;
 }
@@ -121,19 +121,19 @@
 #app .world[data-world="zaydark"] .grid2 .gt {
   font: 800 17px/1.05 var(--enh-display); letter-spacing: 0.02em; text-transform: uppercase;
 }
-#app .world[data-world="zaydark"] .grid2 .gm { font: 500 10px/1.4 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+#app .world[data-world="zaydark"] .grid2 .gm { font: 500 12px/1.4 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; }
 #app .world[data-world="zaydark"] .grid2 .anon-cell {
   display: grid; align-content: center; justify-items: center; gap: 10px;
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
 }
 #app .world[data-world="zaydark"] .grid2 .anon-cell::after { display: none; }
 #app .world[data-world="zaydark"] .anon-lab {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #b9b9c4;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #b9b9c4;
 }
 
 /* Rooms: glass rows, condensed titles, mono meta. */
 #app .world[data-world="zaydark"] .row-card {
-  min-height: 64px; padding: 14px 16px; margin-bottom: 8px; border-radius: 16px;
+  min-height: 64px; padding: 14px 16px; margin-bottom: 8px; border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--zd) 30%, rgba(255, 255, 255, 0.08));
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
 }
@@ -141,14 +141,14 @@
   font: 800 20px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
 }
 #app .world[data-world="zaydark"] .row-card .m {
-  margin-top: 4px; font: 500 10px/1.45 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b9b9c4;
+  margin-top: 4px; font: 500 12px/1.45 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b9b9c4;
 }
 #app .world[data-world="zaydark"] .row-card .chev {
   display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--zd) 45%, transparent); color: var(--zd); font-size: 17px; line-height: 1;
 }
 #app .world[data-world="zaydark"] .row-card .tag {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 10px; border-radius: 999px;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 10px; border-radius: 999px;
   color: var(--zd); background: color-mix(in srgb, var(--zd) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--zd) 45%, transparent);
 }
@@ -161,11 +161,11 @@
 #app .world[data-world="zaydark"] .deck-in .m { font: 400 13px/1.35 var(--enh-body); }
 #app .world[data-world="zaydark"] .deck-btns { gap: 10px; }
 #app .world[data-world="zaydark"] .deck-btns button {
-  min-height: 52px; border-radius: 26px;
+  min-height: 52px; border-radius: 999px;
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 #app .world[data-world="zaydark"] .deck-btns .pass {
-  background: transparent; border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent); color: #f2f4f2;
+  background: transparent; border: 1px solid color-mix(in srgb, var(--zd) 55%, transparent); color: var(--text-hi);
 }
 #app .world[data-world="zaydark"] .deck-btns .like {
   background: var(--zd); border-color: var(--zd); color: #fff; box-shadow: 0 6px 22px -10px var(--zd);
@@ -191,7 +191,7 @@
 #app .world[data-world="mizzed"] .flow-entries { margin: 4px 0 6px; }
 #app .world[data-world="mizzed"] .flow-entries button {
   border: 1px solid color-mix(in srgb, var(--mz) 40%, transparent);
-  background: transparent; color: #f2f4f2;
+  background: transparent; color: var(--text-hi);
 }
 #app .world[data-world="mizzed"] .board-head { align-items: center; margin: 8px 0 14px; padding: 0 2px; }
 #app .world[data-world="mizzed"] .board-name {
@@ -199,7 +199,7 @@
 }
 #app .world[data-world="mizzed"] .board-name span { color: var(--mz); }
 #app .world[data-world="mizzed"] .board-sub {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #b9b9c4;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: #b9b9c4;
 }
 /* Paper notes: still paper. Typography and spacing only. */
 #app .world[data-world="mizzed"] .post {
@@ -208,11 +208,11 @@
 }
 #app .world[data-world="mizzed"] .post b { font: 800 24px/1.05 var(--enh-display); letter-spacing: 0.01em; margin-bottom: 4px; }
 #app .world[data-world="mizzed"] .post .pm {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #702957;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: #702957;
 }
 #app .world[data-world="mizzed"] .post .lfrow { gap: 8px; margin-top: 12px; }
 #app .world[data-world="mizzed"] .post .lf {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; color: #702957;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.08em; color: #702957;
   background: rgba(255, 31, 160, 0.12); border: 1px solid rgba(112, 41, 87, 0.45);
 }
 #app .world[data-world="mizzed"] .post .mini-btn2 {
@@ -221,26 +221,26 @@
 }
 /* Reveal-ladder card. */
 #app .world[data-world="mizzed"] .db-card {
-  border: 1px solid color-mix(in srgb, var(--mz) 38%, transparent); border-radius: 16px; padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--mz) 38%, transparent); border-radius: 14px; padding: 16px;
   background:
     radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--mz) 9%, transparent), transparent 60%),
     linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
   box-shadow: 0 0 14px color-mix(in srgb, var(--mz) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
 }
 #app .world[data-world="mizzed"] .db-card .ck {
-  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--mz);
+  font: 500 12px/1.3 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--mz);
 }
 #app .world[data-world="mizzed"] .db-card p { font-family: var(--enh-body); }
-#app .world[data-world="mizzed"] .db-card .lf { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.1em; }
+#app .world[data-world="mizzed"] .db-card .lf { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.1em; }
 #app .world[data-world="mizzed"] .db-card .btnrow { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="mizzed"] .db-card .btnrow > .mini-btn2 {
-  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: #f2f4f2;
+  flex: 1 1 auto; min-height: 44px; border-radius: 22px; background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--mz) 55%, transparent);
   font: 700 15px/1.05 var(--enh-display); letter-spacing: 0.06em; text-transform: uppercase;
   white-space: normal; text-align: center; padding: 6px 14px;
 }
 #app .world[data-world="mizzed"] .db-card .btnrow > .mini-btn2.go { background: var(--mz); color: #fff; border-color: var(--mz); }
-#app .world[data-world="mizzed"] .db-note { font: 500 10px/1.5 var(--enh-mono); letter-spacing: 0.06em; color: #76767f; }
+#app .world[data-world="mizzed"] .db-note { font: 500 12px/1.5 var(--enh-mono); letter-spacing: 0.06em; color: #76767f; }
 
 /* =====================================================================
    GLITZ — gold; the photo-first cards from glitz-photo-pass.css stay as
@@ -261,7 +261,7 @@
 
 /* Listing text under the photo. */
 #app .world[data-world="glitz"] :is(.db-card, .pf-card, .folio-card) .ck {
-  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase;
+  font: 500 12px/1.3 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase;
 }
 #app .world[data-world="glitz"] .db-card .ct {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; margin-top: 6px !important;
@@ -270,7 +270,7 @@
 #app .world[data-world="glitz"] .db-card .cm b { font: 800 19px/1 var(--enh-display); color: var(--gl) !important; letter-spacing: 0.02em; }
 #app .world[data-world="glitz"] .db-card .cm .was { color: #76767f; }
 #app .world[data-world="glitz"] .db-card .cm .reduced {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #ff7b00;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #ff7b00;
 }
 #app .world[data-world="glitz"] .pf-card .t {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
@@ -279,11 +279,11 @@
 #app .world[data-world="glitz"] .folio-side .t { font: 800 22px/1 var(--enh-display) !important; letter-spacing: 0.01em; text-transform: uppercase; }
 #app .world[data-world="glitz"] .folio-side .m { font: 400 13px/1.4 var(--enh-body) !important; color: #b9b9c4 !important; }
 #app .world[data-world="glitz"] :is(.row-card) .t { font: 800 17px/1.05 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; }
-#app .world[data-world="glitz"] :is(.row-card) .m { font: 500 10px/1.45 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b9b9c4; }
+#app .world[data-world="glitz"] :is(.row-card) .m { font: 500 12px/1.45 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #b9b9c4; }
 
 /* Pills and buttons inside listings (photo pass supplies the gold-gradient
    border and the solid .go fill). */
-#app .world[data-world="glitz"] .lf { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; }
+#app .world[data-world="glitz"] .lf { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.08em; }
 #app .world[data-world="glitz"] .db-card .btnrow,
 #app .world[data-world="glitz"] .pf-card .btnrow { gap: 8px; flex-wrap: wrap; }
 #app .world[data-world="glitz"] :is(.db-card, .pf-card, .folio-card) .mini-btn2 {
@@ -295,7 +295,7 @@
 #app .world[data-world="glitz"] .offer-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 #app .world[data-world="glitz"] .offer-chips button {
   min-height: 44px; padding: 0 14px; border-radius: 999px;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em;
 }
 #app .world[data-world="glitz"] .offer-chips button.on {
   background: color-mix(in srgb, var(--gl) 22%, transparent); border-color: var(--gl); color: #fff;
@@ -304,7 +304,7 @@
 #app .world[data-world="glitz"] .xbody p { font-family: var(--enh-body); }
 #app .world[data-world="glitz"] .flow-entries { margin-top: 6px; }
 #app .world[data-world="glitz"] .flow-entries button {
-  background: transparent; color: #f2f4f2; border: 1px solid color-mix(in srgb, var(--gl) 45%, transparent);
+  background: transparent; color: var(--text-hi); border: 1px solid color-mix(in srgb, var(--gl) 45%, transparent);
 }
 #app .world[data-world="glitz"] .big-action { background: var(--gl); color: #050506; box-shadow: 0 6px 22px -10px var(--gl); }
 #app .world[data-world="zaydark"] .deck-btns button { text-align: center; }

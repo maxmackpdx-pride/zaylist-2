@@ -47,7 +47,7 @@
 }
 .outing-card .evc-worldchip { position: static; background: #17120e; color: #ffb679; }
 .outing-card .evc-poster-txt { position: static; }
-.outing-title { margin: 25px 0 2px; color: #fff; overflow-wrap: anywhere; font: 800 31px/1.02 "Landing Condensed", sans-serif; }
+.outing-title { margin: 24px 0 2px; color: #fff; overflow-wrap: anywhere; font: 800 31px/1.02 "Landing Condensed", sans-serif; }
 .outing-card .outing-facts { margin: 8px 0; }
 .outing-facts .evc-mrow { display: grid; grid-template-columns: minmax(77px, 30%) minmax(0,1fr); gap: 10px; align-items: baseline; }
 .outing-facts dt { color: #c1b9b3; }
@@ -55,4 +55,3 @@
 .outing-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .outing-actions button, .outing-sch-open { min-height: 44px; cursor: pointer; }
 .outing-sch-open { background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 0; }
-#flyerwall .outing-poster .ab-pin { top: 3px; --pin-c: #3d9bff; }

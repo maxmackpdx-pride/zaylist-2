@@ -68,7 +68,7 @@
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 .flow-sheet .flow-head span {
-  font: 500 10px/1.2 var(--enh-mono);
+  font: 500 12px/1.2 var(--enh-mono);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--flow-accent) 70%, #b9b9c4);
@@ -90,11 +90,11 @@
 .flow-content .me-workspace .me-button,
 .flow-content .cm-screen .cm-btn,
 .flow-content .mo-page button {
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid var(--enh-edge);
   background: var(--enh-glass), var(--enh-soft);
   color: #f4f5f7;
-  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.15s ease;
+  transition: border-color 220ms cubic-bezier(.2,.8,.2,1), background-color 220ms cubic-bezier(.2,.8,.2,1), transform 150ms cubic-bezier(.2,.8,.2,1);
 }
 .flow-content :where(button):hover,
 .flow-content .cm-screen .cm-btn:hover,
@@ -159,7 +159,7 @@
   border-radius: 999px;
   padding-inline: 16px;
   white-space: nowrap;
-  font: 500 11px/1 var(--enh-mono);
+  font: 500 12px/1 var(--enh-mono);
   letter-spacing: 0.06em;
   text-transform: none;
 }
@@ -169,7 +169,7 @@
 .flow-content .me-row,
 .flow-content .me-profile,
 .flow-content .me-form {
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--enh-glass), var(--enh-soft);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
@@ -192,7 +192,7 @@
 /* Context tags read as an eyebrow in the world colour. */
 .flow-content .cm-tag {
   justify-self: start;
-  font: 500 11px/1 var(--enh-mono);
+  font: 500 12px/1 var(--enh-mono);
   letter-spacing: 0.06em;
   color: var(--flow-accent);
   padding: 6px 10px;
@@ -213,7 +213,7 @@
 }
 .flow-content .me-field > span,
 .flow-content .cm-field > span {
-  font: 500 10px/1.2 var(--enh-mono);
+  font: 500 12px/1.2 var(--enh-mono);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #b9b9c4;
@@ -225,7 +225,7 @@
 .map-tag {
   max-width: calc(100% - 150px);
   white-space: nowrap;
-  font: 500 10px/1.2 var(--enh-mono);
+  font: 500 12px/1.2 var(--enh-mono);
   letter-spacing: 0.22em;
 }
 .map-tag #mapTagText {
@@ -250,10 +250,10 @@
 #app .mini-f {
   flex: 0 0 88px; width: 88px; height: 110px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--mc, #f2f4f2) 38%, rgba(255, 255, 255, 0.12));
-  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, #f2f4f2) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
+  border: 1px solid color-mix(in srgb, var(--mc, var(--text-hi)) 38%, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, var(--text-hi)) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
   scroll-snap-align: center;
-  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+  transition: box-shadow 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1);
 }
 #app .mini-f::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -267,36 +267,36 @@
 }
 #app .mini-f .mf-m {
   font: 500 10px/1.2 var(--enh-mono);
-  letter-spacing: 0.07em; color: rgba(242, 244, 242, 0.78); white-space: nowrap;
+  letter-spacing: 0.07em; color: rgba(255, 255, 255, 0.78); white-space: nowrap;
 }
 #app .mini-f:active {
-  border-color: color-mix(in srgb, var(--mc, #f2f4f2) 62%, transparent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, #f2f4f2) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, #f2f4f2) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mc, var(--text-hi)) 62%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, var(--text-hi)) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, var(--text-hi)) 18%, transparent);
 }
 
 /* ---------- WIDE SHORT · 358 × 138 · the countdown is the hero ---------- */
 #app .ws-card {
   display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 2px;
   height: 138px; min-height: 138px; padding: 0 52px 0 14px; overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--mc, #f2f4f2) 38%, transparent);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mc, var(--text-hi)) 38%, transparent);
   background:
     linear-gradient(90deg, rgba(5, 5, 6, 0.72) 0%, rgba(5, 5, 6, 0.3) 62%, transparent 88%),
     linear-gradient(180deg, transparent 34%, rgba(5, 5, 6, 0.62) 72%, rgba(5, 5, 6, 0.92) 100%),
-    radial-gradient(120% 150% at 88% 10%, color-mix(in srgb, var(--mc, #f2f4f2) 55%, transparent), transparent 62%),
-    radial-gradient(90% 120% at 30% 120%, color-mix(in srgb, var(--mc, #f2f4f2) 28%, transparent), transparent 70%),
+    radial-gradient(120% 150% at 88% 10%, color-mix(in srgb, var(--mc, var(--text-hi)) 55%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 30% 120%, color-mix(in srgb, var(--mc, var(--text-hi)) 28%, transparent), transparent 70%),
     #0c0c0f;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, #f2f4f2) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
-  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mc, var(--text-hi)) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
+  transition: box-shadow 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms cubic-bezier(.2,.8,.2,1);
 }
 #app .ws-card:active {
-  border-color: color-mix(in srgb, var(--mc, #f2f4f2) 62%, transparent);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, #f2f4f2) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, #f2f4f2) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mc, var(--text-hi)) 62%, transparent);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--mc, var(--text-hi)) 26%, transparent), 0 0 8px color-mix(in srgb, var(--mc, var(--text-hi)) 18%, transparent);
 }
 #app .ws-card .ws-main, #app .ws-card .ws-cdwrap { display: contents; }
 #app .ws-card .ws-label {
-  order: 0; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em;
-  color: var(--mc, #f2f4f2); text-align: left;
+  order: 0; font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em;
+  color: var(--mc, var(--text-hi)); text-align: left;
 }
 #app .ws-card .ws-t {
   order: 1; margin: 0;
@@ -304,16 +304,16 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   text-shadow: 0 1px 8px rgba(5, 5, 6, 0.85);
 }
-#app .ws-card .ws-cd { order: 2; text-align: left; color: #f2f4f2; }
+#app .ws-card .ws-cd { order: 2; text-align: left; color: var(--text-hi); }
 #app .ws-card .ws-m {
   order: 3; margin: 0; padding-right: 74px;
-  font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
-  color: rgba(242, 244, 242, 0.72);
+  font: 500 12px/1.3 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 #app .ws-card .ws-chip {
   position: absolute; right: 12px; bottom: 11px; z-index: 2;
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 5px 8px;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 5px 8px;
 }
 /* Digits drawn by enhance.js next to the live .ws-cd (which stays, for
    screen readers and for the original ticker). */
@@ -327,10 +327,10 @@
   text-shadow: 0 2px 14px rgba(5, 5, 6, 0.85);
 }
 #app .ws-card .enh-cd .g { display: inline-flex; align-items: baseline; gap: 3px; }
-#app .ws-card .enh-cd .n { font-size: 64px; letter-spacing: 0.01em; color: #f2f4f2; font-variant-numeric: tabular-nums; }
-#app .ws-card .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--mc, #f2f4f2); }
-#app .ws-card .enh-cd .s { font-size: 44px; color: rgba(242, 244, 242, 0.55); transform: translateY(-4px); }
-#app .ws-card .enh-cd .doors { font-size: 64px; letter-spacing: 0.06em; color: var(--mc, #f2f4f2); }
+#app .ws-card .enh-cd .n { font-size: 64px; letter-spacing: 0.01em; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+#app .ws-card .enh-cd .u { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--mc, var(--text-hi)); }
+#app .ws-card .enh-cd .s { font-size: 44px; color: rgba(255, 255, 255, 0.55); transform: translateY(-4px); }
+#app .ws-card .enh-cd .doors { font-size: 64px; letter-spacing: 0.06em; color: var(--mc, var(--text-hi)); }
 
 /* ---------- EXPANDED EVENT · header blend ---------- */
 /* The poster fills the top and fades into the card; title and details
@@ -355,7 +355,7 @@
 }
 #eventcard .evc-card .evc-poster-meta { font: 400 13px/1.35 var(--enh-body); margin-top: 9px; }
 #eventcard .evc-card .evc-chips { justify-content: center; margin: 10px 0 14px; }
-#eventcard .evc-card .evc-chip { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em; }
+#eventcard .evc-card .evc-chip { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; }
 
 /* Tabs pin as you scroll: an underline tab row in the event's colour. */
 #eventcard .evc-card .evc-tabs {
@@ -368,7 +368,7 @@
 #eventcard .evc-card .evc-tab {
   border: none; border-radius: 0; background: transparent; min-height: 44px;
   padding: 0 4px; color: #b9b9c4;
-  font: 500 11px/1.2 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase;
   box-shadow: inset 0 -2px transparent;
 }
 #eventcard .evc-card .evc-tab.on {
@@ -378,7 +378,7 @@
 
 /* Section heads: eyebrow in the event colour. */
 #eventcard .evc-card .evc-h {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
   color: var(--evc-acc); margin: 22px 0 10px;
 }
 
@@ -394,7 +394,7 @@
 }
 #eventcard .evc-card .evc-gl-cell + .evc-gl-cell { border-left: 1px solid rgba(255, 255, 255, 0.1); }
 #eventcard .evc-card .evc-gl-cell span {
-  font: 500 10px/1.1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--evc-acc);
+  font: 500 12px/1.1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--evc-acc);
 }
 #eventcard .evc-card .evc-gl-cell b { font: 800 14px/1.05 var(--enh-display); text-transform: uppercase; overflow-wrap: anywhere; }
 
@@ -413,7 +413,7 @@
   color: var(--lk); border: 1px solid var(--lk);
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.015));
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.16), 0 0 12px color-mix(in srgb, var(--lk) 12%, transparent);
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
 }
 
 /* Attendance buttons: the .btn-word recipe. (The card's own pinned
@@ -429,7 +429,7 @@
 /* Ticket bar: the .btn-word recipe (was 20px / .14em). */
 #eventcard .evc-foot-tickets { font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase; }
 #eventcard .evc-foot-price b { font: 800 17px/1.1 var(--enh-display); text-transform: uppercase; }
-#eventcard .evc-foot-price span { font: 500 10px/1.3 var(--enh-mono); letter-spacing: 0.06em; }
+#eventcard .evc-foot-price span { font: 500 12px/1.3 var(--enh-mono); letter-spacing: 0.06em; }
 
 /* =====================================================================
    NEEDZ DRAWER — inspired by Tucker's "NEEDZ Offline Demo" (Dec 8, 2026),
@@ -445,7 +445,7 @@
 }
 /* Crisis card: the one prominent block. */
 #app .world[data-world="needz"] .nz-crisis {
-  padding: 6px; border-radius: 18px;
+  padding: 6px; border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--nz) 55%, transparent);
   background:
     radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--nz) 12%, transparent), transparent 60%),
@@ -471,10 +471,7 @@
   background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
 }
 #app .world[data-world="needz"] .nz-detail a {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; margin: 4px 4px 0 0;
-  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--nz) 55%, transparent);
-  color: var(--nz); text-decoration: none;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em;
+  color: var(--nz); font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
 }
 
 /* Topic chips: one swipeable row, chip recipe, 44px targets. */
@@ -488,7 +485,7 @@
 #app .world[data-world="needz"] .chips[data-filter-group="nzTopic"] .chip:not(.on) { color: #b9b9c4; }
 #app .world[data-world="needz"] .chips[data-filter-group="nzTopic"] .chip {
   flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; white-space: nowrap;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
 }
 
 /* Resource cards: numbered, topic-coloured, quiet and high-contrast. */
@@ -496,18 +493,18 @@
   --tc: var(--nz);
   position: relative; overflow: hidden; counter-increment: nzres;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start;
-  min-height: 112px; padding: 16px 16px 14px; margin-bottom: 10px; border-radius: 16px;
+  min-height: 112px; padding: 16px 16px 14px; margin-bottom: 10px; border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--tc) 38%, transparent);
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
   box-shadow: 0 0 14px color-mix(in srgb, var(--tc) 8%, transparent);
 }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="health"] { --tc: #3d9bff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="food"] { --tc: #3ddc74; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="health"] { --tc: #0066ff; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="food"] { --tc: #2bff00; }
 #app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="housing"] { --tc: #00ffff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="legal"] { --tc: #ffd23d; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="mental"] { --tc: #8a3dff; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="harm"] { --tc: #ff3355; }
-#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="community"] { --tc: #ff8a3d; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="legal"] { --tc: #ffdd00; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="mental"] { --tc: #7b00ff; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="harm"] { --tc: #ff0000; }
+#app .world[data-world="needz"] #needzList .nz-row[data-nz-topic="community"] { --tc: #ff7b00; }
 /* Big faded index number, decorative only (hidden from screen readers). */
 #app .world[data-world="needz"] #needzList .nz-row::after {
   content: counter(nzres, decimal-leading-zero) / "";
@@ -520,12 +517,12 @@
   font: 800 21px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase;
 }
 #app .world[data-world="needz"] #needzList .nz-row .m {
-  margin-top: 6px; font: 500 10px/1.4 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tc);
+  margin-top: 6px; font: 500 12px/1.4 var(--enh-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tc);
 }
 #app .world[data-world="needz"] #needzList .nz-row .tag {
   position: relative; z-index: 1; justify-self: start; max-width: 100%;
   padding: 6px 10px; border-radius: 999px;
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em;
   color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent);
 }
@@ -533,7 +530,7 @@
 
 /* Find help now: the .btn-word recipe, wide primary action. */
 #app .world[data-world="needz"] .big-action {
-  min-height: 52px; border-radius: 26px;
+  min-height: 52px; border-radius: 999px;
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 #app .world[data-world="needz"] .flow-entries button {
@@ -557,22 +554,22 @@
 
 /* Shift cards: time as the eyebrow, the role as the title, pay as the chip. */
 #app .world[data-world="gigz"] .shift-card {
-  padding: 16px; border-radius: 16px;
+  padding: 16px; border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--gz) 55%, transparent);
   box-shadow: 0 0 16px color-mix(in srgb, var(--gz) 16%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
 }
 #app .world[data-world="gigz"] .shift-card .road-top { flex-direction: column-reverse; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
 #app .world[data-world="gigz"] .shift-card .road-when {
-  margin-left: 0; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9b9c4;
+  margin-left: 0; font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b9b9c4;
 }
 #app .world[data-world="gigz"] .shift-card .road-kind {
-  font: 800 21px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; color: #f2f4f2;
+  font: 800 21px/1.02 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; color: var(--text-hi);
 }
 #app .world[data-world="gigz"] .shift-slots { margin-top: 12px; }
-#app .world[data-world="gigz"] .shift-slots .lf { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.06em; }
+#app .world[data-world="gigz"] .shift-slots .lf { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; }
 #app .world[data-world="gigz"] .price-pill {
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 11px;
-  color: #f2f4f2; background: color-mix(in srgb, var(--gz) 30%, transparent);
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 11px;
+  color: var(--text-hi); background: color-mix(in srgb, var(--gz) 30%, transparent);
   border: 1px solid color-mix(in srgb, var(--gz) 80%, transparent);
 }
 
@@ -597,7 +594,7 @@
    already say the same, so it is hidden from screen readers. */
 #app .world[data-world="houz"] .hauz-photo-card[data-hauz-kind]::after {
   position: absolute; top: 12px; right: 14px; z-index: 2; pointer-events: none;
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.16em; text-transform: uppercase;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--hauz-accent); text-shadow: 0 1px 4px #000;
 }
 #app .world[data-world="houz"] .hauz-photo-card[data-hauz-kind="offering"]::after { content: "Offering" / ""; }
@@ -611,11 +608,11 @@
 #app .world[data-world="houz"] .hauz-photo-card .hz-match-t { font-size: 21px; line-height: 1.02; }
 #app .world[data-world="houz"] .hauz-photo-card .ct { font-size: 19px !important; line-height: 1.04; }
 #app .world[data-world="houz"] .hauz-photo-card .price-pill {
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 11px;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; padding: 7px 11px;
   color: #fff; background: rgba(3, 5, 7, 0.6); border: 1px solid var(--hauz-accent);
 }
 #app .world[data-world="houz"] .big-action {
-  min-height: 52px; border-radius: 26px;
+  min-height: 52px; border-radius: 999px;
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 
@@ -678,14 +675,14 @@
   background: var(--accent, #ffffff);
 }
 #app .sec-title .sort {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
   color: #b9b9c4; white-space: nowrap;
 }
 
 /* One solid primary per surface: on the event card I'M GOING is the
    primary; Add to Schedule becomes the outlined word button. */
 #eventcard .evc-card .evc-sched {
-  background: transparent; color: #f2f4f2;
+  background: transparent; color: var(--text-hi);
   border: 1px solid color-mix(in srgb, var(--evc-acc) 70%, transparent);
 }
 
@@ -694,7 +691,7 @@
    pill; 15 px inside rows so three fit side by side, 17 px for the big
    primary. Filter chips: mono 11 px, .06em, 44 px targets. */
 #app .world .big-action {
-  min-height: 52px; border-radius: 26px;
+  min-height: 52px; border-radius: 999px;
   font: 700 17px/1 var(--enh-display); letter-spacing: 0.08em; text-transform: uppercase;
 }
 #app .world .btnrow > .mini-btn2,
@@ -704,7 +701,7 @@
 }
 #app .world .chips > .chip {
   min-height: 44px; border-radius: 999px;
-  font: 500 11px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.06em; text-transform: uppercase;
 }
 
 /* ALL CAPS FOR BUTTONS (Tucker, Dec 8). Every word button in the content,
@@ -725,13 +722,13 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app .enh-cd { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; font-family: var(--enh-display); font-weight: 700; }
 #app .enh-cd .digits { display: inline-flex; align-items: baseline; gap: 5px; line-height: 0.8; text-shadow: 0 2px 14px rgba(5, 5, 6, 0.85); }
 #app .enh-cd .g { display: inline-flex; align-items: baseline; gap: 3px; }
-#app .enh-cd .n { color: #f2f4f2; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
-#app .enh-cd .u { font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--cd-acc, var(--accent, #f2f4f2)); }
-#app .enh-cd .s { color: rgba(242, 244, 242, 0.55); transform: translateY(-3px); }
-#app .enh-cd .lbl { flex: 1 1 100%; font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cd-acc, var(--accent, #f2f4f2)); margin-bottom: 6px; }
-#app .enh-cd .doors, #app .enh-cd .raw { letter-spacing: 0.06em; color: var(--cd-acc, var(--accent, #f2f4f2)); text-transform: uppercase; }
+#app .enh-cd .n { color: var(--text-hi); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+#app .enh-cd .u { font: 500 12px/1 var(--enh-mono); letter-spacing: 0.12em; color: var(--cd-acc, var(--accent, var(--text-hi))); }
+#app .enh-cd .s { color: rgba(255, 255, 255, 0.55); transform: translateY(-3px); }
+#app .enh-cd .lbl { flex: 1 1 100%; font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cd-acc, var(--accent, var(--text-hi))); margin-bottom: 6px; }
+#app .enh-cd .doors, #app .enh-cd .raw { letter-spacing: 0.06em; color: var(--cd-acc, var(--accent, var(--text-hi))); text-transform: uppercase; }
 /* hero: the What's next headliner card */
-#app .enh-cd--hero { --cd-acc: var(--accent, #f2f4f2); margin: 8px 0 6px; }
+#app .enh-cd--hero { --cd-acc: var(--accent, var(--text-hi)); margin: 8px 0 6px; }
 #app .enh-cd--hero .n, #app .enh-cd--hero .doors { font-size: 46px; }
 #app .enh-cd--hero .s { font-size: 32px; }
 /* line: the opened event card's "Starts in" */
@@ -742,7 +739,7 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app .enh-cd--compact { --cd-acc: var(--tok-ridez, #ff7b00); justify-content: flex-end; }
 #app .enh-cd--compact .n, #app .enh-cd--compact .doors { font-size: 30px; }
 #app .enh-cd--compact .s { font-size: 22px; }
-#app .enh-cd--compact .u { font-size: 10px; }
+#app .enh-cd--compact .u { font-size: 11px; }
 
 /* Afterz host card: the title line also stops short of the big count. */
 #app .db-card:has(> .bigfact) > .ct { padding-right: 104px; }
@@ -751,14 +748,14 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 #app .rz-flex:has(> .ws-cdwrap) { flex-wrap: wrap; row-gap: 10px; }
 #app .rz-flex > .ws-cdwrap { order: -1; flex: 1 1 100%; text-align: left; }
 #app .rz-flex > .ws-cdwrap .ws-label {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.22em; text-transform: uppercase;
   color: var(--tok-ridez, #ff7b00); margin-bottom: 6px;
 }
 #app .rz-flex > .ws-cdwrap .enh-cd--compact { justify-content: flex-start; }
 #app .rz-flex > .ws-cdwrap .enh-cd--compact .n,
 #app .rz-flex > .ws-cdwrap .enh-cd--compact .doors { font-size: 40px; }
 #app .rz-flex > .ws-cdwrap .enh-cd--compact .s { font-size: 28px; }
-#app .rz-flex > .ws-cdwrap .enh-cd--compact .u { font-size: 10px; }
+#app .rz-flex > .ws-cdwrap .enh-cd--compact .u { font-size: 11px; }
 
 /* =====================================================================
    AFTERZ + RIDEZ — from Tucker's "Afterz Cards · Yellow" (Dec 8, 2026),
@@ -769,17 +766,17 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
    ===================================================================== */
 #app .world:is([data-world="ridez"], [data-world="afterz"]) { --rw: var(--accent, #ff7b00); }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) :is(.road-card, .rz-dir, .activity-card) {
-  border-radius: 16px; padding: 16px;
+  border-radius: 14px; padding: 16px;
   border: 1px solid color-mix(in srgb, var(--rw) 38%, transparent);
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)), #080809;
   box-shadow: 0 0 14px color-mix(in srgb, var(--rw) 10%, transparent), 0 10px 22px -12px rgba(5, 5, 6, 0.9);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-top { align-items: baseline; margin-bottom: 8px; }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-kind {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--rw);
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--rw);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-when {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #b9b9c4;
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.1em; text-transform: uppercase; color: #b9b9c4;
 }
 /* "Get a ride" / "Give a ride" panels: the kicker is the panel's title. */
 #app .world[data-world="ridez"] .rz-dir .road-kind {
@@ -790,16 +787,16 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-route .arr { color: var(--rw); }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-route .leg {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase;
-  color: #050506; padding: 5px 7px; border-radius: 6px;
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: #050506; padding: 5px 7px; border-radius: 10px;
   background: linear-gradient(90deg, var(--rw), #00ffff);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .foot-tag {
-  font: 500 10px/1 var(--enh-mono); letter-spacing: 0.08em; color: #f2f4f2;
-  padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(242, 244, 242, 0.4);
+  font: 500 12px/1 var(--enh-mono); letter-spacing: 0.08em; color: var(--text-hi);
+  padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.4);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-meta {
-  font: 500 10px/1.5 var(--enh-mono); letter-spacing: 0.1em; color: #b9b9c4;
+  font: 500 12px/1.5 var(--enh-mono); letter-spacing: 0.1em; color: #b9b9c4;
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) .road-body { font: 400 14px/1.5 var(--enh-body); color: #d9dbe0; }
 /* Word buttons in these cards: solid primary, the rest outlined. */
@@ -812,11 +809,11 @@ dialog.flow-sheet :is(button, a.mo-link):not(:has(small, .m, div, p, br, img, h3
   box-shadow: 0 6px 22px -12px var(--rw);
 }
 #app .world:is([data-world="ridez"], [data-world="afterz"]) :is(.share-btn.alt, .rz-mini:not(.go)) {
-  background: transparent; color: #f2f4f2; border: 1px solid color-mix(in srgb, var(--rw) 55%, transparent);
+  background: transparent; color: var(--text-hi); border: 1px solid color-mix(in srgb, var(--rw) 55%, transparent);
 }
 /* Afterz invitations read as the yellow invite card. */
 #app .world[data-world="afterz"] .activity-card small {
-  font: 500 10px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--rw);
+  font: 500 12px/1.2 var(--enh-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--rw);
 }
 #app .world[data-world="afterz"] .activity-card h3 {
   font: 900 24px/1 var(--enh-display); letter-spacing: 0.01em; text-transform: uppercase; margin: 8px 0 6px;

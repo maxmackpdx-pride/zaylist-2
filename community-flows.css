@@ -27,7 +27,7 @@
   min-width: 0;
 }
 .cm-card {
-  padding: 15px;
+  padding: 14px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.19));
   border-radius: 12px;
   background: rgba(10, 14, 20, 0.68);
@@ -47,7 +47,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.36);
   padding: 8px 10px;
   background: #11151b;
@@ -62,36 +62,62 @@
 .cm-filters {
   display: flex;
   align-items: end;
-  gap: 7px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .cm-filters .cm-field {
   flex: 1 1 120px;
 }
 .cm-screen .cm-btn {
+  --_c: var(--flow-accent, #60e9ff);
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font: inherit;
-  font-size: 0.88rem;
-  line-height: 1.2;
-  font-weight: 700;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   text-align: center;
   text-decoration: none;
   min-height: 44px;
   box-sizing: border-box;
-  padding: 8px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  border-radius: 8px;
-  color: #f7f7fa;
-  background: #181c24;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--_c);
+  background: color-mix(in srgb, var(--_c) 14%, #17171d);
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+.cm-screen .cm-btn:hover {
+  background: color-mix(in srgb, var(--_c) 22%, #17171d);
+}
+.cm-screen .cm-btn:active {
+  filter: brightness(0.88);
+}
 .cm-screen .cm-primary {
-  border-color: var(--flow-accent, #60e9ff);
-  box-shadow: inset 3px 0 var(--flow-accent, #60e9ff);
+  color: #07070a;
+  background: var(--_c);
+}
+.cm-screen .cm-primary:hover {
+  background: color-mix(in srgb, #07070a 8%, var(--_c));
+}
+/* System dialogs (the Review / confirm card) take the Button pill variant:
+   body voice, sentence case, soft filled accent. */
+.cm-screen .cm-dialog .cm-btn {
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+.cm-screen .cm-dialog .cm-btn.cm-primary {
+  background: var(--_c);
+  color: #07070a;
 }
 .cm-tag {
   font-size: 0.75rem;
@@ -103,9 +129,73 @@
   width: 100%;
   max-height: 210px;
   object-fit: cover;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 .cm-screen :focus-visible {
   outline: 2px solid var(--flow-accent, #60e9ff);
   outline-offset: 2px;
+}
+
+/* Item 21 choice control (replaces the native select): chips at 7 options
+   or fewer, a browse list of full-size rows above that. */
+.cm-choice {
+  position: relative;
+  min-width: 0;
+}
+.cm-screen input.cm-choice-proxy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+.cm-choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cm-screen .cm-btn.cm-choice-chip.on,
+.cm-screen .cm-btn.cm-choice-row.on {
+  background: var(--_c);
+  color: #07070a;
+}
+.cm-screen .cm-btn.cm-choice-btn {
+  width: 100%;
+  justify-content: space-between;
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cm-choice-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.cm-choice-rows {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  max-height: 264px;
+  overflow-y: auto;
+}
+.cm-choice-rows[hidden] {
+  display: none;
+}
+.cm-screen .cm-btn.cm-choice-row {
+  width: 100%;
+  justify-content: flex-start;
+  font-family: "Barlow", system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }

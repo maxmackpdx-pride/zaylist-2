@@ -15,13 +15,18 @@
     );
   const own = (map, key) => Object.hasOwn(map, key);
   const uid = () => crypto.randomUUID();
-  const when = (value) =>
-    new Date(value).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+  const when = (value) => {
+    const d = new Date(value);
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    );
+  };
   const safeURL = (url) => {
     try {
       const u = new URL(url);
@@ -49,25 +54,68 @@
     "</h3>" +
     inner +
     "</section>";
+  const MO_CHEV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Item 21 choice control: 7 options or fewer render as chips, more than
+     7 as a browse list (a field button showing the current choice, opening
+     a scrollable list of full-size rows). A proxy input carries the value
+     under the field's name, so FormData readers work unchanged. */
+  const choiceCtl = (name, options, value) => {
+    const cur = options.includes(value) ? value : options[0];
+    const proxy =
+      '<input type="text" class="mo-xc-proxy" name="' +
+      name +
+      '" value="' +
+      h(cur) +
+      '" tabindex="-1" aria-hidden="true">';
+    if (options.length <= 7)
+      return (
+        '<span class="mo-xc" data-mo-choice>' +
+        proxy +
+        options
+          .map(
+            (x) =>
+              '<button type="button" class="mo-xc-chip' +
+              (x === cur ? " on" : "") +
+              '" data-mo-val="' +
+              h(x) +
+              '" aria-pressed="' +
+              (x === cur) +
+              '">' +
+              h(x) +
+              "</button>",
+          )
+          .join("") +
+        "</span>"
+      );
+    return (
+      '<span class="mo-xc mo-xc-wide" data-mo-choice>' +
+      proxy +
+      '<button type="button" class="mo-xc-btn" data-mo-open aria-haspopup="listbox" aria-expanded="false"><span data-mo-cur>' +
+      h(cur) +
+      "</span>" +
+      MO_CHEV +
+      "</button>" +
+      '<span class="mo-xc-rows" role="listbox" hidden>' +
+      options
+        .map(
+          (x) =>
+            '<button type="button" class="mo-xc-row' +
+            (x === cur ? " on" : "") +
+            '" role="option" aria-selected="' +
+            (x === cur) +
+            '" data-mo-val="' +
+            h(x) +
+            '">' +
+            h(x) +
+            "</button>",
+        )
+        .join("") +
+      "</span></span>"
+    );
+  };
   const field = (label, name, options, value) =>
-    "<label>" +
-    h(label) +
-    '<select aria-label="' +
-    h(label) +
-    '" name="' +
-    name +
-    '">' +
-    options
-      .map(
-        (x) =>
-          "<option" +
-          (x === value ? " selected" : "") +
-          ">" +
-          h(x) +
-          "</option>",
-      )
-      .join("") +
-    "</select></label>";
+    "<label>" + h(label) + choiceCtl(name, options, value) + "</label>";
   const input = (label, name, value = "", attrs = "") =>
     "<label>" +
     h(label) +
@@ -200,6 +248,48 @@
           const btn = e.target.closest("[data-mo-action]");
           if (btn && active()) actions[Number(btn.dataset.moAction)]?.(e);
         });
+        if (!page.__xcChoice) {
+          page.__xcChoice = true;
+          page.addEventListener("click", (e) => {
+            const wrap = e.target.closest("[data-mo-choice]");
+            if (!wrap || !page.contains(wrap)) return;
+            const input = wrap.querySelector(".mo-xc-proxy");
+            const openBtn = e.target.closest("[data-mo-open]");
+            if (openBtn && wrap.contains(openBtn)) {
+              const rows = wrap.querySelector(".mo-xc-rows");
+              const willOpen = rows.hidden;
+              rows.hidden = !willOpen;
+              openBtn.setAttribute("aria-expanded", String(willOpen));
+              return;
+            }
+            const pick = e.target.closest("[data-mo-val]");
+            if (!pick || !wrap.contains(pick)) return;
+            const val = pick.dataset.moVal;
+            wrap.querySelectorAll("[data-mo-val]").forEach((b) => {
+              const on = b === pick;
+              b.classList.toggle("on", on);
+              if (b.hasAttribute("aria-pressed"))
+                b.setAttribute("aria-pressed", String(on));
+              if (b.getAttribute("role") === "option")
+                b.setAttribute("aria-selected", String(on));
+            });
+            const rows = wrap.querySelector(".mo-xc-rows");
+            if (rows) {
+              rows.hidden = true;
+              const ob = wrap.querySelector("[data-mo-open]");
+              if (ob) {
+                ob.setAttribute("aria-expanded", "false");
+                const curEl = ob.querySelector("[data-mo-cur]");
+                if (curEl) curEl.textContent = val;
+              }
+            }
+            if (input && input.value !== val) {
+              input.value = val;
+              input.dispatchEvent(new Event("change", { bubbles: true }));
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          });
+        }
         page.addEventListener("submit", (e) => {
           e.preventDefault();
           if (active())

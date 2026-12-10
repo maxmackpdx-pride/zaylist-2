@@ -1,0 +1,84 @@
+/* Lip layout (Dec 9): see lip-layout.js */
+body.lip-v2 .chrome .dock{display:none!important}
+body.lip-v2 #handle{position:relative;gap:6px;padding-left:12px;padding-right:12px}
+body.lip-v2 #handle > .lip-group{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+body.lip-v2 #handle .lip-moved{flex:0 0 auto!important;min-height:44px!important;width:40px;padding:0!important;display:flex;align-items:center;justify-content:center;background:none;border:0}
+body.lip-v2 #handle .lip-moved svg{width:22px;height:22px}
+body.lip-v2 #handle #aboutBtn svg{width:22px;height:22px}
+body.lip-v2 #handle .nav-btn .inbox-badge,body.lip-v2 #handle .count-disc{transform:scale(.85)}
+/* search takes the pull bars' place; the wheel stays */
+body.lip-v2 #handle .rail-search{display:none;flex:1;min-width:0}
+body.lip-v2.rail-searching #handle #topGrip{display:none}
+body.lip-v2.rail-searching #handle .rail-search{display:flex}
+body.lip-v2 #handle .rail-search .searchbar{height:40px;width:100%;margin:0}
+body.lip-v2.rail-searching .slider{max-height:none!important;opacity:1!important;pointer-events:auto!important}
+body.lip-v2.rail-searching .dock-world{opacity:1!important;pointer-events:auto!important}
+body.lip-v2 #handle .rail-results{display:none;position:absolute;left:12px;right:12px;top:100%;z-index:40;margin:4px auto 0;width:auto;max-height:46vh;overflow-y:auto;
+  background:rgba(0,0,0,.92);border:1px solid rgba(255,255,255,.18);border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.lip-v2.rail-searching #handle .rail-results.show{display:block}
+body.lip-v2 #handle.results-up .rail-results{top:auto;bottom:100%;margin:0 auto 4px}
+body.lip-v2 #handle .rail-search .searchbar{padding:0 10px;gap:6px;display:flex;align-items:center}
+body.lip-v2 #handle .rail-search .searchbar > svg{display:none}
+body.lip-v2 #handle .rail-search .searchbar input{flex:1;min-width:0;width:auto;font-size:15px;text-align:left;padding:0 4px}
+/* Dec 9, 14:56: one clear search box. Results are live as you type, so the
+   send arrow goes; the X clears; the Search button stays lit while open and
+   tapping it again closes the box. */
+body.lip-v2 #handle .rail-search .rail-ico{display:none}
+body.lip-v2.rail-searching #handle #searchBtn{border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,transparent)!important;box-shadow:0 0 0 1px var(--accent)}
+body.lip-v2 #handle .rail-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;cursor:pointer;
+  background:no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9b9c4' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+/* push-off animation */
+body.lip-v2 #handle > .lip-group{transition:transform .5s cubic-bezier(.34,1.42,.44,1),opacity .35s ease}
+body.lip-v2.rail-searching #handle > .lip-left{transform:translateX(-140%);opacity:0;pointer-events:none}
+body.lip-v2.rail-searching #handle > .lip-right{transform:translateX(140%);opacity:0;pointer-events:none}
+body.lip-v2 #handle .rail-search{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);z-index:5}
+body.lip-v2.rail-searching #handle .rail-search{display:flex;animation:lipSearchIn .55s cubic-bezier(.34,1.42,.44,1) both}
+body.lip-v2.rail-searching #handle .rail-search.closing{animation:lipSearchOut .28s ease forwards}
+@keyframes lipSearchIn{from{opacity:0;transform:translateY(-50%) scaleX(.35)}to{opacity:1;transform:translateY(-50%) scaleX(1)}}
+@keyframes lipSearchOut{from{opacity:1;transform:translateY(-50%)}to{opacity:0;transform:translateY(-50%) scaleX(.96)}}
+/* while closing, the icons start sliding back as the box fades */
+body.lip-v2.rail-searching #handle:has(.rail-search.closing) > .lip-group{transform:none;opacity:1}
+body.lip-v2.rail-searching #handle #topGrip{visibility:hidden;display:flex!important}
+body.lip-v2 #handle .rail-search .searchbar{width:100%}
+body.lip-v2 #handle .rail-search input::-webkit-search-cancel-button{display:none}
+body.lip-v2 #handle .lip-search-close{flex:0 0 auto;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;cursor:pointer}
+body.lip-v2 #handle .lip-search-close svg{width:18px;height:18px;stroke:#b9b9c4;fill:none;stroke-width:2.4;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){
+  body.lip-v2 #handle > .lip-group{transition:opacity .2s}
+  body.lip-v2.rail-searching #handle .rail-search,body.lip-v2.rail-searching #handle .rail-search.closing{animation:none}
+}
+
+/* Dec 9, 15:02: no lit ring on Search; a slightly bigger avatar; icons sized and
+   placed by eye, not by number. The circle (info) and the lens read big, so they
+   run a touch smaller; the wide ticket and envelope run a touch larger; the
+   outer icons tuck into their corners so the edges look even. */
+body.lip-v2.rail-searching #handle #searchBtn{background:none!important;box-shadow:none!important}
+body.lip-v2 #handle{padding-left:10px!important;padding-right:12px!important}
+body.lip-v2 #handle > .lip-left{gap:0}
+body.lip-v2 #handle > .lip-right{gap:2px}
+body.lip-v2 #handle #homeBtn{width:38px;justify-content:flex-start;padding-left:4px!important}
+body.lip-v2 #handle #homeBtn svg{width:23px;height:23px}
+body.lip-v2 #handle #aboutBtn{width:40px;min-width:0}
+body.lip-v2 #handle #aboutBtn svg{width:21px;height:21px}
+body.lip-v2 #handle #searchBtn{width:40px}
+body.lip-v2 #handle #searchBtn svg{width:21px;height:21px;transform:translate(-1px,-1px)}
+body.lip-v2 #handle #ticketBtn{width:42px}
+body.lip-v2 #handle #ticketBtn svg{width:24px;height:24px}
+body.lip-v2 #handle #mailBtn{width:42px}
+body.lip-v2 #handle #mailBtn svg{width:23px;height:23px}
+body.lip-v2 #handle #avatarBtn{width:29px!important;height:29px!important;min-height:29px!important;font-size:17px!important;margin-left:4px}
+body.lip-v2 #handle > .lip-right{margin-right:14px}
+body.lip-v2 #handle #avatarBtn{margin-left:6px}
+body.lip-v2 #handle #topGrip{min-width:0!important;width:0!important;flex:1 1 0!important;overflow:visible}
+/* groups hug their corners; the pull bars sit dead centre on their own */
+body.lip-v2 #handle #topGrip{position:relative!important;justify-self:center;width:auto!important;flex:none!important}
+body.lip-v2 #handle .lip-right{margin-left:auto!important;margin-right:2px!important;padding:0!important;justify-content:flex-end}
+body.lip-v2 #handle .lip-left{padding:0!important}
+/* the lip is a grid in this build: left group, centre bars, right group */
+body.lip-v2 #handle{display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center}
+body.lip-v2 #handle .lip-left{grid-column:1;grid-row:1}
+body.lip-v2 #handle #topGrip{grid-column:2;grid-row:1}
+body.lip-v2 #handle .lip-right{grid-column:3;grid-row:1;justify-self:end}
+/* less room under the wheel (Dec 9, 15:04) */
+:root,html,body,.app{--demo-clearance:env(safe-area-inset-bottom,0px)!important}
+body.lip-v2 #handle .lip-right{margin-right:5px!important}

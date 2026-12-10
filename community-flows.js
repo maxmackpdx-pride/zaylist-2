@@ -42,6 +42,22 @@
       String(d.getDate()).padStart(2, "0"),
     ].join("-");
   };
+  const dateLabel = (value) => {
+    const d = new Date(value);
+    if (isNaN(d)) return String(value || "").slice(0, 10);
+    const hasTime = /T\d{2}:/.test(String(value || ""));
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      (hasTime
+        ? " · " +
+          d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+        : "")
+    );
+  };
   const normalized = (value) =>
     String(value || "")
       .toLowerCase()
@@ -68,6 +84,88 @@
     a.rel = "noopener noreferrer";
     return a;
   }
+  const CM_CHEV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Item 21 choice control: 7 options or fewer render as chips, more than
+     7 as a browse list (a field button showing the current choice, opening
+     a scrollable list of full-size rows). A proxy input carries the value
+     under the field's name, so FormData readers work unchanged; __xcSet
+     resets the control without firing change (the Clear-filters path). */
+  function choiceControl(name, options, value, required, label) {
+    const root = el("div", null, "cm-choice");
+    const input = el("input", null, "cm-choice-proxy");
+    input.type = "text";
+    input.name = name;
+    input.required = required;
+    input.setAttribute("aria-label", label);
+    input.setAttribute("aria-hidden", "true");
+    input.tabIndex = -1;
+    let cur = options.includes(value) ? value : options[0];
+    input.value = cur === undefined ? "" : cur;
+    root.append(input);
+    root.dataset.first = options.length ? options[0] : "";
+    const setVal = (v, fire) => {
+      cur = v;
+      input.value = v;
+      root.querySelectorAll("[data-cm-val]").forEach((b) => {
+        const on = b.dataset.cmVal === v;
+        b.classList.toggle("on", on);
+        if (b.hasAttribute("aria-pressed"))
+          b.setAttribute("aria-pressed", String(on));
+        if (b.getAttribute("role") === "option")
+          b.setAttribute("aria-selected", String(on));
+      });
+      const curEl = root.querySelector("[data-cm-cur]");
+      if (curEl) curEl.textContent = v;
+      if (fire) input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    root.__xcSet = (v) => setVal(v, false);
+    if (options.length <= 7) {
+      const row = el("div", null, "cm-choice-chips");
+      options.forEach((v) => {
+        const b = el("button", v, "cm-btn cm-choice-chip" + (v === cur ? " on" : ""));
+        b.type = "button";
+        b.dataset.cmVal = v;
+        b.setAttribute("aria-pressed", String(v === cur));
+        b.addEventListener("click", () => setVal(v, true));
+        row.append(b);
+      });
+      root.append(row);
+    } else {
+      const btn = el("button", null, "cm-btn cm-choice-btn");
+      btn.type = "button";
+      btn.setAttribute("aria-haspopup", "listbox");
+      btn.setAttribute("aria-expanded", "false");
+      const curSpan = el("span", cur === undefined ? "" : cur, null);
+      curSpan.dataset.cmCur = "";
+      btn.append(curSpan);
+      btn.insertAdjacentHTML("beforeend", CM_CHEV);
+      const list = el("div", null, "cm-choice-rows");
+      list.setAttribute("role", "listbox");
+      if (label) list.setAttribute("aria-label", label);
+      list.hidden = true;
+      options.forEach((v) => {
+        const r = el("button", v, "cm-btn cm-choice-row" + (v === cur ? " on" : ""));
+        r.type = "button";
+        r.dataset.cmVal = v;
+        r.setAttribute("role", "option");
+        r.setAttribute("aria-selected", String(v === cur));
+        r.addEventListener("click", () => {
+          setVal(v, true);
+          list.hidden = true;
+          btn.setAttribute("aria-expanded", "false");
+        });
+        list.append(r);
+      });
+      btn.addEventListener("click", () => {
+        const willOpen = list.hidden;
+        list.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", String(willOpen));
+      });
+      root.append(btn, list);
+    }
+    return root;
+  }
   function field(
     label,
     name,
@@ -78,24 +176,18 @@
   ) {
     const wrap = el("label", null, "cm-field");
     wrap.append(el("span", label));
-    const i = el(
-      options ? "select" : type === "textarea" ? "textarea" : "input",
-    );
+    if (options)
+      return add(wrap, choiceControl(name, options, value, required, label));
+    const i = el(type === "textarea" ? "textarea" : "input");
     i.name = name;
     i.required = required;
     i.setAttribute("aria-label", label);
-    if (options)
-      options.forEach((v) => {
-        const item = el("option", v);
-        item.value = v;
-        i.append(item);
-      });
-    else if (type !== "textarea") i.type = type;
+    if (type !== "textarea") i.type = type;
     if (type === "number") {
       i.min = "0";
       i.step = "any";
     }
-    if (!options && ["text", "textarea"].includes(type))
+    if (["text", "textarea"].includes(type))
       i.maxLength = type === "textarea" ? 1200 : 180;
     if (value !== undefined && value !== null && String(value)) i.value = value;
     return add(wrap, i);
@@ -126,6 +218,7 @@
       ...details.map(note),
       row(btn("Confirm", confirm, true), btn("Keep editing", cancel)),
     );
+    dialog.classList.add("cm-dialog");
     root.replaceChildren(dialog);
     dialog.setAttribute("tabindex", "-1");
     dialog.focus();
@@ -278,7 +371,9 @@
   const who = (id) => names[id] || id;
   function selector(value, options, onChange, label) {
     const w = field(label, "filter", "text", options, value, false);
-    w.querySelector("select").onchange = (e) => onChange(e.target.value);
+    w.querySelector(".cm-choice-proxy").addEventListener("change", (e) =>
+      onChange(e.target.value),
+    );
     return w;
   }
   function listWithFilters(c, records, filters, draw, display) {
@@ -334,7 +429,8 @@
     fields.append(
       btn("Clear filters", () => {
         for (const f of filters) delete active[f.key];
-        for (const s of fields.querySelectorAll("select")) s.selectedIndex = 0;
+        for (const n of fields.querySelectorAll(".cm-choice"))
+          n.__xcSet?.(n.dataset.first);
         shown = 20;
         update();
       }),
@@ -591,7 +687,7 @@
             .slice(0, 8)
             .forEach((e) =>
               c.host.append(
-                btn(e.title + " · " + e.date_start.slice(0, 10), () =>
+                btn(e.title + " · " + dateLabel(e.date_start), () =>
                   c.go("G07", {
                     event: String(e.id),
                     occurrence: e.date_start.slice(0, 10),
@@ -2077,7 +2173,7 @@
         btn("All event connections", () => same(c, { eventsOnly: "1" })),
       );
     } else {
-      add(host, title("Missed connections by event"));
+      add(host, title("Mizzed by event"));
     }
     if (!posts.length) {
       host.append(note("No event connections posted yet."));

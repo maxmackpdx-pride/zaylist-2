@@ -128,7 +128,16 @@
         "Resume " +
         record.title +
         " · " +
-        new Date(record.at).toLocaleDateString();
+        new Date(record.at).toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        }) +
+        " · " +
+        new Date(record.at).toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        });
       b.onclick = () => {
         resume = { ...record, key: id, user: api.user() };
         api.open(record.route, record.params);

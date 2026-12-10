@@ -21,7 +21,7 @@
     function decide(who,a,result,note){
       if(who!==host || !isGuest(a)||req(a)?.status!=='pending'||!['accepted','declined'].includes(result)||(result==='accepted'&&left()<1))return false;
       req(a).status=result;
-      if(result==='declined')req(a).note=String(note||"Thanks for asking — this one's not the right fit. Have a good night out there.").trim().slice(0,300);
+      if(result==='declined')req(a).note=String(note||"Thanks for asking. This one's not the right fit. Have a good night out there.").trim().slice(0,300);
       save();return true;
     }
     function view(a){
@@ -58,10 +58,10 @@
   const a=who(),s=db.view(a), st=s.mine?.status;
   if(a!==lastRole){armed=false;room=false;reveal=false;rides=false;declining='';lastRole=a;}
   const req=id('azRoofAsk');set(req,a==='dev'||a==='sam');req.disabled=!!st;
-  req.textContent=st?({pending:'Request sent',accepted:"You're on Zay’list",declined:'Request answered'})[st]:(armed?'Tap again — confirm you’re 18+ and send':"Get on the Zay’list");
+  req.textContent=st?({pending:'Request sent',accepted:"You're on Zay’list",declined:'Request answered'})[st]:(armed?'Tap again: confirm you’re 18+ and send':"Get on the Zay’list");
   id('azRoofNote').textContent=st==='declined'?s.mine.note:st==='pending'?'Sent. M. decides. Your beam marks the area only.':armed?'Afterz is 18+. One more tap sends the request.':'';
   id('azRoofSpots').textContent=s.left+' SPOT'+(s.left===1?'':'S')+' LEFT';
-  const beam=id('azRoofBeam');set(beam,!!st&&st!=='declined'||s.host);beam.textContent=s.private?'ROOFTOP WIND-DOWN · YOUR BEAM CAN LAND ON THE BUILDING':'ROOFTOP WIND-DOWN · SE PORTLAND — YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY';
+  const beam=id('azRoofBeam');set(beam,!!st&&st!=='declined'||s.host);beam.textContent=s.private?'ROOFTOP WIND-DOWN · YOUR BEAM CAN LAND ON THE BUILDING':'ROOFTOP WIND-DOWN · SE PORTLAND · YOUR REQUEST IS IN; THE BEAM MARKS THE AREA ONLY';
   const ask=id('azRoofYourAsk');set(ask,!!st);get('.tag',ask).textContent=st?({pending:'Pending',accepted:'Accepted',declined:'Declined'})[st]:'';
   get('.m',ask).textContent=st==='declined'?s.mine.note:st==='accepted'?'Afterz · M. said yes. Open your night in Afterz.':"Afterz · Sent tonight · You'll get an answer either way";
   const my=clear(id('azRoofMine'));set(my,!!st||s.host);
@@ -69,7 +69,7 @@
    add(my,'div','road-kind',s.host?'Hosting':({pending:'Pending',accepted:'Accepted',declined:'Declined'})[st]);add(my,'b','road-body','Rooftop Wind-Down');
    if(!s.private)add(my,'div','road-meta',st==='declined'?s.mine.note:'SE Portland · Request sent. M. decides.');
    else{
-    add(my,'div','road-meta',"WHO’S COMING — "+s.private.roster.join(' · '));
+    add(my,'div','road-meta',"WHO’S COMING: "+s.private.roster.join(' · '));
     btn(my,reveal?'Hide exact location':'See the exact location','loc',()=>{reveal=!reveal;render();});
     if(reveal)add(my,'div','road-body',s.private.address);
     btn(my,'Party chat','chat',()=>{if(!db.view(who()).private)return;id('mailBtn').click();if(window.ibShowTab)window.ibShowTab('msg');room=true;render();get('[data-roof=room]',id('azRoofRoom')).focus();});
@@ -87,7 +87,7 @@
     const yes=btn(c,'Accept','yes-'+r.a,()=>{db.decide(who(),r.a,'accepted');render();});yes.disabled=!s.left;
     btn(c,'Decline','no-'+r.a,()=>{declining=r.a;render();});
     if(!s.left)add(c,'div','road-meta','Full · no spots left');
-    if(declining===r.a){const t=add(c,'textarea','fc-input');t.maxLength=300;t.setAttribute('aria-label','Kind decline');t.value="Thanks for asking — this one's not the right fit. Have a good night out there.";btn(c,'Send the no','sendno-'+r.a,()=>{db.decide(who(),r.a,'declined',t.value);declining='';render();});}
+    if(declining===r.a){const t=add(c,'textarea','fc-input');t.maxLength=300;t.setAttribute('aria-label','Kind decline');t.value="Thanks for asking. This one's not the right fit. Have a good night out there.";btn(c,'Send the no','sendno-'+r.a,()=>{db.decide(who(),r.a,'declined',t.value);declining='';render();});}
    }else add(c,'div','road-meta',r.status==='accepted'?'Accepted':'Declined · '+r.note);
   }
   const tr=clear(id('azRoofRoom'));set(tr,!!s.private);

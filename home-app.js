@@ -29,7 +29,7 @@
     const box = document.createElement("section");
     box.className = "home-discover";
     box.innerHTML =
-      '<h3>What’s next</h3><p>Demo edition · Wednesday, December 2, 2026 · Portland time</p><nav aria-label="Upcoming demo events"></nav><h3>Explore a world</h3><nav aria-label="Explore a world"></nav>';
+      '<h3>What’s next</h3><p>Demo edition · Wed, Dec 2 · Portland time</p><nav aria-label="Upcoming demo events"></nav><h3>Explore a world</h3><nav aria-label="Explore a world"></nav>';
     const [rail, rooms] = box.querySelectorAll("nav");
     for (const [id, name, when] of events)
       rail.append(
@@ -105,7 +105,18 @@
       "</p>" +
       (snapshot
         ? "<p>Public edition saved " +
-          c.h(new Date(snapshot).toLocaleString()) +
+          c.h(
+          new Date(snapshot).toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          }) +
+            " · " +
+            new Date(snapshot).toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit",
+            }),
+        ) +
           "</p>"
         : "");
     c.root.append(

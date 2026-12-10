@@ -41,8 +41,66 @@
     '" ' +
     extra +
     ">";
-  const select = (name, values, current) =>
-    '<select name="' + name + '">' + option(values, current) + "</select>";
+  const ME_CHEV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+  /* Item 21 choice control: 7 options or fewer render as chips, more than
+     7 as a browse list (a field button showing the current choice, opening
+     a scrollable list of full-size rows). A proxy input carries the value
+     under the field's name, so FormData readers work unchanged. */
+  const select = (name, values, current) => {
+    const cur = values.includes(current) ? current : values[0];
+    const proxy =
+      '<input type="text" class="me-choice-proxy" name="' +
+      name +
+      '" value="' +
+      h(cur) +
+      '" tabindex="-1" aria-hidden="true">';
+    if (values.length <= 7)
+      return (
+        '<span class="me-choice" data-me-choice>' +
+        proxy +
+        values
+          .map(
+            (v) =>
+              '<button type="button" class="me-button' +
+              (v === cur ? " selected" : "") +
+              '" data-me-val="' +
+              h(v) +
+              '" aria-pressed="' +
+              (v === cur) +
+              '">' +
+              h(v) +
+              "</button>",
+          )
+          .join("") +
+        "</span>"
+      );
+    return (
+      '<span class="me-choice me-choice-wide" data-me-choice>' +
+      '<button type="button" class="me-button me-choice-btn" data-me-open aria-haspopup="listbox" aria-expanded="false"><span data-me-cur>' +
+      h(cur) +
+      "</span>" +
+      ME_CHEV +
+      "</button>" +
+      proxy +
+      '<span class="me-choice-rows" role="listbox" hidden>' +
+      values
+        .map(
+          (v) =>
+            '<button type="button" class="me-choice-row' +
+            (v === cur ? " selected" : "") +
+            '" role="option" aria-selected="' +
+            (v === cur) +
+            '" data-me-val="' +
+            h(v) +
+            '">' +
+            h(v) +
+            "</button>",
+        )
+        .join("") +
+      "</span></span>"
+    );
+  };
   const textarea = (name, value = "", extra = "") =>
     '<textarea name="' + name + '" ' + extra + ">" + h(value) + "</textarea>";
   const btn = (cmd, label, key = "", style = "") =>
@@ -54,6 +112,26 @@
     h(key) +
     '">' +
     h(label) +
+    "</button>";
+  const HEART_PATH =
+    "M19.8 5.1a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z";
+  const heartBtn = (cmd, on, word, key = "") =>
+    '<button type="button" class="me-button' +
+    (on ? " selected" : "") +
+    '" data-mcmd="' +
+    h(cmd) +
+    '" data-key="' +
+    h(key) +
+    '" aria-label="' +
+    h(word) +
+    '" aria-pressed="' +
+    (on ? "true" : "false") +
+    '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="' +
+    HEART_PATH +
+    '" fill="' +
+    (on ? "currentColor" : "none") +
+    '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> ' +
+    h(word) +
     "</button>";
   const submit = (label) =>
     '<button type="submit" class="me-button primary">' + h(label) + "</button>";
@@ -75,13 +153,24 @@
       ? crypto.randomUUID()
       : Date.now().toString(36) + Math.random().toString(36).slice(2);
   const now = () => new Date().toISOString();
-  const dateLabel = (value) =>
-    new Date(value).toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
+  const dateLabel = (value) => {
+    const d = new Date(value);
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    );
+  };
+  const RING_LABELS = [
+    "Progress", "Rainbow", "Lesbian", "Gay Men", "Bisexual", "Transgender",
+    "Nonbinary", "Pansexual", "Genderfluid", "Genderqueer", "Intersex",
+    "Asexual", "Aromantic", "Agender", "Leather", "Bear", "Chain", "None",
+  ];
+  const normRing = (v) => (RING_LABELS.includes(v) ? v : "Progress");
   const safeUrl = (value) => {
     try {
       const u = new URL(value);
@@ -181,7 +270,7 @@
       scene,
       place,
       source: "Demo B fixture",
-      updated: "December 2, 2026",
+      updated: "Wed, Dec 2",
       desc: "",
       host: id === "locker" ? "promoter" : "",
       ticket: "",
@@ -310,7 +399,7 @@
               talent: "River",
             }[id] || id,
           bio: "",
-          ring: "Spectrum",
+          ring: "Progress",
           photo: "",
           cover: "",
           following: [],
@@ -336,15 +425,24 @@
   function record(s, key) {
     return allEvents(s).find((e) => e.id === String(key || "locker"));
   }
-  const when = (e) =>
-    new Date(e.start + ":00Z").toLocaleString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "UTC",
-    }) + " PT";
+  const when = (e) => {
+    const d = new Date(e.start + ":00Z");
+    return (
+      d.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }) +
+      " · " +
+      d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "UTC",
+      }) +
+      " PT"
+    );
+  };
   function register(id, title, render) {
     api.register(id, {
       title,
@@ -380,13 +478,52 @@
           ctx.root.innerHTML =
             '<div class="me-workspace">' +
             html +
-            '<div role="status" class="me-feedback" aria-live="polite"></div></div>';
+            '</div>';
           const host = ctx.root.firstElementChild;
           host.addEventListener("click", (event) => {
             const b = event.target.closest("[data-mcmd]");
             if (!b || !host.contains(b)) return;
             const fn = actions[b.dataset.mcmd];
             if (fn) fn(b.dataset.key, b);
+          });
+          host.addEventListener("click", (event) => {
+            const wrap = event.target.closest("[data-me-choice]");
+            if (!wrap || !host.contains(wrap)) return;
+            const input = wrap.querySelector(".me-choice-proxy");
+            const openBtn = event.target.closest("[data-me-open]");
+            if (openBtn && wrap.contains(openBtn)) {
+              const rows = wrap.querySelector(".me-choice-rows");
+              const willOpen = rows.hidden;
+              rows.hidden = !willOpen;
+              openBtn.setAttribute("aria-expanded", String(willOpen));
+              return;
+            }
+            const pick = event.target.closest("[data-me-val]");
+            if (!pick || !wrap.contains(pick)) return;
+            const val = pick.dataset.meVal;
+            wrap.querySelectorAll("[data-me-val]").forEach((b) => {
+              const on = b === pick;
+              b.classList.toggle("selected", on);
+              if (b.hasAttribute("aria-pressed"))
+                b.setAttribute("aria-pressed", String(on));
+              if (b.getAttribute("role") === "option")
+                b.setAttribute("aria-selected", String(on));
+            });
+            const rows = wrap.querySelector(".me-choice-rows");
+            if (rows) {
+              rows.hidden = true;
+              const ob = wrap.querySelector("[data-me-open]");
+              if (ob) {
+                ob.setAttribute("aria-expanded", "false");
+                const curEl = ob.querySelector("[data-me-cur]");
+                if (curEl) curEl.textContent = val;
+              }
+            }
+            if (input && input.value !== val) {
+              input.value = val;
+              input.dispatchEvent(new Event("change", { bubbles: true }));
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
           });
           host.addEventListener("submit", (event) => {
             const el = event.target.closest("[data-mform]");
@@ -398,8 +535,7 @@
           });
         };
         const feedback = (msg) => {
-          const target = ctx.root.querySelector(".me-feedback");
-          if (target) target.textContent = msg;
+          if (window.GovToast) GovToast.show({ title: msg });
         };
         const signin = () =>
           jump("G01", { returnId: id, returnParams: { ...p } });
@@ -737,7 +873,7 @@
         cover = allowedImage(self.cover);
       const preview =
         '<article class="me-profile" data-ring="' +
-        h(self.ring) +
+        h(normRing(self.ring)) +
         '">' +
         (cover ? '<img class="me-cover" src="' + cover + '" alt="">' : "") +
         (photo
@@ -773,8 +909,8 @@
                 "Avatar ring",
                 select(
                   "ring",
-                  ["Spectrum", "Cyan", "Violet", "Gold"],
-                  self.ring,
+                  RING_LABELS,
+                  normRing(self.ring),
                 ),
               )
             : field(
@@ -1216,9 +1352,10 @@
           "<small>" +
           h(dateLabel(m.at)) +
           "</small></div>" +
-          btn(
+          heartBtn(
             "heart",
-            (m.likes || []).includes(user) ? "♥ Liked" : "♡ Like",
+            (m.likes || []).includes(user),
+            (m.likes || []).includes(user) ? "Liked" : "Like",
             m.id,
           ) +
           "</article>";
@@ -1512,7 +1649,7 @@
       );
     const total = Math.min(p.limit || 30, list.length);
     output(
-      note("Demo clock · Wednesday, Dec 2, 2026 · noon Pacific") +
+      note("Demo clock · Wed, Dec 2 · noon Pacific") +
         buttons(
           ...[
             "What’s next",
@@ -1562,7 +1699,7 @@
             row(
               e.title,
               when(e) + " · " + e.venue,
-              btn("event", "View event", e.id),
+              btn("event", "View details", e.id),
             ),
           )
           .join("") +
@@ -1687,7 +1824,7 @@
       hero +
         note(e.age + " · " + (native?.price || e.admission)) +
         buttons(
-          btn("save", self.saved[e.id] ? "♥ Saved" : "♡ Save"),
+          heartBtn("save", !!self.saved[e.id], self.saved[e.id] ? "Saved" : "Save"),
           btn("attendance", self.going[e.id]?.state || "Interested"),
           btn("exports", "Tickets and travel"),
           ["Event owner", "Cohost", "Editor", "Performer"].includes(grant)
@@ -1802,7 +1939,7 @@
         "</h3>" +
         note(when(e)) +
         buttons(
-          btn("save", self.saved[e.id] ? "♥ Saved" : "♡ Save"),
+          heartBtn("save", !!self.saved[e.id], self.saved[e.id] ? "Saved" : "Save"),
           btn("schedule", "My schedule"),
         ) +
         form(

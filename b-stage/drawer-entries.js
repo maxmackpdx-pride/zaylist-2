@@ -4,6 +4,7 @@
   const api = window.DemoFlows;
   const $ = (s, root = document) => root.querySelector(s);
   const world = (name) => $('.world[data-world="' + name + '"]');
+  const CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>';
   function entries(parent, items, before = null) {
     if (!parent) return;
     const nav = document.createElement("nav");
@@ -13,6 +14,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = title;
+      if (params && params.chev) b.insertAdjacentHTML("beforeend", CHEV_SVG);
       b.dataset.flowEntry = id;
       if (roles) b.dataset.flowRoles = roles;
       b.hidden =
@@ -56,12 +58,12 @@
     glitz: [
       ["Sellz listings", "G19"],
       ["Giftz exchanges", "G18"],
-      ["Glitz Board ›", "G16"],
+      ["Glitz Board", "G16", { chev: 1 }],
     ],
     mizzed: [
       ["Connections and replies", "G17"],
       ["By event", "G17", { eventsOnly: "1" }],
-      ["Mizzed Board ›", "G16"],
+      ["Mizzed Board", "G16", { chev: 1 }],
     ],
     ridez: [["My rides and matches", "G27"]],
     houz: [
@@ -72,7 +74,8 @@
     needz: [["Find a resource", "G29"]],
   };
   for (const [room, items] of Object.entries(roomLinks)) {
-    const node = world(room);
+    let node = world(room);
+    if (room === "hub") node = node.querySelector('[data-hb-pane="night"]') || node;
     let anchor =
       room === "hub" ? node.querySelector(".pass2:last-of-type") : null;
     if (room === "hub")
@@ -93,6 +96,16 @@
     ],
     you?.firstChild,
   );
+  /* Dec 9: these sit in the same list as Edit Profile, My Schedule and the rest,
+     so they take the same row format instead of pills. */
+  you?.querySelectorAll(":scope > .flow-entries > button").forEach((b) => {
+    b.classList.add("dm-item");
+    const t = document.createElement("span");
+    t.className = "dt";
+    t.textContent = b.textContent;
+    b.textContent = "";
+    b.append(t);
+  });
   entries(
     $("#about .dm-panel"),
     [["Help and information", "G36"]],
@@ -230,10 +243,16 @@
       if (event && target.closest('[data-goto-world="ridez"]'))
         return launch("G27", { event });
     }
-    if (target.closest("[data-ol-sched],[data-evc-going],[data-evc-save2]"))
-      return launch("G08", { event: chosen.event });
-    if (target.closest("[data-evc-share],[data-evc-foot-tickets]"))
-      return launch("G09", { event: chosen.event });
+    // The event card's own buttons are NOT flow doors: [data-evc-going],
+    // [data-evc-save2] and #evcSched are the card's one RSVP state (the
+    // RSVP form owns the going button), [data-ol-sched] has its own
+    // handler, and the footer tickets/share buttons carry the card's
+    // own stub actions. Launching G08/G09 from them opened the modal
+    // flow sheet ON TOP of the native action and nothing ever closed
+    // it — the sheet stayed open over the dock and swallowed later
+    // taps (the nightproof2 step-5b stall). The flows stay reachable
+    // from the card the intended way: the flow-entries nav augment()
+    // adds ("Attendance and chat" G08, "Share or export" G09).
     if (target.closest('[data-sp-act="checkin"],[data-sp-act="chat"]'))
       return launch("G24", { id: spotKey(chosen.spot) });
   }
