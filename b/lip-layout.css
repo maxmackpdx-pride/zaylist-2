@@ -97,3 +97,15 @@ body.lip-v2 #handle #ticketBtn{width:48px}
 body.lip-v2 #handle #ticketBtn svg{width:30px;height:22.5px}
 body.lip-v2 #handle #mailBtn{width:46px}
 body.lip-v2 #handle #mailBtn svg{width:28.75px;height:28.75px}
+
+/* Dec 10, 00:36 (Tucker): the lip's icons start where the drawer's curve
+   begins. The sheet's top corner radius is 26px, so the avatar's far-left
+   edge sits exactly 26px in from the sheet's left edge (handle
+   padding-left 8 -> 26; the avatar leads its group with margin 0), and
+   the mail glyph's far-right edge mirrors it at 26px from the right edge
+   (right-group margin 5 -> 5.375: 12 handle padding + 5.375 margin + the
+   glyph's 8.625 centring inset inside its 46px button = 26). Icon sizes,
+   in-group spacing and tap floors are unchanged; the anchor is the
+   drawer's curve, so it holds at every drawer height. */
+body.lip-v2 #handle{padding-left:26px!important}
+body.lip-v2 #handle .lip-right{margin-right:5.375px!important}
