@@ -245,3 +245,72 @@
 .gm .gm-frame.gm-miss img{opacity:0}
 .gm .gm-frame.gm-miss::before{content:"";position:absolute;inset:1.5px;border-radius:12.5px;background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--m-base) 45%,#000),#000 70%)}
 .gm .gm-viewer,.gm .gm-thumbs button{background:#000}
+
+/* Dec 9 22:12: seven more, all Safari-safe.
+   Finish: the main action is polished, the rest are satin.
+   The light (--gm-sh, set on scroll) slides the bands on every pill and
+   rim. Stamped lettering on filled pills. Blacks tinted per metal. */
+.gm{--hx:calc(var(--hl,38%) + var(--gm-sh,0%));
+  --metal-bar:linear-gradient(180deg,
+    color-mix(in oklab,var(--m-hi) 70%,var(--m-mid)) 0%,
+    color-mix(in oklab,var(--m-hi) 30%,var(--m-mid)) calc(var(--hx) - 22%),
+    var(--m-base) var(--hx),
+    color-mix(in oklab,var(--m-base) 78%,var(--m-lo)) calc(var(--hx) + 24%),
+    var(--m-base) 86%,
+    color-mix(in oklab,var(--m-mid) 75%,var(--m-hi)) 100%);
+  --metal-polish:linear-gradient(180deg,
+    var(--m-hi) 0%,var(--m-hi) calc(var(--hx) - 30%),
+    var(--m-mid) calc(var(--hx) - 14%),
+    var(--m-base) var(--hx),
+    color-mix(in oklab,var(--m-base) 40%,var(--m-lo)) calc(var(--hx) + 20%),
+    var(--m-base) 84%,var(--m-hi) 100%);
+  --metal-press:linear-gradient(0deg,
+    color-mix(in oklab,var(--m-hi) 60%,var(--m-mid)) 0%,var(--m-base) 40%,
+    color-mix(in oklab,var(--m-base) 55%,var(--m-lo)) 78%,color-mix(in oklab,var(--m-base) 70%,var(--m-lo)) 100%);
+  --rim:linear-gradient(180deg,var(--m-hi) 0%,var(--m-base) calc(30% + var(--gm-sh,0%)),var(--m-lo) calc(55% + var(--gm-sh,0%)),var(--m-base) calc(78% + var(--gm-sh,0%)),var(--m-hi) 100%);
+  --stamp-ink:color-mix(in oklab,var(--m-ink) 88%,var(--m-lo));
+  --tint:color-mix(in oklab,var(--m-base) 7%,#050505);
+  -webkit-tap-highlight-color:transparent}
+
+/* polished main action */
+#app .world.gm-on[data-world="glitz"] .gm .gm-deal .btnrow .mini-btn2.go:first-child,
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go.gm-post{
+  background:var(--metal-polish) padding-box,var(--rim) border-box!important;
+  box-shadow:var(--refract),inset 0 1px 0 rgb(255 255 255/.85),inset 0 -1px 0 color-mix(in srgb,var(--m-lo) 70%,transparent)!important}
+
+/* stamped lettering on every filled pill */
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go,
+.gm .gm-cats button.on,.gm .gm-offer button.on{
+  color:var(--stamp-ink)!important;
+  text-shadow:0 1px 0 color-mix(in srgb,var(--m-hi) 75%,transparent),0 -1px 0 rgb(0 0 0/.22)!important}
+.gm .gm-cats button.on .gm-c{opacity:.6}
+
+/* pressing metal: it sinks, the light flips underneath, the bloom flares */
+.gm button,.gm .mini-btn2{transition:transform .14s cubic-bezier(.3,.7,.3,1),box-shadow .2s ease}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2:active,
+.gm .gm-cats button:active,.gm .gm-offer button:active{transform:scale(.97)}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go:active,
+.gm .gm-cats button.on:active,.gm .gm-offer button.on:active{
+  background:var(--metal-press) padding-box,var(--rim) border-box!important;
+  box-shadow:0 0 2px var(--m-hi),-2px -.5px 6px color-mix(in srgb,var(--m-warm) 70%,transparent),2px .5px 6px color-mix(in srgb,var(--m-cool) 70%,transparent),0 0 14px 1px color-mix(in srgb,var(--m-glow) 60%,transparent),inset 0 2px 3px rgb(0 0 0/.3)!important}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2:not(.go):active,
+.gm .gm-cats button:not(.on):active{box-shadow:0 0 2px var(--m-hi),0 0 14px 1px color-mix(in srgb,var(--m-glow) 60%,transparent)!important}
+
+/* a glint that circles the gallery frame (Safari 16.4+; older keeps a still rim) */
+@property --gm-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.gm .gm-over::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--gm-a),transparent 0deg,transparent 300deg,color-mix(in srgb,var(--m-hi) 0%,transparent) 318deg,var(--m-hi) 338deg,#fff 344deg,var(--m-hi) 350deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:drop-shadow(0 0 3px var(--m-glow));animation:gm-glint 8s linear infinite}
+@keyframes gm-glint{to{--gm-a:360deg}}
+
+/* each section's black takes on its metal */
+.gm .gm-stats span,.gm .gm-viewer,.gm .gm-thumbs button,.gm .gm-ph,.gm .gm-frame.gm-miss::before{background-color:var(--tint)}
+.gm .gm-steps{background:color-mix(in oklab,var(--m-base) 10%,#050505)}
+.gm .gm-row{border-bottom-color:color-mix(in srgb,var(--m-base) 18%,transparent)}
+
+@media (prefers-reduced-motion: reduce){
+  .gm .gm-over::before{animation:none;display:none}
+  .gm button,.gm .mini-btn2{transition:none}
+}

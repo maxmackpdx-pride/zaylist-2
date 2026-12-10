@@ -192,11 +192,24 @@
       label(view.active);
       $(".gm-sr").textContent = "";
       root.classList.toggle("gm-single", items.length < 2);
+      drift(view.active);
       if (!REDUCED) {
         gsap.fromTo(frames(), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", stagger: 0.04 });
         gsap.fromTo(cap.children, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.05 });
       }
       arm();
+    }
+    // The featured photo drifts in slowly while it's on show; a swap resets it.
+    let driftTw = null;
+    function drift(i) {
+      if (REDUCED) return;
+      if (driftTw) driftTw.kill();
+      const img = frames()[i]?.firstElementChild;
+      if (img) driftTw = gsap.fromTo(img, { scale: 1 }, { scale: 1.045, duration: 9, ease: "sine.out" });
+    }
+    function undrift(i) {
+      const img = frames()[i]?.firstElementChild;
+      if (img) gsap.to(img, { scale: 1, duration: 0.9, ease: "power3.inOut", overwrite: true });
     }
     function relabelThumbs() {
       thumbs.querySelectorAll("button").forEach((b) => {
@@ -218,12 +231,14 @@
       $(".gm-sr").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
       if (REDUCED) { settle(); label(to); arm(); return; }
       busy = true;
+      if (driftTw) driftTw.kill();
+      undrift(from);
       gsap.set(fs[to], { zIndex: 3 });
       gsap.set(fs[from], { zIndex: 2 });
       Flip.fit(fs[from], placeOf(from, view), { scale: false, duration: 0.9, ease: "power3.inOut" });
       Flip.fit(fs[to], placeOf(to, view), {
         scale: false, duration: 0.9, ease: "power3.inOut",
-        onComplete: () => { busy = false; gsap.set(fs, { zIndex: 1 }); },
+        onComplete: () => { busy = false; gsap.set(fs, { zIndex: 1 }); drift(to); },
       });
       if (words) words.kill();
       const lines = Array.from(cap.children);
@@ -489,6 +504,23 @@
     gal.load(inCat("All"));
     return gal;
   }
+
+  // The light on the metal slides a little as the page scrolls.
+  if (!REDUCED) {
+    let raf = 0, last = null;
+    document.addEventListener("scroll", (e) => {
+      const t = e.target;
+      if (!t || !t.contains || !t.contains(world) || raf) return;
+      last = t;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = last.scrollTop || 0;
+        world.style.setProperty("--gm-sh", (Math.sin(y / 260) * 12).toFixed(2) + "%");
+      });
+    }, { capture: true, passive: true });
+  }
+  // iPhone Safari only shows :active pressed states with a touch listener.
+  document.addEventListener("touchstart", () => {}, { passive: true });
 
   const gals = ["artitz", "giftz", "sellz", "mine"].map(buildPane).filter(Boolean);
   world.classList.add("gm-on");
