@@ -334,10 +334,10 @@
     const items = cfg.items.map((it) => ({
       ...it,
       priceHtml: priceLine(sec, it),
-      kick: [it.cat, it.flag].filter(Boolean).join(" · "),
+      kick: [it.cat].concat(it.also || [], it.flag || []).join(" · "),
     }));
     const byId = (id) => items.find((x) => x.id === id);
-    const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat));
+    const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat || (x.also && x.also.includes(cat))));
     let cat = "All";
 
     const chips = h("div", "gm-cats");
@@ -569,7 +569,7 @@
           '<p class="gm-about">Posting here puts you on Artitz as a maker. Your name and area come from your Zaylist profile, so you only post the work.</p>' +
           '<div class="gm-linked">' + avatar(MEMBER.name) + "<div><b>" + esc(MEMBER.name) + "</b><span>Zaylist profile · " + esc(MEMBER.area) + "</span></div><i>Linked</i></div>" +
           '<label class="gm-fl"><span class="gm-lab">Title</span><input class="gm-in" data-pf="title" type="text" maxlength="60" autocomplete="off" placeholder="Low Sun"></label>' +
-          '<p class="gm-lab gm-lab-gap2">Category</p><div class="gm-cats gm-pcs">' + cfg.cats.map((c, i) => '<button type="button" data-pc="' + esc(c) + '"' + (i ? "" : ' class="on"') + ">" + esc(c) + "</button>").join("") + "</div>" +
+          '<p class="gm-lab gm-lab-gap2">Category <span class="gm-hint">pick one or more</span></p><div class="gm-cats gm-pcs">' + cfg.cats.map((c, i) => '<button type="button" data-pc="' + esc(c) + '"' + (i ? "" : ' class="on"') + ">" + esc(c) + "</button>").join("") + "</div>" +
           '<label class="gm-fl"><span class="gm-lab">Price, in dollars</span><input class="gm-in" data-pf="price" type="text" inputmode="numeric" autocomplete="off" placeholder="45"></label>' +
           '<label class="gm-fl"><span class="gm-lab">One line about it</span><input class="gm-in" data-pf="note" type="text" maxlength="90" autocomplete="off" placeholder="Serigraph, edition of 30"></label>' +
           '<p class="gm-lab gm-lab-gap2">Photo</p><label class="gm-photo"><input type="file" accept="image/*" data-pf="photo"><span class="gm-ph2"><img alt="" hidden><b>Add a photo</b></span></label>' +
@@ -603,7 +603,8 @@
       if (!/^\d{1,5}$/.test(price)) return fail("Enter a price in whole dollars.");
       if (!file) return fail("Add a photo.");
       err.hidden = true;
-      const category = v.querySelector("[data-pc].on").dataset.pc;
+      const picked = [...v.querySelectorAll("[data-pc].on")].map((x) => x.dataset.pc);
+      const category = picked[0], also = picked.slice(1);
       const comm = q("comm").checked;
       const note = q("note").value.trim() || category;
       const src = URL.createObjectURL(file);
@@ -611,14 +612,14 @@
       const firstPost = !ARTISTS[MEMBER.name];
       if (firstPost) {
         ARTISTS[MEMBER.name] = { area: MEMBER.area, av: id, since: new Date().getFullYear(), lead: comm ? "2 weeks" : "Ready to ship", commissions: comm,
-          works: category, visits: "By message", about: MEMBER.bio, mine: true };
+          works: picked.join(", "), visits: "By message", about: MEMBER.bio, mine: true };
       } else {
         const a = ARTISTS[MEMBER.name];
         a.commissions = a.commissions || comm;
-        if (!a.works.includes(category)) a.works += ", " + category;
+        picked.forEach((c) => { if (!a.works.includes(c)) a.works += ", " + c; });
       }
       const alt = title + ", by " + MEMBER.name;
-      addItem({ id, title, cat: category, src, alt, price: +price, note, seller: MEMBER.name, area: MEMBER.area, commissions: comm, mine: true, flag: "New" });
+      addItem({ id, title, cat: category, also, src, alt, price: +price, note, seller: MEMBER.name, area: MEMBER.area, commissions: comm, mine: true, flag: "New" });
       panes.mine && panes.mine.addItem({ id: "m" + id, title, cat: "Artitz", src, alt, price: +price, note, seller: MEMBER.name, area: "Artitz", views: 0, saves: 0, days: 30 });
       views[MEMBER.name]?.remove();
       delete views[MEMBER.name];
@@ -628,6 +629,7 @@
         ? "<b>Posted.</b> You're on Artitz as a maker. This profile is linked to your Zaylist profile."
         : "<b>Posted.</b> It's on your maker profile.");
       q("title").value = ""; q("price").value = ""; q("note").value = ""; q("comm").checked = false; q("photo").value = "";
+      v.querySelectorAll("[data-pc]").forEach((x, i) => x.classList.toggle("on", i === 0));
       v.querySelector(".gm-ph2 img").hidden = true;
       v.querySelector(".gm-photo").classList.remove("has-img");
     }
@@ -647,7 +649,12 @@
     }
     artistPane.addEventListener("click", (e) => {
       const pc = e.target.closest("[data-pc]");
-      if (pc) { pc.parentNode.querySelectorAll("[data-pc]").forEach((x) => x.classList.toggle("on", x === pc)); return; }
+      if (pc) {
+        const on = pc.parentNode.querySelectorAll("[data-pc].on");
+        if (pc.classList.contains("on") && on.length === 1) return; // keep at least one
+        pc.classList.toggle("on");
+        return;
+      }
       const b = e.target.closest("[data-ag]");
       if (!b) return;
       const v = b.closest(".gm-aview");
