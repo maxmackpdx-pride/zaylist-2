@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
-    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-7">
+    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-8">
     <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
@@ -3555,6 +3555,13 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <h3 class="zd-step-t">Your line</h3>
                   <p class="zd-step-m" data-zd-line-note>What you're open to.</p>
                   <input class="zd-in" type="text" data-zd-field="name" data-zd-unmasked-only placeholder="Name" aria-label="Name" />
+                  <div class="zd-stats" data-zd-masked-only>
+                    <input class="zd-in" type="text" data-zd-field="gender" placeholder="Gender" aria-label="Gender, in your words" />
+                    <input class="zd-in" type="text" data-zd-field="sexuality" placeholder="Sexuality" aria-label="Sexuality, in your words" />
+                    <input class="zd-in" type="text" data-zd-field="height" placeholder="Height" aria-label="Height" />
+                    <input class="zd-in" type="text" data-zd-field="body" placeholder="Body" aria-label="Body" />
+                    <input class="zd-in zd-in-wide" type="text" data-zd-field="stats" placeholder="Stats" aria-label="Stats" />
+                  </div>
                   <input class="zd-in" type="text" data-zd-field="line" placeholder="One line" aria-label="Your line" />
                   <div class="zd-opts"><button type="button" data-zd-save-line>That's me</button></div>
                 </section>
@@ -3586,7 +3593,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                     <button type="button" data-zd-ctl="checkin">Check in</button>
                     <button type="button" data-zd-ctl="off">Turn off</button>
                   </div>
-                  <p class="zd-step-m">Masked shows just your line. Unmasked shows only what you choose. Everything else stays hidden.</p>
+                  <p class="zd-step-m">Masked shows your stats and your line, nothing else. Unmasked shows only what you choose. Everything else stays hidden.</p>
                 </div>
                 <div class="zd-hidden-card" id="zdHiddenCard">
                   <svg class="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -14062,7 +14069,7 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-6"></script>
-    <script src="./zaydark-flow.js?v=zd-7"></script>
+    <script src="./zaydark-flow.js?v=zd-8"></script>
     <script src="./eventz-redesign.js?v=ezr-2"></script>
     <script src="./placez-redesign.js?v=pzr-2"></script>
     <script>

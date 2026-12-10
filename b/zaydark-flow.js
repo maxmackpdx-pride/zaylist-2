@@ -1,7 +1,8 @@
 /* ZayDark entry (Tucker, Dec 9 rev 2).
    How you show: Masked / Unmasked.
    Ghost = look around, not seen, no timer.
-   Masked = anonymous: Your line (what you're open to) -> How long.
+   Masked = anonymous: Your line (stats: gender, sexuality, height, body, stats, all
+             self-described and optional, plus what you're open to) -> How long.
    Unmasked = on the map, the grid and swipe: Your line only if no saved profile
              (name, one line, That's me; saved = skipped) -> How long.
    Then visible, the timer starts, the drawer rises one stop and the tabs appear
@@ -76,7 +77,10 @@
     if(st.show==='unmasked' && store.get(KEY)) { step('time'); return; }
     var un=st.show==='unmasked';
     setup.querySelectorAll('[data-zd-unmasked-only]').forEach(function(x){ x.hidden=!un; });
-    var n=setup.querySelector('[data-zd-line-note]'); if(n) n.textContent=un?'Name and one line. Saved for next time.':"What you're open to.";
+    setup.querySelectorAll('[data-zd-masked-only]').forEach(function(x){ x.hidden=un; });
+    var n=setup.querySelector('[data-zd-line-note]'); if(n) n.textContent=un?'Name and one line. Saved for next time.':"Your stats and what you're open to. Gender and sexuality in your own words. Skip anything.";
+    /* masked stats come back prefilled from last time */
+    if(!un) setup.querySelectorAll('[data-zd-masked-only] [data-zd-field]').forEach(function(f){ var v=store.get('zd.masked.'+f.getAttribute('data-zd-field')); if(v&&!f.value) f.value=v; });
     step('line');
   }
 
@@ -95,7 +99,11 @@
       },240);
       return;
     }
-    if(e.target.closest('[data-zd-save-line]')){ if(st.show==='unmasked') store.set(KEY,'1'); step('time'); return; }
+    if(e.target.closest('[data-zd-save-line]')){
+      if(st.show==='unmasked') store.set(KEY,'1');
+      else setup.querySelectorAll('[data-zd-masked-only] [data-zd-field]').forEach(function(f){ store.set('zd.masked.'+f.getAttribute('data-zd-field'),f.value.trim()); });
+      step('time'); return;
+    }
     var c=e.target.closest('[data-zd-ctl]');
     if(c){
       var a=c.getAttribute('data-zd-ctl');

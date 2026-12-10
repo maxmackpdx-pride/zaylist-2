@@ -50,3 +50,8 @@ body:not(.drawer-full) #app .world[data-world="zaydark"] .zd-events{display:none
 .zd-live.is-ghost .zd-live-k{color:#b9b9c4}
 .zd-live.is-ghost [data-zd-ctl="off"]{display:none}
 .zd-live.is-ghost .zd-ctl button{flex:1 1 28%}
+/* masked stats: two to a row, self-described, all optional */
+.zd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.zd-stats[hidden]{display:none!important}
+.zd-stats .zd-in{margin-bottom:12px}
+.zd-stats .zd-in-wide{grid-column:1/-1}
