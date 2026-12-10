@@ -113,3 +113,44 @@
 }
 .gm-offer button{font:700 14px/1 "Barlow Condensed",sans-serif!important;letter-spacing:.06em!important;padding:10px 13px!important}
 .gm-offer button.on{background:var(--g)!important;border-color:var(--g)!important;color:#000!important}
+
+/* Neon metals (Tucker, Dec 9 21:55): each section is its own metal, lit
+   like neon. Artitz rose gold, Giftz gold (the token at its centre), Sellz
+   platinum, Your listings gold. hi = the light catching it, base = the
+   metal, lo = the crease, glow = its neon bloom, ink = words on a fill. */
+.gm{--m-hi:#fff3c4;--m-mid:#ffd75e;--m-base:#d4af37;--m-lo:#8a6a16;--m-glow:#ffc93d;--m-ink:#1d1500}
+.gm[data-gm="artitz"]{--m-hi:#ffe6df;--m-mid:#ffb3a7;--m-base:#f08a8a;--m-lo:#9b4650;--m-glow:#ff7f96;--m-ink:#2a0d10}
+.gm[data-gm="sellz"]{--m-hi:#ffffff;--m-mid:#e6eef7;--m-base:#b9c6d4;--m-lo:#5f6d7c;--m-glow:#bfe3ff;--m-ink:#0d141b}
+.gm{--g:var(--m-base);
+  --metal:linear-gradient(160deg,var(--m-hi) 0%,var(--m-mid) 20%,var(--m-base) 44%,var(--m-lo) 68%,var(--m-base) 86%,var(--m-hi) 100%);
+  --metal-ring:linear-gradient(120deg,var(--m-hi),var(--m-base) 32%,var(--m-lo) 58%,var(--m-mid) 82%,var(--m-hi));
+  --metal-text:linear-gradient(175deg,var(--m-hi) 8%,var(--m-mid) 36%,var(--m-base) 55%,var(--m-mid) 76%,var(--m-hi) 96%);
+  --neon:0 0 6px color-mix(in srgb,var(--m-glow) 70%,transparent),0 0 22px 2px color-mix(in srgb,var(--m-glow) 38%,transparent)}
+
+/* filled: metal with a neon bloom and a slow light sweep */
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go,
+.gm .gm-cats button.on,.gm .gm-offer button.on{
+  position:relative;overflow:hidden;border:0!important;background:var(--metal)!important;color:var(--m-ink)!important;
+  box-shadow:var(--neon),inset 0 1px 0 rgb(255 255 255/.55),inset 0 -1px 0 rgb(0 0 0/.25)!important;text-shadow:0 1px 0 rgb(255 255 255/.35)}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgb(255 255 255/.75),transparent);transform:skewX(-18deg);animation:gm-sweep 5.5s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes gm-sweep{0%,72%{left:-60%}100%{left:130%}}
+
+/* outlined: a metal ring, words in the metal, a softer bloom */
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2:not(.go),
+.gm .gm-cats button:not(.on),.gm .gm-offer button:not(.on),.gm .gm-badge{
+  border:1.5px solid transparent!important;background:linear-gradient(#000,#000) padding-box,var(--metal-ring) border-box!important;
+  color:var(--m-mid)!important;box-shadow:0 0 12px -2px color-mix(in srgb,var(--m-glow) 40%,transparent)!important;
+  text-shadow:0 0 8px color-mix(in srgb,var(--m-glow) 55%,transparent)}
+
+/* metal words */
+.gm .gm-kick,.gm .gm-price,.gm .gm-lab,.gm .gm-stats b,.gm .gm-hold b,.gm .gm-timer,.gm .gm-row i,.gm .gm-steps b,.gm .gm-status b,.gm .gm-meta b{
+  background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--m-glow) 45%,transparent))}
+.gm .gm-cats .gm-c{opacity:.75}
+.gm .gm-ring-fg{stroke:var(--m-mid);filter:drop-shadow(0 0 3px var(--m-glow))}
+.gm .gm-heart[aria-pressed="true"]{color:var(--m-mid);filter:drop-shadow(0 0 6px var(--m-glow))}
+.gm .gm-steps{background:color-mix(in srgb,var(--m-base) 12%,transparent);border-color:color-mix(in srgb,var(--m-base) 40%,transparent)}
+.gm .gm-thumbs button:focus-visible,.gm .gm-card:focus-visible,.gm .gm-cats button:focus-visible{outline-color:var(--m-mid)}
+@media (prefers-reduced-motion: reduce){#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go::after{animation:none;display:none}}
+.gm .gm-miss,.gm .gm-ph.gm-miss{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--m-base) 45%,#000),#000 70%)}
