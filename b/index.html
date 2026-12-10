@@ -892,7 +892,7 @@
       .hero[data-world="zaydark"]{--hero-zoom:1.04062;--hero-ox:49%;--hero-oy:52%}
       .hero[data-world="afterz"]{--hero-zoom:1.4;--hero-ox:50%;--hero-oy:52%} /* Dec 8: Tucker — "Afterz too small": the artwork carries 40% internal black top-padding and a wide, low scene; measured against Placez at 390px its content block rendered ~28% shorter. 1.4 crops into the artwork inside the same shared box — box height and every other world untouched */
       .hero[data-world="gigz"]{--hero-zoom:0.871875;--hero-ox:50%;--hero-oy:53%}
-      .hero[data-world="glitz"]{--hero-zoom:0.9;--hero-ox:50%;--hero-oy:57%}
+      .hero[data-world="glitz"]{--hero-zoom:0.8735;--hero-ox:50%;--hero-oy:47%} /* Dec 10: Tucker — "Touch zoom": the new Glitz headliner art (cdb5c649) carries its mark bigger; 0.8735 renders the mark at the old headliner's on-screen size (measured at 390x844: old 297 device px, new 340 at scale 1). oy 57->47 re-seats the mark on the shared text line — the new art's lockup sits higher in its file. Glitz wired into heroFadeTo's zoom path below, same as Afterz. */
       .hero[data-world="mizzed"]{--hero-zoom:1.125;--hero-ox:50%;--hero-oy:57%}
       .hero[data-world="needz"]{--hero-zoom:0.84375;--hero-ox:49%;--hero-oy:59%}
       .hero[data-world="houz"]{--hero-zoom:1.37813;--hero-ox:50%;--hero-oy:50%}
@@ -6161,14 +6161,14 @@ textarea.f-in{min-height:74px;resize:vertical}
           var seq=++heroFadeSeq;
           if((bannerImg.getAttribute('src')||'')===target){
             if(heroFadeTimer){ clearTimeout(heroFadeTimer); heroFadeTimer=null; }
-            bannerImg.style.opacity='1'; bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); /* Afterz rests at its CSS zoom (Dec 8 size fix) — heroFadeTo's inline scale(1) had silently defeated every world's --hero-zoom at rest; only Afterz is wired to it, no other world's rendered size changes */
+            bannerImg.style.opacity='1'; bannerImg.style.transform=((name==='afterz'||name==='glitz') ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); /* Afterz rests at its CSS zoom (Dec 8 size fix) — heroFadeTo's inline scale(1) had silently defeated every world's --hero-zoom at rest; Afterz and Glitz are wired to it (Glitz Dec 10 — its --hero-zoom is a deliberate size, see the glitz hero rule), no other world's rendered size changes */
             return;
           }
-          if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ bannerImg.srcset=heroSrcset(name); bannerImg.src=target; bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); return; }
+          if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ bannerImg.srcset=heroSrcset(name); bannerImg.src=target; bannerImg.style.transform=((name==='afterz'||name==='glitz') ? 'scale(var(--hero-zoom,1))' : 'scale(1)'); return; }
           var begin=function(){
             if(seq!==heroFadeSeq) return; /* a newer world already won */
             bannerImg.style.opacity='0';
-            bannerImg.style.transform=(name==='afterz' ? 'scale(calc(var(--hero-zoom,1)*1.04))' : 'scale(1.04)');
+            bannerImg.style.transform=((name==='afterz'||name==='glitz') ? 'scale(calc(var(--hero-zoom,1)*1.04))' : 'scale(1.04)');
             if(heroFadeTimer) clearTimeout(heroFadeTimer);
             heroFadeTimer=setTimeout(function(){
               heroFadeTimer=null;
@@ -6176,7 +6176,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               bannerImg.srcset=heroSrcset(name);
               bannerImg.src=target;
               bannerImg.style.opacity='1';
-              bannerImg.style.transform=(name==='afterz' ? 'scale(var(--hero-zoom,1))' : 'scale(1)');
+              bannerImg.style.transform=((name==='afterz'||name==='glitz') ? 'scale(var(--hero-zoom,1))' : 'scale(1)');
             },190);
           };
           var entry=heroPreload(name);
