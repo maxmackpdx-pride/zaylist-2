@@ -159,8 +159,7 @@
    44px lip boxes, the dock buttons — keeps its full size. */
 html.tzc-on body:not(.apps-hidden) #sheet #handle{padding-top:calc(10px * var(--tzc, 1)); padding-bottom:calc(4px * var(--tzc, 1)); min-height:calc(44px * var(--tzcb, 1)); gap:calc(8px * var(--tzc, 1))}
 html.tzc-on body:not(.apps-hidden) #sheet .lip-group{gap:calc(6px * var(--tzc, 1))}
-html.tzc-on body:not(.apps-hidden) #sheet .grip-bars span{width:calc(38px * var(--tzcb, 1)); transition:width .35s ease,background .5s,box-shadow .5s}
-@media (max-width:400px){html.tzc-on body:not(.apps-hidden) #sheet .grip-bars span{width:calc(26px * var(--tzcb, 1))}}
+html.tzc-on body:not(.apps-hidden) #sheet .grip-bars span{width:calc(clamp(26px, calc(26px + (100vw - 400px) * 0.2), 38px) * var(--tzcb, 1)); transition:width .35s ease,background .5s,box-shadow .5s}
 html.tzc-on #chrome .slider-bar{padding-top:calc(var(--edge-gap, 16px) * .5 * var(--tzc, 1))}
 .lip-icon svg{transition:transform .35s ease; transform:scale(var(--tzci, 1))}
 /* The info button is the exception: its glyph never rides the condense
