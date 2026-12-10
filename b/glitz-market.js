@@ -88,6 +88,20 @@
     },
   };
 
+  /* ---------------- the makers (Artitz profiles) ---------------- */
+  const ARTISTS = {
+    "Studio Marrow": { area: "Kerns", av: "a1", since: 2019, lead: "2 weeks", commissions: true, works: "Serigraphs, acrylic on panel", visits: "First Saturday, by message",
+      about: "Printmaker and painter working out of a garage studio in Kerns. Hand-pulled serigraphs in small editions, plus one-off panels. Most of it is sun, hills and water, in warm inks." },
+    "Hollow Glass": { area: "Sellwood", av: "a4", since: 2021, lead: "Ready to ship", works: "Blown glass, iridescent finishes", visits: "By message",
+      about: "A two-person glass studio in Sellwood. Small blown pieces with metallic finishes that change color as they move. Every piece is made once and numbered on the base." },
+    "Neon Ward": { area: "Central Eastside", av: "a5", since: 2018, lead: "Ready to ship", works: "Light studies, neon rings, chrome casting", visits: "Open studio nights, monthly",
+      about: "A light studio on the Central Eastside. Rings, loops and long exposures, built to sit on a desk or a shelf. The work is lit on purpose, so look at it in a dark room." },
+    "Line Cook": { area: "Montavilla", av: "a9", since: 2022, lead: "Ready to ship", works: "Pen plots on black stock", visits: "By message",
+      about: "Plotter drawings made one line at a time on a machine built from spare parts. Black paper, white ink, a lot of patience." },
+    "Riso Room": { area: "Montavilla", av: "a7", since: 2020, lead: "Ready to ship", works: "Risograph zines and prints", visits: "Print nights, by message",
+      about: "A small risograph press in Montavilla making zines for local writers and illustrators. The full run of the queer zines is here, eight issues." },
+  };
+
   /* ---------------- helpers ---------------- */
   const h = (tag, cls, html) => {
     const e = document.createElement(tag);
@@ -402,7 +416,8 @@
         body = who + '<p class="gm-note">' + esc(it.note) + ".</p><p class=\"gm-hold\">" + line + '</p><div class="btnrow">' + acts + "</div>" +
           '<p class="gm-steps"><b>Pickup:</b> the giver shares the porch location once your hold starts.</p>';
       } else if (sec === "artitz") {
-        body = who + '<p class="gm-note">' + esc(it.note) + ".</p>" +
+        body = '<button type="button" class="gm-by" data-gm="artist"><b>' + esc(it.seller) + "</b> · " + esc(it.area) + "<span>About the maker ›</span></button>" +
+          '<p class="gm-note">' + esc(it.note) + ".</p>" +
           (it.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") +
           '<div class="btnrow">' + btn("Message the maker", "go", ' data-gm="msg"') +
           (it.commissions ? btn("Request a commission", "", ' data-form="commission"') : btn("More from " + esc(it.seller), "", ' data-gm="more"')) + "</div>" +
@@ -444,6 +459,7 @@
       if (act === "release") { delete holds[it.id]; renderDeal(it, "<b>Released.</b> It's back for the next person."); return; }
       if (act === "queue") { it.queued = true; renderDeal(it, "<b>You're next.</b> If the hold lapses, it passes to you, and you'll hear in your Inbox."); return; }
       if (act === "pass") { status("<b>Passed on.</b> The next person in the queue has 24 hours to pick it up."); return; }
+      if (act === "artist") { openArtist(it.seller); return; }
       if (act === "msg") { status("<b>Thread open</b> with " + esc(it.seller) + " in your Inbox."); return; }
       if (act === "more") { pickCat(it.cat); return; }
       if (act === "renew") { status("<b>Renewed.</b> Back at the top for another 30 days."); return; }
@@ -453,6 +469,86 @@
       deal.querySelectorAll(".gm-timer").forEach((t) => { t.textContent = hms(+t.dataset.end - Date.now()); });
     }
     setInterval(() => { if (pane.offsetParent) tick(); }, 1000);
+
+    /* makers: a row to meet them, and a profile for each */
+    const views = {};
+    const artistPane = h("div", "gm-artist");
+    const monogram = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    function avatar(name) {
+      const a = ARTISTS[name], src = a && byId(a.av) ? byId(a.av).src : "";
+      return '<span class="gm-av"><b>' + esc(monogram(name)) + "</b>" + (src ? '<img alt="" loading="lazy" decoding="async" src="' + src + '">' : "") + "</span>";
+    }
+    const dropBroken = (root) => root.querySelectorAll(".gm-av img").forEach((i) => i.addEventListener("error", () => i.remove(), { once: true }));
+    const piecesOf = (name) => items.filter((x) => x.seller === name);
+    function openArtist(name) {
+      const a = ARTISTS[name];
+      if (!a) return;
+      gal.touch();
+      wrap.classList.add("gm-in-artist");
+      Object.values(views).forEach((x) => x.classList.remove("on"));
+      let v = views[name];
+      const first = !v;
+      if (first) {
+        const list = piecesOf(name);
+        v = h("div", "gm-aview");
+        v.innerHTML =
+          '<button type="button" class="gm-back" data-ag="back">‹ All makers</button>' +
+          '<header class="gm-ahead">' + avatar(name) + "<div><h3 class=\"gm-aname\">" + esc(name) + "</h3><p class=\"gm-aarea\">" + esc(a.area) + ", Portland</p>" +
+          (a.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") + "</div></header>" +
+          '<p class="gm-lab">About</p><p class="gm-about">' + esc(a.about) + "</p>" +
+          '<div class="gm-stats"><span><b>' + list.length + "</b>" + (list.length === 1 ? "piece" : "pieces") + "</span><span><b>" + a.since + "</b>making since</span><span><b>" + (a.commissions ? "2 wk" : "Now") + "</b>" + (a.commissions ? "lead time" : "ready to ship") + "</span></div>" +
+          '<div class="gm-rows"><div class="gm-row"><span>Works in</span><i>' + esc(a.works) + '</i></div><div class="gm-row"><span>Studio visits</span><i>' + esc(a.visits) + "</i></div></div>" +
+          '<p class="gm-lab gm-lab-gap">Work</p><div class="gm-agal"></div><div class="gm-adeal" aria-live="polite"></div>' +
+          '<div class="btnrow"><button type="button" class="mini-btn2 go" data-ag="msg">Message ' + esc(name.split(" ")[0]) + "</button>" +
+          (a.commissions ? '<button type="button" class="mini-btn2" data-form="commission">Request a commission</button>' : "") + "</div>" +
+          '<p class="gm-fine">Meet the maker to see the work in person. Payment is in person, never through Zaylist.</p>';
+        artistPane.appendChild(v);
+        views[name] = v;
+        dropBroken(v);
+      }
+      v.classList.add("on");
+      if (first) {
+        const deal2 = v.querySelector(".gm-adeal");
+        v._gal = Gallery(v.querySelector(".gm-agal"), "artitz", (it, msg) => {
+          deal2.innerHTML = '<p class="gm-meta"><b>' + esc(it.title) + "</b> · " + it.priceHtml + '</p><p class="gm-note">' + esc(it.note) + ".</p>" + '<p class="gm-status"></p>';
+          if (msg) { const st = deal2.querySelector(".gm-status"); st.innerHTML = msg; st.classList.add("show"); }
+        }, null);
+        v._gal.load(piecesOf(name));
+      } else {
+        requestAnimationFrame(() => v._gal.settle());
+      }
+      requestAnimationFrame(() => artistPane.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }));
+    }
+    function closeArtist() {
+      wrap.classList.remove("gm-in-artist");
+      Object.values(views).forEach((x) => x.classList.remove("on"));
+      requestAnimationFrame(() => { gal.settle(); makersEl && makersEl.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
+    }
+    artistPane.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ag]");
+      if (!b) return;
+      const v = b.closest(".gm-aview");
+      if (b.dataset.ag === "back") { closeArtist(); return; }
+      if (b.dataset.ag === "msg") {
+        const name = Object.keys(views).find((k) => views[k] === v);
+        const st = v.querySelector(".gm-adeal .gm-status");
+        if (st) { st.innerHTML = "<b>Thread open</b> with " + esc(name) + " in your Inbox."; st.classList.add("show"); }
+      }
+    });
+    let makersEl = null;
+    if (sec === "artitz") {
+      const names = Object.keys(ARTISTS);
+      makersEl = h("div", "gm-makers");
+      makersEl.innerHTML = '<h3 class="gm-h">Meet the makers</h3><div class="gm-mrail">' +
+        names.map((n) => '<button type="button" class="gm-mk" data-artist="' + esc(n) + '">' + avatar(n) + '<span class="gm-mn">' + esc(n) + '</span><span class="gm-ms">' + piecesOf(n).length + " " + (piecesOf(n).length === 1 ? "piece" : "pieces") + "</span></button>").join("") + "</div>";
+      dropBroken(makersEl);
+      makersEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-artist]");
+        if (b) openArtist(b.dataset.artist);
+      });
+      wrap.appendChild(makersEl);
+      wrap.appendChild(artistPane);
+    }
 
     /* everything in the section */
     if (cfg.more) {
