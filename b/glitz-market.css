@@ -215,3 +215,33 @@
   box-shadow:var(--join-bloom),inset 0 1px 0 rgb(255 255 255/.7),inset 0 -1px 1px color-mix(in srgb,var(--m-lo) 60%,transparent)!important}
 #app .world.gm-on[data-world="glitz"] .gm .mini-btn2:not(.go){box-shadow:var(--join-bloom)!important}
 .gm .gm-cats button:not(.on),.gm .gm-offer button:not(.on),.gm .gm-badge{box-shadow:none!important}
+
+/* Dec 9 22:07: refracted bloom and metal edges.
+   Bloom: a bright hairline core, then the light splits a little, warm to
+   one side and cool to the other, like light through a glass edge, and
+   it stops within ~10px instead of 20. Edge: a thin metal rim, light at
+   the top and bottom and darker through the middle, on every button and
+   on every gallery frame (it travels with the picture as it flies). */
+.gm{
+  --m-warm:color-mix(in oklab,var(--m-glow) 55%,#ff4f9a);
+  --m-cool:color-mix(in oklab,var(--m-glow) 55%,#3fd6ff);
+  --refract:0 0 1.5px color-mix(in srgb,var(--m-hi) 85%,transparent),
+    -1.5px -.5px 4px color-mix(in srgb,var(--m-warm) 55%,transparent),
+    1.5px .5px 4px color-mix(in srgb,var(--m-cool) 55%,transparent),
+    0 0 10px color-mix(in srgb,var(--m-glow) 42%,transparent);
+  --rim:linear-gradient(180deg,var(--m-hi) 0%,var(--m-base) 30%,var(--m-lo) 55%,var(--m-base) 78%,var(--m-hi) 100%)}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go,
+.gm .gm-cats button.on,.gm .gm-offer button.on{
+  border:1.5px solid transparent!important;
+  background:var(--metal-bar) padding-box,var(--rim) border-box!important;
+  box-shadow:var(--refract),inset 0 1px 0 rgb(255 255 255/.6),inset 0 0 0 .5px rgb(0 0 0/.25)!important}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2:not(.go){
+  background:linear-gradient(#000,#000) padding-box,var(--rim) border-box!important;box-shadow:var(--refract)!important}
+.gm .gm-cats button:not(.on),.gm .gm-offer button:not(.on),.gm .gm-badge{
+  background:linear-gradient(#000,#000) padding-box,var(--rim) border-box!important}
+.gm .gm-frame{padding:1.5px;background:var(--rim);box-shadow:var(--refract)}
+.gm .gm-frame img{border-radius:12.5px}
+.gm .gm-frame.gm-miss{background:var(--rim)}
+.gm .gm-frame.gm-miss img{opacity:0}
+.gm .gm-frame.gm-miss::before{content:"";position:absolute;inset:1.5px;border-radius:12.5px;background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--m-base) 45%,#000),#000 70%)}
+.gm .gm-viewer,.gm .gm-thumbs button{background:#000}
