@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
-    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-5">
+    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-7">
     <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
@@ -3535,9 +3535,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
             <div id="zdMain">
               <!-- ZayDark entry (Tucker, Dec 9 rev 2). How you show: Masked or Unmasked.
-                   Masked: where you're visible (Map / Grid), your line, how long.
-                   Unmasked: where you're visible (Map / Grid / Swipes / All), your line only
-                   if no saved profile (name, one line, That's me), how long.
+                   Ghost = look around, not seen, no timer.
+                   Masked = anonymous: your line, how long.
+                   Unmasked = on the map, the grid and swipe: your line only if no saved
+                   profile (name, one line, That's me), how long.
                    Then visible, timer starts, tabs appear. Coming back while visible skips
                    the flow and restarts the timer. zaydark-flow.js drives it. -->
               <p class="zd-trail" id="zdTrail" aria-live="polite"></p>
@@ -3547,11 +3548,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <div class="zd-opts">
                     <button type="button" data-zd-pick="show" data-val="masked">Masked</button>
                     <button type="button" data-zd-pick="show" data-val="unmasked">Unmasked</button>
+                    <button type="button" data-zd-pick="show" data-val="ghost">Ghost</button>
                   </div>
-                </section>
-                <section class="zd-step" data-zd-step="where" hidden>
-                  <h3 class="zd-step-t">Where you're visible</h3>
-                  <div class="zd-opts" data-zd-where-opts></div>
                 </section>
                 <section class="zd-step" data-zd-step="line" hidden>
                   <h3 class="zd-step-t">Your line</h3>
@@ -3581,7 +3579,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 
               <div data-zd-pane="map" hidden>
                 <div class="zd-live" id="zdLive" hidden>
-                  <p class="zd-live-k"><span data-zd-live-mode>Masked</span> · <span data-zd-live-where>Map</span> · <span data-zd-live-left>4:00:00</span> left</p>
+                  <p class="zd-live-k"><span data-zd-live-mode>Masked</span> · <span data-zd-live-where>Map</span><span class="zd-left"> · <span data-zd-live-left>4:00:00</span> left</span></p>
                   <div class="zd-opts zd-ctl">
                     <button type="button" data-zd-ctl="masked">Masked</button>
                     <button type="button" data-zd-ctl="unmask">Unmask</button>
@@ -14064,7 +14062,7 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-6"></script>
-    <script src="./zaydark-flow.js?v=zd-4"></script>
+    <script src="./zaydark-flow.js?v=zd-7"></script>
     <script src="./eventz-redesign.js?v=ezr-2"></script>
     <script src="./placez-redesign.js?v=pzr-2"></script>
     <script>

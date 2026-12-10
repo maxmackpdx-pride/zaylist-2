@@ -1,8 +1,9 @@
 /* ZayDark entry (Tucker, Dec 9 rev 2).
    How you show: Masked / Unmasked.
-   Masked:   Where you're visible (Map / Grid) -> Your line (what you're open to) -> How long.
-   Unmasked: Where you're visible (Map / Grid / Swipes / All) -> Your line only if no saved
-             profile (name, one line, That's me; saved = skipped) -> How long.
+   Ghost = look around, not seen, no timer.
+   Masked = anonymous: Your line (what you're open to) -> How long.
+   Unmasked = on the map, the grid and swipe: Your line only if no saved profile
+             (name, one line, That's me; saved = skipped) -> How long.
    Then visible, the timer starts, the drawer rises one stop and the tabs appear
    (Looking, Grid, Chat, Host, Swipe) with none selected.
    Coming back while visible skips the flow and restarts the timer.
@@ -14,7 +15,7 @@
   var KEY='zd.profile.saved', st={}, liveUntil=0, hours='4';
   var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
   var WHERE={masked:[['map','Map'],['grid','Grid']],unmasked:[['map','Map'],['grid','Grid'],['swipes','Swipes'],['all','All']]};
-  var NAME={masked:'Masked',unmasked:'Unmasked',map:'Map',grid:'Grid',swipes:'Swipes',all:'All','1':'1 hr','2':'2 hrs','4':'4 hrs','6am':'Til 6 AM'};
+  var NAME={ghost:'Ghost',masked:'Masked',unmasked:'Unmasked',anon:'Anonymous',map:'Map',grid:'Grid',swipes:'Swipes',all:'Map, grid & swipe','1':'1 hr','2':'2 hrs','4':'4 hrs','6am':'Til 6 AM'};
 
   function trail(){ var t=document.getElementById('zdTrail'); if(t) t.textContent=['show','where','time'].filter(function(k){return st[k];}).map(function(k){return NAME[st[k]];}).join('  ·  '); }
   function selectNone(){
@@ -33,13 +34,20 @@
   }
   function paintLive(){
     var box=document.getElementById('zdLive'), hc=document.getElementById('zdHiddenCard'), pres=document.getElementById('zdPresence');
-    var on=liveUntil&&Date.now()<liveUntil;
-    if(box) box.hidden=!on;
-    if(hc) hc.hidden=!!on;
+    var on=liveUntil&&Date.now()<liveUntil, ghost=!on;
+    if(box) box.hidden=false;           /* one control strip, live or ghost */
+    if(hc) hc.hidden=true;              /* the old boxed hidden card is retired */
+    if(box) box.classList.toggle('is-ghost',ghost);
     if(pres) pres.hidden=true; /* the old long presence card is replaced by the four controls */
-    if(!box||!on) return;
+    if(!box) return;
+    if(ghost){
+      box.querySelector('[data-zd-live-mode]').textContent='Ghost';
+      box.querySelector('[data-zd-live-where]').textContent='Not seen';
+      box.querySelectorAll('[data-zd-ctl]').forEach(function(b){ b.classList.remove('on'); });
+      return;
+    }
     box.querySelector('[data-zd-live-mode]').textContent=NAME[st.show||'masked'];
-    box.querySelector('[data-zd-live-where]').textContent=NAME[st.where||'map'];
+    box.querySelector('[data-zd-live-where]').textContent=NAME[st.show==='unmasked'?'all':'anon'];
     box.querySelectorAll('[data-zd-ctl]').forEach(function(b){
       var c=b.getAttribute('data-zd-ctl');
       b.classList.toggle('on',(c==='masked'&&st.show!=='unmasked')||(c==='unmask'&&st.show==='unmasked'));
@@ -80,10 +88,9 @@
       st[k]=v; trail();
       setTimeout(function(){
         if(k==='show'){
-          var box=setup.querySelector('[data-zd-where-opts]');
-          box.innerHTML=WHERE[v].map(function(o){ return '<button type="button" data-zd-pick="where" data-val="'+o[0]+'">'+o[1]+'</button>'; }).join('');
-          step('where');
-        } else if(k==='where') afterWhere();
+          if(v==='ghost'){ liveUntil=0; paintLive(); reveal(); return; } /* ghost: look around, not seen */
+          st.where = v==='unmasked' ? 'all' : 'anon'; trail(); afterWhere();
+        }
         else if(k==='time'){ hours=v; goLive(); reveal(); }
       },240);
       return;
@@ -92,10 +99,15 @@
     var c=e.target.closest('[data-zd-ctl]');
     if(c){
       var a=c.getAttribute('data-zd-ctl');
-      if(a==='masked'){ st.show='masked'; paintLive(); }
-      else if(a==='unmask'){ st.show='unmasked'; paintLive(); }
+      var live=liveUntil&&Date.now()<liveUntil;
+      if((a==='masked'||a==='unmask') && !live){   /* from ghost: step in, starting at your line */
+        st={show:a==='masked'?'masked':'unmasked'}; st.where=st.show==='unmasked'?'all':'anon';
+        main.classList.add('zd-pre'); selectNone(); trail(); afterWhere(); return;
+      }
+      if(a==='masked'){ st.show='masked'; st.where='anon'; paintLive(); }
+      else if(a==='unmask'){ st.show='unmasked'; st.where='all'; paintLive(); }
       else if(a==='checkin'){ var ci=world.querySelector('[data-zd-checkin]'); if(ci) ci.click(); }
-      else if(a==='off'){ liveUntil=0; paintLive(); }
+      else if(a==='off'){ liveUntil=0; paintLive(); } /* turn off = ghost */
       return;
     }
     var f=e.target.closest('[data-zd-nights]');

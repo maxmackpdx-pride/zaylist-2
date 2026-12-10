@@ -43,3 +43,10 @@ body:not(.drawer-full) #app .world[data-world="zaydark"] .zd-events{display:none
 #app .world[data-world="zaydark"] .zd-events [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.zd-step{animation:none}.zd-opts button{transition:none}}
 .zd-in[hidden]{display:none!important}
+/* three ways to show: keep them on one line */
+#app .world[data-world="zaydark"] [data-zd-step="show"] .zd-opts{gap:10px}
+#app .world[data-world="zaydark"] [data-zd-step="show"] .zd-opts button{min-width:0;flex:1 1 0;padding:0 10px;font-size:16px}
+.zd-live.is-ghost .zd-left{display:none}
+.zd-live.is-ghost .zd-live-k{color:#b9b9c4}
+.zd-live.is-ghost [data-zd-ctl="off"]{display:none}
+.zd-live.is-ghost .zd-ctl button{flex:1 1 28%}
