@@ -154,3 +154,26 @@
 .gm .gm-thumbs button:focus-visible,.gm .gm-card:focus-visible,.gm .gm-cats button:focus-visible{outline-color:var(--m-mid)}
 @media (prefers-reduced-motion: reduce){#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go::after{animation:none;display:none}}
 .gm .gm-miss,.gm .gm-ph.gm-miss{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--m-base) 45%,#000),#000 70%)}
+
+/* Subtler metal on solid pills (Dec 9 21:57): mostly the base metal, a
+   soft light at the top, a touch of crease at the bottom. Each pill takes
+   the light from a slightly different angle so they never repeat the same
+   reflection. The sweep lives on the main action only, faint and rare. */
+.gm{--metal-soft:linear-gradient(var(--ang,172deg),
+  color-mix(in oklab,var(--m-hi) 45%,var(--m-base)) 0%,
+  var(--m-base) var(--hl,38%),
+  var(--m-base) 70%,
+  color-mix(in oklab,var(--m-base) 82%,var(--m-lo)) 100%)}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go,
+.gm .gm-cats button.on,.gm .gm-offer button.on{
+  background:var(--metal-soft)!important;
+  box-shadow:0 0 10px -1px color-mix(in srgb,var(--m-glow) 45%,transparent),inset 0 1px 0 color-mix(in srgb,var(--m-hi) 60%,transparent)!important;
+  text-shadow:none}
+.gm .gm-cats button:nth-child(3n+1),.gm .gm-offer button:nth-child(3n+1),.gm .btnrow .mini-btn2:nth-child(odd){--ang:168deg;--hl:34%}
+.gm .gm-cats button:nth-child(3n+2),.gm .gm-offer button:nth-child(3n+2),.gm .btnrow .mini-btn2:nth-child(even){--ang:178deg;--hl:44%}
+.gm .gm-cats button:nth-child(3n),.gm .gm-offer button:nth-child(3n){--ang:162deg;--hl:30%}
+.gm .gm-post{--ang:175deg;--hl:40%}
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2.go::after{display:none}
+#app .world.gm-on[data-world="glitz"] .gm .gm-deal .btnrow .mini-btn2.go:first-child::after{display:block;width:30%;
+  background:linear-gradient(100deg,transparent,rgb(255 255 255/.28),transparent);animation:gm-sweep 9s cubic-bezier(.4,0,.2,1) 2s infinite}
+@media (prefers-reduced-motion: reduce){#app .world.gm-on[data-world="glitz"] .gm .gm-deal .btnrow .mini-btn2.go:first-child::after{display:none}}
