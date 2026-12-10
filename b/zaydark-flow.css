@@ -32,3 +32,58 @@ body:not(.drawer-full) #app .world[data-world="zaydark"] .zd-events{display:none
 @media (prefers-reduced-motion:reduce){.zd-step{animation:none}.zd-hand{transition:none}}
 .zd-pick-hint{display:none;margin:4px 16px 0;text-align:center;font:500 11px/1.5 var(--enh-mono,"JetBrains Mono"),monospace;letter-spacing:.14em;text-transform:uppercase;color:#76767f}
 #app .world[data-world="zaydark"] #zdMain:not(.zd-pre):not(:has([data-zd-view].on)) .zd-pick-hint{display:block}
+
+/* ===== Off label (Dec 9, 15:59): the dark room behind the event =====
+   Low red light, grain, no boxes. Questions are whispered, answers are words
+   on the wall. Each step replaces the last; what you picked trails in mono. */
+#app .world[data-world="zaydark"] #zdMain{position:relative;isolation:isolate}
+#app .world[data-world="zaydark"] #zdMain.zd-pre::before{content:"";position:absolute;inset:-40px -16px 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 46% at 50% 8%,rgba(255,0,0,.20),rgba(120,0,0,.08) 45%,transparent 72%),
+             radial-gradient(40% 30% at 85% 70%,rgba(255,0,40,.07),transparent 70%);
+  animation:zdBreathe 7s ease-in-out infinite}
+#app .world[data-world="zaydark"] #zdMain.zd-pre::after{content:"";position:absolute;inset:-40px -16px 0;z-index:-1;pointer-events:none;opacity:.09;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes zdBreathe{0%,100%{opacity:.75}50%{opacity:1}}
+
+.zd-intro{padding:10px 16px 18px;transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.zd-q{font:600 13px/1 var(--enh-mono,"JetBrains Mono"),monospace!important;letter-spacing:.5em!important;color:rgba(255,255,255,.72)!important;text-shadow:0 0 18px rgba(255,0,0,.45)}
+.zd-yn{gap:56px;margin-top:10px}
+.zd-hand{font-size:46px;color:#ff2a2a;text-shadow:0 0 6px rgba(255,0,0,.9),0 0 24px rgba(255,0,0,.55);opacity:.88}
+.zd-hand:hover,.zd-hand:focus-visible{color:#ff4d4d;opacity:1;text-shadow:0 0 8px #ff0000,0 0 34px rgba(255,0,0,.8)}
+.zd-intro.answered{opacity:.0;height:0;padding:0;overflow:hidden;transform:translateY(-8px)}
+
+.zd-trail{margin:0 16px;min-height:0;text-align:center;font:500 10px/1.6 var(--enh-mono,"JetBrains Mono"),monospace;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,60,60,.7)}
+.zd-trail:empty{display:none}
+
+.zd-setup{padding:14px 16px 28px;text-align:center}
+.zd-step{animation:zdFade .7s cubic-bezier(.16,1,.3,1) both}
+@keyframes zdFade{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+.zd-step-k{color:rgba(255,60,60,.6)!important;letter-spacing:.4em!important;font-size:10px!important}
+.zd-step-t{font:600 13px/1.2 var(--enh-mono,"JetBrains Mono"),monospace!important;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.75)!important;margin:10px 0 18px!important;text-shadow:0 0 14px rgba(255,0,0,.35)}
+.zd-step-m{color:rgba(185,185,196,.7)!important;font-size:12px!important}
+.zd-opts{justify-content:center;gap:6px 26px}
+.zd-opts button{flex:0 0 auto!important;min-width:0!important;border:0!important;background:none!important;border-radius:0!important;padding:6px 2px!important;
+  font:700 36px/1 "Caveat","Barlow",cursive!important;letter-spacing:0!important;text-transform:none!important;color:#ff2a2a!important;
+  text-shadow:0 0 6px rgba(255,0,0,.85),0 0 22px rgba(255,0,0,.45);opacity:.85;transition:opacity .2s,text-shadow .2s,transform .25s cubic-bezier(.34,1.42,.44,1)}
+.zd-opts button:nth-child(odd){transform:rotate(-3deg)}.zd-opts button:nth-child(even){transform:rotate(2deg)}
+.zd-opts button:hover,.zd-opts button:focus-visible,.zd-opts button.on{opacity:1;color:#ff4d4d!important;text-shadow:0 0 8px #ff0000,0 0 34px rgba(255,0,0,.85);outline:none}
+.zd-setup .f-lab{text-align:left;color:rgba(255,60,60,.7)}
+.zd-setup .f-in{background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,0,0,.45)!important;border-radius:0!important;color:#fff;padding-left:0!important;text-align:left}
+.zd-setup .f-in:focus{border-bottom-color:#ff2a2a!important;box-shadow:0 6px 14px -10px #ff0000;outline:none}
+.zd-multi{justify-content:flex-start}
+.zd-multi button{background:none!important;border:1px solid rgba(255,0,0,.35)!important;color:rgba(255,255,255,.8)!important}
+.zd-multi button.on{border-color:#ff2a2a!important;color:#fff!important;background:rgba(255,0,0,.14)!important;box-shadow:0 0 12px -2px rgba(255,0,0,.7)}
+.zd-next{display:inline-block;margin-top:22px;background:none!important;border:0;color:#ff2a2a!important;cursor:pointer;min-height:44px;
+  font:700 34px/1 "Caveat","Barlow",cursive;text-shadow:0 0 6px rgba(255,0,0,.85),0 0 22px rgba(255,0,0,.45);transform:rotate(-2deg)}
+
+/* after the reveal: the rooms stay dim until you step in */
+#app .world[data-world="zaydark"] #zdMain:not(.zd-pre) .zd-views{opacity:.92}
+.zd-pick-hint{color:rgba(255,60,60,.55)!important;letter-spacing:.24em!important}
+#app .world[data-world="zaydark"] .zd-events .row-card,#app .world[data-world="zaydark"] [data-zd-pane="host"] .db-card{background:linear-gradient(180deg,rgba(40,0,0,.35),rgba(8,0,0,.6))!important;border-color:rgba(255,0,0,.22)!important}
+#app .world[data-world="zaydark"] [data-zd-pane="host"] .big-action{background:#7a0000!important;color:#fff!important;box-shadow:0 0 18px -4px rgba(255,0,0,.7)!important}
+@media (prefers-reduced-motion:reduce){#app .world[data-world="zaydark"] #zdMain.zd-pre::before{animation:none}.zd-step{animation:none}}
+/* light and grain fade out at the edges: no visible box */
+#app .world[data-world="zaydark"] #zdMain.zd-pre::before,
+#app .world[data-world="zaydark"] #zdMain.zd-pre::after{inset:-60px -16px -40px;
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 30%,#000 30%,transparent 78%);mask-image:radial-gradient(70% 60% at 50% 30%,#000 30%,transparent 78%)}
+#app .world[data-world="zaydark"] #zdMain.zd-pre::after{opacity:.06}

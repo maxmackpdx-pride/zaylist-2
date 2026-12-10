@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-14">
-    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-2">
+    <link rel="stylesheet" href="./zaydark-flow.css?v=zd-4">
     <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
@@ -3545,18 +3545,19 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <button type="button" class="zd-hand" data-zd-answer="no">No</button>
                 </div>
               </div>
+              <p class="zd-trail" id="zdTrail" aria-live="polite"></p>
               <div class="zd-setup" id="zdSetup" hidden>
                 <section class="zd-step" data-zd-step="as">
-                  <p class="zd-step-k">Step 1 of 4</p>
-                  <h3 class="zd-step-t">Show up as</h3>
+                  <p class="zd-step-k">1 / 4</p>
+                  <h3 class="zd-step-t">Who walks in</h3>
                   <div class="zd-opts">
                     <button type="button" data-zd-pick="as" data-val="anon">Anonymous</button>
-                    <button type="button" data-zd-pick="as" data-val="self">Yourself</button>
+                    <button type="button" data-zd-pick="as" data-val="self">As me</button>
                   </div>
                 </section>
                 <section class="zd-step" data-zd-step="where" hidden>
-                  <p class="zd-step-k">Step 2 of 4</p>
-                  <h3 class="zd-step-t">Be seen on</h3>
+                  <p class="zd-step-k">2 / 4</p>
+                  <h3 class="zd-step-t">Where they see you</h3>
                   <div class="zd-opts">
                     <button type="button" data-zd-pick="where" data-val="map">The map</button>
                     <button type="button" data-zd-pick="where" data-val="grid">The grid</button>
@@ -3564,7 +3565,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                   </div>
                 </section>
                 <section class="zd-step" data-zd-step="profile" hidden>
-                  <p class="zd-step-k">Step 3 of 4</p>
+                  <p class="zd-step-k">3 / 4</p>
                   <h3 class="zd-step-t" data-zd-profile-title>Set up your ZayDark profile</h3>
                   <p class="zd-step-m" data-zd-profile-note>Saved once, used every night you show up as yourself.</p>
                   <div class="f-lab" data-zd-self-only>Name on ZayDark</div>
@@ -3575,18 +3576,18 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <div class="f-chips zd-multi" data-zd-field="for">
                     <button type="button">Chat</button><button type="button">Dates</button><button type="button">Right now</button><button type="button">Friends</button>
                   </div>
-                  <button type="button" class="big-action zd-next" data-zd-save-profile>Save and continue</button>
+                  <button type="button" class="zd-next" data-zd-save-profile>That's me</button>
                 </section>
                 <section class="zd-step" data-zd-step="time" hidden>
-                  <p class="zd-step-k">Step 4 of 4</p>
-                  <h3 class="zd-step-t">Online for</h3>
+                  <p class="zd-step-k">4 / 4</p>
+                  <h3 class="zd-step-t">How long you're out</h3>
                   <div class="zd-opts">
                     <button type="button" data-zd-pick="time" data-val="1">1 hr</button>
                     <button type="button" data-zd-pick="time" data-val="2">2 hrs</button>
                     <button type="button" data-zd-pick="time" data-val="4">4 hrs</button>
                     <button type="button" data-zd-pick="time" data-val="6am">Til 6 AM</button>
                   </div>
-                  <p class="zd-step-m">The timer starts over every time you jump back in.</p>
+                  <p class="zd-step-m">Starts over every time you come back.</p>
                 </section>
               </div>
 
@@ -3597,7 +3598,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button data-zd-view="host">Host</button>
                 <button data-zd-view="swipe">Swipe</button>
               </div>
-              <p class="zd-pick-hint">Pick one. Pull all the way up for events.</p>
+              <p class="zd-pick-hint">Pick a room. Pull all the way up for what's on.</p>
 
               <div data-zd-pane="map" hidden>
                 <div class="zd-hidden-card" id="zdHiddenCard">
@@ -14070,7 +14071,7 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-6"></script>
-    <script src="./zaydark-flow.js?v=zd-2"></script>
+    <script src="./zaydark-flow.js?v=zd-3"></script>
     <script src="./eventz-redesign.js?v=ezr-2"></script>
     <script src="./placez-redesign.js?v=pzr-2"></script>
     <script>

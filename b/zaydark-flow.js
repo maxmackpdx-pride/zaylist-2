@@ -16,6 +16,11 @@
     world.querySelectorAll('[data-zd-view]').forEach(function(x){ x.classList.remove('on'); });
     world.querySelectorAll('[data-zd-pane]').forEach(function(p){ p.hidden=true; });
   }
+  var LABEL={as:{anon:'Anonymous',self:'As me'},where:{map:'Map',grid:'Grid',both:'Map and grid'},time:{'1':'1 hr','2':'2 hrs','4':'4 hrs','6am':'Til 6 AM'}};
+  function trail(){
+    var t=document.getElementById('zdTrail'); if(!t) return;
+    t.textContent=['as','where','time'].filter(function(k){return st[k];}).map(function(k){return LABEL[k][st[k]];}).join('  ·  ');
+  }
   function step(name){
     setup.hidden=false;
     setup.querySelectorAll('[data-zd-step]').forEach(function(s){ s.hidden=s.getAttribute('data-zd-step')!==name; });
@@ -41,7 +46,7 @@
     setTimeout(rise,120);
   }
   function reset(){
-    st={}; main.classList.add('zd-pre'); setup.hidden=true; selectNone();
+    st={}; trail(); intro.classList.remove('answered'); main.classList.add('zd-pre'); setup.hidden=true; selectNone();
     setup.querySelectorAll('.on').forEach(function(b){ b.classList.remove('on'); });
   }
   function enter(){
@@ -52,6 +57,7 @@
   world.addEventListener('click',function(e){
     var a=e.target.closest('[data-zd-answer]');
     if(a){
+      intro.classList.add('answered');
       if(a.getAttribute('data-zd-answer')==='no'){ liveUntil=0; reveal(); }
       else step('as');
       return;
@@ -60,7 +66,7 @@
     if(p){
       var k=p.getAttribute('data-zd-pick'), v=p.getAttribute('data-val');
       p.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b===p); });
-      st[k]=v;
+      st[k]=v; trail();
       setTimeout(function(){
         if(k==='as') step('where');
         else if(k==='where'){
@@ -69,8 +75,8 @@
             var self=st.as==='self';
             setup.querySelectorAll('[data-zd-self-only]').forEach(function(x){ x.hidden=!self; });
             var t=setup.querySelector('[data-zd-profile-title]'), n=setup.querySelector('[data-zd-profile-note]');
-            if(t) t.textContent=self?'Set up your ZayDark profile':'A few basics';
-            if(n) n.textContent=self?'Saved once, used every night you show up as yourself.':'Nothing here links back to you. Just enough to say hi.';
+            if(t) t.textContent=self?'Who they meet':'Leave a line';
+            if(n) n.textContent=self?'Saved once. Used every night you come as you.':'Nothing here leads back to you.';
             step('profile');
           }
         }
