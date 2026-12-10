@@ -710,7 +710,7 @@
       col.appendChild(track);
       holder.appendChild(l); holder.appendChild(col);
       picker.appendChild(holder);
-      var c = { part: part, col: col, track: track, items: [], idx: 0, y: 0 };
+      var c = { part: part, col: col, track: track, items: [], idx: 0, y: 0, py: null, pv: 0, raf: 0, frames: 0 };
       c.render = function () {
         c.items = itemsFor(part);
         track.innerHTML = "";
@@ -726,18 +726,44 @@
       c.sync = function (fire) {
         c.y = c.posFor(c.idx);
         paint();
+        kick();
         if (fire) commit();
       };
       function paint() {
-        track.style.transform = "translateY(" + c.y + "px)";
+        var py = (c.py === null || REDUCED) ? c.y : c.py;
+        var lag = c.y - py;
+        var st = REDUCED ? 0 : Math.min(0.055, Math.abs(lag) * 0.0016);
+        track.style.transform = "translateY(" + py + "px)";
         Array.prototype.forEach.call(track.children, function (node, i) {
-          var off = (c.posFor(i) - c.y) / DWP_ROW;
+          var off = (c.posFor(i) - py) / DWP_ROW;
           var r = REDUCED ? 0 : Math.max(-62, Math.min(62, off * 34));
-          node.style.transform = "rotateX(" + (-r) + "deg)";
+          node.style.transform = "translateY(" + (off * DWP_ROW * st).toFixed(2) + "px) rotateX(" + (-r) + "deg)";
           node.style.opacity = String(Math.max(0.25, 1 - Math.abs(off) * 0.28));
         });
+        if (c.py === null) c.py = c.y;
       }
-      c.paint = paint;
+      /* gel follow (Dec 10): the painted position trails the logical one on
+         a soft spring — labels lag a few px behind the finger with a slight
+         spacing stretch, and on release the column overshoots the snap row
+         a hair and jello-settles onto the date. The logical position, the
+         value and the commit path are exactly as before. */
+      function kick() {
+        if (REDUCED || c.raf || c.py === null) return;
+        if (Math.abs(c.y - c.py) < 0.2 && Math.abs(c.pv) < 0.2) return;
+        c.frames = 0;
+        c.raf = requestAnimationFrame(step);
+      }
+      function step() {
+        c.raf = 0;
+        var om = drag ? 0.85 : 0.52, ze = drag ? 0.95 : 0.62;
+        c.pv += om * om * (c.y - c.py) - 2 * ze * om * c.pv;
+        if (!drag) c.pv = Math.max(-4.5, Math.min(4.5, c.pv)); /* a fling's carry caps the overshoot at a hair past the snap row */
+        c.py += c.pv;
+        paint();
+        c.frames++;
+        if ((Math.abs(c.y - c.py) < 0.15 && Math.abs(c.pv) < 0.15) || c.frames > 240) { c.py = c.y; c.pv = 0; paint(); return; }
+        c.raf = requestAnimationFrame(step);
+      }
       function setIdx(i, fire) {
         c.idx = Math.max(0, Math.min(c.items.length - 1, i));
         c.sync(fire);
@@ -751,7 +777,7 @@
       col.addEventListener("pointermove", function (e) {
         if (!drag) return;
         c.y = drag.base + (e.clientY - drag.y0);
-        paint();
+        kick();
       });
       function endDrag() {
         if (!drag) return;

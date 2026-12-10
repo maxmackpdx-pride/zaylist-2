@@ -1,0 +1,29 @@
+/* ============ GEL, CARRIED (Dec 10) ============
+   The world slider's substance — gel lag, stretch and a one-wobble
+   jello settle — added to five more surfaces (the grip's drag stretch,
+   the sheet overscroll, the rails' end-stop and the chips are driven
+   from gel.js; the date wheel's gel lives in treatments.js).
+   Restrained on purpose: small deformations, one wobble, no cartoon
+   bounce. world-tabs.css is untouched and the tab rails are not gel
+   surfaces. */
+
+/* 1 — drawer grip: one small jello wobble as the drawer springs to
+   its detent (class added from gel.js on a real pull's release) */
+@keyframes gelGripWobble{0%{transform:scale(1,1)}30%{transform:scale(1.06,.82)}55%{transform:scale(.98,1.07)}76%{transform:scale(1.012,.972)}100%{transform:scale(1,1)}}
+.grip-bars.gel-grip-wobble{animation:gelGripWobble .48s cubic-bezier(.3,.7,.3,1)}
+
+/* 4 — form cards: the left drop-in arrives with a slight overshoot
+   and a jello settle into its seat. The transition comes from the
+   after-change style, so this rule governs the arrival only — the
+   exit keeps the base .44s. Entrance direction and seat unchanged. */
+body .formlayer.in .form-card{transition:transform .55s cubic-bezier(.25,1.28,.36,1)}
+
+/* 5 — chips: the gel squish (WAAPI, driven from gel.js) supersedes
+   the round-2 flat press on chips specifically, so the :active
+   scale comes off chips and the two never stack */
+.chip:active{scale:1}
+
+@media (prefers-reduced-motion: reduce){
+  .grip-bars.gel-grip-wobble{animation:none}
+  body .formlayer.in .form-card{transition:transform .01s linear}
+}
