@@ -61,6 +61,39 @@
   var BY = {};
   P.forEach(function (p) { BY[p.id] = p; });
 
+  /* SVG logos (production directory-logos, white variants) for the places
+     that have one. Places without an SVG logo on hand keep a clean,
+     empty slot — no monogram, no invented art. */
+  var LOGO_FILES = {
+    "badlands": "badlands-white.svg",
+    "camp-bar": "campbarpdx-white.svg",
+    "ccs": "ccslaughters-white.svg",
+    "eagle": "eagleportland-white.svg",
+    "sanctuary": "sanctuaryclub-white.svg",
+    "the-sports-bra": "thesportsbra-white.svg",
+    "coffee-beer": "coffeebeer-white.svg",
+    "either-or": "eitheror-white.svg",
+    "gigis-cafe": "gigiscafe-white.svg",
+    "mis-tacones": "mistacones-white.svg",
+    "alberta": "albertarosetheatre-white.svg",
+    "honeyed-words": "honeyedwords-white.svg",
+    "backstory-books": "backstorybooksandyarn-white.svg",
+    "arium-botanicals": "ariumbotanicals-white.svg",
+    "best-coast-barber": "bestcoastbarberco-white.svg",
+    "greenhouse-hair": "greenhousehaircollective-white.svg",
+    "enjoy-co-hair": "enjoy-co-hair-studio-white.svg",
+    "full-spectrum-therapy": "fullspectrumtherapy-white.svg",
+    "everybodys-bodywork": "everybody-s-bodywork-white.svg",
+    "hawks": "hawkspdx-white.svg",
+    "fuzzy-pits-tattoo": "fuzzy-pits-tattoo-white.svg",
+    "inbundance-wealth": "inbundancewealthmanagement-white.svg",
+    "courtney-ahn-design": "courtney-ahn-design-white.svg"
+  };
+  function logoImg(p) {
+    var f = LOGO_FILES[p.id];
+    return f ? '<img src="directory-logos/' + f + '" alt="" loading="lazy">' : "";
+  }
+
   /* ---------- saved (localStorage, seeded with the old Favorites pick) ---------- */
   var SAVE_KEY = "zaylist.placez.saved.v1";
   var saved = {};
@@ -160,7 +193,7 @@
     var c = primary(p), st = status(p, now), sv = !!saved[p.id];
     return '<article class="pzr-card" data-pzr-id="' + p.id + '" style="--c:' + CAT[c].c + '">'
       + '<button type="button" class="pzr-card-open" data-pzr-open="' + p.id + '" aria-label="' + esc(p.name + ", " + CAT[c].label + ", " + p.area + ", " + st.text) + '">'
-      + '<span class="pzr-art" style="background:' + art(p) + '"><span class="pzr-logo">' + esc(p.logo) + "</span></span>"
+      + '<span class="pzr-art" style="background:' + art(p) + '"><span class="pzr-logo">' + logoImg(p) + "</span></span>"
       + '<span class="pzr-body"><span class="pzr-kick">' + esc(CAT[c].label) + (p.area === "Portland" ? "" : " · " + esc(p.area)) + "</span>"
       + '<span class="pzr-name">' + esc(p.name) + "</span>"
       + '<span class="pzr-kind">' + esc(p.kind) + "</span>"
@@ -323,7 +356,7 @@
     var maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.name + " " + (p.addr || p.area) + " Portland OR");
     var fr = friendsN(p);
     return '<div class="pzr-d-art" style="--c:' + CAT[c].c + ';background:' + art(p) + '">'
-      + '<span class="pzr-d-logo">' + esc(p.logo) + "</span>"
+      + '<span class="pzr-d-logo">' + logoImg(p) + "</span>"
       + '<button type="button" class="pzr-d-close" data-pzr-close aria-label="Close ' + esc(p.name) + '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
       + '<div class="pzr-d-main" style="--c:' + CAT[c].c + '">'
       + '<p class="pzr-d-kick">' + p.cats.map(function (k) { return esc(CAT[k].label); }).join(" · ") + "</p>"
@@ -385,7 +418,7 @@
         row.className = "thread dm-item pzr-ask-row";
         row.setAttribute("data-pzr-ask", p.id);
         row.style.setProperty("--c", CAT[primary(p)].c);
-        row.innerHTML = '<span class="av">' + esc(p.logo.charAt(0)) + '</span><span><span class="t"></span><div class="m"></div><div class="src">From Placez · ' + esc(p.area) + "</div></span>";
+        row.innerHTML = '<span class="av">' + esc(p.name.charAt(0)) + '</span><span><span class="t"></span><div class="m"></div><div class="src">From Placez · ' + esc(p.area) + "</div></span>";
         row.querySelector(".t").textContent = p.name + " · your question";
         row.querySelector(".m").textContent = "“Hi, I have a question about " + p.name + ".” Sent. Replies land here.";
       }

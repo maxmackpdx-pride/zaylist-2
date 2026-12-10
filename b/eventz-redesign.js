@@ -228,8 +228,9 @@
   sheet.hidden = true;
   sheet.innerHTML = '<div class="ezr-scrim" data-ezr-close></div>' +
     '<section class="ezr-panel" role="dialog" aria-modal="true" aria-labelledby="ezrDTitle" tabindex="-1"></section>';
-  /* On body so it sits above the top bar and the lip, like the other layers. */
-  document.body.append(sheet);
+  /* Seated in #app like the Placez detail layer: absolute inside the app
+     frame, on the governed z-scale (900, under GovToast at 1000). */
+  document.getElementById('app').append(sheet);
   const panel = sheet.querySelector('.ezr-panel');
   let openId = null, openTrigger = null;
 
