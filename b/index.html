@@ -312,7 +312,11 @@
            hard landing. The same curve drives the radius as the
            sheet reaches the very top, so the corners square off
            smoothly as it arrives. */
-        transition:top .72s cubic-bezier(.34,1.42,.44,1),border-radius .72s cubic-bezier(.34,1.42,.44,1);
+        /* Phase 2 (Dec 10): the travel itself is retimed onto the
+           governed motion system — 360ms, guide easing — faster and
+           cleaner; the bellows survives as the scaleY pulse below,
+           and the ruled ZayDark/Outzide landing bounce is untouched. */
+        transition:top .36s cubic-bezier(.2,.8,.2,1),border-radius .36s cubic-bezier(.2,.8,.2,1);
         transform-origin:50% 100%;
       }
       .sheet.dragging{transition:none}
@@ -325,7 +329,7 @@
       /* the bellows itself: a faint squash-and-stretch of the whole
          sheet riding the snap, layered under the top overshoot */
       @keyframes bellowsPulse{0%{transform:scaleY(1)}38%{transform:scaleY(1.014)}68%{transform:scaleY(.997)}100%{transform:scaleY(1)}}
-      .sheet.bellowing{animation:bellowsPulse .72s cubic-bezier(.34,1.42,.44,1)}
+      .sheet.bellowing{animation:bellowsPulse .36s cubic-bezier(.34,1.42,.44,1)}
       /* the landing bounce (Tucker, Dec 8, 22:11): a ZayDark or
          Outzide landing at the 80% stop gets one slight extra bounce
          at the top of its travel, the sheet rising a breath past the
@@ -443,7 +447,7 @@
 
       /* worlds */
       .world{display:none}
-      .world.active{display:block;animation:worldin .5s cubic-bezier(.22,1,.3,1)}
+      .world.active{display:block;animation:worldin .22s cubic-bezier(.2,.8,.2,1)}
       @keyframes worldin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
       .chips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 18px}
       .chip{padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
@@ -1064,8 +1068,8 @@
          icon in this state (see the one-size rule below). The gaps between the icons halve along with
          the icons, so the shrunken cluster tightens up proportionally.
          Sliding back reverses all of it. */
-      .handle .lip-icon,.handle .avatar-btn,.handle .grip{transition:transform .5s cubic-bezier(.22,1,.3,1),opacity .45s ease,box-shadow .45s ease}
-      .handle,.lip-group{transition:gap .45s ease}
+      .handle .lip-icon,.handle .avatar-btn,.handle .grip{transition:transform .36s cubic-bezier(.2,.8,.2,1),opacity .36s ease,box-shadow .36s ease}
+      .handle,.lip-group{transition:gap .36s ease}
       body.apps-hidden .handle{padding-top:8px;padding-bottom:8px}
       body.apps-hidden .handle #aboutBtn{transform:scale(.5);opacity:0;pointer-events:none}
       /* EXCEPTION at the last stop: the grip does NOT vanish with About.
@@ -1117,9 +1121,9 @@
          before it measures (the apps-hidden pattern above), with
          snap-instant extended to the lip and the nav row, so stops are
          always measured at the chrome size they will rest with. */
-      .handle{transition:gap .45s ease,padding .45s cubic-bezier(.22,1,.3,1)}
-      .nav-btn{transition:min-height .45s cubic-bezier(.22,1,.3,1)}
-      .nav-btn svg{transition:stroke .5s,width .45s cubic-bezier(.22,1,.3,1),height .45s cubic-bezier(.22,1,.3,1)}
+      .handle{transition:gap .36s ease,padding .36s cubic-bezier(.2,.8,.2,1)}
+      .nav-btn{transition:min-height .36s cubic-bezier(.2,.8,.2,1)}
+      .nav-btn svg{transition:stroke .36s,width .36s cubic-bezier(.2,.8,.2,1),height .36s cubic-bezier(.2,.8,.2,1)}
       body.drawer-full .handle{padding-top:8px;padding-bottom:8px}
       body.drawer-full .chrome .dock{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
       body.drawer-full .chrome .nav-btn{min-height:46px}
@@ -1981,7 +1985,7 @@
   border-radius:0 22px 22px 0;
   box-shadow:18px 0 50px rgba(0,0,0,.6);
   transform:translateX(-106%);
-  transition:transform .45s cubic-bezier(.22,1,.3,1);
+  transition:transform .36s cubic-bezier(.2,.8,.2,1);
   overflow:hidden;
 }
 .formcard.open{ transform:translateX(0); }
@@ -5890,7 +5894,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(prevStage!==name){
             sheet.classList.remove('bellowing'); void sheet.offsetWidth;
             sheet.classList.add('bellowing');
-            setTimeout(function(){ sheet.classList.remove('bellowing'); }, 760);
+            setTimeout(function(){ sheet.classList.remove('bellowing'); }, 400);
           }
           applySheet(heights()[name]);
           fitScrollPad();
@@ -5908,6 +5912,12 @@ textarea.f-in{min-height:74px;resize:vertical}
         /* staged drag: one swipe = one stage, whichever grip you pull —
            the sheet's lip grip, or the chrome's grip once the sheet is down */
         var dragY=null, dragTop=0, dragStage=null, dragLastY=0;
+        /* Phase 2 (Dec 10): flick velocity for the staged drag — a fast
+           short pull now carries one stage, like a slow long one does.
+           Smoothed from the drag's own recent moves; the distance rule
+           below is unchanged, and a gesture still moves exactly one
+           stage, never more. */
+        var dragVel=0, dragVelT=0, dragVelY=0;
         function startDrag(e, el){
           /* every world drags — except a locked full-card world
              (Mizzed, Gigz, Glitz, Dec 7, 22:53): its drawer is locked
@@ -5921,6 +5931,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           cancelLocationSequence();
           stopDragHint();
           dragY=e.clientY; dragLastY=e.clientY; dragTop=sheetTop; dragStage=targetName;
+          dragVel=0; dragVelT=performance.now(); dragVelY=e.clientY;
           sheet.classList.add('dragging');
           try{ el.setPointerCapture(e.pointerId); }catch(err){}
           return true;
@@ -5928,6 +5939,8 @@ textarea.f-in{min-height:74px;resize:vertical}
         function moveDrag(e){
           if(dragY===null) return;
           dragLastY=e.clientY;
+          var velNow=performance.now();
+          if(velNow>dragVelT){ dragVel=(e.clientY-dragVelY)/(velNow-dragVelT); dragVelT=velNow; dragVelY=e.clientY; }
           var hs=heights();
           var nt=dragTop+(e.clientY-dragY);
           /* the drawer's travel is silent in his source, the tick the
@@ -5946,6 +5959,8 @@ textarea.f-in{min-height:74px;resize:vertical}
           var i=STAGES.indexOf(dragStage); if(i<0)i=3;
           if(dy<=-36 && i>0) i--;            /* swipe up: exactly one stage */
           else if(dy>=36 && i<STAGES.length-1) i++; /* pull down: exactly one stage */
+          else if(dragVel<-0.5 && i>0) i--;  /* Phase 2: a decisive flick up carries its stage too */
+          else if(dragVel>0.5 && i<STAGES.length-1) i++; /* and a flick down carries its own */
           var name=STAGES[i];
           if(name!==dragStage && fillState) clearFill();
           if(Math.abs(dy)>4) feelStop(); /* his bindLip end: a moved drag ends with fx.stop — vibrate(10), haptics only */
@@ -11897,23 +11912,55 @@ document.addEventListener("click", function (e) {
 
   if(closeBtn) closeBtn.addEventListener('click',function(){ closeForm(false); });
 
-  /* deliberate left-swipe close: >84px leftward, tracked on the card itself */
-  var tx=null, ty=null;
+  /* deliberate left-swipe close: >84px leftward, tracked on the card itself.
+     Phase 2 (Dec 10): the card now FOLLOWS a clearly leftward horizontal
+     pull (transform only, transition off while following) and a decisive
+     leftward flick (>48px at >0.45px/ms) closes too. The 84px rule, the
+     horizontal-dominance check and the closeForm dirty guard are exactly
+     as they were — slow or short pulls still never close it. */
+  var tx=null, ty=null, tVel=0, tLastX=null, tLastT=0, fcFollowing=false;
+  function fcFollow(dx){
+    if(!fcFollowing){ fcFollowing=true; card.style.transition='none'; }
+    card.style.transform='translateX('+Math.min(0,dx)+'px)';
+  }
+  function fcUnfollow(){
+    if(!fcFollowing) return; fcFollowing=false;
+    card.style.transition=''; card.style.transform='';
+  }
   card.addEventListener('touchstart',function(e){
-    if(e.touches.length===1){ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }
+    if(e.touches.length===1){ tx=e.touches[0].clientX; ty=e.touches[0].clientY; tVel=0; tLastX=tx; tLastT=performance.now(); }
+  },{passive:true});
+  card.addEventListener('touchmove',function(e){
+    if(tx===null||e.touches.length!==1) return;
+    var t=e.touches[0], dx=t.clientX-tx, dy=t.clientY-ty;
+    var now=performance.now();
+    if(tLastX!==null && now>tLastT){ tVel=(t.clientX-tLastX)/(now-tLastT); }
+    tLastX=t.clientX; tLastT=now;
+    if(dx<-16 && Math.abs(dy)<Math.abs(dx)*0.62) fcFollow(dx);
   },{passive:true});
   card.addEventListener('touchend',function(e){
     if(tx===null) return;
     var t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
-    tx=null; ty=null;
-    if(dx < -84 && Math.abs(dy) < Math.abs(dx)) closeForm(false);
+    var vel=tVel;
+    tx=null; ty=null; tVel=0; tLastX=null;
+    fcUnfollow();
+    if(Math.abs(dy) < Math.abs(dx) && (dx < -84 || (dx < -48 && vel < -0.45))) closeForm(false);
   },{passive:true});
   /* mouse drag equivalent for desktop demo use */
-  var mx=null;
-  card.addEventListener('mousedown',function(e){ mx=e.clientX; });
+  var mx=null, mVel=0, mLastX=null, mLastT=0;
+  card.addEventListener('mousedown',function(e){ mx=e.clientX; mVel=0; mLastX=e.clientX; mLastT=performance.now(); });
+  card.addEventListener('mousemove',function(e){
+    if(mx===null) return;
+    var now=performance.now();
+    if(mLastX!==null && now>mLastT){ mVel=(e.clientX-mLastX)/(now-mLastT); }
+    mLastX=e.clientX; mLastT=now;
+    var dx=e.clientX-mx;
+    if(dx<-16) fcFollow(dx);
+  });
   card.addEventListener('mouseup',function(e){
-    if(mx===null) return; var dx=e.clientX-mx; mx=null;
-    if(dx < -84) closeForm(false);
+    if(mx===null) return; var dx=e.clientX-mx; var vel=mVel; mx=null; mVel=0; mLastX=null;
+    fcUnfollow();
+    if(dx < -84 || (dx < -48 && vel < -0.45)) closeForm(false);
   });
 })();
 
