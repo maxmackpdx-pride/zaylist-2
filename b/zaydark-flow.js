@@ -3,8 +3,9 @@
    Ghost = look around, not seen, no timer.
    Masked = anonymous: Your line (stats: gender, sexuality, height, body, stats, all
              self-described and optional, plus what you're open to) -> How long.
-   Unmasked = on the map, the grid and swipe: Your line only if no saved profile
-             (name, one line, That's me; saved = skipped) -> How long.
+   Unmasked = on the map, the grid and swipe: Your profile, only if none is saved
+             (photos, name, pronouns, gender, sexuality, height, body, stats, looking for
+             (required), tags, about, one line; That's me; saved = skipped) -> How long.
    Then visible, the timer starts, the drawer rises one stop and the tabs appear
    (Looking, Grid, Chat, Host, Swipe) with none selected.
    Coming back while visible skips the flow and restarts the timer.
@@ -78,7 +79,8 @@
     var un=st.show==='unmasked';
     setup.querySelectorAll('[data-zd-unmasked-only]').forEach(function(x){ x.hidden=!un; });
     setup.querySelectorAll('[data-zd-masked-only]').forEach(function(x){ x.hidden=un; });
-    var n=setup.querySelector('[data-zd-line-note]'); if(n) n.textContent=un?'Name and one line. Saved for next time.':"Your stats and what you're open to. Gender and sexuality in your own words. Skip anything.";
+    var tt=setup.querySelector('[data-zd-step="line"] .zd-step-t'); if(tt) tt.textContent=un?'Your profile':'Your line';
+    var n=setup.querySelector('[data-zd-line-note]'); if(n) n.textContent=un?'Fill it once. It\'s here every night you come unmasked. Gender and sexuality in your own words.':"Your stats and what you're open to. Gender and sexuality in your own words. Skip anything.";
     /* masked stats come back prefilled from last time */
     if(!un) setup.querySelectorAll('[data-zd-masked-only] [data-zd-field]').forEach(function(f){ var v=store.get('zd.masked.'+f.getAttribute('data-zd-field')); if(v&&!f.value) f.value=v; });
     step('line');
@@ -99,8 +101,17 @@
       },240);
       return;
     }
+    var lf=e.target.closest('[data-zd-lookfor] button');
+    if(lf){ lf.classList.toggle('on'); return; }
     if(e.target.closest('[data-zd-save-line]')){
-      if(st.show==='unmasked') store.set(KEY,'1');
+      if(st.show==='unmasked'){
+        /* a profile goes live with what they're looking for picked */
+        if(!setup.querySelector('[data-zd-lookfor] button.on')){
+          var box=setup.querySelector('[data-zd-lookfor]'); box.classList.add('need');
+          setTimeout(function(){ box.classList.remove('need'); },1400); return;
+        }
+        store.set(KEY,'1');
+      }
       else setup.querySelectorAll('[data-zd-masked-only] [data-zd-field]').forEach(function(f){ store.set('zd.masked.'+f.getAttribute('data-zd-field'),f.value.trim()); });
       step('time'); return;
     }
@@ -132,3 +143,10 @@
   reset();
   if(world.classList.contains('active')) was=true;
 })();
+
+/* photo slots show what you picked */
+document.addEventListener('change',function(e){
+  var f=e.target; if(!f.matches||!f.matches('[data-zd-photo]')||!f.files||!f.files[0]) return;
+  var slot=f.closest('.zd-photo'); var url=URL.createObjectURL(f.files[0]);
+  slot.style.backgroundImage='url('+url+')'; slot.classList.add('has');
+});

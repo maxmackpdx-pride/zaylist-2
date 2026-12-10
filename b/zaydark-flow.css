@@ -55,3 +55,20 @@ body:not(.drawer-full) #app .world[data-world="zaydark"] .zd-events{display:none
 .zd-stats[hidden]{display:none!important}
 .zd-stats .zd-in{margin-bottom:12px}
 .zd-stats .zd-in-wide{grid-column:1/-1}
+/* Unmasked: the whole profile */
+.zd-profile[hidden]{display:none!important}
+.zd-profile{text-align:left}
+.zd-photos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 18px;width:100%;box-sizing:border-box}
+.zd-photo{position:relative;min-width:0;box-sizing:border-box;aspect-ratio:3/4;border-radius:14px;border:1.5px dashed rgba(255,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;background:#050000 center/cover no-repeat;text-align:center;padding:6px}
+.zd-photo span{font:600 13px/1 var(--enh-display,"Barlow Condensed"),sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff6b6b}
+.zd-photo small{font:400 10px/1.3 var(--enh-body,"Barlow"),sans-serif;color:#b9b9c4}
+.zd-photo.has{border-style:solid;border-color:#ff2a2a}
+.zd-photo.has span,.zd-photo.has small{display:none}
+.zd-profile .zd-in{text-align:left}
+.zd-lab{margin:6px 0 10px;font:500 10px/1 var(--enh-mono,"JetBrains Mono"),monospace;letter-spacing:.22em;text-transform:uppercase;color:#ff6b6b}
+.zd-chips{justify-content:flex-start;gap:8px;margin-bottom:16px}
+.zd-chips button{min-width:0;min-height:40px;padding:0 14px;font-size:14px}
+.zd-chips.need button{animation:zdNeed .35s ease 2}
+@keyframes zdNeed{50%{transform:translateX(4px)}}
+.zd-about{resize:vertical;min-height:72px;font-size:15px;line-height:1.4}
