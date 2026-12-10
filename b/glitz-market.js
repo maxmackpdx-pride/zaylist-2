@@ -102,6 +102,13 @@
       about: "A small risograph press in Montavilla making zines for local writers and illustrators. The full run of the queer zines is here, eight issues." },
   };
 
+  /* The member's Zaylist profile, as far as this demo knows it. In the app
+     these come from the signed-in profile; change them here for the demo.
+     Posting to Artitz makes a maker profile from them, and the two stay
+     linked: the name and area are the profile's, not typed again. */
+  const MEMBER = { name: "Tucker Casey", area: "Portland", bio: "" };
+  const panes = {};
+
   /* ---------------- helpers ---------------- */
   const h = (tag, cls, html) => {
     const e = document.createElement(tag);
@@ -336,14 +343,21 @@
     const chips = h("div", "gm-cats");
     chips.setAttribute("role", "tablist");
     chips.setAttribute("aria-label", sec + " categories");
-    ["All"].concat(cfg.cats).forEach((c) => {
-      const b = h("button", c === "All" ? "on" : "", esc(c) + ' <span class="gm-c">' + (c === "All" ? items.length : inCat(c).length) + "</span>");
+    function makeChip(c) {
+      const b = h("button", c === cat ? "on" : "", esc(c) + ' <span class="gm-c"></span>');
       b.type = "button";
       b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(c === "All"));
+      b.setAttribute("aria-selected", String(c === cat));
       b.dataset.cat = c;
       chips.appendChild(b);
-    });
+    }
+    function refreshChips() {
+      chips.querySelectorAll("[data-cat]").forEach((b) => {
+        b.querySelector(".gm-c").textContent = b.dataset.cat === "All" ? items.length : inCat(b.dataset.cat).length;
+      });
+    }
+    ["All"].concat(cfg.cats).forEach(makeChip);
+    refreshChips();
     wrap.appendChild(chips);
 
     const deal = h("div", "gm-deal");
@@ -415,6 +429,10 @@
         }
         body = who + '<p class="gm-note">' + esc(it.note) + ".</p><p class=\"gm-hold\">" + line + '</p><div class="btnrow">' + acts + "</div>" +
           '<p class="gm-steps"><b>Pickup:</b> the giver shares the porch location once your hold starts.</p>';
+      } else if (sec === "artitz" && it.mine) {
+        body = '<button type="button" class="gm-by" data-gm="artist"><b>' + esc(it.seller) + "</b> · " + esc(it.area) + "<span>Your maker profile ›</span></button>" +
+          '<p class="gm-note">' + esc(it.note) + '.</p><p class="gm-hold">Your piece. <b>0</b> views, <b>0</b> saves so far.</p>' +
+          '<div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn("Mark sold", "", ' data-gm="sold"') + "</div>";
       } else if (sec === "artitz") {
         body = '<button type="button" class="gm-by" data-gm="artist"><b>' + esc(it.seller) + "</b> · " + esc(it.area) + "<span>About the maker ›</span></button>" +
           '<p class="gm-note">' + esc(it.note) + ".</p>" +
@@ -463,7 +481,7 @@
       if (act === "msg") { status("<b>Thread open</b> with " + esc(it.seller) + " in your Inbox."); return; }
       if (act === "more") { pickCat(it.cat); return; }
       if (act === "renew") { status("<b>Renewed.</b> Back at the top for another 30 days."); return; }
-      if (act === "sold") { status(it.cat === "Giftz" ? "<b>Marked given.</b> It leaves Giftz and the queue is told." : "<b>Marked sold.</b> It leaves Sellz, and the buyer gets the pickup thread."); return; }
+      if (act === "sold") { status(it.cat === "Giftz" ? "<b>Marked given.</b> It leaves Giftz and the queue is told." : "<b>Marked sold.</b> It leaves " + (sec === "artitz" ? "Artitz" : "Sellz") + ", and the buyer gets the pickup thread."); return; }
     });
     function tick() {
       deal.querySelectorAll(".gm-timer").forEach((t) => { t.textContent = hms(+t.dataset.end - Date.now()); });
@@ -480,93 +498,239 @@
     }
     const dropBroken = (root) => root.querySelectorAll(".gm-av img").forEach((i) => i.addEventListener("error", () => i.remove(), { once: true }));
     const piecesOf = (name) => items.filter((x) => x.seller === name);
-    function openArtist(name) {
+    const placeLine = (a) => (a.area === "Portland" ? "Portland" : a.area + ", Portland");
+    const aboutHtml = (a) => (a.about ? esc(a.about) : '<span class="gm-empty">Add a line about your work. It shows here and on your Zaylist profile.</span>');
+    function showView(v) {
+      wrap.classList.add("gm-in-artist");
+      Object.values(views).forEach((x) => x.classList.remove("on"));
+      v.classList.add("on");
+      requestAnimationFrame(() => artistPane.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }));
+    }
+    function banner(v, html) {
+      v.querySelector(".gm-banner")?.remove();
+      if (html) v.querySelector(".gm-back").insertAdjacentHTML("afterend", '<p class="gm-banner" role="status">' + html + "</p>");
+    }
+    function openArtist(name, msg) {
       const a = ARTISTS[name];
       if (!a) return;
       gal.touch();
-      wrap.classList.add("gm-in-artist");
-      Object.values(views).forEach((x) => x.classList.remove("on"));
       let v = views[name];
       const first = !v;
       if (first) {
-        const list = piecesOf(name);
+        const list = piecesOf(name), mine = !!a.mine;
         v = h("div", "gm-aview");
         v.innerHTML =
           '<button type="button" class="gm-back" data-ag="back">‹ All makers</button>' +
-          '<header class="gm-ahead">' + avatar(name) + "<div><h3 class=\"gm-aname\">" + esc(name) + "</h3><p class=\"gm-aarea\">" + esc(a.area) + ", Portland</p>" +
+          '<header class="gm-ahead">' + avatar(name) + '<div><h3 class="gm-aname">' + esc(name) + '</h3><p class="gm-aarea">' + esc(placeLine(a)) + "</p>" +
           (a.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") + "</div></header>" +
-          '<p class="gm-lab">About</p><p class="gm-about">' + esc(a.about) + "</p>" +
+          '<p class="gm-lab">About</p><p class="gm-about">' + aboutHtml(a) + "</p>" +
+          (mine ? '<button type="button" class="gm-edit" data-ag="about-edit">' + (a.about ? "Edit About" : "Add About") + '</button><div class="gm-aedit" hidden><textarea class="gm-in" rows="3" maxlength="280" aria-label="About you and your work"></textarea><button type="button" class="mini-btn2 go" data-ag="about-save">Save</button></div>' : "") +
           '<div class="gm-stats"><span><b>' + list.length + "</b>" + (list.length === 1 ? "piece" : "pieces") + "</span><span><b>" + a.since + "</b>making since</span><span><b>" + (a.commissions ? "2 wk" : "Now") + "</b>" + (a.commissions ? "lead time" : "ready to ship") + "</span></div>" +
-          '<div class="gm-rows"><div class="gm-row"><span>Works in</span><i>' + esc(a.works) + '</i></div><div class="gm-row"><span>Studio visits</span><i>' + esc(a.visits) + "</i></div></div>" +
+          '<div class="gm-rows"><div class="gm-row"><span>Works in</span><i>' + esc(a.works) + '</i></div><div class="gm-row"><span>Studio visits</span><i>' + esc(a.visits) + "</i></div>" +
+          (mine ? '<div class="gm-row"><span>Zaylist profile</span><button type="button" class="gm-zl" data-ag="zaylist">' + esc(MEMBER.name) + " · Linked ›</button></div>" : "") + "</div>" +
           '<p class="gm-lab gm-lab-gap">Work</p><div class="gm-agal"></div><div class="gm-adeal" aria-live="polite"></div>' +
-          '<div class="btnrow"><button type="button" class="mini-btn2 go" data-ag="msg">Message ' + esc(name.split(" ")[0]) + "</button>" +
-          (a.commissions ? '<button type="button" class="mini-btn2" data-form="commission">Request a commission</button>' : "") + "</div>" +
-          '<p class="gm-fine">Meet the maker to see the work in person. Payment is in person, never through Zaylist.</p>';
+          '<div class="btnrow">' + (mine
+            ? '<button type="button" class="mini-btn2 go" data-ag="post">Post another piece</button>'
+            : '<button type="button" class="mini-btn2 go" data-ag="msg">Message ' + esc(name.split(" ")[0]) + "</button>" +
+              (a.commissions ? '<button type="button" class="mini-btn2" data-form="commission">Request a commission</button>' : "")) + "</div>" +
+          '<p class="gm-fine">' + (mine ? "Listings only. Payment is in person, never through Zaylist." : "Meet the maker to see the work in person. Payment is in person, never through Zaylist.") + "</p>";
         artistPane.appendChild(v);
         views[name] = v;
         dropBroken(v);
       }
-      v.classList.add("on");
+      showView(v);
       if (first) {
         const deal2 = v.querySelector(".gm-adeal");
-        v._gal = Gallery(v.querySelector(".gm-agal"), "artitz", (it, msg) => {
+        v._gal = Gallery(v.querySelector(".gm-agal"), "artitz", (it, m) => {
           deal2.innerHTML = '<p class="gm-meta"><b>' + esc(it.title) + "</b> · " + it.priceHtml + '</p><p class="gm-note">' + esc(it.note) + ".</p>" + '<p class="gm-status"></p>';
-          if (msg) { const st = deal2.querySelector(".gm-status"); st.innerHTML = msg; st.classList.add("show"); }
+          if (m) { const st = deal2.querySelector(".gm-status"); st.innerHTML = m; st.classList.add("show"); }
         }, null);
         v._gal.load(piecesOf(name));
       } else {
         requestAnimationFrame(() => v._gal.settle());
       }
-      requestAnimationFrame(() => artistPane.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }));
+      banner(v, msg);
     }
     function closeArtist() {
       wrap.classList.remove("gm-in-artist");
       Object.values(views).forEach((x) => x.classList.remove("on"));
       requestAnimationFrame(() => { gal.settle(); makersEl && makersEl.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
     }
+
+    /* posting to Artitz: the post makes (or grows) the member's maker profile */
+    function openCompose() {
+      gal.touch();
+      let v = views.__compose;
+      if (!v) {
+        v = h("div", "gm-aview gm-compose");
+        v.innerHTML =
+          '<button type="button" class="gm-back" data-ag="back">‹ Back</button>' +
+          '<h3 class="gm-aname">Post your art</h3>' +
+          '<p class="gm-about">Posting here puts you on Artitz as a maker. Your name and area come from your Zaylist profile, so you only post the work.</p>' +
+          '<div class="gm-linked">' + avatar(MEMBER.name) + "<div><b>" + esc(MEMBER.name) + "</b><span>Zaylist profile · " + esc(MEMBER.area) + "</span></div><i>Linked</i></div>" +
+          '<label class="gm-fl"><span class="gm-lab">Title</span><input class="gm-in" data-pf="title" type="text" maxlength="60" autocomplete="off" placeholder="Low Sun"></label>' +
+          '<p class="gm-lab gm-lab-gap2">Category</p><div class="gm-cats gm-pcs">' + cfg.cats.map((c, i) => '<button type="button" data-pc="' + esc(c) + '"' + (i ? "" : ' class="on"') + ">" + esc(c) + "</button>").join("") + "</div>" +
+          '<label class="gm-fl"><span class="gm-lab">Price, in dollars</span><input class="gm-in" data-pf="price" type="text" inputmode="numeric" autocomplete="off" placeholder="45"></label>' +
+          '<label class="gm-fl"><span class="gm-lab">One line about it</span><input class="gm-in" data-pf="note" type="text" maxlength="90" autocomplete="off" placeholder="Serigraph, edition of 30"></label>' +
+          '<p class="gm-lab gm-lab-gap2">Photo</p><label class="gm-photo"><input type="file" accept="image/*" data-pf="photo"><span class="gm-ph2"><img alt="" hidden><b>Add a photo</b></span></label>' +
+          '<label class="gm-check"><input type="checkbox" data-pf="comm"><span>Open to commissions</span></label>' +
+          '<p class="gm-err" role="alert" hidden></p>' +
+          '<button type="button" class="mini-btn2 go gm-submit" data-ag="submit">Post to Artitz</button>' +
+          '<p class="gm-fine">Listings only. Payment is in person, never through Zaylist.</p>';
+        artistPane.appendChild(v);
+        views.__compose = v;
+        dropBroken(v);
+        v.addEventListener("input", () => { const e = v.querySelector(".gm-err"); e.hidden = true; });
+        v.querySelector('[data-pf="photo"]').addEventListener("change", (e) => {
+          const f = e.target.files[0], img = v.querySelector(".gm-ph2 img"), lab = v.querySelector(".gm-photo");
+          if (!f) { img.hidden = true; lab.classList.remove("has-img"); return; }
+          img.src = URL.createObjectURL(f);
+          img.hidden = false;
+          lab.classList.add("has-img");
+          v.querySelector(".gm-err").hidden = true;
+        });
+      }
+      showView(v);
+    }
+    function submitPost(v) {
+      const q = (k) => v.querySelector('[data-pf="' + k + '"]');
+      const err = v.querySelector(".gm-err");
+      const fail = (m) => { err.textContent = m; err.hidden = false; };
+      const title = q("title").value.trim();
+      const price = q("price").value.replace(/[$,\s]/g, "");
+      const file = q("photo").files[0];
+      if (!title) return fail("Add a title.");
+      if (!/^\d{1,5}$/.test(price)) return fail("Enter a price in whole dollars.");
+      if (!file) return fail("Add a photo.");
+      err.hidden = true;
+      const category = v.querySelector("[data-pc].on").dataset.pc;
+      const comm = q("comm").checked;
+      const note = q("note").value.trim() || category;
+      const src = URL.createObjectURL(file);
+      const id = "u" + Date.now();
+      const firstPost = !ARTISTS[MEMBER.name];
+      if (firstPost) {
+        ARTISTS[MEMBER.name] = { area: MEMBER.area, av: id, since: new Date().getFullYear(), lead: comm ? "2 weeks" : "Ready to ship", commissions: comm,
+          works: category, visits: "By message", about: MEMBER.bio, mine: true };
+      } else {
+        const a = ARTISTS[MEMBER.name];
+        a.commissions = a.commissions || comm;
+        if (!a.works.includes(category)) a.works += ", " + category;
+      }
+      const alt = title + ", by " + MEMBER.name;
+      addItem({ id, title, cat: category, src, alt, price: +price, note, seller: MEMBER.name, area: MEMBER.area, commissions: comm, mine: true, flag: "New" });
+      panes.mine && panes.mine.addItem({ id: "m" + id, title, cat: "Artitz", src, alt, price: +price, note, seller: MEMBER.name, area: "Artitz", views: 0, saves: 0, days: 30 });
+      views[MEMBER.name]?.remove();
+      delete views[MEMBER.name];
+      linkZaylist();
+      pickCat("All", id);
+      openArtist(MEMBER.name, firstPost
+        ? "<b>Posted.</b> You're on Artitz as a maker. This profile is linked to your Zaylist profile."
+        : "<b>Posted.</b> It's on your maker profile.");
+      q("title").value = ""; q("price").value = ""; q("note").value = ""; q("comm").checked = false; q("photo").value = "";
+      v.querySelector(".gm-ph2 img").hidden = true;
+      v.querySelector(".gm-photo").classList.remove("has-img");
+    }
+    // Zaylist's "You" tab gets a way back to the maker profile once there is one.
+    function linkZaylist() {
+      const list = document.querySelector('#inbox [data-ib-pane="you"] .dm-items');
+      if (!list || list.querySelector("[data-maker-link]")) return;
+      const b = h("button", "dm-item", '<span class="dt">Maker profile · Artitz</span>');
+      b.type = "button";
+      b.dataset.makerLink = "";
+      b.style.setProperty("--i", "1");
+      b.addEventListener("click", () => {
+        document.querySelector('#inbox [data-close="inbox"]')?.click();
+        setTimeout(() => window.GlitzMarket?.openMaker(MEMBER.name), 250);
+      });
+      list.insertBefore(b, list.children[1] || null);
+    }
     artistPane.addEventListener("click", (e) => {
+      const pc = e.target.closest("[data-pc]");
+      if (pc) { pc.parentNode.querySelectorAll("[data-pc]").forEach((x) => x.classList.toggle("on", x === pc)); return; }
       const b = e.target.closest("[data-ag]");
       if (!b) return;
       const v = b.closest(".gm-aview");
-      if (b.dataset.ag === "back") { closeArtist(); return; }
-      if (b.dataset.ag === "msg") {
-        const name = Object.keys(views).find((k) => views[k] === v);
+      const name = Object.keys(views).find((k) => views[k] === v);
+      const act = b.dataset.ag;
+      if (act === "back") { closeArtist(); return; }
+      if (act === "post") { openCompose(); return; }
+      if (act === "zaylist") { document.getElementById("avatarBtn")?.click(); return; }
+      if (act === "submit") { submitPost(v); return; }
+      if (act === "msg") {
         const st = v.querySelector(".gm-adeal .gm-status");
         if (st) { st.innerHTML = "<b>Thread open</b> with " + esc(name) + " in your Inbox."; st.classList.add("show"); }
+        return;
+      }
+      if (act === "about-edit") {
+        const ed = v.querySelector(".gm-aedit");
+        ed.hidden = !ed.hidden;
+        if (!ed.hidden) { const t = ed.querySelector("textarea"); t.value = ARTISTS[name].about || ""; t.focus(); }
+        return;
+      }
+      if (act === "about-save") {
+        const ed = v.querySelector(".gm-aedit"), a = ARTISTS[name];
+        a.about = ed.querySelector("textarea").value.trim();
+        v.querySelector(".gm-about").innerHTML = aboutHtml(a);
+        v.querySelector(".gm-edit").textContent = a.about ? "Edit About" : "Add About";
+        ed.hidden = true;
+        banner(v, "<b>Saved.</b> Your About shows on your maker profile and your Zaylist profile.");
       }
     });
+
     let makersEl = null;
-    if (sec === "artitz") {
-      const names = Object.keys(ARTISTS);
-      makersEl = h("div", "gm-makers");
-      makersEl.innerHTML = '<h3 class="gm-h">Meet the makers</h3><div class="gm-mrail">' +
-        names.map((n) => '<button type="button" class="gm-mk" data-artist="' + esc(n) + '">' + avatar(n) + '<span class="gm-mn">' + esc(n) + '</span><span class="gm-ms">' + piecesOf(n).length + " " + (piecesOf(n).length === 1 ? "piece" : "pieces") + "</span></button>").join("") + "</div>";
+    function renderMakers() {
+      if (!makersEl) return;
+      const names = Object.keys(ARTISTS).sort((x, y) => (ARTISTS[y].mine ? 1 : 0) - (ARTISTS[x].mine ? 1 : 0));
+      makersEl.innerHTML = '<div class="gm-mh"><h3 class="gm-h">Meet the makers</h3><button type="button" class="gm-postlink" data-post-art>Post your art ›</button></div><div class="gm-mrail">' +
+        names.map((n) => { const c = piecesOf(n).length; return '<button type="button" class="gm-mk" data-artist="' + esc(n) + '">' + avatar(n) + '<span class="gm-mn">' + esc(n) + '</span><span class="gm-ms">' + (ARTISTS[n].mine ? "You · " : "") + c + " " + (c === 1 ? "piece" : "pieces") + "</span></button>"; }).join("") + "</div>";
       dropBroken(makersEl);
+    }
+    if (sec === "artitz") {
+      makersEl = h("div", "gm-makers");
       makersEl.addEventListener("click", (e) => {
+        if (e.target.closest("[data-post-art]")) { openCompose(); return; }
         const b = e.target.closest("[data-artist]");
         if (b) openArtist(b.dataset.artist);
       });
       wrap.appendChild(makersEl);
       wrap.appendChild(artistPane);
+      renderMakers();
     }
+
+    /* a new post lands in the pane: chips, grid, makers and gallery follow */
+    function makeCard(it) {
+      const c = h("button", "gm-card");
+      c.type = "button";
+      c.dataset.id = it.id;
+      c.innerHTML = '<span class="gm-ph"><img alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="gm-ct">' + esc(it.title) + '</span><span class="gm-cm">' + it.priceHtml + "<i>" + esc(it.area || it.seller) + "</i></span>";
+      const img = c.querySelector("img");
+      img.addEventListener("error", () => c.querySelector(".gm-ph").classList.add("gm-miss"), { once: true });
+      img.src = it.src;
+      c.setAttribute("aria-label", it.title + ", " + it.cat);
+      return c;
+    }
+    let gridEl = null;
+    function addItem(it0) {
+      const it = { ...it0, priceHtml: priceLine(sec, it0), kick: [it0.cat, it0.flag].filter(Boolean).join(" · ") };
+      items.push(it);
+      cfg.all.unshift(it.id);
+      if (!chips.querySelector('[data-cat="' + CSS.escape(it.cat) + '"]')) makeChip(it.cat);
+      refreshChips();
+      if (gridEl) gridEl.prepend(makeCard(it));
+      renderMakers();
+      return it;
+    }
+    panes[sec] = { addItem, openArtist };
 
     /* everything in the section */
     if (cfg.more) {
       const more = h("div", "gm-more");
       more.appendChild(h("h3", "gm-h", esc(cfg.more)));
       const grid = h("div", "gm-grid");
-      items.forEach((it) => {
-        const c = h("button", "gm-card");
-        c.type = "button";
-        c.dataset.id = it.id;
-        c.innerHTML = '<span class="gm-ph"><img alt="" loading="lazy" decoding="async"></span>' +
-          '<span class="gm-ct">' + esc(it.title) + '</span><span class="gm-cm">' + it.priceHtml + "<i>" + esc(it.area || it.seller) + "</i></span>";
-        const img = c.querySelector("img");
-        img.addEventListener("error", () => c.querySelector(".gm-ph").classList.add("gm-miss"), { once: true });
-        img.src = it.src;
-        c.setAttribute("aria-label", it.title + ", " + it.cat);
-        grid.appendChild(c);
-      });
+      gridEl = grid;
+      items.forEach((it) => grid.appendChild(makeCard(it)));
       more.appendChild(grid);
       wrap.appendChild(more);
       grid.addEventListener("click", (e) => {
@@ -597,6 +761,13 @@
       wrap.appendChild(p);
     }
 
+    if (sec === "artitz") {
+      const p = h("button", "mini-btn2 go gm-post", "Post your art");
+      p.type = "button";
+      p.addEventListener("click", openCompose);
+      wrap.appendChild(p);
+    }
+
     gal.load(inCat("All"));
     return gal;
   }
@@ -620,6 +791,15 @@
 
   const gals = ["artitz", "giftz", "sellz", "mine"].map(buildPane).filter(Boolean);
   world.classList.add("gm-on");
+  window.GlitzMarket = {
+    openMaker(name) {
+      window.__setWorld?.("glitz", true);
+      setTimeout(() => {
+        world.querySelector('.segtabs [data-seg="artitz"]')?.click();
+        panes.artitz && panes.artitz.openArtist(name);
+      }, 200);
+    },
+  };
   // A pane that was hidden measures nothing; fit its pictures once it shows.
   world.addEventListener("click", (e) => {
     if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => g.settle()));
