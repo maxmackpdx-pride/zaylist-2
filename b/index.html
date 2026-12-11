@@ -2801,7 +2801,15 @@ textarea.f-in{min-height:74px;resize:vertical}
     <link rel="stylesheet" href="./home-stage.css?v=hs-1">
     <link rel="stylesheet" href="./gel.css?v=gel-1">
     <link rel="stylesheet" href="./world-tabs.css?v=tabs-22">
-  </head>
+  <style>
+/* Keep the original artwork, row heights, hit targets and accessible copy. */
+#flyerwall .fw-row3 > :is(.fx-poster,.fx-blank) > :not(.fx-heart,.ab-pin,.tape,.outing-photo,.fw-fold) { opacity:0; user-select:none }
+#flyerwall .fw-row3 > :is(.fx-poster,.fx-blank) { transform-origin:50% 0; rotate:x var(--air-lift,0deg) }
+#flyerwall .fw-row3 { perspective:800px }
+#flyerwall .fw-fold { pointer-events:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit; z-index:1 }
+#flyerwall .fw-fold i { position:absolute; inset:-35% 0; opacity:0; background:linear-gradient(173deg,transparent 25%,rgba(0,0,0,.15) 40%,rgba(255,255,255,.26) 48%,transparent 57%,rgba(0,0,0,.15) 67%,transparent 78%); }
+</style>
+    </head>
   <body>
     <div class="app" id="app">
         <!-- POV SLIDER · Demo B "See it as" (design Part 6): demo chrome,
@@ -13889,6 +13897,6 @@ document.addEventListener('click', function(e){
     <script src="./eventz-redesign.js?v=ezr-3"></script>
     <script src="./placez-redesign.js?v=pzr-3"></script>
     <script src="./gel.js?v=gel-1"></script>
-    <script src="./flyer-scroll.js?v=scroll-1"></script>
+    <script src="./flyer-air.js?v=1"></script>
 </body>
 </html>
