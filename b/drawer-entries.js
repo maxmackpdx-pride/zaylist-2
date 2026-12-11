@@ -116,7 +116,6 @@
       ["Household requests", "G22"],
     ],
     afterz: [["Invitations and guest lists", "G28"]],
-    needz: [["Find a resource", "G29"]],
   };
   for (const [room, items] of Object.entries(roomLinks)) {
     let node = world(room);
@@ -125,7 +124,6 @@
       room === "hub" ? node.querySelector(".pass2:last-of-type") : null;
     if (room === "hub")
       anchor = node.querySelector(".db-note")?.nextElementSibling;
-    else if (room === "needz") anchor = node.querySelector("#needzList");
     else if (room === "eventz") anchor = node.querySelector("#ezr");
     else anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
