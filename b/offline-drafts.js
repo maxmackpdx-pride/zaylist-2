@@ -19,7 +19,8 @@
   }
   function read() {
     try {
-      return JSON.parse(localStorage.getItem(key())) || {};
+      const value = JSON.parse(localStorage.getItem(key()));
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
     } catch {
       return {};
     }
@@ -85,7 +86,20 @@
   }
   region.addEventListener("input", capture);
   region.addEventListener("change", capture);
-  region.addEventListener("submit", (e) => clear(e.target), true);
+  region.addEventListener("submit", (e) => {
+    const form = e.target;
+    const route = api.current;
+    const draftKey = signature(form);
+    const identityKey = key();
+    // Submitting is only an attempt. Keep a draft if validation leaves
+    // the form mounted; successful synchronous handlers replace it.
+    queueMicrotask(() => {
+      if (form.isConnected || api.current !== route || key() !== identityKey) return;
+      const drafts = read();
+      delete drafts[draftKey];
+      write(drafts);
+    });
+  }, true);
   document
     .querySelector("[data-flow-discard]")
     .addEventListener(
@@ -106,9 +120,27 @@
       const control = controls[i];
       if (!control || control.name !== field.name) return;
       if (typeof field.value === "boolean") control.checked = field.value;
-      else control.value = field.value;
+      else if (control.closest(".cm-choice")?.__xcSet)
+        control.closest(".cm-choice").__xcSet(field.value);
+      else {
+        control.value = field.value;
+        const choice = control.closest("[data-me-choice],[data-mo-choice]");
+        if (choice) {
+          choice.querySelectorAll("[data-me-val],[data-mo-val]").forEach((button) => {
+            const selected = (button.dataset.meVal ?? button.dataset.moVal) === field.value;
+            button.classList.toggle("selected", selected && button.hasAttribute("data-me-val"));
+            button.classList.toggle("on", selected && button.hasAttribute("data-mo-val"));
+            if (button.hasAttribute("aria-pressed")) button.setAttribute("aria-pressed", String(selected));
+            if (button.hasAttribute("aria-selected")) button.setAttribute("aria-selected", String(selected));
+          });
+          const label = choice.querySelector("[data-me-cur],[data-mo-cur]");
+          if (label) label.textContent = field.value;
+        }
+      }
     });
     resume = null;
+    // Restored fields are unsaved edits, even before another keystroke.
+    form.dispatchEvent(new Event("change", { bubbles: true }));
     controls[0]?.focus();
   }
   new MutationObserver(restore).observe(region, {
@@ -122,6 +154,7 @@
     heading.textContent = "Offline drafts";
     root.append(heading);
     for (const [id, record] of records) {
+      if (!record || !publicForms.has(record.route) || !Array.isArray(record.fields)) continue;
       const b = document.createElement("button");
       b.type = "button";
       b.textContent =

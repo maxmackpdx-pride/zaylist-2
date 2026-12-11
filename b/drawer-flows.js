@@ -220,6 +220,7 @@
     G24: ["id"],
     G25: ["id", "day"],
     G29: ["resource"],
+    G30: ["record", "q", "scope", "age"],
     G36: ["topic"],
   };
   function link(id, params = {}) {
@@ -422,7 +423,7 @@
       else back();
     }
   });
-  scroller.addEventListener("input", (e) => {
+  function markDirty(e) {
     if (
       current &&
       e.target.closest("form") &&
@@ -430,14 +431,16 @@
       !e.target.matches("[type=search]")
     )
       current.dirty = true;
+  }
+  scroller.addEventListener("input", markDirty);
+  scroller.addEventListener("change", markDirty);
+  // A submit attempt can fail validation or an async upload. Successful
+  // handlers render their next state, which clears the frame's dirty flag.
+  window.addEventListener("beforeunload", (event) => {
+    if (!current?.dirty) return;
+    event.preventDefault();
+    event.returnValue = "";
   });
-  scroller.addEventListener(
-    "submit",
-    () => {
-      if (current) current.dirty = false;
-    },
-    true,
-  );
   document.addEventListener("demo:afterz-pov", () => {
     if (current) {
       current.dirty = false;
@@ -667,5 +670,27 @@
       if (svPanel.classList.contains("open")) svDrive();
       else closeInline(svHost);
     }).observe(svPanel, { attributes: true, attributeFilter: ["class"] });
+  }
+  const railInput = document.getElementById("railSearchInput");
+  const railHost = document.getElementById("railResults");
+  if (railInput && railHost) {
+    let timer;
+    const drive = () => {
+      clearTimeout(timer);
+      const q = railInput.value.trim();
+      const visible = document.body.classList.contains("rail-searching") && !!q;
+      railHost.classList.toggle("show", visible);
+      if (visible) openInline("G30", { rail: true, q }, railHost);
+      else closeInline(railHost);
+    };
+    railInput.addEventListener("input", () => {
+      clearTimeout(timer);
+      if (!railInput.value.trim()) drive();
+      else timer = setTimeout(drive, 200);
+    });
+    new MutationObserver(drive).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
   }
 })();

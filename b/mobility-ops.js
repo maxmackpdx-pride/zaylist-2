@@ -157,6 +157,7 @@
   const scopes = [
     "Event",
     "Place",
+    "Outzide",
     "People",
     "Boardz",
     "Scenez",
@@ -200,7 +201,7 @@
           actions = [],
           forms = [];
         const page = document.createElement("div");
-        page.className = "mo-page";
+        page.className = p.rail ? "catalogue-rail" : "mo-page";
         const active = () =>
           page.isConnected &&
           page.parentNode === dom &&
@@ -227,11 +228,21 @@
           '<button type="submit">' +
           h(label) +
           "</button></form>";
+        const railResult = (record, index) => {
+          const action = actions.push(() => {
+            document.getElementById("searchBtn")?.click();
+            window.DemoFlows.open("G30", record.query ? { q: record.query } : { record: record.id });
+          }) - 1;
+          return '<button type="button" class="sr-item" style="--i:' + index +
+            '" data-mo-action="' + action + '"><span><span class="st">' +
+            h(record.name) + '</span><div class="sm">' + h(record.subtitle) +
+            '</div></span><span class="wtag">' + h(record.scope) + '</span></button>';
+        };
         const nav = (patch = {}) => c.go(id, { ...p, ...patch });
         const msg = (s) => {
           c.notify(s);
         };
-        const view = { ...c, p, db, b, form, nav, msg, page, active, state };
+        const view = { ...c, p, db, b, form, railResult, nav, msg, page, active, state };
         mounted = view;
         dom.replaceChildren(page);
         if (c.role === "visitor" && memberDrawers.has(id)) {
@@ -309,6 +320,7 @@
       },
     });
   const catalogue = new Map();
+  const searchFiles = ["events", "businesses", "needz", "sellz", "destinations", "gigs", "housing", "mizzed"];
   function load(c, file) {
     const entry = catalogue.get(file);
     if (entry?.result) return entry.result;
@@ -484,7 +496,12 @@
     const ev = load(c, "events"),
       pl = load(c, "businesses"),
       ne = load(c, "needz"),
-      sell = load(c, "sellz");
+      sell = load(c, "sellz"),
+      destinations = load(c, "destinations"),
+      gigs = load(c, "gigs"),
+      housing = load(c, "housing"),
+      mizzed = load(c, "mizzed");
+    const knownPosts = new Set((c.data.community?.posts || []).map((post) => post.id));
     const acceptedPlaces = Object.values(c.data.community?.claims || {}).filter(
       (x) => x.status === "Approved" && x.name && x.id,
     );
@@ -561,7 +578,7 @@
         lng: x.r.lng,
       })),
       ...(sell || [])
-        .filter((x) => !createdBoard.some((post) => post.id === "sell-" + x.id))
+        .filter((x) => !knownPosts.has("sell-" + x.id) && x.status === "ACTIVE")
         .map((x) => ({
           id: "s" + x.id,
           dest: "G19",
@@ -571,6 +588,22 @@
           subtitle: x.category,
           desc: x.description,
         })),
+      ...[...(destinations?.featured || []), ...(destinations?.directory || [])]
+        .filter((x, index, all) => all.findIndex((other) => other.id === x.id) === index)
+        .map((x) => ({
+          id: "destination-" + x.id, scope: "Outzide", name: x.name,
+          subtitle: x.region, desc: [x.hook, x.kindLabel, x.note].filter(Boolean).join(" "),
+          dest: "G23", params: { id: x.id },
+        })),
+      ...(gigs || []).filter((x) => x.status === "LIVE" && !knownPosts.has("gig-" + x.id))
+        .map((x) => ({ id: "gig-" + x.id, scope: "Boardz", name: x.title,
+          subtitle: x.location, desc: x.description, dest: "G20", params: { id: "gig-" + x.id } })),
+      ...(housing || []).filter((x) => !x.hidden && !x.gone && x.status === "ACTIVE" && !knownPosts.has("housing-" + x.id))
+        .map((x) => ({ id: "housing-" + x.id, scope: "Boardz", name: x.headline,
+          subtitle: x.name, desc: x.body, dest: "G21", params: { id: "housing-" + x.id } })),
+      ...(mizzed || []).filter((x) => !x.expired && !knownPosts.has("mizzed-" + x.id))
+        .map((x) => ({ id: "mizzed-" + x.id, scope: "Boardz", name: x.title || x.body,
+          subtitle: x.spotted, desc: x.body, dest: "G17", params: { id: "mizzed-" + x.id } })),
       ...[
         "Robin",
         "Jules",
@@ -632,13 +665,32 @@
       p = c.p,
       q = sourceText(p.q).toLowerCase(),
       s = scopes.includes(p.scope) ? p.scope : "All";
+    if (p.rail) {
+      const files = searchFiles;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const rank = (row) => {
+        const name = sourceText(row.name).toLowerCase();
+        return name === q ? 0 : name.includes(q) ? 1 :
+          tokens.every((token) => name.includes(token)) ? 2 :
+            sourceText(row.subtitle).toLowerCase().includes(q) ? 3 : 4;
+      };
+      const hits = q ? rows.filter((row) => {
+        const text = [row.name, row.subtitle, row.desc].map(sourceText).join(" ").toLowerCase();
+        return tokens.every((token) => text.includes(token));
+      }).sort((a, b) => rank(a) - rank(b)) : [];
+      const loading = files.some((file) => !catalogue.get(file)?.result);
+      return hits.slice(0, 40).map(c.railResult).join("") +
+        (hits.length > 40 ? c.railResult({ query: p.q, name: "See all " + hits.length + " matches", subtitle: "Search Zaylist", scope: "All" }, 0) : "") +
+        (loading ? '<div class="sr-none">' + loadStatus(c, files) + '</div>' :
+          !hits.length ? '<div class="sr-none" role="status">Nothing in any world matches “' + h(p.q) + '” yet.</div>' : "");
+    }
     if (p.record) {
       const x = rows.find((x) => x.id === p.record);
       if (!x)
-        return ["events", "businesses", "needz", "sellz"].some(
+        return searchFiles.some(
           (f) => !catalogue.get(f)?.result,
         )
-          ? loadStatus(c, ["events", "businesses", "needz", "sellz"])
+          ? loadStatus(c, searchFiles)
           : paragraph("This record is unavailable.");
       return section(
         x.name,
@@ -709,7 +761,7 @@
               "Explore a room",
               scopes.map((t) => c.b(t, () => c.nav({ scope: t }))).join(""),
             );
-    const files = ["events", "businesses", "needz", "sellz"];
+    const files = searchFiles;
     if (files.some((f) => !catalogue.get(f)?.result))
       result += loadStatus(c, files);
     const filtered = rows

@@ -1,9 +1,53 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261210-map-1";
+const edition = "zaylist-demo-b-20261211-functional-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
+  "./glitz-market.css",
+  "./treatments.css",
+  "./hub-bento.css",
+  "./houz-looking.css",
+  "./eventz-redesign.css",
+  "./lip-layout.css",
+  "./zaydark-flow.css",
+  "./placez-redesign.css",
+  "./enhance.css",
+  "./enhance.js",
+  "./outzide-explore.js",
+  "./hike-please.js",
+  "./afterz-tabs.js",
+  "./enhance-worlds-a.css",
+  "./enhance-worlds-b.css",
+  "./enhance-overlays.css",
+  "./eventz-tickets.css",
+  "./enhance-outzide.css",
+  "./enhance-afterz.css",
+  "./home-stage.css",
+  "./gel.css",
+  "./world-tabs.css",
+  "./afterz-invite.js",
+  "./eventz-tickets.js",
+  "./home-globe.js",
+  "./vendor/gsap.min.js",
+  "./vendor/Flip.min.js",
+  "./treatments.js",
+  "./glitz-market.js",
+  "./hub-bento.js",
+  "./lip-layout.js",
+  "./zaydark-flow.js",
+  "./eventz-redesign.js",
+  "./placez-redesign.js",
+  "./gel.js",
+  "./map-engine/v1.0.40-80a3886/map.css",
+  "./map-engine/v1.0.40-80a3886/scene.html",
+  "./map-engine/v1.0.40-80a3886/map.js",
+  "./map-engine/v1.0.40-80a3886/maplibre-worker-6.16.0.js",
+  "./map-engine/v1.0.40-80a3886/chunks/afterz-facades-DWE1X-wo.js",
+  "./map-engine/v1.0.40-80a3886/chunks/afterz-buildings-zDaFYv2t.js",
+  "./map-engine/v1.0.40-80a3886/chunks/maplibre-gl-Dg0u7JJc.js",
+  "./home-globe/portland-city-beam-density.png",
+  "./about-redesign/zaylist-primary.svg",
   "./drawer-flows.js",
   "./drawer-flows.css",
   "./home-app.js",
@@ -37,7 +81,10 @@ const files = [
   "./world-landings.css",
   "./world-activity.js",
   "../fonts/barlow-latin-400-normal.woff2",
+  "../fonts/barlow-latin-600-normal.woff2",
   "../fonts/barlow-condensed-latin-800-normal.woff2",
+  "../fonts/barlow-condensed-latin-900-normal.woff2",
+  "../fonts/jetbrains-mono-latin-500-normal.woff2",
   "../icons/icon-192.png",
   "../icons/icon-512.png",
   "../data/events.json",
@@ -51,9 +98,15 @@ const files = [
   "../data/mizzed.json",
 ].map((path) => new URL(path, shell).href);
 const published = new Set(files);
-const mapAssets = new URL("./map-engine/", shell).href;
+// Only checked-in public artwork is cached on demand. Never cache API calls,
+// arbitrary same-origin URLs, external tiles or member data.
+const artwork = [
+  "./map-engine/", "./landing-art/", "./directory-logos/", "./outzide-art/",
+  "./home-globe/", "./about-redesign/", "../outzide-art/", "../avatars/",
+  "../directory-logos/", "../placez-photos/", "../board-posters/", "../img/",
+].map((path) => new URL(path, shell).href);
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(edition).then((cache) => cache.addAll(files))),
+  e.waitUntil(caches.open(edition).then((cache) => cache.addAll(files.map((url) => new Request(url, { cache: "reload" }))))),
 );
 self.addEventListener("message", (e) => {
   if (e.data === "activate") self.skipWaiting();
@@ -78,28 +131,18 @@ self.addEventListener("fetch", (e) => {
     [shell, shell + "index.html"].includes(u.href)
       ? shell
       : u.href;
-  if (key.startsWith(mapAssets)) {
-    e.respondWith(caches.open(edition).then(async cache => {
-      const saved = await cache.match(e.request);
+  if (!published.has(key) && !artwork.some((prefix) => key.startsWith(prefix))) return;
+  e.respondWith(
+    caches.open(edition).then(async (cache) => {
+      const saved = await cache.match(key);
       if (saved) return saved;
       const response = await fetch(e.request);
-      if (response.ok) await cache.put(e.request, response.clone()).catch(() => {});
+      if (response.ok && response.type !== "opaque") {
+        // Extend the response lifetime so closing the tab cannot interrupt
+        // saving artwork that the member has already opened.
+        e.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+      }
       return response;
-    }));
-    return;
-  }
-  if (!published.has(key)) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((response) => {
-        if (!response.ok) throw Error("Edition temporarily unavailable");
-        return response;
-      })
-      .catch(() =>
-        caches
-          .open(edition)
-          .then((cache) => cache.match(key))
-          .then((hit) => hit || Response.error()),
-      ),
+    }).catch(() => Response.error()),
   );
 });

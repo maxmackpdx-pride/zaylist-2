@@ -4267,7 +4267,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
           </div>
-          <div class="search-results rail-results" id="railResults" role="listbox" aria-label="Search results"></div>
+          <div class="search-results rail-results" id="railResults" role="region" aria-label="Search results"></div>
           <div class="rail-search" id="railSearch">
             <div class="searchbar rail-searchbar">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -10200,60 +10200,9 @@ textarea.f-in{min-height:74px;resize:vertical}
 
         /* ---------- cross-world search (one search, all worlds) ---------- */
         var searchResults=document.getElementById('searchResults');
-        var SEARCH_INDEX=[
-          {t:'The Hub',m:'Your passes · the logged-in home',w:'hub'},
-          {t:'Yes Coach',m:'Collective · Scenez',w:'scenez'},{t:'Bearracuda',m:'Collective · Scenez',w:'scenez'},
-          {t:'PDX Collar Guard',m:'Group · Scenez',w:'scenez'},{t:'Portland Leather Alliance',m:'Org · Scenez',w:'scenez'},
-          {t:'Eagle Portland',m:'Leather bar · Placez',w:'placez'},{t:'Sanctuary Club',m:'Club & play space · Placez',w:'placez'},
-          {t:'CC Slaughters',m:'Dance bar · Placez',w:'placez'},{t:'Ride Home',m:'Safety ride · Ridez',w:'ridez'},
-          {t:'Request a ride',m:'Uber-style · Ridez',w:'ridez'},{t:'Sunnyside',m:'Sunny room in a queer household · Our Haüz',w:'houz'},
-          {t:'St. Johns House',m:'Room opening · Our Haüz',w:'houz'},{t:'Host an Afterz',m:'The room · Afterz',w:'afterz'},
-          {t:'Waitlist + Second please',m:'Admission · Afterz',w:'afterz'},
-          {t:'Flyer Wall',m:'Events · posters, pins, plan ahead',w:'placez',o:'flyerwall'},{t:'Yes Coach · Anniversary Night',m:'Event · Flyer Wall',w:'placez',o:'flyerwall'},
-          {t:'Red Hanky Social',m:'Event · Flyer Wall',w:'placez',o:'flyerwall'},{t:'Klip Klop NYE',m:'Event · Flyer Wall',w:'placez',o:'flyerwall'},
-          {t:'Rooster Rock',m:'Beach · Outzide',w:'outzide'},{t:'Trillium Lake · Mt. Hood',m:'Destination · Outzide',w:'outzide'},
-          {t:'Sunshine Division',m:'Food · Needz, in Placez',w:'placez'},{t:'PAW Team',m:'Pet supply bank · Needz, in Placez',w:'placez'},
-          {t:'Q Center',m:'Community space · Needz, in Placez',w:'placez'},{t:'Transition Projects',m:'Housing · Needz, in Placez',w:'placez'},
-          {t:'What do you need most right now?',m:'Needz guide · in Placez',w:'placez'},
-          {t:'Door shift · Saturday',m:'Shift · Gigz',w:'gigz'},{t:'Setup crew · Anniversary Night',m:'Crew call · Gigz',w:'gigz'},
-          {t:'Disco-ball palm · custom',m:'Artitz · Glitz Market',w:'glitz'},{t:'Leather harness · barely worn',m:'Sellz · Glitz Market',w:'glitz'},
-          {t:'City Chat · Portland',m:'Chat room · ZayDark',w:'zaydark'},{t:'After Dark',m:'Chat room · ZayDark',w:'zaydark'},
-          {t:'Check in · anonymous',m:'Presence · ZayDark',w:'zaydark'}
-        ];
         function hideSearch(){ if(searchResults){ searchResults.classList.remove('show'); searchResults.innerHTML=''; } if(searchInput) searchInput.value=''; }
-        /* one binder for every search bar — the drop-in menu's and the
-           rail's (the page's own bar is gone; search lives in the nav).
-           Results filter live as you type behind
-           a ~200ms debounce, and each row carries its index so the rows
-           stagger in. pick(world, open) decides what a result does: the
-           page's results jump straight there; the menu's fly back up
-           first and the pick lands after the exit, the way the ticket's
-           links behave. onRender, when given, runs after each render */
-        function bindSearch(input, box, pick, onRender){
-          if(!input||!box) return;
-          var timer=null;
-          function render(){
-            var q=input.value.trim().toLowerCase();
-            if(!q){ box.classList.remove('show'); box.innerHTML=''; if(onRender) onRender(false); return; }
-            var hits=SEARCH_INDEX.filter(function(x){ return (x.t+' '+x.m).toLowerCase().indexOf(q)>-1; });
-            if(!hits.length){ box.innerHTML='<div class="sr-none">Nothing in any world matches "'+q+'" yet.</div>'; }
-            else box.innerHTML=hits.map(function(x,i){ return '<button class="sr-item" style="--i:'+i+'" data-sr-world="'+x.w+'"'+(x.o?' data-sr-open="'+x.o+'"':'')+'><span><span class="st">'+x.t+'</span><div class="sm">'+x.m+'</div></span><span class="wtag">'+WORLDS[x.w].label+'</span></button>'; }).join('');
-            box.classList.add('show');
-            box.querySelectorAll('.sr-item').forEach(function(b){ b.addEventListener('click', function(){ pick(b.dataset.srWorld, b.dataset.srOpen); }); });
-            if(onRender) onRender(true);
-          }
-          input.addEventListener('input', function(){
-            if(timer){ clearTimeout(timer); timer=null; }
-            /* clearing the box empties the results at once; a live query
-               waits out the debounce so the list settles before it lands */
-            if(!input.value.trim()){ render(); return; }
-            timer=setTimeout(render, 200);
-          });
-        }
-        /* the drop-in menu's search is G30 now (Dec 10, Tucker): its
-           scope chips and grouped results render inline in the panel,
-           wired in drawer-flows.js. The rail search below keeps the
-           shared bindSearch and its static index. */
+        /* The visible rail uses the same catalogue and member visibility
+           filters as G30. drawer-flows.js owns its debounced results. */
 
         /* ---------- search takes the slider rail's spot ---------- */
         var railSearchEl=document.getElementById('railSearch');
@@ -10292,7 +10241,6 @@ textarea.f-in{min-height:74px;resize:vertical}
            upward from it, so typing no longer moves the drawer at all.
            The render hook re-measures the chrome so the sheet's scroll
            padding and the drop menus clear the taller bottom chrome */
-        bindSearch(railInput, railResultsEl, function(w,o){ closeRailSearch(); setWorld(w, true); if(o) openLayer(o); }, function(){ fitScrollPad(); fitDropMenus(); });
         if(railInput) railInput.addEventListener('input', function(){
           var has=!!railInput.value.trim();
           /* the box's right icon morphs the moment the query is non-empty */
