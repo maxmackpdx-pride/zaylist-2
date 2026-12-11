@@ -183,18 +183,34 @@
     frame = requestAnimationFrame(animate);
   }
 
-  let seatTimer = 0;
   function syncActive() {
     const next = document.body.classList.contains("on-hub");
-    // The chrome's height changes with the drawer's state (it condenses at
-    // full), so the strip's seat is re-measured after every state change
-    // settles — the bar stays on the peek line in the state it rests in.
-    clearTimeout(seatTimer);
-    seatTimer = setTimeout(measureSeat, 500);
     if (next === active) return;
     active = next;
     if (active) { resize(); if (!frame) frame = requestAnimationFrame(animate); countUp(); }
   }
+
+  /* The seat's ground truth: whenever the drawer comes to REST at the
+     peek/hidden stop, the sheet's own top edge IS the peek line — read it
+     directly instead of re-measuring chrome heights, whose transient
+     states (condense, the centre sequence) read a few px tall or short.
+     The boot/resize measures above hold until the first rest lands. */
+  let lastSheetTop = -1, restPolls = 0;
+  setInterval(() => {
+    if (!active || !window.__stageName) return;
+    const stageName = window.__stageName();
+    if (stageName !== "peek" && stageName !== "hidden") { lastSheetTop = -1; restPolls = 0; return; }
+    const sheet = document.getElementById("sheet");
+    const app = document.getElementById("app");
+    if (!sheet || !app) return;
+    const top = Math.round(sheet.getBoundingClientRect().top);
+    if (top === lastSheetTop) restPolls++; else { lastSheetTop = top; restPolls = 0; }
+    if (restPolls >= 2) {
+      const occ = app.clientHeight - top;
+      if (occ > 0 && Math.abs(occ - parseFloat(stage.style.getPropertyValue("--hs-occ")) || 0) >= 1)
+        stage.style.setProperty("--hs-occ", occ + "px");
+    }
+  }, 400);
 
   /* ---- texture sampling, verbatim (production texture.onload) ---- */
   const texture = new Image();
