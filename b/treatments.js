@@ -960,7 +960,6 @@
       if (e.target.closest("button")) return;
       var moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
       if (moved > 10 || performance.now() - d.t > 500) return;
-      if (window.__worldLocked) return;
       /* Dec 9: a tap ON the pull bars waits a beat for a second tap; a double
          tap goes to full (or closes from full), a lone tap keeps its detent step */
       var gripEl = document.getElementById("topGrip");
@@ -1003,11 +1002,20 @@
       sheet.appendChild(cz);
       var cd = null;
       cz.addEventListener("pointerdown", function (e) {
-        cd = { x: e.clientX, y: e.clientY, fwd: false, gel: null };
+        cd = { x: e.clientX, y: e.clientY, fwd: false, gel: null, vertical: false };
+        try { cz.setPointerCapture(e.pointerId); } catch (_) {}
       });
       cz.addEventListener("pointermove", function (e) {
         if (!cd) return;
         var dx = e.clientX - cd.x, dy = e.clientY - cd.y;
+        if (!cd.fwd && !cd.vertical && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          cd.vertical = true;
+          handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true, clientX: cd.x, clientY: cd.y }));
+        }
+        if (cd.vertical) {
+          handle.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true, clientX: e.clientX, clientY: e.clientY }));
+          return;
+        }
         if (!cd.fwd && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
           cd.fwd = true;
           var gel = document.getElementById("gelTop");
@@ -1020,7 +1028,11 @@
       });
       cz.addEventListener("pointerup", function (e) {
         if (!cd) return;
-        var wasFwd = cd.fwd, gel = cd.gel; cd = null;
+        var wasFwd = cd.fwd, gel = cd.gel, vertical = cd.vertical; cd = null;
+        if (vertical) {
+          handle.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true, clientX: e.clientX, clientY: e.clientY }));
+          return;
+        }
         if (wasFwd) {
           if (gel) gel.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, clientX: Math.round(e.clientX), clientY: Math.round(e.clientY) }));
           return;
@@ -1031,7 +1043,11 @@
         handle.dispatchEvent(new PointerEvent("pointerdown", opts));
         handle.dispatchEvent(new PointerEvent("pointerup", opts));
       });
-      cz.addEventListener("pointercancel", function () { cd = null; });
+      cz.addEventListener("pointercancel", function (e) {
+        if (cd && cd.vertical) handle.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true }));
+        else if (cd && cd.gel) cd.gel.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true }));
+        cd = null;
+      });
     }
   }
 

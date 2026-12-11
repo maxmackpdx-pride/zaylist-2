@@ -1,9 +1,10 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-functional-1";
+const edition = "zaylist-demo-b-20261211-drawer-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
+  "./drawer-motion.js",
   "./glitz-market.css",
   "./treatments.css",
   "./hub-bento.css",
@@ -106,7 +107,13 @@ const artwork = [
   "../directory-logos/", "../placez-photos/", "../board-posters/", "../img/",
 ].map((path) => new URL(path, shell).href);
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(edition).then((cache) => cache.addAll(files.map((url) => new Request(url, { cache: "reload" }))))),
+  e.waitUntil(
+    caches.open(edition)
+      .then((cache) => cache.addAll(files.map((url) => new Request(url, { cache: "reload" }))))
+      // Activate a complete edition for the next navigation. The current
+      // document stays mounted, so active gestures and drafts are preserved.
+      .then(() => self.skipWaiting()),
+  ),
 );
 self.addEventListener("message", (e) => {
   if (e.data === "activate") self.skipWaiting();

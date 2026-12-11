@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Zaylist · Demo B</title>
+    <script src="./drawer-motion.js"></script>
     <link rel="manifest" href="./app.webmanifest">
     <link rel="stylesheet" href="./drawer-flows.css">
     <link rel="stylesheet" href="./member-events.css">
@@ -237,7 +238,7 @@
          up as the sheet rises (their seat is set in applySheet); at the
          closed stop they surface at full strength. No bloom — maps are
          the one place with none. */
-      .map-ctl{position:absolute;right:12px;bottom:45%;z-index:3;display:flex;flex-direction:column;gap:8px;
+      .map-ctl{position:absolute;right:12px;bottom:100%;z-index:3;display:flex;flex-direction:column;gap:8px;
         opacity:.55;transition:opacity .45s}
       body.peeking .map-ctl{opacity:1}
       .map-ctl button{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
@@ -296,7 +297,8 @@
 
       /* ============ THE ONE SHEET ============ */
       .sheet{
-        position:absolute;left:0;right:0;bottom:0;top:var(--sheet-top);z-index:5;
+        position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sheet-rest-top,0px));z-index:5;
+        transform:translate3d(0,var(--sheet-top),0);will-change:transform;
         border-radius:26px 26px 0 0;
         background:var(--z-oled);
         /* no white rim on the drawer's top edge: the old border-top
@@ -305,44 +307,12 @@
            thing riding the top edge now is the accent colour bar. */
         box-shadow:0 -18px 50px rgba(0,0,0,.55);
         display:flex;flex-direction:column;
-        /* bellows bounce between stops (Tucker, Dec 1): the snap
-           overshoots its stop a breath and settles back, like a
-           bellows sighing into place — one soft swell, never a
-           hard landing. The same curve drives the radius as the
-           sheet reaches the very top, so the corners square off
-           smoothly as it arrives. */
-        /* Phase 2 (Dec 10): the travel itself is retimed onto the
-           governed motion system — 360ms, guide easing — faster and
-           cleaner; the bellows survives as the scaleY pulse below,
-           and the ruled ZayDark/Outzide landing bounce is untouched. */
-        transition:top .36s cubic-bezier(.2,.8,.2,1),border-radius .36s cubic-bezier(.2,.8,.2,1);
+        transition:border-radius var(--dur-base) var(--ease-out);
         transform-origin:50% 100%;
       }
-      .sheet.dragging{transition:none}
-      /* expanded open goes ALL the way to the top (Tucker, Dec 1):
-         at the full stop the sheet's top sits at 0, so its rounded
-         corners square off flush with the screen's top edge */
-      body.drawer-full .sheet{border-radius:0}
-      body.drawer-full .sheet::before{border-radius:0}
-      body.drawer-full .handle{border-radius:0}
-      /* the bellows itself: a faint squash-and-stretch of the whole
-         sheet riding the snap, layered under the top overshoot */
-      @keyframes bellowsPulse{0%{transform:scaleY(1)}38%{transform:scaleY(1.014)}68%{transform:scaleY(.997)}100%{transform:scaleY(1)}}
-      .sheet.bellowing{animation:bellowsPulse .36s cubic-bezier(.34,1.42,.44,1)}
-      /* the landing bounce (Tucker, Dec 8, 22:11): a ZayDark or
-         Outzide landing at the 80% stop gets one slight extra bounce
-         at the top of its travel, the sheet rising a breath past the
-         stop and settling back, layered over the snap's own bellows
-         curve. Afterz and Eventz land at the same stop without it.
-         The class is added only for those two landings and removed
-         when the bounce ends, so no other snap ever carries it. */
-      @keyframes landBounce{0%{transform:translateY(0) scaleY(1)}50%{transform:translateY(0) scaleY(1)}72%{transform:translateY(-9px) scaleY(1.008)}87%{transform:translateY(2.5px) scaleY(.998)}100%{transform:translateY(0) scaleY(1)}}
-      .sheet.land-bounce{animation:landBounce .78s cubic-bezier(.34,1.3,.44,1)}
-      @media (prefers-reduced-motion:reduce){
-        .sheet{transition:top .2s ease,border-radius .2s ease}
-        .sheet.bellowing{animation:none}
-        .sheet.land-bounce{animation:none}
-      }
+      .sheet.dragging{height:100%;transition:none;user-select:none;-webkit-user-select:none}
+      body.drawer-full .sheet,body.drawer-full .sheet::before,body.drawer-full .handle{border-radius:0}
+      @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
       /* the accent bar IS the sheet's top edge — not a line laid on top of
          it. A solid accent block whose own 26px radius keeps the colour
          flush on the edge with no black above it, cut by an SVG mask
@@ -5737,17 +5707,8 @@ textarea.f-in{min-height:74px;resize:vertical}
            only the app row — the lip follows the collapsed chrome down and
            stays on screen above the slider there too */
         function heights(){ var lip=(handle&&handle.offsetHeight)||58; var ah=appH(); var c=ah-chromeH()-lip; return {full:0, high:ah*0.20, tall:ah*0.25, browse:ah*0.50, peek:c, hidden:c}; }
-        /* the drawer stops, top to bottom (Tucker, Dec 1): full (100%,
-           all the way to the top, top offset 0) → high (80%, added
-           Dec 8, 22:11 as the landing stop for the worlds Tucker set
-           at 80%) → tall (75%) → half (50%, the resting stop) → lip →
-           apps hidden. Heights are shares of the app box, so browse IS
-           50% and tall IS 75% at every viewport. A handle swipe moves
-           ONE stage: half to full now takes three swipes, through the
-           75% and 80% stops. The scroll behaviours below move between
-           half and 75% (and back to half) on their own, all on the
-           same smooth snap. */
-        var STAGES=['full','high','tall','browse','peek','hidden'];
+        /* Three physical positions. Legacy landing names normalize in
+           snapTo, so world-specific callers keep their existing entry path. */
         /* no stop name on the lip (Tucker, Dec 7): nobody needs to be
            told how open the drawer is — the lip's left slot sits empty */
         var sheetTop=((appEl&&appEl.clientHeight)||window.innerHeight)*0.50, targetName='browse';
@@ -5792,15 +5753,15 @@ textarea.f-in{min-height:74px;resize:vertical}
         }
         scrollEl.addEventListener('scroll', updateHero, {passive:true});
         var mapCtlEl=document.getElementById('mapCtl');
-        function applySheet(top){
+        function applySheet(top, metrics){
           sheetTop=top;
-          var hs=heights();
+          var hs=metrics||heights();
           /* shrink progress lives only between the half and full stops */
           var t=(top-hs.browse)/(hs.peek-hs.browse); if(t<0)t=0; if(t>1)t=1;
-          sheet.style.setProperty('--sheet-top', top+'px');
+          sheet.style.transform='translate3d(0,'+top.toFixed(2)+'px,0)';
           /* the map controls ride the sheet's top edge: they sit on the
              map above the sheet and move up as the sheet rises */
-          if(mapCtlEl) mapCtlEl.style.bottom=((appH()-top)+12)+'px';
+          if(mapCtlEl) mapCtlEl.style.transform='translate3d(0,'+(top-12).toFixed(2)+'px,0)';
           body.classList.toggle('peeking', top>=hs.peek-2);
           body.classList.toggle('drawer-full', top<=2);
           mapWorld.style.transform = panString(mapProgress, 1-(0.06*t));
@@ -5915,188 +5876,130 @@ textarea.f-in{min-height:74px;resize:vertical}
            its letter, and search, about and the pull lines go — all of
            it pure CSS on the apps-hidden class (see the lip rules in
            the stylesheet); no JS seating is needed any more */
-        function snapTo(name){
-          /* ARCHITECTURE (Tucker, Dec 7, 22:53): the locked full-card
-             worlds (Mizzed, Gigz, Glitz) hold the drawer at FULL — every
-             snap that would leave full while a locked world is current
-             is refused here, the single choke point, so handle drags,
-             scroll travel and layer openers all keep the lock without
-             each needing its own guard. */
-          if(window.__worldLocked && name!=='full') name='full';
+        var drawerAnimation=0, dragFrame=0;
+        var reducedDrawerMotion=matchMedia('(prefers-reduced-motion: reduce)');
+        function stopDrawerAnimation(){
+          cancelAnimationFrame(drawerAnimation); drawerAnimation=0;
+        }
+        function snapTo(name, velocity){
+          name=DrawerMotion.normalize(name);
+          stopDrawerAnimation();
           var prevStage=targetName;
-          /* the hidden stage is the closed stage with the apps row collapsed:
-             toggle the class first so the chrome height (and so the closed
-             top) is measured in the state we're snapping into */
-          body.classList.toggle('apps-hidden', name==='hidden');
-          /* same toggle-first pattern for the full stop's condensed lip
-             and dock (Tucker, Dec 7): seat drawer-full before measuring,
-             so stops are measured at the chrome size they rest with */
-          body.classList.toggle('drawer-full', name==='full');
-          chromeEl.classList.add('snap-instant'); sheet.classList.add('snap-instant'); void chromeEl.offsetHeight; /* measure the settled chrome height, not the mid-collapse one */
+          var showSnapHint=prevStage!==name&&!suppressSnapHint;
           targetName=name;
-          sheet.classList.remove('dragging');
-          /* bellows bounce between stops: a real stage change rides
-             the squash-and-stretch pulse alongside the top overshoot;
-             a snap back to the same stop stays still */
-          if(prevStage!==name){
-            sheet.classList.remove('bellowing'); void sheet.offsetWidth;
-            sheet.classList.add('bellowing');
-            setTimeout(function(){ sheet.classList.remove('bellowing'); }, 400);
+          body.classList.remove('apps-hidden');
+          body.classList.toggle('drawer-full',name==='full');
+          sheet.classList.remove('dragging','bellowing','land-bounce');
+          // Keep content laid out at full height during travel. Resize its
+          // scroll viewport once, after the compositor-driven settle.
+          sheet.style.setProperty('--sheet-rest-top','0px');
+          var metrics=heights(), to=metrics[name], from=sheetTop;
+          function settled(){
+            applySheet(to,metrics);
+            sheet.style.setProperty('--sheet-rest-top',to+'px');
+            fitScrollPad(); fitDropMenus();
+            if(showSnapHint) pulseDragHint(name);
           }
-          applySheet(heights()[name]);
-          fitScrollPad();
-          fitDropMenus(); /* the lip is shorter in the hidden state — reseat the menus under it */
-          requestAnimationFrame(function(){ chromeEl.classList.remove('snap-instant'); sheet.classList.remove('snap-instant'); });
-          /* every landing pulses DRAG: the word twice, the lines once, in
-             the directions this stop can still move — unless this snap is
-             part of a world landing, whose centre sequence (name for 5s,
-             then the lines, then this same hint) owns the timing */
-          if(prevStage!==name && !suppressSnapHint) pulseDragHint(name);
-          /* no snap sound in his source: the only drawer cue is fx.stop — a haptics-only vibrate(10) at the lip drag's end (see endDrag) */
+          if(reducedDrawerMotion.matches || Math.abs(from-to)<0.5){ settled(); return; }
+          var start=performance.now(), v=Number(velocity)||0;
+          function frame(now){
+            var t=(now-start)/1000, sample=DrawerMotion.spring(from,to,v,t);
+            applySheet(Math.max(metrics.full,Math.min(metrics.peek,sample.position)),metrics);
+            if((Math.abs(sample.position-to)<0.4 && Math.abs(sample.velocity)<6)||t>0.65){
+              drawerAnimation=0; settled();
+            } else drawerAnimation=requestAnimationFrame(frame);
+          }
+          drawerAnimation=requestAnimationFrame(frame);
         }
         applySheet(sheetTop);
 
-        /* staged drag: one swipe = one stage, whichever grip you pull —
-           the sheet's lip grip, or the chrome's grip once the sheet is down */
         var dragY=null, dragTop=0, dragStage=null, dragLastY=0;
-        /* Phase 2 (Dec 10): flick velocity for the staged drag — a fast
-           short pull now carries one stage, like a slow long one does.
-           Smoothed from the drag's own recent moves; the distance rule
-           below is unchanged, and a gesture still moves exactly one
-           stage, never more. */
-        var dragVel=0, dragVelT=0, dragVelY=0;
-        function startDrag(e, el){
-          /* every world drags — except a locked full-card world
-             (Mizzed, Gigz, Glitz, Dec 7, 22:53): its drawer is locked
-             open, so the lip takes no pull at all; the hard swipe on
-             the sheet body is the way out, to the next world */
-          if(window.__worldLocked) return false;
-          /* a pull takes the centre slot back at once: the world's name
-             leaves and the pull lines are what travel with the drag —
-             and a hint still in flight dies here, so DRAG never
-             animates under the user's own dragging finger */
-          cancelLocationSequence();
-          stopDragHint();
+        var dragPointer=null, dragMetrics=null, dragSamples=[];
+        function sampleDrag(y){
+          var now=performance.now();
+          dragSamples.push({y:y,t:now});
+          while(dragSamples.length>2 && now-dragSamples[0].t>90) dragSamples.shift();
+        }
+        function startDrag(e,el){
+          if(dragY!==null || e.isPrimary===false || (e.button!==undefined&&e.button!==0)) return false;
+          stopDrawerAnimation(); cancelLocationSequence(); stopDragHint();
           dragY=e.clientY; dragLastY=e.clientY; dragTop=sheetTop; dragStage=targetName;
-          dragVel=0; dragVelT=performance.now(); dragVelY=e.clientY;
+          dragPointer=e.pointerId; dragMetrics=heights(); dragSamples=[]; sampleDrag(e.clientY);
+          sheet.classList.remove('bellowing','land-bounce');
           sheet.classList.add('dragging');
+          sheet.style.setProperty('--sheet-rest-top','0px');
           try{ el.setPointerCapture(e.pointerId); }catch(err){}
           return true;
         }
+        function dragPosition(){
+          return Math.max(dragMetrics.full,Math.min(dragMetrics.peek,dragTop+dragLastY-dragY));
+        }
         function moveDrag(e){
-          if(dragY===null) return;
-          dragLastY=e.clientY;
-          var velNow=performance.now();
-          if(velNow>dragVelT){ dragVel=(e.clientY-dragVelY)/(velNow-dragVelT); dragVelT=velNow; dragVelY=e.clientY; }
-          var hs=heights();
-          var nt=dragTop+(e.clientY-dragY);
-          /* the drawer's travel is silent in his source, the tick the
-             reconstruction put here is the wheel's pass tick, not the
-             drawer's; the only drawer cue is fx.stop at the drag's end */
-          /* from the lip stage a pull may travel on to the hidden stop, so
-             the lip follows the collapsed chrome down; from anywhere else
-             the drag still stops at the lip */
-          var maxTop=(dragStage==='peek'||dragStage==='hidden')?hs.hidden:hs.peek;
-          if(nt<hs.full)nt=hs.full; if(nt>maxTop)nt=maxTop;
-          applySheet(nt);
+          if(dragY===null || e.pointerId!==dragPointer) return;
+          dragLastY=e.clientY; sampleDrag(e.clientY);
+          if(!dragFrame) dragFrame=requestAnimationFrame(function(){
+            dragFrame=0; if(dragY!==null) applySheet(dragPosition(),dragMetrics);
+          });
         }
-        function endDrag(){
-          if(dragY===null) return;
-          var dy=dragLastY-dragY; dragY=null;
-          var i=STAGES.indexOf(dragStage); if(i<0)i=3;
-          if(dy<=-36 && i>0) i--;            /* swipe up: exactly one stage */
-          else if(dy>=36 && i<STAGES.length-1) i++; /* pull down: exactly one stage */
-          else if(dragVel<-0.5 && i>0) i--;  /* Phase 2: a decisive flick up carries its stage too */
-          else if(dragVel>0.5 && i<STAGES.length-1) i++; /* and a flick down carries its own */
-          var name=STAGES[i];
-          if(name!==dragStage && fillState) clearFill();
-          if(Math.abs(dy)>4) feelStop(); /* his bindLip end: a moved drag ends with fx.stop — vibrate(10), haptics only */
-          snapTo(name);
+        function endDrag(e){
+          if(dragY===null || (e&&e.pointerId!==dragPointer)) return;
+          var cancelled=e&&e.type==='pointercancel';
+          if(e&&Number.isFinite(e.clientY)&&!cancelled){ dragLastY=e.clientY; sampleDrag(e.clientY); }
+          cancelAnimationFrame(dragFrame); dragFrame=0;
+          var dy=dragLastY-dragY, top=dragPosition();
+          var first=dragSamples[0],last=dragSamples[dragSamples.length-1];
+          var velocity=last.t-first.t>=8 ? (last.y-first.y)/(last.t-first.t) : 0;
+          var name=DrawerMotion.resolve({top:top,stage:dragStage,distance:dy,velocity:velocity,
+            heights:dragMetrics,cancelled:cancelled,step:dragPointer===9871});
+          dragY=null; dragPointer=null;
+          applySheet(top,dragMetrics);
+          if(name!==dragStage&&fillState) clearFill();
+          if(Math.abs(dy)>4&&!cancelled) feelStop();
+          snapTo(name,cancelled?0:velocity);
         }
-        handle.addEventListener('pointerdown', function(e){
-          if(e.target.closest('button')) return;
-          startDrag(e, handle);
+        handle.addEventListener('pointerdown',function(e){
+          if(e.target.closest('button,input,a')) return;
+          startDrag(e,handle);
         });
-        handle.addEventListener('pointermove', moveDrag);
-        handle.addEventListener('pointerup', endDrag);
-        handle.addEventListener('pointercancel', endDrag);
-        /* double-tap the pull bars (Tucker, Dec 9): at 50% or higher the
-           drawer goes to full; at full it closes. From closed it opens to 50%.
-           The tap detection lives with the lip tap zones in treatments.js. */
-        window.__stageName=function(){ return targetName; };
-        window.__snapTo=function(n){ snapTo(n); };
-        window.__lipDoubleTap=function(){
-          if(window.__worldLocked) return;
-          var cur=targetName;
-          if(cur==='full') snapTo('peek');
-          else if(cur==='peek'||cur==='hidden') snapTo('browse');
-          else snapTo('full');
-        };
-        /* no second pull tab: the chrome carries no grip of its own — staged
-           pulls happen on the sheet's top grip, and tapping/sliding the slider
-           from closed reopens the sheet to browse (see the slider handlers) */
+        handle.addEventListener('pointermove',moveDrag);
+        handle.addEventListener('pointerup',endDrag);
+        handle.addEventListener('pointercancel',endDrag);
+        handle.addEventListener('lostpointercapture',function(e){
+          if(dragY!==null&&e.pointerId===dragPointer) endDrag({type:'pointercancel',pointerId:e.pointerId});
+        });
+        window.__stageName=function(){return targetName;};
+        window.__snapTo=function(n){snapTo(n);};
+        window.__lipDoubleTap=function(){snapTo(targetName==='full'?'peek':'full');};
 
-        /* ---------- scroll-driven drawer travel (Tucker, Dec 1) ----------
-           Two automatic moves, both on the same smooth snap as a handle
-           pull, and both guarded so a single gesture fires at most once:
-             · RAISE — at the half stop (50%), the moment you START
-               scrolling up into the content, the drawer raises itself
-               to 75% (the tall stop). Scrolling back down never lowers
-               it; only the top rule below does.
-             · CLOSE — scrolled back up until the content top is hit,
-               the drawer HOLDS its stop. Only if you KEEP scrolling
-               past the top — wheel still turning up, or the finger
-               still pulling down after the top was reached — does it
-               start to close, and it closes straight back to 50%.
-           The close therefore needs travel measured FROM the moment
-           the top was hit, not from the start of the gesture: a long
-           scroll that merely arrives at the top never closes it. */
-        var lastScrollTop=scrollEl.scrollTop||0;
-        var raiseArmed=true;
-        scrollEl.addEventListener('scroll', function(){
-          var st=scrollEl.scrollTop;
-          var delta=st-lastScrollTop;
-          lastScrollTop=st;
-          if(st<24) raiseArmed=true;
-          if(targetName==='browse' && raiseArmed && delta>2 && st>6 && dragY===null){
-            raiseArmed=false;
-            snapTo('tall');
+        // Content scroll stays native. A new vertical gesture at its top can
+        // hand off to the drawer; reaching the top mid-scroll never closes it.
+        var contentTouch=null;
+        scrollEl.addEventListener('touchstart',function(e){
+          if(contentTouch&&contentTouch.owned) endContentTouch({type:'touchcancel'});
+          contentTouch=null;
+          if(e.touches.length!==1||scrollEl.scrollTop>1||e.target.closest('button,a,input,textarea,select,[contenteditable],.rail,[role=slider]')) return;
+          var p=e.touches[0];
+          contentTouch={x:p.clientX,y:p.clientY,owned:false,blocked:false,id:p.identifier};
+        },{passive:true});
+        scrollEl.addEventListener('touchmove',function(e){
+          var g=contentTouch;
+          if(!g||g.blocked) return;
+          if(e.touches.length!==1){endContentTouch({type:'touchcancel'});return;}
+          var p=e.touches[0],dx=p.clientX-g.x,dy=p.clientY-g.y;
+          if(!g.owned){
+            if(Math.max(Math.abs(dx),Math.abs(dy))<10) return;
+            if(Math.abs(dx)>Math.abs(dy)*0.8 || scrollEl.scrollTop>1 || (dy<0&&targetName==='full')){g.blocked=true;return;}
+            if(!e.cancelable){g.blocked=true;return;}
+            g.owned=startDrag({clientY:g.y,pointerId:'content',isPrimary:true},scrollEl);
           }
-        }, {passive:true});
-        /* continued scroll past the top — wheel / trackpad */
-        var wheelOverscroll=0, wheelOverscrollAt=0;
-        scrollEl.addEventListener('wheel', function(e){
-          if(scrollEl.scrollTop>1 || (targetName!=='tall' && targetName!=='full')){ wheelOverscroll=0; return; }
-          if(e.deltaY>=0){ wheelOverscroll=0; return; }
-          var now=Date.now();
-          if(now-wheelOverscrollAt>450) wheelOverscroll=0;
-          wheelOverscrollAt=now;
-          wheelOverscroll+=Math.abs(e.deltaY);
-          if(wheelOverscroll>64){
-            wheelOverscroll=0;
-            snapTo('browse');
-          }
-        }, {passive:true});
-        /* continued scroll past the top — touch: the pull is measured
-           from the finger's position when the top was reached */
-        var touchTopY=null;
-        scrollEl.addEventListener('touchstart', function(){
-          touchTopY = scrollEl.scrollTop<=1 ? null : touchTopY;
-          if(scrollEl.scrollTop<=1) touchTopY='pending';
-        }, {passive:true});
-        scrollEl.addEventListener('touchmove', function(e){
-          if(!e.touches||!e.touches.length) return;
-          if(targetName!=='tall' && targetName!=='full'){ touchTopY=null; return; }
-          var y=e.touches[0].clientY;
-          if(scrollEl.scrollTop>1){ touchTopY=null; return; }
-          if(touchTopY===null || touchTopY==='pending'){ touchTopY=y; return; }
-          if(y-touchTopY>64){
-            touchTopY=null;
-            snapTo('browse');
-          }
-        }, {passive:true});
-        scrollEl.addEventListener('touchend', function(){ touchTopY=null; }, {passive:true});
-        scrollEl.addEventListener('touchcancel', function(){ touchTopY=null; }, {passive:true});
+          if(g.owned){e.preventDefault();moveDrag({clientY:p.clientY,pointerId:'content'});}
+        },{passive:false});
+        function endContentTouch(e){
+          if(contentTouch&&contentTouch.owned) endDrag({type:e.type==='touchcancel'?'pointercancel':'pointerup',pointerId:'content',clientY:dragLastY});
+          contentTouch=null;
+        }
+        scrollEl.addEventListener('touchend',endContentTouch,{passive:true});
+        scrollEl.addEventListener('touchcancel',endContentTouch,{passive:true});
 
         /* ---------- map continuity ---------- */
         function clearMap(){
@@ -9830,13 +9733,8 @@ textarea.f-in{min-height:74px;resize:vertical}
           /* Scenez is a drawer world like the others: the same sheet
              over the same map, the same lip, the same staged drag —
              no full-screen hub mode */
-          /* LOCKED FULL-CARD WORLDS (Tucker, Dec 7, 22:53): Mizzed,
-             Gigz and Glitz lock as a fully open card — their maps add
-             nothing, so the drawer opens FULL and stays (the snapTo
-             guard + the lip-drag refusal hold it there; content still
-             scrolls). Leaving a locked world by any route lands the
-             next world at FULL too: its full drawer opens again, and
-             from there its own stops behave as they always have. */
+          /* These worlds still enter fully open. The shared drawer now
+             remains draggable in every world (Tucker, Dec 11). */
           var LOCKED_WORLDS={mizzed:1,gigz:1,glitz:1};
           var wasLocked=!!LOCKED_WORLDS[prevWorldName];
           window.__worldLocked=!!LOCKED_WORLDS[name];
@@ -9846,26 +9744,12 @@ textarea.f-in{min-height:74px;resize:vertical}
              counter bar — #homeStage), not the map. Every other world
              keeps the map behind it, exactly as before. */
           body.classList.toggle('on-hub', name==='hub');
-          /* PER-WORLD LANDING HEIGHTS (Tucker, Dec 8, 22:11): a world
-             landing seats the drawer at that world's own default stop:
-             full for Mizzed, Glitz, Hub, Gigz and Needz; the 80% stop
-             for ZayDark and Outzide with a slight bounce at the top of
-             the travel, and for Afterz and Eventz without it; half for
-             Placez and Ridez. Scenez and Our Haüz have no ruling yet,
-             so they keep the behaviour they had: persistence, plus the
-             locked-world carry below. A landing default is only the
-             landing: once seated, the drawer is the user's again until
-             the next world switch. */
-          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'tall',outzide:'high',afterz:'high',eventz:'high',placez:'browse',ridez:'browse'};
-          var LAND_BOUNCE={zaydark:1,outzide:1};
+          /* Spacious worlds enter fully open; Placez and Ridez enter
+             halfway. Entry defaults do not constrain later gestures. */
+          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'full',outzide:'full',afterz:'full',eventz:'full',placez:'browse',ridez:'browse'};
           var landStop=LAND_STOPS[name];
           if(window.__worldLocked || landStop){
             suppressSnapHint=true;
-            if(landStop && LAND_BOUNCE[name]){
-              sheet.classList.remove('land-bounce'); void sheet.offsetWidth;
-              sheet.classList.add('land-bounce');
-              setTimeout(function(){ sheet.classList.remove('land-bounce'); }, 860);
-            }
             snapTo(window.__worldLocked ? 'full' : landStop);
             suppressSnapHint=false;
           }
@@ -13233,7 +13117,7 @@ document.addEventListener("click", function (e) {
              hiding as the finger moves) would yank the drawer to a
              stop under the finger and read as a reboot — the snap
              waits until the gesture is over */
-          if(!gel.dragging && dragY===null) applySheet(heights()[targetName]); });
+          if(!gel.dragging && dragY===null) snapTo(targetName); });
         setWorld('hub');
         snapTo('full');
         /* first landing runs the same centre sequence as every world:

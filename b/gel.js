@@ -46,7 +46,6 @@
     handle.addEventListener("pointerdown", function (e) {
       if (e.target.closest("button")) return;
       if (e.pointerId === 9871 || e.pointerId === 9872) return; /* synthetic pulls (tap zones) */
-      if (window.__worldLocked) return;
       active = true; lastY = e.clientY; moved = 0; target = 0;
       kick();
     });
@@ -129,7 +128,7 @@
     el.addEventListener("touchcancel", release, { passive: true });
   }
   var sc = document.getElementById("sheetScroll");
-  if (sc) edgeGel(sc, "y");
+  // The drawer owns vertical edge handoff; do not stack a second rubber-band transform on its content.
   Array.prototype.forEach.call(document.querySelectorAll(".rail"), function (r) { edgeGel(r, "x"); });
 
   /* ---------- 4 · form cards: below-threshold swipe stretches back ---------- */
