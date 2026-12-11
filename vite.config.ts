@@ -41,6 +41,7 @@ export default defineConfig({
   // project site). Unset for the normal sandbox build, which serves at "/".
   base: process.env.PREVIEW_BASE || "/",
   plugins: [react(), ...(PREVIEW ? [previewFonts()] : [])],
+  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   cacheDir: path.resolve(__dirname, ".vite-cache"),
   server: {
     proxy: {
