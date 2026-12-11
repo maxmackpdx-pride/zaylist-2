@@ -137,7 +137,8 @@
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const pad = (v) => String(v).padStart(2, "0");
-  const hearted = new Set();
+  let hearted = new Set();
+  try { hearted = new Set(JSON.parse(localStorage.getItem("demo.glitz.hearts") || "[]")); } catch {}
   const holds = {}; // item id -> end time (ms)
   function priceLine(sec, it) {
     if (sec === "giftz" || (sec === "mine" && it.cat === "Giftz")) return '<b class="gm-price">Free</b>';
@@ -351,6 +352,7 @@
       touch();
       const on = !hearted.has(it.id);
       on ? hearted.add(it.id) : hearted.delete(it.id);
+      try { localStorage.setItem("demo.glitz.hearts", JSON.stringify([...hearted])); } catch {}
       heart.setAttribute("aria-pressed", String(on));
       if (on && !REDUCED) gsap.fromTo(heart, { scale: 0.8 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
       onFeature(items[view.active], on ? "<b>Saved.</b> It's in your Hub with your other hearts." : "<b>Removed</b> from your hearts.");
@@ -978,7 +980,17 @@
       renderMakers();
       return it;
     }
-    panes[sec] = { addItem, openArtist };
+    panes[sec] = {
+      addItem, openArtist,
+      saved: () => items.filter(item => hearted.has(item.id)).map(item => ({
+        ...item, sec, open() {
+          window.__setWorld("glitz", true);
+          world.querySelector('[data-seg="' + sec + '"]')?.click();
+          pickCat("All", item.id);
+          openCard();
+        }
+      }))
+    };
 
     /* Nothing is parked under the gallery any more (Dec 11, Tucker):
        the Saved searches block that sat under Your Listings is gone with
@@ -1013,6 +1025,7 @@
   const gals = ["artitz", "giftz", "sellz", "mine"].map(buildPane).filter(Boolean);
   world.classList.add("gm-on");
   window.GlitzMarket = {
+    saved: () => Object.values(panes).flatMap(pane => pane.saved()),
     openMaker(name) {
       window.__setWorld?.("glitz", true);
       setTimeout(() => {

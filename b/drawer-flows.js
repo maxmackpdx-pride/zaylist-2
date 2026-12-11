@@ -162,6 +162,7 @@
   const role = () => (actor() === pov() ? pov() : "user");
   const allowed = (id) => !grant[id] || grant[id].includes(role());
   function save() {
+    document.dispatchEvent(new Event("demo:deck-change"));
     try {
       localStorage.setItem(storeKey, JSON.stringify(data));
       return true;
@@ -612,6 +613,14 @@
     closeInline,
     start,
     user: actor,
+    deck() {
+      if (role() === "visitor") return { passes: [], events: [], posts: [] };
+      const user = actor();
+      return {
+        ...this.memberDeck({ data, user }),
+        posts: window.DemoCommunity.savedPosts(data, user)
+      };
+    },
     role,
     link,
     hasDraft: () => !!current?.dirty,

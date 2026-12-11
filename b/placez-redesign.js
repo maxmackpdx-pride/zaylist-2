@@ -111,6 +111,7 @@
     persist();
     render();
     syncDetailHeart();
+    document.dispatchEvent(new Event("demo:deck-change"));
     return !!saved[id];
   }
 

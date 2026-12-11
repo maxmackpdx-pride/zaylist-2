@@ -634,5 +634,5 @@
   restore();
   render();
   requestAnimationFrame(syncMonth);
-  window.EventzRedesign = {render, open:openSheet, close:closeSheet, state, isMine, toggle:toggleMine};
+  window.EventzRedesign = {events, render, open:openSheet, close:closeSheet, state, isMine, toggle:toggleMine};
 })();

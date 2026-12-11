@@ -24,8 +24,8 @@
 #app .world[data-world="hub"] .hb-next,#app .world[data-world="hub"] .hb-wide{grid-column:1/-1}
 #app .world[data-world="hub"] .hb-next{border-color:var(--tok-houz);background:radial-gradient(120% 140% at 90% 0%,var(--hb-next-deep),var(--hb-s1) 60%);justify-content:flex-start;gap:6px}
 #app .world[data-world="hub"] .hb-wide{min-height:0}
-#app .world[data-world="hub"] .hb-rooms,#app .world[data-world="hub"] .hb-night{min-height:136px}
-#app .world[data-world="hub"] .hb-night{border:1px dashed var(--tok-houz);background:transparent}
+#app .world[data-world="hub"] .hb-rooms,#app .world[data-world="hub"] .hb-deck{min-height:136px}
+#app .world[data-world="hub"] .hb-deck{border:1px dashed var(--tok-houz);background:transparent}
 #app .world[data-world="hub"] .hb-k{font:500 12px/1 var(--enh-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tok-houz)}
 #app .world[data-world="hub"] .hb-hearts .hb-k{color:var(--tok-mizzed)}
 #app .world[data-world="hub"] .hb-sched .hb-k{color:var(--tok-gigz-acid)}
@@ -51,3 +51,30 @@
 #app .world[data-world="hub"] .hb-line.dim{color:var(--ink-dim)}
 #app .world[data-world="hub"] .hb-line b{color:var(--text-hi)}
 #app .world[data-world="hub"] .hb-body{display:block;margin-top:8px}
+
+#deckCards {padding-bottom:24px;min-width:0}
+.deck-section {margin:0 0 20px}
+#deckCards h3 {font:800 22px/1.1 var(--enh-display);text-transform:uppercase;letter-spacing:.02em;color:var(--deck-color);margin:0 0 10px}
+.deck-rail {display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0 6px}
+#deckCards .hb-saved-card {
+  position:relative;isolation:isolate;overflow:hidden;flex:0 0 136px;height:170px;
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  border:1px solid color-mix(in srgb,var(--deck-color) 38%,transparent);
+  border-radius:14px;padding:12px;gap:6px;text-align:left;color:white;scroll-snap-align:start;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--deck-color) 25%,#121215),#101014 85%);
+  font:500 14px/1.25 var(--enh-body);letter-spacing:0;text-transform:none;cursor:pointer;
+}
+#deckCards .hb-saved-card:focus-visible {outline:2px solid white;outline-offset:-4px}
+#app #deckCards .deck-art,#deckCards .hb-saved-card:has(img)::before {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#deckCards .hb-saved-card:has(img)::before {content:"";background:linear-gradient(transparent 10%,#000c 65%,#000 100%);z-index:-1}
+.hb-saved-card strong,.deck-meta {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.hb-saved-card strong {font:800 20px/1 var(--enh-display);text-transform:uppercase}
+.deck-meta {font-size:13px;color:#eee}
+#deckCards .deck-gift {flex-basis:min(85%,320px);min-height:182px;height:auto;cursor:default;padding:16px;gap:8px;background:radial-gradient(ellipse at top right,#50410e,transparent 70%),#161511;border-style:dashed}
+.deck-gift strong {font-size:26px;-webkit-line-clamp:2}
+.deck-label {font:700 13px/1 var(--enh-mono);text-transform:uppercase;color:var(--deck-color);letter-spacing:.09em}
+.deck-actions {display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+#app .deck-action {border:0;cursor:pointer;background:#ffdd00;color:#111;padding:7px 12px;border-radius:24px;font:700 14px/1.1 var(--enh-body);margin-top:auto;align-self:flex-start}
+#app .deck-actions button + button {background:transparent;color:#ffdd00;border:1px solid currentColor}
+.deck-history,.deck-empty {--deck-color:#aaa;color:var(--ink-dim);font:500 15px/1.4 var(--enh-body);text-transform:none}
+.deck-history summary {padding:14px 0;cursor:pointer;border-top:1px solid var(--hb-line)}

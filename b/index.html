@@ -8,17 +8,17 @@
     <title>Zaylist · Demo B</title>
     <script src="./drawer-motion.js?v=header-1"></script>
     <link rel="manifest" href="./app.webmanifest">
-    <link rel="stylesheet" href="./drawer-flows.css">
-    <link rel="stylesheet" href="./member-events.css">
-    <link rel="stylesheet" href="./community-flows.css">
-    <link rel="stylesheet" href="./mobility-ops.css">
+    <link rel="stylesheet" href="./drawer-flows.css?v=deck-1">
+    <link rel="stylesheet" href="./member-events.css?v=deck-1">
+    <link rel="stylesheet" href="./community-flows.css?v=deck-1">
+    <link rel="stylesheet" href="./mobility-ops.css?v=deck-1">
     <link rel="stylesheet" href="./hauz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
-    <link rel="stylesheet" href="./glitz-market.css?v=gm-16">
+    <link rel="stylesheet" href="./glitz-market.css?v=deck-1">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
-    <link rel="stylesheet" href="./hub-bento.css?v=hub-4">
+    <link rel="stylesheet" href="./hub-bento.css?v=deck-1">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
-    <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
+    <link rel="stylesheet" href="./eventz-redesign.css?v=deck-1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
     <link rel="stylesheet" href="./zaydark-flow.css?v=zd-10">
     <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
@@ -2897,12 +2897,12 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           <!-- ============ THE HUB · THE LOGGED-IN HOME (Bento, Dec 9) ============
                Hub tab: hearted, schedule, recent, rooms as tiles, each linking out.
-               Night and the role views (Promoter, Door, Owner) sit behind tabs;
+               Deck and the role views (Promoter, Door, Owner) sit behind tabs;
                role tabs only show for people with that permission. -->
           <div class="world" data-world="hub">
             <nav class="hb-tabs" role="tablist" aria-label="Hub">
               <button type="button" role="tab" class="on" aria-selected="true" data-hb-tab="hub">Hub</button>
-              <button type="button" role="tab" aria-selected="false" data-hb-tab="night">Night <b>2</b></button>
+              <button type="button" role="tab" aria-selected="false" data-hb-tab="deck">Deck</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="promoter" data-pov-show="promoter owner fullaccess">Promoter</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="door" data-pov-show="doorstaff promoter owner fullaccess">Door</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="owner" data-pov-show="owner placezowner venueowner">Owner</button>
@@ -2910,16 +2910,14 @@ textarea.f-in{min-height:74px;resize:vertical}
 
             <div class="hb-pane" data-hb-pane="hub" role="tabpanel">
               <div class="hb-grid">
-                <button type="button" class="hb-tile hb-next" data-hb-go="night">
-                  <span class="hb-k">Up next · Thu 9 PM</span>
-                  <span class="hb-t">Red Hanky Social</span>
-                  <span class="hb-m">Eagle Portland · pass ready in Night</span>
-                  <span class="hb-cd"><span data-hb-countdown="2026-12-10T21:00:00-08:00">35:22</span><small>HRS</small></span>
+                <button type="button" class="hb-tile hb-next" data-hb-go="deck">
+                  <span class="hb-k">Your Deck</span>
+                  <span class="hb-t">Saved cards</span>
                 </button>
                 <button type="button" class="hb-tile hb-hearts" data-hb-hearts>
                   <span class="hb-k">Hearted</span>
                   <span class="hb-fan" aria-hidden="true"><i style="--c:#ff1fa0"></i><i style="--c:#00ffff"></i><i style="--c:#ff7b00"></i></span>
-                  <span class="hb-n">6<small>still live</small></span>
+                  <span class="hb-n">0<small>cards</small></span>
                 </button>
                 <button type="button" class="hb-tile hb-sched" data-goto-world="eventz">
                   <span class="hb-k">Schedule</span>
@@ -2936,40 +2934,16 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <span class="hb-dots" aria-hidden="true"><i style="--c:#7b00ff"></i><i style="--c:#ff1fa0"></i><i style="--c:#ff7b00"></i></span>
                   <span class="hb-n">4<small>unread</small></span>
                 </button>
-                <button type="button" class="hb-tile hb-night" data-hb-go="night">
-                  <span class="hb-k">Night</span>
-                  <span class="hb-t sm">2 passes ready</span>
+                <button type="button" class="hb-tile hb-deck" data-hb-go="deck">
+                  <span class="hb-k">Deck</span>
+                  <span class="hb-t sm" data-deck-count>Saved cards</span>
                   <span class="hb-k">Open <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
                 </button>
               </div>
             </div>
 
-            <div class="hb-pane" data-hb-pane="night" role="tabpanel" hidden>
-            <div class="pass2" data-expand role="button" tabindex="0">
-              <span style="flex:1;min-width:0"><span class="pt">Yes Coach · Anniversary Night</span>
-                <span class="pm2" style="display:block">Guest pass · You + 1 · Sanctuary Club</span>
-                <span class="pstatus">Ready to scan</span>
-                <span class="qrwrap"><span class="qr"><svg viewBox="0 0 25 25"><rect width="25" height="25" fill="#fff"/><g fill="#111"><rect x="1" y="1" width="7" height="7"/><rect x="17" y="1" width="7" height="7"/><rect x="1" y="17" width="7" height="7"/><rect x="3" y="3" width="3" height="3" fill="#fff"/><rect x="19" y="3" width="3" height="3" fill="#fff"/><rect x="3" y="19" width="3" height="3" fill="#fff"/><rect x="11" y="2" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="10" y="8" width="3" height="2"/><rect x="18" y="10" width="2" height="3"/><rect x="2" y="11" width="2" height="2"/><rect x="6" y="13" width="3" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="15" y="15" width="2" height="2"/><rect x="20" y="17" width="3" height="2"/><rect x="11" y="18" width="2" height="3"/><rect x="16" y="21" width="2" height="2"/><rect x="21" y="21" width="2" height="2"/><rect x="5" y="21" width="2" height="2"/></g></svg></span>
-                <span style="font-size:13px;color:var(--ink-dim);line-height:1.5">Door: scan at entry.<br />Bar: redemption rides on this same pass.</span></span>
-              </span>
-            </div>
-            <div class="pass2" data-expand role="button" tabindex="0">
-              <span style="flex:1;min-width:0"><span class="pt">Red Hanky Social</span>
-                <span class="pm2" style="display:block">Guest pass · Eagle Portland · 2nd Thursday</span>
-                <span class="pstatus">Ready to scan</span>
-                <span class="qrwrap"><span class="qr"><svg viewBox="0 0 25 25"><rect width="25" height="25" fill="#fff"/><g fill="#111"><rect x="1" y="1" width="7" height="7"/><rect x="17" y="1" width="7" height="7"/><rect x="1" y="17" width="7" height="7"/><rect x="3" y="3" width="3" height="3" fill="#fff"/><rect x="19" y="3" width="3" height="3" fill="#fff"/><rect x="3" y="19" width="3" height="3" fill="#fff"/><rect x="12" y="3" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/><rect x="15" y="8" width="3" height="2"/><rect x="3" y="10" width="2" height="3"/><rect x="8" y="12" width="2" height="2"/><rect x="13" y="13" width="3" height="2"/><rect x="19" y="12" width="2" height="2"/><rect x="6" y="16" width="2" height="2"/><rect x="11" y="19" width="2" height="2"/><rect x="17" y="18" width="3" height="3"/><rect x="22" y="15" width="2" height="2"/><rect x="14" y="22" width="2" height="2"/></g></svg></span>
-                <span style="font-size:13px;color:var(--ink-dim);line-height:1.5">Door + bar redemption on this one pass.</span></span>
-              </span>
-            </div>
-            <p class="db-note">Closed, a pass is a name, a place, a status. The QR appears only when the pass is open.</p>
-            <div class="db-card">
-              <span class="ck">Gift a spot</span>
-              <p style="font-size:13px;line-height:1.55;color:var(--ink-dim);margin:8px 0 0">Transfer a guest pass to someone by name. The old QR dies the moment they accept, and yours is replaced.</p>
-              <div class="f-lab">Their name</div>
-              <input class="f-in" type="text" placeholder="Name" data-gift-name />
-              <div class="btnrow" style="margin-top:12px"><button class="mini-btn2 go" data-gift>Gift this pass</button></div>
-              <div class="db-status" data-status></div>
-            </div>
+            <div class="hb-pane" data-hb-pane="deck" role="tabpanel" hidden>
+              <div id="deckCards"></div>
             </div>
             <div class="hb-pane" data-hb-pane="promoter" role="tabpanel" hidden>
             <div class="db-card">
@@ -5446,9 +5420,9 @@ textarea.f-in{min-height:74px;resize:vertical}
             <button class="dm-item" style="--i:9" data-dm-world="needz"><span class="dt"><span class="sw" style="background:#2bff00"></span>Needz</span><span class="dm2">Help, sorted with you</span></button>
             <button class="dm-item" style="--i:10" data-dm-world="gigz"><span class="dt"><span class="sw" style="background:#7b00ff"></span>Gigz</span><span class="dm2">Shifts &amp; crew calls</span></button>
             <button class="dm-item" style="--i:11" data-open-eventz><span class="dt"><span class="sw" style="background:#7b00ff"></span>Eventz</span><span class="dm2">Every event, one world · the 13th stop on the wheel</span></button>
-            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Hub</span><span class="dm2">Your passes · the logged-in home</span></button>
+            <button class="dm-item" style="--i:11" data-dm-world="hub"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Hub</span><span class="dm2">Your Deck and activity</span></button>
           </div>
-          <p class="dm-sub" style="margin-top:12px">The Hub holds your passes. Mizzed gathers every almost from every world into one board. Mail and alerts live on the drawer's top lip, wherever you are.</p>
+          <p class="dm-sub" style="margin-top:12px">Your Deck holds gifted covers and hearted cards. Mizzed gathers every almost from every world into one board. Mail and alerts live on the drawer's top lip, wherever you are.</p>
         </div>
       </div>
 
@@ -10533,7 +10507,7 @@ function renderEv(id){
         syncRsvp(id); renderStrip(); if(window.renderSchedule) window.renderSchedule();
       },
       interested:function(){ return !!interests[id]; },
-      toggleInterest:function(){ interests[id]=!interests[id]; }
+      toggleInterest:function(){ interests[id]=!interests[id]; document.dispatchEvent(new CustomEvent("demo:event-interest-changed",{detail:id})); }
     });
     return;
   }
@@ -12354,7 +12328,9 @@ document.addEventListener("click", function (e) {
   var layer=document.getElementById("layer-scenez");
   if(!layer) return;
 
-  var hearts=new Set();          /* hearted scene ids — in-memory for the demo session */
+  var hearts=new Set();
+  try { hearts=new Set(JSON.parse(localStorage.getItem("demo.scene.hearts") || "[]")); } catch {}
+  window.deckScenes = () => SZ_SCENES.filter(scene => hearts.has(scene.id));
   /* Join-by-request states, seeded from the snapshot (data join field):
      Yes Coach = member, PDX Gaymers = pending, everything else = none.
      A tap on "Request to join" moves a scene to "pending" locally only —
@@ -12612,6 +12588,7 @@ document.addEventListener("click", function (e) {
       ev.stopPropagation();
       var hid=heart.getAttribute("data-sz-heart");
       if(hearts.has(hid)) hearts.delete(hid); else hearts.add(hid);
+      try { localStorage.setItem("demo.scene.hearts", JSON.stringify([...hearts])); } catch {}
       renderAll();
       if(currentView==="scene" && currentScene) renderScene(currentScene);
       return;
@@ -13503,6 +13480,11 @@ document.addEventListener('click', function(e){
           }
           openBody.innerHTML='';
           openBody.appendChild(fillTpl(tpl, data));
+          const heart = openBody.querySelector("[data-ol-heart]");
+          if (heart && kind === "place") {
+            heart.dataset.olHeart = data.db || key;
+            heart.setAttribute("aria-pressed", window.PlacezDirectory.saved().includes(heart.dataset.olHeart));
+          }
           var first=openBody.querySelector('[data-open-now]');
           openLayer.className='openlayer open '+(kind==='place'?'anim-top':kind==='spot'?'anim-bottom':'anim-right');
           openLayer.setAttribute('aria-hidden','false');
@@ -13542,7 +13524,13 @@ document.addEventListener('click', function(e){
           }
           var act=e.target.closest('[data-ol-act]'); if(act){ statusIn(act.closest('#openLayerBody'), act.getAttribute('data-ol-act')); return; }
           var ci=e.target.closest('[data-ol-checkin]'); if(ci){ statusIn(ci.closest('#openLayerBody'), '<b>Checked in.</b> The location chat is open in your Inbox, one record, same chat.'); return; }
-          var ht=e.target.closest('[data-ol-heart]'); if(ht){ statusIn(ht.closest('#openLayerBody'), '<b>Saved.</b> It\u2019s in Placez → Favorites.'); return; }
+          const ht=e.target.closest('[data-ol-heart]');
+          if(ht){
+            const saved=window.PlacezDirectory.toggleSave(ht.dataset.olHeart);
+            ht.setAttribute("aria-pressed", saved);
+            statusIn(ht.closest('#openLayerBody'), saved ? 'Saved to Deck.' : 'Removed from Deck.');
+            return;
+          }
           var sc=e.target.closest('[data-ol-sched]'); if(sc){ sc.textContent='In My Schedule ✓'; sc.classList.add('on'); statusIn(sc.closest('#openLayerBody'), '<b>Saved to My Schedule</b>, Mine, this week.'); return; }
         });
 
@@ -13867,27 +13855,27 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script type="module" src="../needz-embed/needz.js"></script>
-    <script src="./drawer-flows.js?v=inline-boards-2"></script>
-    <script src="./member-events.js?v=eventz-cats26-1"></script>
-    <script src="./community-flows.js?v=eventz-calendar-1"></script>
+    <script type="module" src="../needz-embed/needz.js?v=deck-1"></script>
+    <script src="./drawer-flows.js?v=deck-1"></script>
+    <script src="./member-events.js?v=deck-1"></script>
+    <script src="./community-flows.js?v=deck-1"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886"></script>
     <script src="./home-globe.js?v=hs-1"></script>
-    <script src="./mobility-ops.js?v=inline-boards-2"></script>
+    <script src="./mobility-ops.js?v=deck-1"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=needz-1"></script>
+    <script src="./drawer-entries.js?v=deck-1"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-13"></script>
-    <script src="./glitz-market.js?v=gm-11"></script>
-    <script src="./hub-bento.js?v=hub-1"></script>
+    <script src="./glitz-market.js?v=deck-1"></script>
+    <script src="./hub-bento.js?v=deck-1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-9"></script>
-    <script src="./eventz-redesign.js?v=ezr-3"></script>
-    <script src="./placez-redesign.js?v=pzr-3"></script>
+    <script src="./eventz-redesign.js?v=deck-1"></script>
+    <script src="./placez-redesign.js?v=deck-1"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-scroll.js?v=scroll-1"></script>
 </body>

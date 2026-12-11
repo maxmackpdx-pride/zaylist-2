@@ -377,6 +377,7 @@
         c.refresh();
     }
     awaitingCatalog.clear();
+    document.dispatchEvent(new Event("demo:deck-change"));
   }
   function loadCatalog(ctx, force = false) {
     if (loading && !force) return loading;
@@ -3001,6 +3002,10 @@
         s.passes[code] = { code, kind, owner, status, event };
       s.passFixturesReady = true;
     }
+    s.passes["LOCK-TALENT"] ||= {
+      code: "LOCK-TALENT", kind: "Guest", label: "Talent comp",
+      owner: "talent", status: "Active", event: "locker"
+    };
     if (!s.passes["LOCK-SAM"])
       s.passes["LOCK-SAM"] = {
         code: "LOCK-SAM",
@@ -3011,6 +3016,21 @@
       };
     return s.passes;
   }
+  api.memberDeck = (ctx) => {
+    const s = store(ctx);
+    const saved = person(s, ctx.user).saved;
+    const passes = Object.values(passSet(s))
+      .filter(pass => pass.owner === ctx.user && pass.status === "Active");
+    if (!fetched && !loading && (Object.keys(saved).length || passes.some(p => !record(s, p.event)))) {
+      loadCatalog({ root: document.body, refresh: api.refresh });
+    }
+    const events = allEvents(s);
+    return {
+      passes: passes.map(pass => ({ ...pass, entry: events.find(e => e.id === pass.event) }))
+        .filter(pass => pass.entry),
+      events: events.filter(e => saved[e.id])
+    };
+  };
   // Version 1-L, byte mode, mask 0. Demo pass codes fit the 17-byte payload.
   function passQR(code) {
     const payload = new TextEncoder().encode(code);
@@ -3399,7 +3419,7 @@
       new URL(wallet).origin === location.origin &&
       new URL(wallet).pathname.endsWith(".pkpass");
     output(
-      row(e.title, when(e) + " · " + pass.kind + " pass") +
+      row(e.title, when(e) + " · " + (pass.label || (pass.kind === "Guest" ? "Free cover" : pass.kind + " pass"))) +
         row(
           mineNow ? pass.status : "Gifted",
           mineNow && pass.status === "Active" ? pass.code : "Pass history",

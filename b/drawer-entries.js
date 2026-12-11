@@ -119,13 +119,10 @@
   };
   for (const [room, items] of Object.entries(roomLinks)) {
     let node = world(room);
-    if (room === "hub") node = node.querySelector('[data-hb-pane="night"]') || node;
-    let anchor =
-      room === "hub" ? node.querySelector(".pass2:last-of-type") : null;
-    if (room === "hub")
-      anchor = node.querySelector(".db-note")?.nextElementSibling;
-    else if (room === "eventz") anchor = node.querySelector("#ezr");
-    else anchor = node.children[room === "scenez" ? 1 : 2] || null;
+    if (room === "hub") node = node.querySelector('[data-hb-pane="hub"]');
+    let anchor = null;
+    if (room === "eventz") anchor = node.querySelector("#ezr");
+    else if (room !== "hub") anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }
   const you = $('[data-ib-pane="you"] .dm-items');
@@ -248,7 +245,14 @@
       return launch("G01", { mode: "signin" });
     if (target.closest("#youSchedule"))
       return launch("G08", { view: "schedule" });
-    if (target.closest("#youPasses")) return launch("G12");
+    if (target.closest("#youPasses") || target.closest('[data-ib-pane="you"] .dm-item')?.textContent.trim() === "My Hearts") {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      document.querySelector('#inbox [data-dm-close]')?.click();
+      window.__setWorld("hub", true);
+      window.hubShowTab("deck");
+      return;
+    }
     if (target.closest("#scanBtn")) return launch("G12", { view: "door" });
     if (target.closest("#flyerwall .fx-blank")) return launch("G10");
     const youItem = target.closest('[data-ib-pane="you"] [data-dm-dismiss]');
@@ -272,7 +276,6 @@
       }
       const id = {
         "Edit Profile": "G02",
-        "My Hearts": "G16",
         "My Posts": "G16",
         Settings: "G31",
       }[label];

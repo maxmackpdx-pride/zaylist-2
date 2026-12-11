@@ -10020,12 +10020,21 @@ function De({ rows: e, show: t }) {
 		]
 	});
 }
+function DeckHeart({ name }) {
+  const saved = _.useSyncExternalStore(window.DeckNeeds.subscribe, () => window.DeckNeeds.has(name));
+  return b.jsx("button", {
+    type: "button", className: "nz-back", "aria-pressed": saved,
+    onClick: () => window.DeckNeeds.toggle(name),
+    children: saved ? "♥ Saved to Deck" : "♡ Save to Deck"
+  });
+}
 function Oe({ r: e, category: t }) {
 	let n = e.howToStart || e.desc;
 	return /* @__PURE__ */ (0, b.jsxs)("article", {
 		className: "nz-details",
 		"data-category": t?.id,
 		children: [
+            b.jsx(DeckHeart, { name: e.name }),
 			/* @__PURE__ */ (0, b.jsxs)("header", {
 				className: "nz-provider-head",
 				children: [/* @__PURE__ */ (0, b.jsx)("span", {

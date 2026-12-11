@@ -2848,7 +2848,14 @@
     }
     return true;
   }
-  window.DemoCommunity = { threadAllowed: allowed };
+  window.DemoCommunity = {
+    threadAllowed: allowed,
+    savedPosts(data, user) {
+      const saved = data.community?.bookmarks?.[user] || [];
+      return (data.community?.posts || []).filter(post => saved.includes(post.id) && !closed(post))
+        .map(post => ({ ...post, category: boards[post.flow]?.name || "Boardz" }));
+    }
+  };
   screen("G24", "Plan a visit", ["spots"], (c, { spots }) => {
     const { s, host, user } = c;
     for (const [native, full] of Object.entries(aliases)) {

@@ -435,7 +435,10 @@
       const row = rows.find(
         (x) => x.id === p.resource || x.name === p.resource,
       );
-      return row ? needDetail(row) : paragraph("This resource is unavailable.");
+      return row ? needDetail(row) + c.b(window.DeckNeeds.has(row.name) ? "♥ Saved to Deck" : "♡ Save to Deck", () => {
+        window.DeckNeeds.toggle(row.name);
+        c.refresh();
+      }) : paragraph("This resource is unavailable.");
     }
     const types = [
       "All",
