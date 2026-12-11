@@ -367,7 +367,12 @@
       + '<button type="button" class="pzr-act pzr-act-save' + (sv ? " on" : "") + '" data-pzr-dsave aria-pressed="' + sv + '">' + HEART + "<span>" + (sv ? "Saved" : "Save") + "</span></button>"
       + '<a class="pzr-act" href="' + maps + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg><span>Directions</span></a>'
       + '<button type="button" class="pzr-act" data-pzr-ask><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-5A8 8 0 1 1 20.5 12z"/></svg><span>Ask about it</span></button>'
+      + '<button type="button" class="pzr-act" data-pzr-steward aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Follow or claim</span></button>'
       + "</div>"
+      /* Dec 10 (Tucker): G13's stewardship controls live here on the
+         place card, inline under the actions — no sheet. Its Add-a-place
+         form still opens as a form (FORM LAW). */
+      + '<div class="flow-inline pzr-steward" id="pzrSteward" hidden></div>'
       + '<p class="pzr-kicker">Hours</p>' + hoursRows(p, now)
       + '<p class="pzr-kicker">Where</p><p class="pzr-d-line">' + esc(where) + "</p>"
       + '<p class="pzr-kicker">Good to know</p><ul class="pzr-tags">' + p.tags.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"
@@ -377,8 +382,28 @@
       + '<p class="pzr-d-note">Hours are demo data. Check with the place before a special trip.</p>'
       + "</div>";
   }
+  function closeSteward() {
+    var host = dBody.querySelector("#pzrSteward");
+    if (host && window.DemoFlows) window.DemoFlows.closeInline(host);
+  }
+  function toggleSteward(btn) {
+    var host = dBody.querySelector("#pzrSteward");
+    var api = window.DemoFlows;
+    if (!host || !api || !current) return;
+    if (!host.hidden) {
+      api.closeInline(host);
+      btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    api.openInline("G13", { id: current }, host, function () {
+      var b = dBody.querySelector("[data-pzr-steward]");
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+    btn.setAttribute("aria-expanded", "true");
+  }
   function openDetail(id, trigger) {
     var p = BY[id]; if (!p) return;
+    closeSteward();
     current = id; returnTo = trigger || document.activeElement;
     dBody.innerHTML = detailHTML(p);
     layer.hidden = false;
@@ -388,6 +413,7 @@
   }
   function closeDetail(restore) {
     if (layer.hidden) return;
+    closeSteward();
     layer.classList.remove("open");
     var back = returnTo; current = null; returnTo = null;
     setTimeout(function () { if (!layer.classList.contains("open")) layer.hidden = true; }, 220);
@@ -432,6 +458,7 @@
     if (e.target.closest("[data-pzr-close]")) { closeDetail(); return; }
     if ((b = e.target.closest("[data-pzr-dsave]"))) { if (current) toggleSave(current); return; }
     if (e.target.closest("[data-pzr-ask]")) { if (current) askAbout(BY[current]); return; }
+    if ((b = e.target.closest("[data-pzr-steward]"))) { toggleSteward(b); return; }
     /* hands off to the existing place card: its document listener reads data-place */
     if (e.target.closest("[data-pzr-more]")) { closeDetail(false); }
   });

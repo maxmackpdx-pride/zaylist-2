@@ -339,6 +339,11 @@
     pending = null;
     dialog.querySelector(".flow-discard").hidden = true;
     content.replaceChildren();
+    /* Inline boards share the same data the sheet flows just changed
+       (a ride planned in the form sheet, a place followed): repaint
+       them as the sheet closes, the way a POV change repaints them,
+       so an inline list never sits stale behind a finished flow. */
+    for (const frame of [...inlineFrames.values()]) renderInline(frame);
   }
   function confirm(action) {
     if (!current?.dirty) {
@@ -473,6 +478,8 @@
      plumbing; only the container changes. Forms (compose/edit) and the
      Placez/Outzide detail views still open in the sheet, as before. */
   const INLINE_IDS = new Set([
+    "G06",
+    "G13",
     "G14",
     "G16",
     "G17",
@@ -481,12 +488,23 @@
     "G20",
     "G21",
     "G23",
+    "G26",
+    "G27",
+    "G29",
+    "G31",
   ]);
   const inlineFrames = new Map();
   function inlineFormParams(id, p) {
     if (!p) return false;
     if (p.view === "compose" || p.view === "edit") return true;
     if ((id === "G14" || id === "G23") && p.id) return true;
+    /* G27's plan views are forms (FORM LAW): the mode form cards keep
+       opening from the left; the home and ride-detail views are inline. */
+    if (id === "G27" && p.mode) return true;
+    /* G13's Add-a-place form and its receipt stay in the sheet (FORM
+       LAW); the stewardship controls themselves are inline. */
+    if (id === "G13" && (p.view === "add" || p.view === "receipt"))
+      return true;
     return false;
   }
   function renderInline(frame) {
@@ -525,9 +543,14 @@
   }
   function inlineBack(frame) {
     const p = { ...frame.params };
+    if (p.view) {
+      delete p.view;
+      frame.params = p;
+      renderInline(frame);
+      return;
+    }
     if (p.id) {
       delete p.id;
-      delete p.view;
       frame.params = p;
       renderInline(frame);
       return;
@@ -581,6 +604,7 @@
     close,
     allowed,
     inlineOk: (id) => INLINE_IDS.has(id),
+    inlineFormParams,
     openInline,
     closeInline,
     start,
@@ -602,4 +626,46 @@
       return [...routes.keys()];
     },
   };
+  /* G30 Search lives in the lip search now (Dec 10, Tucker): the drop-in
+     search panel carries G30's scope chips and its grouped results
+     inline — the sheet route is retired. The panel's own input drives
+     the route in embed mode (no second search box), so focus never
+     leaves the field while results repaint underneath it. The worlds
+     browse list stays for the empty query. */
+  const svPanel = document.getElementById("searchview");
+  const svInput = document.getElementById("menuSearch");
+  const svHost = document.getElementById("searchG30");
+  const svWorlds = document.getElementById("searchWorlds");
+  if (svPanel && svInput && svHost) {
+    let svScope = "All",
+      svTimer = null;
+    const svDrive = () => {
+      const q = svInput.value.trim();
+      if (svWorlds) svWorlds.style.display = q ? "none" : "";
+      openInline("G30", { embed: true, q, scope: svScope }, svHost);
+    };
+    svInput.addEventListener("input", () => {
+      clearTimeout(svTimer);
+      if (!svInput.value.trim()) {
+        svDrive();
+        return;
+      }
+      svTimer = setTimeout(svDrive, 250);
+    });
+    svPanel.querySelectorAll("[data-search-scope]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        svScope = chip.getAttribute("data-search-scope") || "All";
+        svPanel.querySelectorAll("[data-search-scope]").forEach((x) => {
+          const on = x === chip;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+        svDrive();
+      });
+    });
+    new MutationObserver(() => {
+      if (svPanel.classList.contains("open")) svDrive();
+      else closeInline(svHost);
+    }).observe(svPanel, { attributes: true, attributeFilter: ["class"] });
+  }
 })();

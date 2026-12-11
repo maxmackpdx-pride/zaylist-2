@@ -23,6 +23,8 @@
         inlineBtn = null;
       }
     };
+    const inWorld = !!parent.closest(".world");
+    const inYouPane = !!parent.closest('[data-ib-pane="you"]');
     for (const [title, id, params = {}, roles] of items) {
       const b = document.createElement("button");
       b.type = "button";
@@ -32,10 +34,15 @@
       if (roles) b.dataset.flowRoles = roles;
       b.hidden =
         !api.allowed(id) || (!!roles && !roles.split(" ").includes(api.role()));
+      /* Inline homes: a world section, plus one exception — G31's
+         settings section lives in the You pane, where its trigger
+         already sits (Dec 10, Tucker). Entries whose params are a form
+         (compose/edit, G13's Add-a-place) keep the sheet: FORM LAW. */
       const canInline =
         typeof api.openInline === "function" &&
         api.inlineOk?.(id) &&
-        parent.closest(".world");
+        (inWorld || (id === "G31" && inYouPane)) &&
+        !api.inlineFormParams?.(id, params);
       if (canInline) {
         b.setAttribute("aria-expanded", "false");
         b.onclick = () => {
@@ -103,6 +110,7 @@
       ["Mizzed Board", "G16", { chev: 1 }],
     ],
     ridez: [["My rides and matches", "G27"]],
+    eventz: [["Discover Eventz", "G06"]],
     houz: [
       ["Housing listings", "G21"],
       ["Household requests", "G22"],
@@ -118,6 +126,7 @@
     if (room === "hub")
       anchor = node.querySelector(".db-note")?.nextElementSibling;
     else if (room === "needz") anchor = node.querySelector("#needzList");
+    else if (room === "eventz") anchor = node.querySelector("#ezr");
     else anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }
@@ -217,7 +226,26 @@
     };
     if (target.closest("#avatarBtn") && api.role() === "visitor")
       return launch("G01", { mode: "signin" });
-    if (target.closest("#mapLayers")) return launch("G26");
+    /* Map layers live in the map's own chrome now (Dec 10, Tucker): the
+       chrome button toggles an inline layers panel hanging off the map
+       controls — the G26 sheet no longer rises. The click is fully
+       owned here so the button's old pins-off toggle does not also
+       fire underneath the panel. */
+    const layersBtn = target.closest("#mapLayers");
+    if (layersBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      const panel = document.getElementById("mapLayersPanel");
+      if (panel && typeof api.openInline === "function") {
+        if (panel.hidden) api.openInline("G26", {}, panel);
+        else api.closeInline(panel);
+        layersBtn.setAttribute("aria-pressed", String(!panel.hidden));
+      } else {
+        api.open("G26");
+      }
+      return;
+    }
     if (target.closest("#homeLogin") && api.role() === "visitor")
       return launch("G01", { mode: "signin" });
     if (target.closest("#youSchedule"))
@@ -227,16 +255,32 @@
     if (target.closest("#flyerwall .fx-blank")) return launch("G10");
     const youItem = target.closest('[data-ib-pane="you"] [data-dm-dismiss]');
     if (youItem) {
+      const label = youItem.textContent.trim();
+      /* Settings is a section in this pane now, not a sheet (Dec 10,
+         Tucker): hand the tap to the pane's own G31 entry row, which
+         toggles the inline settings section, and keep the pane open —
+         the row's own dismiss handler must not fire. */
+      if (label === "Settings") {
+        const entryBtn = document.querySelector(
+          '[data-ib-pane="you"] [data-flow-entry="G31"]',
+        );
+        if (entryBtn) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+          entryBtn.click();
+          return;
+        }
+      }
       const id = {
         "Edit Profile": "G02",
         "My Hearts": "G16",
         "My Posts": "G16",
         Settings: "G31",
-      }[youItem.textContent.trim()];
+      }[label];
       if (id)
         return launch(id, {
-          view:
-            youItem.textContent.trim() === "My Posts" ? "My posts" : "Saved",
+          view: label === "My Posts" ? "My posts" : "Saved",
         });
     }
     const formButton = target.closest("[data-form]");

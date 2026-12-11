@@ -2887,7 +2887,10 @@ textarea.f-in{min-height:74px;resize:vertical}
         <button id="mapZoomIn" aria-label="Zoom the map in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <button id="mapZoomOut" aria-label="Zoom the map out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
         <button id="mapLocate" aria-label="Back to this room on the map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
-        <button id="mapLayers" aria-label="Toggle map pins and routes" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+        <button id="mapLayers" aria-label="Map layers" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+        <!-- Dec 10 (Tucker): G26 Map layers live in the map's own chrome —
+             the layers button toggles this inline panel; no sheet rises. -->
+        <div class="flow-inline map-layers-panel" id="mapLayersPanel" hidden></div>
       </div>
 
       <!-- ================= THE ONE SHEET ================= -->
@@ -5451,7 +5454,20 @@ textarea.f-in{min-height:74px;resize:vertical}
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
             <input id="menuSearch" type="search" autocomplete="off" placeholder="Search every world" aria-label="Search across all worlds" />
           </div>
-          <div class="search-results" id="menuSearchResults" role="listbox" aria-label="Cross-world search results"></div>
+          <!-- Dec 10 (Tucker): G30 Search lives in this panel now — its
+               scope chips and grouped results render inline below; the
+               old static-index results box and the G30 sheet are gone. -->
+          <div class="search-scopes" role="group" aria-label="Search scope">
+            <button type="button" class="search-scope on" data-search-scope="All" aria-pressed="true">All</button>
+            <button type="button" class="search-scope" data-search-scope="Event" aria-pressed="false">Event</button>
+            <button type="button" class="search-scope" data-search-scope="Place" aria-pressed="false">Place</button>
+            <button type="button" class="search-scope" data-search-scope="People" aria-pressed="false">People</button>
+            <button type="button" class="search-scope" data-search-scope="Boardz" aria-pressed="false">Boardz</button>
+            <button type="button" class="search-scope" data-search-scope="Scenez" aria-pressed="false">Scenez</button>
+            <button type="button" class="search-scope" data-search-scope="Guides" aria-pressed="false">Guides</button>
+            <button type="button" class="search-scope" data-search-scope="Needz" aria-pressed="false">Needz</button>
+          </div>
+          <div class="flow-inline search-g30" id="searchG30" hidden></div>
           <div class="dm-items" id="searchWorlds">
             <button class="dm-item" style="--i:0" data-dm-world="placez"><span class="dt"><span class="sw" style="background:var(--text-hi)"></span>Placez</span></button>
             <button class="dm-item" style="--i:1" data-dm-world="afterz"><span class="dt"><span class="sw" style="background:#ffdd00"></span>Afterz</span></button>
@@ -10234,15 +10250,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             timer=setTimeout(render, 200);
           });
         }
-        var menuSearchInput=document.getElementById('menuSearch');
-        var menuSearchResults=document.getElementById('menuSearchResults');
-        var searchWorldsEl=document.getElementById('searchWorlds');
-        bindSearch(menuSearchInput, menuSearchResults, function(w,o){
-          chooseDrop('searchview', function(){ setWorld(w, true); if(o) openLayer(o); });
-        });
-        if(menuSearchInput) menuSearchInput.addEventListener('input', function(){
-          if(searchWorldsEl) searchWorldsEl.style.display=menuSearchInput.value.trim()?'none':'';
-        });
+        /* the drop-in menu's search is G30 now (Dec 10, Tucker): its
+           scope chips and grouped results render inline in the panel,
+           wired in drawer-flows.js. The rail search below keeps the
+           shared bindSearch and its static index. */
 
         /* ---------- search takes the slider rail's spot ---------- */
         var railSearchEl=document.getElementById('railSearch');
@@ -14086,17 +14097,17 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script src="./drawer-flows.js?v=inline-boards-1"></script>
+    <script src="./drawer-flows.js?v=inline-boards-2"></script>
     <script src="./member-events.js?v=text-invite-1"></script>
     <script src="./community-flows.js?v=eventz-calendar-1"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886"></script>
     <script src="./home-globe.js?v=hs-1"></script>
-    <script src="./mobility-ops.js?v=production-80a3886"></script>
+    <script src="./mobility-ops.js?v=inline-boards-2"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=inline-boards-2"></script>
+    <script src="./drawer-entries.js?v=inline-boards-3"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-12"></script>
@@ -14105,7 +14116,7 @@ document.addEventListener('click', function(e){
     <script src="./lip-layout.js?v=lip-7"></script>
     <script src="./zaydark-flow.js?v=zd-9"></script>
     <script src="./eventz-redesign.js?v=ezr-2"></script>
-    <script src="./placez-redesign.js?v=pzr-2"></script>
+    <script src="./placez-redesign.js?v=pzr-3"></script>
     <script src="./gel.js?v=gel-1"></script>
 </body>
 </html>

@@ -322,3 +322,68 @@
   background: color-mix(in srgb, var(--text-hi) 16%, transparent);
   color: var(--text-hi);
 }
+
+/* ===== Follow-up inline homes (Dec 10, Tucker): G30 in the lip search,
+   G26 in the map chrome, G31 in the You pane, G13 on the place card.
+   Same rule as the boards above: the screens keep their own styling;
+   these blocks only seat the new hosts. ===== */
+/* G30: scope chips under the lip search field, results beneath them */
+.search-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 2px;
+}
+.search-scope {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff35;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-hi);
+  font:
+    600 14px "Landing Barlow",
+    sans-serif;
+  cursor: pointer;
+}
+.search-scope.on {
+  border-color: var(--text-hi);
+  background: color-mix(in srgb, var(--text-hi) 16%, transparent);
+}
+.search-g30 {
+  max-height: 52dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* G26: the layers panel hangs off the map controls, left of the column */
+#mapLayersPanel {
+  position: absolute;
+  right: 52px;
+  top: 0;
+  width: min(320px, calc(100vw - 76px));
+  max-height: min(64dvh, 580px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid
+    color-mix(in srgb, var(--flow-accent) 45%, transparent);
+  border-radius: 14px;
+  background: var(--z-oled);
+  box-shadow: 0 12px 40px
+    color-mix(in srgb, var(--z-oled) 60%, transparent);
+  z-index: 4;
+  font-family: "Landing Barlow", Barlow, sans-serif;
+  color: var(--text-hi);
+  color-scheme: dark;
+}
+#mapLayersPanel button {
+  cursor: pointer;
+}
+/* G31: the settings section inside the You pane reads as a section,
+   not a bordered card */
+#inbox [data-ib-pane="you"] .flow-inline {
+  border-top: 0;
+  margin: 0;
+  padding: 4px 0 10px;
+}

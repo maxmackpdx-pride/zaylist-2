@@ -185,7 +185,15 @@
     window.DemoFlows.register(id, {
       title,
       render(c) {
-        if (mounted?.cleanup) mounted.cleanup();
+        if (mounted?.cleanup) {
+          /* Scene teardown is best-effort: a map scene that never fully
+             mounted throws inside dispose(), and that throw must not
+             abort the next screen's render. Fire once, then clear. */
+          try {
+            mounted.cleanup();
+          } catch {}
+          mounted.cleanup = null;
+        }
         const dom = c.root,
           p = c.params || {},
           db = state(c),
@@ -637,7 +645,7 @@
         paragraph(
           [x.scope, x.subtitle, x.date?.slice(0, 10), x.age]
             .filter(Boolean)
-            .join(" · "),
+            .join(" \u00b7 "),
         ) +
           paragraph(x.desc || "") +
           (x.dest
@@ -648,39 +656,59 @@
             : ""),
       );
     }
-    let searchTimer;
-    c.page.addEventListener("input", (e) => {
-      if (e.target.name !== "q") return;
-      clearTimeout(searchTimer);
-      // A catalogue response can repaint this form before the debounce expires.
-      // Capture edits now so every later render sees the query the member typed.
-      Object.assign(c.p, Object.fromEntries(new FormData(e.target.form)), {
-        limit: 40,
-      });
-      searchTimer = setTimeout(() => {
-        if (c.active()) c.refresh();
-      }, 280);
-    });
-    let result = c.form(
-      input("Search across rooms", "q", p.q || "") +
-        field("Scope", "scope", ["All", ...scopes], s) +
-        field(
+    /* Embed mode (Dec 10, Tucker): G30's home is the lip search panel.
+       The panel's own input and scope chips drive q and scope in as
+       params, so the embedded screen carries no second search box;
+       only the event-age choice stays here, as a pressed-button row. */
+    const embed = !!p.embed,
+      ageNow = p.age || "Any";
+    const ageCtl = embed
+      ? section(
           "Event age",
-          "age",
-          ["Any", "All ages", "18+", "21+", "Unknown"],
-          p.age,
-        ),
-      "Search",
-      (v) => c.nav({ ...v, limit: 40 }),
-    );
-    if (!q && s === "All" && (!p.age || p.age === "Any"))
-      return (
-        result +
-        section(
-          "Explore a room",
-          scopes.map((t) => c.b(t, () => c.nav({ scope: t }))).join(""),
+          ["Any", "All ages", "18+", "21+", "Unknown"]
+            .map((a) => c.b(a, () => c.nav({ age: a }), "", a === ageNow))
+            .join(""),
         )
-      );
+      : "";
+    let searchTimer;
+    if (!embed)
+      c.page.addEventListener("input", (e) => {
+        if (e.target.name !== "q") return;
+        clearTimeout(searchTimer);
+        // A catalogue response can repaint this form before the debounce expires.
+        // Capture edits now so every later render sees the query the member typed.
+        Object.assign(c.p, Object.fromEntries(new FormData(e.target.form)), {
+          limit: 40,
+        });
+        searchTimer = setTimeout(() => {
+          if (c.active()) c.refresh();
+        }, 280);
+      });
+    let result = embed
+      ? ageCtl
+      : c.form(
+          input("Search across rooms", "q", p.q || "") +
+            field("Scope", "scope", ["All", ...scopes], s) +
+            field(
+              "Event age",
+              "age",
+              ["Any", "All ages", "18+", "21+", "Unknown"],
+              p.age,
+            ),
+          "Search",
+          (v) => c.nav({ ...v, limit: 40 }),
+        );
+    if (!q && s === "All" && (!p.age || p.age === "Any"))
+      return embed
+        ? result +
+            paragraph(
+              "Type in the search field, or pick a scope, to search every world.",
+            )
+        : result +
+            section(
+              "Explore a room",
+              scopes.map((t) => c.b(t, () => c.nav({ scope: t }))).join(""),
+            );
     const files = ["events", "businesses", "needz", "sellz"];
     if (files.some((f) => !catalogue.get(f)?.result))
       result += loadStatus(c, files);
@@ -702,7 +730,7 @@
     const limit = Number(p.limit) || 40;
     return (
       result +
-      paragraph(filtered.length + " matches · " + s) +
+      paragraph(filtered.length + " matches \u00b7 " + s) +
       scopes
         .map((t) => {
           const matches = filtered.filter((x) => x.scope === t);
@@ -717,7 +745,7 @@
                       () => c.nav({ record: x.id }),
                       [x.match[0], x.subtitle, x.date?.slice(0, 10)]
                         .filter(Boolean)
-                        .join(" · "),
+                        .join(" \u00b7 "),
                     ),
                   )
                   .join("") +
@@ -731,11 +759,17 @@
         })
         .join("") +
       (!filtered.length
-        ? c.b(
-            "Search all rooms",
-            () => c.nav({ q: "", scope: "All", age: "Any" }),
-            "Try a venue name, neighborhood or shorter spelling.",
-          )
+        ? embed
+          ? c.b(
+              "Clear the age filter",
+              () => c.nav({ age: "Any" }),
+              "Or try a shorter spelling or another scope above.",
+            )
+          : c.b(
+              "Search all rooms",
+              () => c.nav({ q: "", scope: "All", age: "Any" }),
+              "Try a venue name, neighborhood or shorter spelling.",
+            )
         : "")
     );
   });
@@ -862,7 +896,11 @@
                       ? c.go("G27", { ride: selected[4].slice(6) })
                       : selected[1] === "Afterz"
                         ? c.go("G28", { room: selected[4].slice(7) })
-                        : c.go("G30", { record: selected[4] }),
+                        : selected[1] === "Event"
+                          ? c.go("G07", { event: selected[4].slice(1) })
+                          : selected[1] === "Place"
+                            ? c.go("G14", { id: selected[4].slice(1) })
+                            : c.go("G30", { record: selected[4] }),
               ),
           )
         : files.some((f) => !catalogue.get(f)?.result)

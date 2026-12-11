@@ -247,20 +247,27 @@
     destClose();
   }
 
-  /* ---- Heart sheet (a modal dialog, like Demo B's flow sheets) ----- */
-  var dlg = null, cur = null, draft = null, mode = "new", matchRes = null;
-  function ensureSheet() {
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.id = "ozHeartSheet";
-    dlg.className = "oz-hsheet";
-    dlg.setAttribute("aria-labelledby", "ozHsT");
-    document.body.appendChild(dlg);
-    dlg.addEventListener("click", function (e) {
-      if (e.target === dlg) { closeSheet(); return; }
+  /* ---- Heart panel (Dec 10, Tucker): the save editor renders inline
+     on the spot's own card \u2014 under the spot name, in its Explore card,
+     Trip Helper card or saved row \u2014 never as a rising sheet. One panel
+     element moves to whichever card opened it. Opened from the Inbox
+     (the Trail Mate Demo row), the match status renders inline inside
+     that conversation instead. Plumbing is unchanged: saves stay
+     window.OzSaves, matching stays window.OzMatch. ----- */
+  var panel = null, cur = null, draft = null, mode = "new", matchRes = null;
+  function ensurePanel() {
+    if (panel) return panel;
+    panel = document.createElement("div");
+    panel.id = "ozHeartPanel";
+    panel.className = "ozh-panel";
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-labelledby", "ozHsT");
+    panel.hidden = true;
+    document.body.appendChild(panel);
+    panel.addEventListener("click", function (e) {
       var t = e.target.closest("button");
       if (!t) return;
-      if (t.hasAttribute("data-ozh-close") || t.hasAttribute("data-ozh-done")) { closeSheet(); return; }
+      if (t.hasAttribute("data-ozh-close") || t.hasAttribute("data-ozh-done")) { closePanel(); return; }
       var day = t.getAttribute("data-ozh-day"), time = t.getAttribute("data-ozh-time");
       if (day || time) {
         var arr = day ? draft.days : draft.times, v = day || time, i = arr.indexOf(v);
@@ -274,41 +281,41 @@
         if (!draft.days.length || !draft.times.length) return;
         var wasNew = mode === "new";
         OzSaves.set(cur.id, { name: cur.name, days: draft.days, times: draft.times });
-        if (wasNew) { mode = "done"; drawSheet(); } else closeSheet();
+        if (wasNew) { mode = "done"; drawPanel(); } else closePanel();
         return;
       }
-      if (t.hasAttribute("data-ozh-remove")) { OzSaves.remove(cur.id); closeSheet(); return; }
+      if (t.hasAttribute("data-ozh-remove")) { OzSaves.remove(cur.id); closePanel(); return; }
       if (t.hasAttribute("data-ozh-match")) {
         // Opt in with the saved days and times; a match lands in the Inbox.
         var sv0 = saves[cur.id];
         if (!sv0 || !window.OzMatch) return;
         matchRes = window.OzMatch.optIn(cur.id, { days: sv0.days, times: sv0.times });
-        mode = "match"; drawSheet();
+        mode = "match"; drawPanel();
         return;
       }
-      if (t.hasAttribute("data-ozh-inbox")) { closeSheet(); if (window.OzMatch) window.OzMatch.openInbox(); return; }
+      if (t.hasAttribute("data-ozh-inbox")) { closePanel(); if (window.OzMatch) window.OzMatch.openInbox(); return; }
     });
-    dlg.addEventListener("close", function () { cur = null; matchRes = null; });
-    return dlg;
+    return panel;
   }
   function syncSave() {
-    var b = dlg && dlg.querySelector("[data-ozh-save]");
+    var b = panel && panel.querySelector("[data-ozh-save]");
     if (!b) return;
     var ok = draft.days.length && draft.times.length;
     b.disabled = !ok;
-    var hint = dlg.querySelector("[data-ozh-hint]");
+    var hint = panel.querySelector("[data-ozh-hint]");
     if (hint) hint.textContent = ok ? "Only you see this. Saving never adds you to a group chat." : "Pick at least one day and one time.";
   }
-  function drawSheet() {
+  function drawPanel() {
+    if (cur && panel && !panel.isConnected) placePanel(null, null);
     var s = cur, sv = saves[s.id];
-    var kicker = mode === "edit" ? "Edit your save" : mode === "done" ? "Saved · private" : mode === "match" ? "Buddies" : s.trail ? "Add to trail list" : "Save this spot";
+    var kicker = mode === "edit" ? "Edit your save" : mode === "done" ? "Saved \u00b7 private" : mode === "match" ? "Buddies" : s.trail ? "Add to trail list" : "Save this spot";
     var html = '<div class="ozh-head"><div class="ozh-ttl"><span class="ozh-k">' + esc(kicker) + '</span><h3 class="ozh-t" id="ozHsT">' + esc(s.name) + "</h3>" +
-      '<span class="ozh-m">' + esc(s.area) + " · " + count(s) + "</span></div>" +
+      '<span class="ozh-m">' + esc(s.area) + " \u00b7 " + count(s) + "</span></div>" +
       '<button type="button" class="ozh-x" data-ozh-close aria-label="Close">' + svg(IC.x) + "</button></div>";
     if (mode === "match") {
       var r = matchRes || { status: "waiting" }, got = r.status === "matched" || r.status === "member";
       html += '<div class="ozh-done ozh-match' + (got ? " got" : "") + '"><span class="ozh-ok">' + svg(got ? IC.users : IC.clock) + "</span><div><strong>" +
-        (got ? (r.status === "matched" ? "You&rsquo;ve been matched" : "You&rsquo;re in the group") : "Waiting for a match") + "</strong>" +
+        (got ? (r.status === "matched" ? "You\u2019ve been matched" : "You\u2019re in the group") : "Waiting for a match") + "</strong>" +
         "<span>" + esc(got ? r.line : "You\u2019ll get an Inbox notification") + "</span></div></div>" +
         '<p class="ozh-note">' + svg(IC.lock) + "<span>" + (got ? "The group chat is in Inbox Messages. Only the shared time is shown." : "No public board, no public schedules. Only a match sees the shared time.") + "</span></p>" +
         '<div class="ozh-btns">' + (got ? '<button type="button" class="ozh-primary" data-ozh-inbox>Open Inbox</button><button type="button" class="ozh-ghost" data-ozh-done>Done</button>'
@@ -335,31 +342,64 @@
         (mode === "edit" ? '<button type="button" class="ozh-ghost" data-ozh-match>' + svg(IC.users) + 'Match me with Trail Mate</button>' + matchLine(s.id) + '<button type="button" class="ozh-remove" data-ozh-remove>' + svg(IC.x) + "Remove save</button>" : "") +
         "</div>";
     }
-    dlg.innerHTML = '<div class="ozh-grab" aria-hidden="true"></div>' + html;
+    panel.innerHTML = html;
     syncSave();
   }
   function matchLine(id) {
     var st = window.OzMatch && window.OzMatch.status(id);
     if (!st || st.status === "none") return "";
-    return '<p class="ozh-status">' + (st.status === "matched" ? "Matched · " + esc(st.line) + " · in your Inbox" : "Waiting for a match · you&rsquo;ll get an Inbox notification") + "</p>";
+    return '<p class="ozh-status">' + (st.status === "matched" ? "Matched \u00b7 " + esc(st.line) + " \u00b7 in your Inbox" : "Waiting for a match \u00b7 you\u2019ll get an Inbox notification") + "</p>";
   }
-  function openSheet(id, opts) {
+  function placePanel(anchorBtn, opts) {
+    // The Inbox Demo row asks for a match status: render it in place,
+    // inside the open conversation, under its Demo row.
+    if (!anchorBtn && opts && opts.match) {
+      var convo = document.querySelector("#inbox .ozm-convo");
+      if (convo) {
+        var demo = convo.querySelector(".ozm-demo");
+        if (demo) demo.after(panel); else convo.appendChild(panel);
+        return;
+      }
+    }
+    var card = anchorBtn ? anchorBtn.closest("article") : null;
+    if (!card && cur) {
+      var hb = document.querySelector('[data-oz-heart="' + cur.id + '"]');
+      card = hb ? hb.closest("article") : null;
+    }
+    if (card) {
+      // Explore cards sit in horizontal rails: the panel takes the full
+      // width under the rail. In vertical lists it sits under the card.
+      if (card.parentElement && card.parentElement.classList.contains("oze-rail")) card.parentElement.after(panel);
+      else card.after(panel);
+      return;
+    }
+    var sec = document.getElementById("ozExplore");
+    if (sec) sec.appendChild(panel); else document.body.appendChild(panel);
+  }
+  function openSheet(id, opts, anchorBtn) {
     var s = byId[id];
     if (!s) return;
-    ensureSheet();
+    ensurePanel();
     cur = s;
     var sv = saves[id];
     mode = sv ? "edit" : "new";
     // opts.match: show a matching status (used by the Inbox chat's Demo row)
     if (sv && opts && opts.match) { mode = "match"; matchRes = opts.match; }
     draft = sv ? { days: sv.days.slice(), times: sv.times.slice() } : { days: [], times: [] };
-    drawSheet();
-    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
-    var f = dlg.querySelector(".ozh-day, [data-ozh-done]");
+    placePanel(anchorBtn, opts);
+    panel.hidden = false;
+    drawPanel();
+    var f = panel.querySelector(".ozh-day, [data-ozh-done]");
     if (f) f.focus({ preventScroll: true });
   }
-  function closeSheet() { if (dlg && dlg.open) dlg.close(); }
-  window.OzHeart = { open: openSheet, close: closeSheet };
+  function closePanel() {
+    if (!panel) return;
+    panel.hidden = true;
+    panel.replaceChildren();
+    cur = null;
+    matchRes = null;
+  }
+  window.OzHeart = { open: openSheet, close: closePanel };
 
   function refreshHearts(id) {
     document.querySelectorAll('[data-oz-heart="' + id + '"]').forEach(function (b) {
@@ -475,7 +515,7 @@
     var t = e.target;
     if (!t.closest) return;
     var h = t.closest("[data-oz-heart]");
-    if (h && h.closest('.world[data-world="outzide"]')) { e.preventDefault(); openSheet(h.getAttribute("data-oz-heart")); return; }
+    if (h && h.closest('.world[data-world="outzide"]')) { e.preventDefault(); openSheet(h.getAttribute("data-oz-heart"), null, h); return; }
     var mr = t.closest("[data-ozh-matchrow]");
     if (mr) {
       var mid = mr.getAttribute("data-ozh-matchrow"), msv = saves[mid];
