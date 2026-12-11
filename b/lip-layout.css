@@ -109,3 +109,17 @@ body.lip-v2 #handle #mailBtn svg{width:28.75px;height:28.75px}
    drawer's curve, so it holds at every drawer height. */
 body.lip-v2 #handle{padding-left:26px!important}
 body.lip-v2 #handle .lip-right{margin-right:5.375px!important}
+
+/* Dec 11: equal side columns keep the grip on the app/slider centre,
+   independent of the different widths of the four controls. */
+body.lip-v2 #handle{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;padding-left:26px!important;padding-right:26px!important}
+body.lip-v2 #handle .lip-left{justify-self:start}
+body.lip-v2 #handle .lip-right{margin-left:0!important;margin-right:0!important;justify-self:end}
+body.lip-v2 #handle #avatarBtn,body.lip-v2 #handle .avatar-t{transform:none}
+/* SVG controls remain device-resolution vectors. Keep their core and the
+   pull bars sharp rather than softening them with a surrounding blur. */
+body.lip-v2 #handle .lip-moved svg{shape-rendering:geometricPrecision}
+body.lip-v2 #handle .grip-bars span{box-shadow:none}
+body.lip-v2 #handle .grip-name{text-shadow:none}
+/* The slider's content fade must never darken the lip above it. */
+body.lip-near-slider .chrome::before{display:none}

@@ -7,11 +7,23 @@ new Script(await readFile(new URL('../b/drawer-motion.js', import.meta.url), 'ut
 const motion = context.DrawerMotion;
 const heights = { full: 0, browse: 422, peek: 740 };
 
-test('legacy callers resolve to only three physical stops', () => {
+test('legacy callers normalize while measured header stops remain available', () => {
   assert.equal(motion.normalize('high'), 'full');
   assert.equal(motion.normalize('tall'), 'full');
   assert.equal(motion.normalize('hidden'), 'peek');
-  for (const name of ['full','browse','peek']) assert.equal(motion.normalize(name), name);
+  for (const name of ['full','browse','header','peek']) assert.equal(motion.normalize(name), name);
+});
+test('slow releases find the header; flicks bypass both intermediate stops', () => {
+  const measured = {...heights, header:510};
+  assert.equal(motion.resolve({stage:'browse',top:505,distance:83,velocity:0,heights:measured}), 'header');
+  assert.equal(motion.resolve({stage:'header',top:478,distance:-32,velocity:-0.9,heights:measured}), 'full');
+  assert.equal(motion.resolve({stage:'header',top:543,distance:33,velocity:0.9,heights:measured}), 'peek');
+  assert.equal(motion.resolve({stage:'peek',top:500,distance:-240,velocity:-0.3,heights:measured}), 'full');
+  // Landscape can place the measured header above the halfway stop.
+  const landscape = {...heights, header:300};
+  assert.equal(motion.resolve({stage:'browse',top:380,distance:-42,heights:landscape,step:true}), 'header');
+  assert.equal(motion.resolve({stage:'header',top:260,distance:-40,heights:landscape,step:true}), 'full');
+  assert.equal(motion.resolve({stage:'peek',top:700,distance:-40,heights,step:true}), 'browse');
 });
 test('one long swipe goes straight to either end', () => {
   assert.equal(motion.resolve({ stage:'peek', top:500, distance:-200, velocity:-0.3, heights }), 'full');

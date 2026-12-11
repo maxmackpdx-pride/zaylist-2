@@ -1,4 +1,4 @@
-"""Touch-event regression probe for Demo B's three-position drawer.
+"""Touch-event regression probe for Demo B's measured drawer stops.
 Run: python3 scripts/probe-demo-b-touch.py http://127.0.0.1:8000/b/
 Uses isolated Chrome touch emulation, not a physical iPhone certification.
 """
@@ -20,10 +20,12 @@ def verify(page, url):
           const sheet=document.getElementById('sheet'), matrix=new DOMMatrix(getComputedStyle(sheet).transform);
           const rest=parseFloat(sheet.style.getPropertyValue('--sheet-rest-top'));
           const height=sheet.parentElement.clientHeight;
-          const destination=name==='full'?0:name==='browse'?height*.5:
-            height-document.getElementById('chrome').offsetHeight-document.getElementById('handle').offsetHeight;
+          const peek=height-document.getElementById('chrome').offsetHeight-document.getElementById('handle').offsetHeight;
+          const destination=name==='full'?0:name==='browse'?height*.5:name==='header'?
+            Math.max(0,peek-document.getElementById('heroBg').offsetHeight-parseFloat(getComputedStyle(document.getElementById('sheetScroll')).paddingTop)):peek;
           return __stageName()===name && !sheet.classList.contains('dragging') &&
-            Math.abs(matrix.m42-destination)<0.8 && Math.abs(rest-destination)<0.8;
+            Math.abs(matrix.m42-destination)<0.01 && Math.abs(rest-destination)<0.01 &&
+            Math.abs(parseFloat(sheet.style.transform.split(',')[1])-destination)<0.01;
         }""", arg=expected)
 
     def arrange(world, stage):
@@ -50,6 +52,34 @@ def verify(page, url):
     x,y=grip(); swipe(x,y,0,580); settle('peek')
     x,y=grip(); swipe(x,y,0,-450); settle('full')
     print('One-swipe full open/close: passed',flush=True)
+
+    # A deliberate slow drag can rest with the whole header above the slider.
+    arrange('placez','browse')
+    delta=page.evaluate("""() => {
+      const s=document.getElementById('sheet'),h=document.getElementById('heroBg');
+      return s.parentElement.clientHeight*.5-document.getElementById('chrome').offsetHeight-
+        document.getElementById('handle').offsetHeight-h.offsetHeight-
+        parseFloat(getComputedStyle(document.getElementById('sheetScroll')).paddingTop);
+    }""")
+    x,y=grip(); swipe(x,y,0,delta,duration=1.3); settle('header')
+    gap=page.evaluate("document.getElementById('chrome').getBoundingClientRect().top-document.getElementById('heroBg').getBoundingClientRect().bottom")
+    assert abs(gap)<1,gap
+    for stage,inset in [('header',4),('browse',4),('full',0)]:
+        page.evaluate('name=>__snapTo(name)',stage); settle(stage)
+        # Sample the settled visual styling after the spring's 650ms cap.
+        page.wait_for_timeout(700)
+        geometry=page.evaluate("""() => {
+          const s=document.getElementById('sheet'),r=s.getBoundingClientRect(),y=document.getElementById('handle').getBoundingClientRect().bottom+30;
+          return {inset:parseFloat(s.style.getPropertyValue('--drawer-inset')),width:s.offsetWidth,
+            appWidth:s.parentElement.clientWidth,
+            gutterHitsSheet:!!document.elementFromPoint(r.left+2,y)?.closest('#sheet')};
+        }""")
+        assert geometry['inset']==inset,geometry
+        assert geometry['width']==geometry['appWidth'],geometry
+        if inset: assert not geometry['gutterHitsSheet'],geometry
+    arrange('hub','browse')
+    page.evaluate("__snapTo('header')"); settle('browse')
+    print('Measured header stop, map gutters and headerless Hub: passed',flush=True)
 
     # Sections formerly locked full now obey the same touch controls.
     for world in ['mizzed','gigz','glitz']:

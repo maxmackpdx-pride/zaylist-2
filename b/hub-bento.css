@@ -1,5 +1,5 @@
 /* Hub · Bento (Dec 9). Hub tab = hearted, schedule, recent, rooms as tiles.
-   Night and role views sit behind tabs. Header is the rainbow ZAYLIST wordmark. */
+   Night and role views sit behind tabs. Hub content begins directly below the lip. */
 /* Local palette: neutrals with no governed token stay named here; the violet
    soft tint and the next-tile deep cyan are exact color-mix derivations of
    the governed tokens (verified against the previous hex values). */
@@ -9,9 +9,7 @@
   --hb-violet-soft:color-mix(in srgb,color-mix(in srgb,var(--tok-gigz) 88.8254%,var(--spec-5)) 48.0292%,var(--text-hi));
   --hb-next-deep:color-mix(in srgb,color-mix(in srgb,var(--tok-houz) 89.5413%,var(--tok-gigz)) 22.7588%,var(--z-oled));
 }
-.hero .hb-wordmark{display:none}
-.hero[data-world="hub"] .banner-img{visibility:hidden!important}
-.hero[data-world="hub"] .hb-wordmark{display:block;position:absolute;left:50%;top:50%;width:min(62%,300px);height:auto;transform:translate(-50%,-46%)}
+.hero[data-world="hub"]{display:none}
 
 #app .world[data-world="hub"] .hb-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:2px;margin:4px 0 16px;padding:4px;border-radius:22px;border:1px solid var(--tok-houz);background:var(--z-oled);box-shadow:0 0 14px -2px rgba(0,255,255,.45)}
 #app .world[data-world="hub"] .hb-tabs button{min-height:44px;border:0;border-radius:22px;background:none;color:var(--ink-dim);font:800 14px/1 var(--enh-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}

@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Zaylist · Demo B</title>
-    <script src="./drawer-motion.js"></script>
+    <script src="./drawer-motion.js?v=header-1"></script>
     <link rel="manifest" href="./app.webmanifest">
     <link rel="stylesheet" href="./drawer-flows.css">
     <link rel="stylesheet" href="./member-events.css">
@@ -16,10 +16,10 @@
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-market.css?v=gm-16">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
-    <link rel="stylesheet" href="./hub-bento.css?v=hub-3">
+    <link rel="stylesheet" href="./hub-bento.css?v=hub-4">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
-    <link rel="stylesheet" href="./lip-layout.css?v=lip-15">
+    <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
     <link rel="stylesheet" href="./zaydark-flow.css?v=zd-10">
     <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
     <style>
@@ -299,6 +299,7 @@
       .sheet{
         position:absolute;left:0;right:0;top:0;height:calc(100% - var(--sheet-rest-top,0px));z-index:5;
         transform:translate3d(0,var(--sheet-top),0);will-change:transform;
+        clip-path:inset(0 var(--drawer-inset,4px) 0 round 26px 26px 0 0);
         border-radius:26px 26px 0 0;
         background:var(--z-oled);
         /* no white rim on the drawer's top edge: the old border-top
@@ -313,6 +314,7 @@
       .sheet.dragging{height:100%;transition:none;user-select:none;-webkit-user-select:none}
       .sheet .handle{transition:none}
       body.drawer-full .sheet,body.drawer-full .sheet::before,body.drawer-full .handle{border-radius:0}
+      body.drawer-full .sheet{clip-path:inset(0)}
       @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
       /* the accent bar IS the sheet's top edge — not a line laid on top of
          it. A solid accent block whose own 26px radius keeps the colour
@@ -329,7 +331,7 @@
          the mask's gradient fill reaching zero at both ends. Thickness
          never swells back up at the corner, so there is no detached
          dash and no pointed tip: the tail just becomes imperceptible. */
-      .sheet::before{content:"";position:absolute;top:0;left:0;right:0;height:36px;z-index:7;pointer-events:none;
+      .sheet::before{content:"";position:absolute;top:0;left:var(--drawer-inset,4px);right:var(--drawer-inset,4px);height:36px;z-index:7;pointer-events:none;
         border-radius:26px 26px 0 0;
         /* a pure GRADIENT line — NO dots on the top bar (Tucker,
            Dec 1, supersedes the 3-ball top bar): the live world's
@@ -359,7 +361,7 @@
          colour only — no shadow, no blur, no glow — so the bar reads as
          trapped light in black glass and stays crisp without bloom. It
          sits 1.4px down from the edge, centred inside the bulge. */
-      .sheet::after{content:"";position:absolute;top:1.4px;left:0;right:0;height:11px;z-index:8;pointer-events:none;
+      .sheet::after{content:"";position:absolute;top:1.4px;left:var(--drawer-inset,4px);right:var(--drawer-inset,4px);height:11px;z-index:8;pointer-events:none;
         background:linear-gradient(90deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.34) 33%,rgba(255,255,255,.94) 50%,rgba(255,255,255,.34) 67%,rgba(255,255,255,0) 80%);
         -webkit-mask-image:var(--lens-mask);-webkit-mask-size:64% 100%;-webkit-mask-position:50% 0;-webkit-mask-repeat:no-repeat;
         mask-image:var(--lens-mask);mask-size:64% 100%;mask-position:50% 0;mask-repeat:no-repeat;
@@ -2885,7 +2887,6 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="hero" id="heroBg" data-world="placez">
             <div class="hero-media">
               <img class="banner-img" id="bannerImg" alt="" decoding="async" />
-              <img class="hb-wordmark" src="./about-redesign/zaylist-primary.svg" alt="ZAYLIST" decoding="async" />
             </div>
 
           </div>
@@ -5707,9 +5708,14 @@ textarea.f-in{min-height:74px;resize:vertical}
            sitting directly above the slider; the one stage past it hides
            only the app row — the lip follows the collapsed chrome down and
            stays on screen above the slider there too */
-        function heights(){ var lip=(handle&&handle.offsetHeight)||58; var ah=appH(); var c=ah-chromeH()-lip; return {full:0, high:ah*0.20, tall:ah*0.25, browse:ah*0.50, peek:c, hidden:c}; }
-        /* Three physical positions. Legacy landing names normalize in
-           snapTo, so world-specific callers keep their existing entry path. */
+        function heights(){
+          var lip=(handle&&handle.offsetHeight)||58, ah=appH(), c=ah-chromeH()-lip;
+          var heroHeight=heroBg?heroBg.offsetHeight:0;
+          var header=heroHeight>0?Math.max(0,c-heroHeight-(parseFloat(getComputedStyle(scrollEl).paddingTop)||0)):undefined;
+          return {full:0, high:ah*0.20, tall:ah*0.25, browse:ah*0.50, header:header, peek:c, hidden:c};
+        }
+        /* The header stop follows the rendered artwork, while quick flicks
+           bypass the intermediate stops. Hub has no header stop. */
         /* no stop name on the lip (Tucker, Dec 7): nobody needs to be
            told how open the drawer is — the lip's left slot sits empty */
         var sheetTop=((appEl&&appEl.clientHeight)||window.innerHeight)*0.50, targetName='browse';
@@ -5760,10 +5766,14 @@ textarea.f-in{min-height:74px;resize:vertical}
           /* shrink progress lives only between the half and full stops */
           var t=(top-hs.browse)/(hs.peek-hs.browse); if(t<0)t=0; if(t>1)t=1;
           sheet.style.transform='translate3d(0,'+top.toFixed(2)+'px,0)';
+          // Reveal map gutters through the lower half without reflowing
+          // every card and text line as the drawer moves.
+          sheet.style.setProperty('--drawer-inset',(4*Math.min(1,Math.max(0,top/hs.browse))).toFixed(2)+'px');
           /* the map controls ride the sheet's top edge: they sit on the
              map above the sheet and move up as the sheet rises */
           if(mapCtlEl) mapCtlEl.style.transform='translate3d(0,'+(top-12).toFixed(2)+'px,0)';
           body.classList.toggle('peeking', top>=hs.peek-2);
+          body.classList.toggle('lip-near-slider', top>=hs.peek-64);
           body.classList.toggle('drawer-full', top<=2);
           mapWorld.style.transform = panString(mapProgress, 1-(0.06*t));
           updateHero();
@@ -5884,10 +5894,12 @@ textarea.f-in{min-height:74px;resize:vertical}
         }
         function snapTo(name, velocity){
           name=DrawerMotion.normalize(name);
+          if(name==='header'&&(!heroBg||!heroBg.offsetHeight)) name='browse';
           stopDrawerAnimation();
           var prevStage=targetName;
           var showSnapHint=prevStage!==name&&!suppressSnapHint;
           targetName=name;
+          if(name==='header') scrollEl.scrollTop=0;
           body.classList.remove('apps-hidden');
           body.classList.toggle('drawer-full',name==='full');
           sheet.classList.remove('dragging','bellowing','land-bounce');
