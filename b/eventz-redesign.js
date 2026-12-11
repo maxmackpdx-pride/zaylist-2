@@ -31,17 +31,58 @@
     148:'2026-12-08T20:00', 129:'2026-12-13T04:00',
     2681:'2027-01-24T19:30', 2682:'2027-01-31T19:30', 2683:'2027-01-20T11:00', 2684:'2027-01-16T21:00', 2685:'2027-01-18T14:55', 2686:'2027-01-05T20:00', 2687:'2027-01-19T20:00', 2688:'2027-01-05T19:00', 2689:'2027-01-06T16:00', 2690:'2027-01-20T16:00', 2691:'2027-01-30T10:30', 2692:'2027-01-01T02:00', 2693:'2027-01-07T02:00', 2694:'2027-01-07T21:00', 2695:'2027-01-08T02:00'
   };
-  /* Kind tags for the demo events (the records carry none). An event can sit
-     under more than one. 21+ comes from the record's own age field. */
+  /* Category tags for the events (the records carry none). The set is
+     Tucker's 26 (Dec 11, 2026) — only these, in this order. An event can
+     sit under more than one where it genuinely spans two. Age is never a
+     category: it stays a fact of the record's own age field. */
   const KINDS = {
-    club:['147','258','428','129','2692','2693','2695'],
-    social:['257','256','147','259','148','2688','2686','2687','2694','2684','2685','2683'],
-    arts:['2681','2682','2689','2690','2691'],
-    outdoors:['260']
+    'dance-party':['428','2692'],
+    'karaoke':['147','258'],
+    'drag':['2694'],
+    'live-stage':[],
+    'social':['257','256','147','258','259','260'],
+    'trivia-games':['2694','2684'],
+    'munches':[],
+    'support-groups':['2688','2686','2687','2685'],
+    'health-services':['148'],
+    'classes-workshops':[],
+    'wellness-fitness':['260','2689','2690','2691','2681','2682','2683'],
+    'kink-play':['428','129'],
+    'leather-gear':[],
+    'arts-culture':[],
+    'markets-fundraisers':[],
+    'dance-classes':[],
+    'watch-parties':[],
+    'dating-singles':[],
+    'crafts-making':[],
+    'food-meals':[],
+    'networking-practical':[],
+    'book-clubs':[],
+    'vigils-memorials':[],
+    'outdoors':[],
+    'bar-social':['2693','2695'],
+    'volunteering-mutual-aid':[]
   };
   const KIND_TABS = [
-    ['all', 'All'], ['club', 'Club nights'], ['social', 'Social'],
-    ['arts', 'Arts'], ['outdoors', 'Outdoors'], ['21', '21+']
+    ['all', 'All'],
+    ['dance-party', 'Dance Party'], ['karaoke', 'Karaoke'], ['drag', 'Drag'],
+    ['live-stage', 'Live Stage'], ['social', 'Social'],
+    ['trivia-games', 'Trivia & Games'], ['munches', 'Munches'],
+    ['support-groups', 'Support Groups'],
+    ['health-services', 'Health & Services'],
+    ['classes-workshops', 'Classes & Workshops'],
+    ['wellness-fitness', 'Wellness & Fitness'],
+    ['kink-play', 'Kink & Play'], ['leather-gear', 'Leather & Gear'],
+    ['arts-culture', 'Arts & Culture'],
+    ['markets-fundraisers', 'Markets & Fundraisers'],
+    ['dance-classes', 'Dance Classes'], ['watch-parties', 'Watch Parties'],
+    ['dating-singles', 'Dating & Singles'],
+    ['crafts-making', 'Crafts & Making'], ['food-meals', 'Food & Meals'],
+    ['networking-practical', 'Networking & Practical'],
+    ['book-clubs', 'Book Clubs'],
+    ['vigils-memorials', 'Vigils & Memorials'], ['outdoors', 'Outdoors'],
+    ['bar-social', 'Bar Social'],
+    ['volunteering-mutual-aid', 'Volunteering & Mutual Aid']
   ];
   const AREAS = {
     '97216':'Outer SE', '97214':'Central Eastside', '97232':'Kerns',
@@ -125,7 +166,6 @@
       const end = ENDS[id] ? new Date(ENDS[id]) : new Date(start.getTime() + 4 * 36e5);
       const zip = (/\b(97\d{3})\b/.exec(e.addr || '') || [])[1];
       const kinds = Object.keys(KINDS).filter(k => KINDS[k].includes(id));
-      if (e.age === '21_PLUS') kinds.push('21');
       return {
         id, title:e.t, venue:e.v, start, end, adm:e.adm, age:e.age, addr:e.addr || '',
         area:AREAS[zip] || 'Portland', about:e.d || '', kinds,
@@ -416,7 +456,7 @@
       '<button type="button" class="ezr-x" data-ezr-close aria-label="Close">' + svg('close', 22) + '</button>' +
       '<div class="ezr-hero">' + (e.poster ? '<img alt="" src="' + esc(e.poster) + '">' : '') + '<div class="ezr-hero-shade"></div>' +
         '<p class="ezr-hero-day"><span>' + dayLabel(e.start) + '</span></p></div>' +
-      '<p class="ezr-kicker">' + esc(e.kinds.filter(k => k !== '21').map(k => (KIND_TABS.find(x => x[0] === k) || [k, k])[1]).join(' / ').toUpperCase() || 'EVENT') + '</p>' +
+      '<p class="ezr-kicker">' + esc(e.kinds.map(k => (KIND_TABS.find(x => x[0] === k) || [k, k])[1]).join(' / ').toUpperCase() || 'EVENT') + '</p>' +
       '<h2 class="ezr-dtitle" id="ezrDTitle">' + esc(e.title) + '</h2>' +
       '<div class="ezr-count-box' + (c.live ? ' live' : '') + '" role="timer" aria-label="' + esc(c.text) + '">' +
         '<span class="ezr-cd" data-ezr-cd>' + c.label + '</span>' +

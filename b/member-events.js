@@ -185,6 +185,88 @@
       : "";
   const demoNames = ["Robin", "Jules", "Mika"];
   const eventMoment = "2026-12-02T12:00";
+  /* Event categories are Tucker's 26 (Dec 11, 2026) — the only types an
+     event can carry in this world, in this order. Age is a filter driven
+     by the record's age field, never a type. */
+  const EVENT_TYPES_26 = [
+    "Dance Party", "Karaoke", "Drag", "Live Stage", "Social",
+    "Trivia & Games", "Munches", "Support Groups", "Health & Services",
+    "Classes & Workshops", "Wellness & Fitness", "Kink & Play",
+    "Leather & Gear", "Arts & Culture", "Markets & Fundraisers",
+    "Dance Classes", "Watch Parties", "Dating & Singles",
+    "Crafts & Making", "Food & Meals", "Networking & Practical",
+    "Book Clubs", "Vigils & Memorials", "Outdoors", "Bar Social",
+    "Volunteering & Mutual Aid",
+  ];
+  /* The catalogue snapshot's recurring titles, placed once each. */
+  const EVENT_TYPE_BY_TITLE = {
+    "Midweek Hump": "Social",
+    "Bi Sundays & Nude Yoga": "Wellness & Fitness",
+    "Bear Mondays": "Social",
+    "EveryBody Tuesdays": "Social",
+    "Tuesday Community Health Clinic": "Health & Services",
+    "Sexy Senior Social": "Social",
+    "OMEN Wednesdays! (M4M)": "Social",
+    "Thursdays Men4Men / Karaoke": "Karaoke",
+    "GENDER GLOW Fridays!": "Social",
+    "Saturday Bears and Cubs": "Social",
+    "TranSocial": "Social",
+    "TransMasc Social": "Social",
+    "PDX Rated": "Kink & Play",
+    "CumUnion Portland": "Kink & Play",
+    "5th Saturday Puppy Pileup": "Kink & Play",
+  };
+  const EVENT_TYPE_LEGACY = {
+    Dance: "Dance Party",
+    "Club nights": "Dance Party",
+    "Club Nights": "Dance Party",
+    Arts: "Arts & Culture",
+  };
+  const EVENT_TYPE_KEYS = [
+    ["karaoke", "Karaoke"],
+    ["trivia", "Trivia & Games"],
+    ["bingo", "Trivia & Games"],
+    ["game night", "Trivia & Games"],
+    ["drag", "Drag"],
+    ["munch", "Munches"],
+    ["support group", "Support Groups"],
+    ["clinic", "Health & Services"],
+    ["testing", "Health & Services"],
+    ["workshop", "Classes & Workshops"],
+    ["yoga", "Wellness & Fitness"],
+    ["meditation", "Wellness & Fitness"],
+    ["wellness", "Wellness & Fitness"],
+    ["bdsm", "Kink & Play"],
+    ["puppy", "Kink & Play"],
+    ["kink", "Kink & Play"],
+    ["leather", "Leather & Gear"],
+    ["fundraiser", "Markets & Fundraisers"],
+    ["market", "Markets & Fundraisers"],
+    ["book club", "Book Clubs"],
+    ["vigil", "Vigils & Memorials"],
+    ["memorial", "Vigils & Memorials"],
+    ["volunteer", "Volunteering & Mutual Aid"],
+    ["mutual aid", "Volunteering & Mutual Aid"],
+    ["hike", "Outdoors"],
+    ["beach", "Outdoors"],
+    ["outdoor", "Outdoors"],
+    ["dance party", "Dance Party"],
+  ];
+  function eventType26(item, types) {
+    for (const t of types || [])
+      if (EVENT_TYPES_26.includes(t)) return t;
+    for (const t of types || [])
+      if (EVENT_TYPE_LEGACY[t]) return EVENT_TYPE_LEGACY[t];
+    const title = (item && item.title) || "";
+    if (EVENT_TYPE_BY_TITLE[title]) return EVENT_TYPE_BY_TITLE[title];
+    const text = (
+      title +
+      " " +
+      ((item && item.description) || "")
+    ).toLowerCase();
+    for (const [k, v] of EVENT_TYPE_KEYS) if (text.includes(k)) return v;
+    return "Social";
+  }
   const fixtureEvents = [
     [
       "locker",
@@ -193,7 +275,7 @@
       "2026-12-02T21:00",
       "21+",
       "Door fee",
-      "Dance",
+      "Dance Party",
       "835 N Lombard St",
       "Yes Coach",
       "eagle",
@@ -205,7 +287,7 @@
       "2026-12-02T23:00",
       "21+",
       "Door fee",
-      "Dance",
+      "Dance Party",
       "219 NW Davis St",
       "PDX Collar Guard",
       "cc",
@@ -229,7 +311,7 @@
       "2026-12-12T22:00",
       "21+",
       "Door fee",
-      "Dance",
+      "Dance Party",
       "219 NW Davis St",
       "QT PDX Events",
       "cc",
@@ -342,7 +424,7 @@
                   { TICKETED: "Ticketed", FREE: "Free", DOOR_FEE: "Door fee" }[
                     i.admission
                   ] || "Unknown",
-                type: types[0] || "Community",
+                type: eventType26(i, types),
                 address: i.address || "",
                 scene: "",
                 host: "",
@@ -1681,7 +1763,7 @@
               "Event type",
               select(
                 "type",
-                ["Any", ...new Set(allEvents(s).map((e) => e.type))],
+                ["Any", ...EVENT_TYPES_26],
                 type,
               ),
             ) +
@@ -2282,7 +2364,7 @@
                 venue: receipt.venue,
                 age: "Unknown",
                 admission: "Unknown",
-                type: "Community",
+                type: "Social",
                 source: "Reviewed demo submission",
                 updated: now().slice(0, 10),
                 desc: receipt.comment || "",
