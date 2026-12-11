@@ -1,11 +1,12 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-cloth-touch-3";
+const edition = "zaylist-demo-b-20261211-cloth-blank-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
   "./drawer-motion.js",
   "./cloth-works.js",
+  "./cloth-works-blank.js",
   "./glitz-market.css",
   "./treatments.css",
   "./hub-bento.css",
