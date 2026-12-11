@@ -1,10 +1,12 @@
-# Flyer WebGL experiment
+# Flyer wall cloth integration
 
 Components live in src/components/ui/cloth-works-gallery.tsx and src/components/ui/satin.tsx. The gallery now contains the supplied Three.js renderer, wrapping row, spring, membrane, fold shader, pointer capture and Index view. Satin contains the supplied WebGL2 Verlet membrane, stick constraints, pinch, sheen and settling. The pasted gallery shader strings needed escaped newlines to compile. Both demos are alongside the components with distinct filenames.
 
-The Demo B entry is src/components/ui/flyer-effects-experiment.tsx. Build it with npm run build:flyer-webgl; the checked-in result is b/flyer-webgl.js. The two views mount one effect at a time. Blank sheet textures come from the existing flyers' colors, preserving the preceding experiment. No provider is required. React, React DOM, TypeScript, three and @types/three are installed. Satin has no additional package dependencies. The stock-image Satin demo uses a verified Unsplash image with CORS support. These components require no SVG icons, so no icon package is needed.
+Demo B now mounts src/components/ui/flyer-wall-scroll.ts in the original three-column wall. Build it with npm run build:flyer-webgl; the checked-in entry is b/flyer-scroll.js. It combines the gallery membrane with Satin's fold shading and a restrained sheen. Native vertical scroll velocity and acceleration drive the motion; light pointer brushes remain, with no pointer capture or hold-to-gather. Stiffness eases from 100% at the top to 30% at the bottom. Displacement is limited to 3% of width in the sheet plane and 6% in depth, scaled by the local flexibility.
 
-The complete original wall remains in experiments/flyer-wall-blank/original-wall.html. At runtime it is held in a template[data-webgl-wall-backup], with its nodes and listeners preserved. The preceding DOM adapter is archived in previous-dom-adapter.tsx. Remove the WebGL entry script and restore the previous blank bundle to return to the prior experiment.
+Original flyer markup, text, attachments, submit slots, hearts, load-more and detail links stay in place. A single shared WebGL canvas is pointer-transparent. html2canvas-pro captures visible rows into textures for moving paper; once a sheet settles the original DOM is shown again. Edited/resized rows refresh their textures. Reduced motion, unavailable WebGL or a failed capture leave the real wall visible. No provider is required. React, React DOM, TypeScript, three and @types/three were already installed; html2canvas-pro 2.6.6 is the added dependency.
+
+The two standalone supplied components and their demos remain available in src/components/ui. The separate blank comparison view is retained in flyer-effects-experiment.tsx but is no longer mounted. The original wall backup remains in experiments/flyer-wall-blank/original-wall.html. Removing the flyer-scroll entry restores the untouched static wall with no animation.
 
 ## Paths and optional framework setup
 

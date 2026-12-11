@@ -18,6 +18,7 @@ export type ClothInput = {
   hf: number;
   hvx: number;
   hvy: number;
+  axis?: "x" | "y";
 };
 export class Cloth {
   n = (SEG_X + 1) * (SEG_Y + 1);
@@ -80,8 +81,12 @@ export class Cloth {
       let ax = -k[p] * off[q] + 560 * lap[q] - 4.4 * vel[q];
       let ay = -k[p] * off[q + 1] + 560 * lap[q + 1] - 4.4 * vel[q + 1];
       let az = -k[p] * off[q + 2] + 560 * lap[q + 2] - 4.4 * vel[q + 2];
-      ax += (-1.3 * s.vx - 0.12 * s.ax) * ep;
-      ay += 0.35 * speed * ep * Math.sin(u[p] * 5.2 + s.t * 7 + s.seed);
+      const drag = (-1.3 * s.vx - 0.12 * s.ax) * ep;
+      if (s.axis === "y") ay += drag;
+      else ax += drag;
+      const flutter = 0.35 * speed * ep * Math.sin(u[p] * 5.2 + s.t * 7 + s.seed);
+      if (s.axis === "y") ax += flutter;
+      else ay += flutter;
       az +=
         6.5 *
         speed *

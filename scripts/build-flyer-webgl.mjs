@@ -4,7 +4,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 await build({
   stdin: {
     contents:
-      'import {mountFlyerEffectsExperiment} from "./src/components/ui/flyer-effects-experiment";const wall=document.getElementById("flyerwall");if(wall)mountFlyerEffectsExperiment(wall);',
+      'import {mountScrollFlyerWall} from "./src/components/ui/flyer-wall-scroll";const wall=document.getElementById("flyerwall");if(wall)mountScrollFlyerWall(wall);',
     resolveDir: root,
   },
   bundle: true,
@@ -13,6 +13,6 @@ await build({
   jsx: "automatic",
   target: ["es2022"],
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
-  outfile: root + "b/flyer-webgl.js",
+  outfile: root + "b/flyer-scroll.js",
   legalComments: "eof",
 });
