@@ -2825,6 +2825,7 @@ textarea.f-in{min-height:74px;resize:vertical}
         }
       }
     </style>
+    <link rel="stylesheet" href="./home-stage.css?v=hs-1">
     <link rel="stylesheet" href="./gel.css?v=gel-1">
     <link rel="stylesheet" href="./world-tabs.css?v=tabs-22">
   </head>
@@ -2844,6 +2845,39 @@ textarea.f-in{min-height:74px;resize:vertical}
         <p id="liveMapStatus" role="status" hidden></p>
         <svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="mapWorld"></g></svg>
         <div class="map-vignette"></div>
+      </div>
+
+      <!-- ================= THE HOMEPAGE · HUB'S BACKDROP (Dec 11) =================
+           Behind the Hub, the Zaylist homepage of what's live instead of
+           the map: the globe, the worldmark, "Not your daddies Craigslist"
+           under it, and the counter bar — production's homepage pieces,
+           ported (home-globe.js / home-stage.css). Shown only while the
+           Hub is the current world (body.on-hub, set in setWorld); the
+           map stays behind every other world. -->
+      <div class="home-stage" id="homeStage" aria-hidden="true">
+        <div class="hs-globe">
+          <canvas id="hsGlobe" role="img" aria-label="Stylized globe made from the Portland city map: north Portland, downtown, the inner eastside and Sellwood, with the Willamette River"></canvas>
+          <div class="hs-brand">
+            <div class="hs-mark"><img src="./about-redesign/zaylist-primary.svg" alt="Zaylist" width="2393" height="824" decoding="async" /></div>
+          </div>
+          <div class="hs-copy">
+            <p class="hs-line"><span>Not your daddies Craigslist</span></p>
+          </div>
+        </div>
+        <div class="home-stat-strip" aria-label="Live site stats">
+          <div class="home-stat-strip__cell home-stat-strip__cell--events">
+            <div class="home-stat-strip__value home-stat-strip__grad home-stat-strip__grad--events" id="hsEvents">0</div>
+            <div class="home-stat-strip__label home-stat-strip__grad home-stat-strip__grad--events">EVENTZ · next 7 days</div>
+          </div>
+          <div class="home-stat-strip__cell home-stat-strip__cell--places">
+            <div class="home-stat-strip__value home-stat-strip__grad home-stat-strip__grad--places" id="hsPlaces">161</div>
+            <div class="home-stat-strip__label home-stat-strip__grad home-stat-strip__grad--places">PLACEZ to back</div>
+          </div>
+          <div class="home-stat-strip__cell home-stat-strip__cell--last home-stat-strip__cell--going">
+            <div class="home-stat-strip__value home-stat-strip__grad home-stat-strip__grad--going" id="hsUsers">65</div>
+            <div class="home-stat-strip__label home-stat-strip__grad home-stat-strip__grad--going">New users within 90 days</div>
+          </div>
+        </div>
       </div>
       <div class="map-tag"><span class="dot"></span> <span id="mapTagText">Placez map · businesses &amp; services · always behind</span></div>
       <div class="map-readout" id="mapReadout"></div>
@@ -9791,6 +9825,11 @@ textarea.f-in{min-height:74px;resize:vertical}
           var wasLocked=!!LOCKED_WORLDS[prevWorldName];
           window.__worldLocked=!!LOCKED_WORLDS[name];
           body.classList.toggle('world-locked', window.__worldLocked);
+          /* THE HOMEPAGE BEHIND THE HUB (Tucker, Dec 11, 2026): the Hub's
+             backdrop is the Zaylist homepage (globe, worldmark, tagline,
+             counter bar — #homeStage), not the map. Every other world
+             keeps the map behind it, exactly as before. */
+          body.classList.toggle('on-hub', name==='hub');
           /* PER-WORLD LANDING HEIGHTS (Tucker, Dec 8, 22:11): a world
              landing seats the drawer at that world's own default stop:
              full for Mizzed, Glitz, Hub, Gigz and Needz; the 80% stop
@@ -10448,7 +10487,7 @@ textarea.f-in{min-height:74px;resize:vertical}
            (the gesture lives in lip-layout.js); About is the top row of
            the You menu (#youAbout, wired above). */
         var homeLogin=document.getElementById('homeLogin');
-        if(homeLogin) homeLogin.addEventListener('click', function(){ closeLayer('home'); setWorld('hub', true); snapTo('browse'); });
+        if(homeLogin) homeLogin.addEventListener('click', function(){ closeLayer('home'); setWorld('hub', true); snapTo('full'); });
         document.querySelectorAll('[data-close]').forEach(function(el){
           el.addEventListener('click', function(){ closeLayer(el.dataset.close); });
         });
@@ -13236,11 +13275,13 @@ document.addEventListener("click", function (e) {
              stop under the finger and read as a reboot — the snap
              waits until the gesture is over */
           if(!gel.dragging && dragY===null) applySheet(heights()[targetName]); });
-        setWorld('eventz');
+        setWorld('hub');
         snapTo('full');
         /* first landing runs the same centre sequence as every world:
-           setWorld above starts it — Placez in the slot for 6s, fade,
-           the pull lines, then the DRAG hint (both ways from browse) */
+           setWorld above starts it — the Hub in the slot for 6s, fade,
+           the pull lines, then the DRAG hint (both ways from browse).
+           DEFAULT OPEN IS THE HUB (Tucker, Dec 11, 2026): launch and
+           sign-in both land here, with the homepage behind it. */
       })();
     </script>
     <script>
@@ -14049,6 +14090,7 @@ document.addEventListener('click', function(e){
     <script src="./member-events.js?v=text-invite-1"></script>
     <script src="./community-flows.js?v=eventz-calendar-1"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886"></script>
+    <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=production-80a3886"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
