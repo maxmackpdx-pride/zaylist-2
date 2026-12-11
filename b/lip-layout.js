@@ -1,6 +1,6 @@
 /* Lip layout (Tucker, Dec 9): the bottom icon row moves up onto the drawer lip.
-   Dec 9, 23:56: home and info (About) leave the lip. Left: avatar, Search.
-   Centre: the pull bars (search opens in their place). Right: Ticket, Mail.
+   Dec 11: Left: Search, Ticket. Centre: the pull bars (search opens in
+   their place). Right: Mail, avatar. Home and info stay off the lip.
    Home is a double-tap on the centre of the world slider (bottom of this
    file); About is the top row of the You menu. The dock row is retired. */
 (function(){
@@ -9,10 +9,10 @@
   var left=groups[0], right=groups[1];
   left.classList.add('lip-left'); right.classList.add('lip-right');
   var $=function(id){return document.getElementById(id);};
-  var av=$('avatarBtn');
-  if(av) left.appendChild(av);
-  ['searchBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); left.appendChild(b); } });
-  ['ticketBtn','mailBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); right.appendChild(b); } });
+  ['searchBtn','ticketBtn'].forEach(function(id){ var b=$(id); if(b){ b.classList.add('lip-moved'); left.appendChild(b); } });
+  var mail=$('mailBtn'), av=$('avatarBtn');
+  if(mail){ mail.classList.add('lip-moved'); right.appendChild(mail); }
+  if(av) right.appendChild(av);
   /* search opens where the pull bars sit, results drop under the lip */
   var grip=$('topGrip'), rs=$('railSearch'), rr=$('railResults');
   if(grip&&rs) grip.insertAdjacentElement('afterend',rs);
