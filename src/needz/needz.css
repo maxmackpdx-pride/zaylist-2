@@ -642,3 +642,48 @@
     padding-block: 2px;
   }
 }
+
+/* Approved starting-point direction, adapted to the existing Demo B sheet. */
+.nz-directory { --nz: var(--red); gap: 12px; padding-top: 12px; }
+.nz-intro { margin: 0 0 3px; color: var(--ink-dim); font: 400 17px/1.4 var(--font-body); }
+.nz-starts { display: flex; flex-direction: column; border: 0; border-radius: 0; gap: 0; background: transparent; box-shadow: none; }
+.nz-starts > button { grid-template-columns: 30px minmax(0,1fr); min-height: 76px; padding: 13px 4px; gap: 16px; background: transparent; border-bottom: 1px solid var(--line); box-shadow: none; }
+.nz-starts > button[aria-expanded="true"] { background: color-mix(in srgb,var(--nz) 8%,transparent); }
+.nz-route-icon svg { width: 27px; height: 27px; }
+.nz-starts strong { font: 700 23px/1.1 var(--font-display); text-transform: uppercase; }
+.nz-starts small { font: 400 15px/1.35 var(--font-body); }
+.nz-talk { --nz: var(--red); border-color: var(--red); border-radius: 16px; background: var(--z-black); }
+.nz-talk-trigger { min-height: 56px; font: 700 20px/1.2 var(--font-display); }
+.nz-browse { justify-self: start; min-height: 44px; color: var(--ink-dim); text-decoration: underline; font: 400 16px var(--font-body); }
+.nz-selection { display: grid; gap: 14px; scroll-margin-top: 12px; }
+.nz-selection h3 { margin: 0; font: 700 29px/1.1 var(--font-display); }
+.nz-organizations { grid-template-columns: minmax(0,1fr); }
+.nz-provider { --nz-edge: color-mix(in srgb,var(--nz) 50%,var(--line)); aspect-ratio: auto; border-color: var(--nz-edge); }
+.nz-id { aspect-ratio: 2.6 / 1; border-color: var(--nz-edge); background: linear-gradient(135deg,color-mix(in srgb,var(--nz) 12%,var(--surface)),var(--surface)); }
+.nz-id > .nz-mark { width: 150px; }
+.nz-provider-copy { padding: 14px; }
+.nz-provider-copy strong { font: 700 25px/1.1 var(--font-display); }
+.nz-provider-copy small { font-size: 15px; }
+.nz-quick-call { border-color: var(--nz-edge); }
+.nz-safety { margin: 8px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink-dim); }
+.nz-safety summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--ink); font: 600 18px var(--font-body); }
+.nz-food { --nz: var(--orange); display: grid; gap: 14px; }
+.nz-food h4 { margin: 0; font: 700 24px/1.15 var(--font-display); }
+.nz-food p { margin: 0; font: 400 16px/1.45 var(--font-body); }
+.nz-food form { display: grid; gap: 10px; }
+.nz-food label { font: 600 14px var(--font-body); }
+.nz-zip { display: flex; gap: 8px; }
+.nz-zip input { width: 0; flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); font: 400 18px var(--font-body); }
+.nz-food .nz-options { gap: 8px; }
+.nz-food-row { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.nz-food-row small { color: var(--orange); font: 400 12px var(--font-mono); }
+.nz-food .nz-actions a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); text-underline-offset: 4px; }
+.nz-food-notes { white-space: pre-line; color: var(--ink-dim); }
+.nz-food .nz-food-source { font-size: 12px; color: var(--ink-dim); }
+.nz-benefits { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+@media(max-width:355px){.nz-starts > button {grid-template-columns:27px minmax(0,1fr);padding:12px 4px;gap:12px;}.nz-starts small{font-size:14px;}.nz-starts strong{font-size:23px;}}
+@media(max-height:740px){.nz-directory{display:grid;grid-template-columns:minmax(0,1fr);}.nz-heading{display:flex;}.nz-heading > span{display:block;}.nz-directory > h2{justify-self:start;font-size:32px;}.nz-starts > button{min-height:76px;padding-block:13px;}}
+
+.nz-starts > button {grid-template-columns:30px minmax(0,1fr) 20px;}
+.nz-start-chevron {color:var(--ink-dim);}
+.nz-selection {min-height:calc(100dvh - 240px);outline:none;}
