@@ -87,6 +87,18 @@ test('offline install covers every current shell script, stylesheet and local fo
   assert.match(await (await worker.request('./map-engine/v1.0.40-80a3886/scene.html')).text(), /mountPlatformMap/);
 });
 
+test('online navigation replaces a stale offline shell and keeps the new edition offline', async () => {
+  const worker = await workerHarness();
+  const shell = 'https://example.test/zaylist-2/b/';
+  const cache = worker.stores.get(worker.edition);
+  cache.set(shell, new Response('<html>old edition without cloth script</html>'));
+  const current = await worker.request('./?flow=G07', 'GET', 'navigate');
+  assert.match(await current.text(), /cloth-works\.js/);
+  assert.match(await cache.get(shell).clone().text(), /cloth-works\.js/);
+  worker.offline();
+  assert.match(await (await worker.request('./index.html', 'GET', 'navigate')).text(), /cloth-works\.js/);
+});
+
 test('offline cache retains opened artwork and never handles API, external, or write requests', async () => {
   const worker = await workerHarness();
   assert.equal((await worker.request('./directory-logos/eagleportland-white.svg?v=1')).ok, true);

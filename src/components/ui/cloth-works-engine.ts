@@ -21,6 +21,7 @@ type Poster = {
   image: SVGFEImageElement;
   displacement: SVGFEDisplacementMapElement;
   originalFilter: string;
+  originalTransform: string;
   visible: boolean;
   w: number;
   h: number;
@@ -68,9 +69,11 @@ export function mountClothWall(
   let scrollV = 0,
     disposed = false;
   let lastPointer = { x: 0, y: 0, time: 0, id: -1 };
+  let touch: { x: number; y: number; time: number } | null = null;
 
   function restore(p: Poster) {
     p.el.style.filter = p.originalFilter;
+    p.el.style.transform = p.originalTransform;
     p.cloth.settle();
   }
   function enabled() {
@@ -160,6 +163,7 @@ export function mountClothWall(
       image,
       displacement,
       originalFilter: el.style.filter,
+      originalTransform: el.style.transform,
       visible: false,
       w: el.offsetWidth,
       h: el.offsetHeight,
@@ -192,6 +196,19 @@ export function mountClothWall(
         (0.5 - cloth.v[n]) * h + cloth.off[n * 3 + 1],
         cloth.off[n * 3 + 2],
       );
+    // Physical edge sway accompanies the fine SVG ripple during touch pans.
+    const bottom = SEG_Y * (SEG_X + 1);
+    const left = cloth.off[bottom * 3 + 2];
+    const right = cloth.off[(bottom + SEG_X) * 3 + 2];
+    const bend = clamp(((left + right) / h) * 45, -9, 9);
+    const yaw = clamp(((left - right) / w) * 35, -9, 9);
+    p.el.style.transform =
+      (p.originalTransform === "none" ? "" : p.originalTransform) +
+      " perspective(700px) rotateX(" +
+      bend +
+      "deg) rotateY(" +
+      yaw +
+      "deg)";
     positions.needsUpdate = true;
     geo.computeVertexNormals();
     const normal = geo.attributes.normal;
@@ -332,9 +349,37 @@ export function mountClothWall(
     };
     wake();
   }
+  // Safari hands a touch pan to native scrolling and cancels pointer events.
+  // Passive touch listeners keep feeding the cloth without taking over the pan.
+  function touchStart(e: TouchEvent) {
+    if (!enabled() || e.touches.length !== 1) return;
+    const point = e.touches[0];
+    touch = { x: point.clientX, y: point.clientY, time: performance.now() };
+    const el = (e.target as Element).closest<HTMLElement>(selector);
+    const p = el ? posters.get(el) : null;
+    if (p) {
+      const rect = p.el.getBoundingClientRect();
+      p.hover.x = point.clientX - rect.left - rect.width / 2;
+      p.hover.y = rect.top + rect.height / 2 - point.clientY;
+      p.hover.force = 9000;
+      wake();
+    }
+  }
+  function touchMove(e: TouchEvent) {
+    if (!touch || e.touches.length !== 1 || !enabled()) return;
+    const point = e.touches[0],
+      now = performance.now();
+    const dt = Math.max(0.016, (now - touch.time) / 1000);
+    scrollV = clamp((touch.y - point.clientY) / dt, -2200, 2200);
+    touch = { x: point.clientX, y: point.clientY, time: now };
+    wake();
+  }
+  function touchEnd() {
+    touch = null;
+  }
   function scroll() {
     const now = performance.now(),
-      dt = Math.max(0.016, (now - scrollTime) / 1000);
+      dt = Math.max(0.016, Math.min(0.05, (now - scrollTime) / 1000));
     scrollV = clamp((scroller.scrollTop - scrollY) / dt, -2200, 2200);
     scrollY = scroller.scrollTop;
     scrollTime = now;
@@ -345,6 +390,7 @@ export function mountClothWall(
     raf = 0;
     scrollV = 0;
     lastPointer.time = 0;
+    touch = null;
     posters.forEach((p) => {
       restore(p);
       p.hover.force = 0;
@@ -364,6 +410,10 @@ export function mountClothWall(
   scroller.addEventListener("scroll", scroll, { passive: true });
   root.addEventListener("pointermove", pointer, { passive: true });
   root.addEventListener("pointerdown", pointer, { passive: true });
+  root.addEventListener("touchstart", touchStart, { passive: true });
+  root.addEventListener("touchmove", touchMove, { passive: true });
+  root.addEventListener("touchend", touchEnd, { passive: true });
+  root.addEventListener("touchcancel", touchEnd, { passive: true });
   reduced.addEventListener("change", pause);
   document.addEventListener("visibilitychange", pause);
   sync();
@@ -377,6 +427,10 @@ export function mountClothWall(
     scroller.removeEventListener("scroll", scroll);
     root.removeEventListener("pointermove", pointer);
     root.removeEventListener("pointerdown", pointer);
+    root.removeEventListener("touchstart", touchStart);
+    root.removeEventListener("touchmove", touchMove);
+    root.removeEventListener("touchend", touchEnd);
+    root.removeEventListener("touchcancel", touchEnd);
     reduced.removeEventListener("change", pause);
     document.removeEventListener("visibilitychange", pause);
     posters.forEach((p) => {

@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-cloth-wall-1";
+const edition = "zaylist-demo-b-20261211-cloth-touch-3";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -144,6 +144,22 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.open(edition).then(async (cache) => {
       const saved = await cache.match(key);
+      // Online navigations must discover current markup (including newly added
+      // scripts). Keep the saved public shell for offline visits and failed loads.
+      if (key === shell && e.request.mode === "navigate") {
+        try {
+          const response = await fetch(e.request, { cache: "no-store" });
+          if (response.ok && response.type !== "opaque") {
+            e.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+            return response;
+          }
+          if (saved) return saved;
+          return response;
+        } catch (error) {
+          if (saved) return saved;
+          throw error;
+        }
+      }
       if (saved) return saved;
       const response = await fetch(e.request);
       if (response.ok && response.type !== "opaque") {
