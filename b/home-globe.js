@@ -183,8 +183,14 @@
     frame = requestAnimationFrame(animate);
   }
 
+  let seatTimer = 0;
   function syncActive() {
     const next = document.body.classList.contains("on-hub");
+    // The chrome's height changes with the drawer's state (it condenses at
+    // full), so the strip's seat is re-measured after every state change
+    // settles — the bar stays on the peek line in the state it rests in.
+    clearTimeout(seatTimer);
+    seatTimer = setTimeout(measureSeat, 500);
     if (next === active) return;
     active = next;
     if (active) { resize(); if (!frame) frame = requestAnimationFrame(animate); countUp(); }
