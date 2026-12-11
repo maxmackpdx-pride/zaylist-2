@@ -20,6 +20,8 @@ const run = (cmd, args, env = {}) =>
 
 // Use the committed public catalogue and demo seeds. A preview build never reads a running member store.
 
+run("npm", ["run", "build:needz"]);
+
 // 2. Build. --outDir on the CLI overrides vite.config's dist; emptyOutDir
 //    wipes any previous preview export.
 run(path.join(root, "node_modules", ".bin", "vite"),

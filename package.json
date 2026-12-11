@@ -14,7 +14,9 @@
     "process-hero": "python3 scripts/process-hero.py",
     "verify-heroes": "python3 scripts/verify-heroes.py",
     "add-arrival": "node scripts/add-arrival.mjs",
-    "wheel-audit": "node scripts/wheel-audit.mjs"
+    "wheel-audit": "node scripts/wheel-audit.mjs",
+    "build:needz": "vite build --config vite.needz.config.ts && node scripts/integrate-needz-b.mjs",
+    "prebuild": "npm run build:needz"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.0",

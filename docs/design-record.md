@@ -8,6 +8,10 @@
 
 ---
 
+## December 11, 2026 · Needz recovery for Demo B
+
+Tucker approved restoring the Needz decisions from the earlier conversation to Demo B. Six wide starting choices, separate inline Food search, conditional emotional support, discreet safety resources and category-colored resource cards now use the shared React 19 directory inside Demo B's existing shell. The connected Express build has a sourced Food Finder proxy; static Pages provides a clear source fallback. Needz module build, scoped typecheck, four service tests and local browser checks passed. Full-app build remains blocked by existing shell export errors. State: built locally, not deployed. [Scope and verification](needz-demo-b.md).
+
 ## December 2, 2026 · Rev 16
 
 The shared sheet has closed, 50%, 75% and full stops. All twelve rooms sit on the continuous wheel. Our Haüz uses the cyan blueprint and chrome Z with live lettering. Mizzed opens full. A room card grows from its slot and returns there. Forms enter from the left and protect an unsaved draft. Incoming passes and invitations float.

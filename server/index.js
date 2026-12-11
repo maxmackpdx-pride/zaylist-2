@@ -1,3 +1,4 @@
+import {mountFoodResources} from "./foodResources.js";
 import {awardDarkCredit} from "./darkCredits.js";
 import {publishedDirectoryIdentity} from "./directoryIdentity.js";
 import {destinationArt,venueHero} from "./destinationArt.js";
@@ -246,6 +247,7 @@ const withLogo = (place) => {
 };
 
 const app = express();
+mountFoodResources(app);
 // 1mb so a profile avatar data URL (~700KB cap, enforced in the PUT route) parses.
 app.use("/api/sandbox/profile", express.json({limit:"2mb"}));
 app.use(express.json({ limit: "1mb" }));

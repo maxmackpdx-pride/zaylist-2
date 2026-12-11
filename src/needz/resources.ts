@@ -95,12 +95,12 @@ export type Area = "OR" | "WA" | "ALL";
 export function covers(r: Resource, area: Area) {
   if (area === "ALL" || /\bnational\b|^U\.S\.|Pacific Northwest/i.test(r.scope)) return true;
   const wa = /Vancouver, WA|Southwest Washington|Clark County/i.test(r.scope);
-  return area === "WA" ? wa : !wa || /\bOregon\b/i.test(r.scope);
+  return area === "WA" ? wa : !wa || /\bOregon\b|Vancouver|Clark County/i.test(r.scope);
 }
 export const starts = [
   {
     id: "home",
-    accent: "var(--w-houz)",
+    accent: "var(--red)",
     title: "Housing & shelter",
     hint: "Rent, a place to stay",
     cats: ["safety"],
@@ -126,7 +126,7 @@ export const starts = [
   },
   {
     id: "health",
-    accent: "var(--w-heart)",
+    accent: "var(--cyan)",
     title: "Health & care",
     hint: "Clinics, testing, coverage",
     cats: ["health", "mental-health", "harm-reduction"],
@@ -139,7 +139,7 @@ export const starts = [
   },
   {
     id: "work",
-    accent: "var(--w-gigz)",
+    accent: "var(--acid-green)",
     title: "Work & money",
     hint: "Jobs, bills, money help",
     cats: ["money", "legal"],
@@ -152,7 +152,7 @@ export const starts = [
   },
   {
     id: "people",
-    accent: "var(--w-scenez)",
+    accent: "var(--acid-yellow)",
     title: "Find your people",
     hint: "Groups and community",
     cats: ["community", "family", "youth", "arts"],
