@@ -467,6 +467,110 @@
     if (routes.has(id)) open(id, params);
     else open("G38", { missing: true });
   }
+  /* Inline boards (Dec 10, Tucker): the filter-and-list screens no longer
+     rise as a bottom sheet over their section. They render inline in the
+     world section that links to them — same route, same data, same
+     plumbing; only the container changes. Forms (compose/edit) and the
+     Placez/Outzide detail views still open in the sheet, as before. */
+  const INLINE_IDS = new Set([
+    "G14",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G23",
+  ]);
+  const inlineFrames = new Map();
+  function inlineFormParams(id, p) {
+    if (!p) return false;
+    if (p.view === "compose" || p.view === "edit") return true;
+    if ((id === "G14" || id === "G23") && p.id) return true;
+    return false;
+  }
+  function renderInline(frame) {
+    const route = routes.get(frame.id);
+    const world = flowWorlds[Number(frame.id.slice(1)) - 1] || "hub";
+    frame.host.style.setProperty("--flow-accent", colors[world]);
+    if (!route || !allowed(frame.id)) {
+      frame.host.textContent =
+        "This view is unavailable for the selected demo member.";
+      return;
+    }
+    route.render({
+      root: frame.host,
+      data,
+      save,
+      go: (id, params = {}) => {
+        if (id === frame.id && !inlineFormParams(id, params)) {
+          frame.params = params;
+          renderInline(frame);
+        } else open(id, params);
+      },
+      back: () => inlineBack(frame),
+      close: () => closeInline(frame.host),
+      refresh: () => {
+        if (inlineFrames.get(frame.host) === frame) renderInline(frame);
+      },
+      role: role(),
+      user: actor(),
+      params: frame.params,
+      notify,
+      h,
+      openThread: (thread, title, options = {}) =>
+        open("G05", { ...options, thread, title }),
+      shareUrl: (id, params) => link(id, params).href,
+    });
+  }
+  function inlineBack(frame) {
+    const p = { ...frame.params };
+    if (p.id) {
+      delete p.id;
+      delete p.view;
+      frame.params = p;
+      renderInline(frame);
+      return;
+    }
+    if (p.eventsOnly || p.eventId) {
+      delete p.eventsOnly;
+      delete p.eventId;
+      frame.params = p;
+      renderInline(frame);
+      return;
+    }
+    closeInline(frame.host);
+  }
+  function openInline(id, params, host, onClose) {
+    if (!routes.has(id)) {
+      notify("This view is unavailable.");
+      return;
+    }
+    let frame = inlineFrames.get(host);
+    if (!frame || frame.id !== id) {
+      frame = { id, params: { ...params }, host, onClose };
+      inlineFrames.set(host, frame);
+    } else {
+      frame.params = { ...params };
+      frame.onClose = onClose;
+    }
+    host.hidden = false;
+    renderInline(frame);
+  }
+  function closeInline(host) {
+    const frame = inlineFrames.get(host);
+    if (!frame) return;
+    inlineFrames.delete(host);
+    host.hidden = true;
+    host.replaceChildren();
+    frame.onClose?.();
+  }
+  document.addEventListener("demo:afterz-pov", () => {
+    for (const frame of [...inlineFrames.values()]) {
+      if (!allowed(frame.id)) closeInline(frame.host);
+      else renderInline(frame);
+    }
+  });
   window.DemoFlows = {
     register: registration,
     refresh: () => {
@@ -476,6 +580,9 @@
     back,
     close,
     allowed,
+    inlineOk: (id) => INLINE_IDS.has(id),
+    openInline,
+    closeInline,
     start,
     user: actor,
     role,

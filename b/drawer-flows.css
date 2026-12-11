@@ -298,3 +298,27 @@
 @keyframes govToastInBottom { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes govToastOut { to { transform: translateX(16px); opacity: 0; } }
 .flow-entries button svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-left:3px}
+
+/* ===== Inline boards (Dec 10, Tucker): the filter-and-list flows render
+   in their own section under the entries row instead of rising as a
+   bottom sheet. The screens keep their .cm- styling; this block only
+   gives the inline host its seat and the active pill its state. ===== */
+.flow-inline {
+  --flow-accent: var(--text-hi);
+  margin: 0 0 14px;
+  padding: 12px 0 2px;
+  border-top: 1px solid
+    color-mix(in srgb, var(--flow-accent) 45%, transparent);
+}
+.flow-inline[hidden] {
+  display: none !important;
+}
+.flow-inline :focus-visible {
+  outline: 2px solid var(--flow-accent, var(--text-hi));
+  outline-offset: 2px;
+}
+#app .world .flow-entries button.on[aria-expanded="true"] {
+  border-color: var(--text-hi);
+  background: color-mix(in srgb, var(--text-hi) 16%, transparent);
+  color: var(--text-hi);
+}

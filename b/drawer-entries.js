@@ -10,6 +10,19 @@
     const nav = document.createElement("nav");
     nav.className = "flow-entries";
     nav.setAttribute("aria-label", "Related actions");
+    /* Dec 10 (Tucker): the board/list flows open inline under this row in
+       their own section — no bottom sheet. One board at a time per row;
+       tapping the active pill again closes it. Entries outside a world
+       section (You pane, About) keep opening the sheet. */
+    let inlineHost = null,
+      inlineBtn = null;
+    const clearInlineUi = () => {
+      if (inlineBtn) {
+        inlineBtn.classList.remove("on");
+        inlineBtn.setAttribute("aria-expanded", "false");
+        inlineBtn = null;
+      }
+    };
     for (const [title, id, params = {}, roles] of items) {
       const b = document.createElement("button");
       b.type = "button";
@@ -19,7 +32,32 @@
       if (roles) b.dataset.flowRoles = roles;
       b.hidden =
         !api.allowed(id) || (!!roles && !roles.split(" ").includes(api.role()));
-      b.onclick = () => api.open(id, params);
+      const canInline =
+        typeof api.openInline === "function" &&
+        api.inlineOk?.(id) &&
+        parent.closest(".world");
+      if (canInline) {
+        b.setAttribute("aria-expanded", "false");
+        b.onclick = () => {
+          if (inlineBtn === b && inlineHost && !inlineHost.hidden) {
+            api.closeInline(inlineHost);
+            return;
+          }
+          if (!inlineHost) {
+            inlineHost = document.createElement("div");
+            inlineHost.className = "flow-inline";
+            inlineHost.hidden = true;
+            nav.after(inlineHost);
+          }
+          clearInlineUi();
+          inlineBtn = b;
+          b.classList.add("on");
+          b.setAttribute("aria-expanded", "true");
+          api.openInline(id, params, inlineHost, clearInlineUi);
+        };
+      } else {
+        b.onclick = () => api.open(id, params);
+      }
       nav.append(b);
     }
     parent.insertBefore(nav, before);
