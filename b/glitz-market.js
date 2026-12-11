@@ -153,13 +153,15 @@
   }
 
   /* ---------------- one gallery ---------------- */
-  function Gallery(host, sec, onFeature, onTouch) {
+  function Gallery(host, sec, onFeature, onTouch, opts) {
+    opts = opts || {};
     const root = h("section", "gm-gal");
     root.setAttribute("aria-roledescription", "carousel");
     root.setAttribute("aria-label", sec + " gallery");
     root.innerHTML =
       '<div class="gm-viewer" data-viewer>' +
       '<div class="gm-over">' +
+      (opts.onOpen ? '<button type="button" class="gm-openbtn">Open</button>' : "") +
       '<button type="button" class="gm-heart" aria-pressed="false" aria-label="Save">' + heartSvg() + "</button>" +
       '<div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p></div>' +
       '<div class="gm-ctrl"><button type="button" class="gm-prev">Prev</button>' +
@@ -173,7 +175,7 @@
     const layer = $(".gm-layer"), thumbs = $(".gm-thumbs"), cap = $(".gm-cap"), ring = $(".gm-ring-fg");
     const heart = $(".gm-heart");
     let items = [], view = { active: 0, slots: [] }, placed = view;
-    let busy = false, words = null, timer = null, stopped = REDUCED, away = true, hover = false;
+    let busy = false, words = null, timer = null, stopped = REDUCED, away = true, hover = false, cardHold = false;
 
     const frames = () => Array.from(layer.children);
     const placeOf = (i, v) => (i === v.active ? $("[data-viewer]") : thumbs.querySelector('[data-slot="' + v.slots.indexOf(i) + '"]'));
@@ -296,7 +298,23 @@
       timer = gsap.fromTo(ring, { strokeDashoffset: RING }, { strokeDashoffset: 0, duration: 4.5, ease: "none", delay: afterSwap ? 0.55 : 0, onComplete: () => show(view.active + 1) });
       hold();
     }
-    function hold() { if (timer) (hover || away ? timer.pause() : timer.resume()); }
+    function hold() { if (timer) (hover || away || cardHold ? timer.pause() : timer.resume()); }
+    // Pause for an overlay (category layer, listing card) without stopping:
+    // releasing resumes the rotation at the piece it left.
+    function setHold(on) { cardHold = !!on; hold(); }
+    // The pane's gallery is the whole surface: size it to the drawer's
+    // scroll window, less a sliver so what follows peeks at the bottom.
+    function fit() {
+      if (!opts.main) return;
+      let sc = root.parentElement;
+      while (sc && sc !== document.body) {
+        const cs = getComputedStyle(sc);
+        if ((cs.overflowY === "auto" || cs.overflowY === "scroll") && sc.clientHeight > 200) break;
+        sc = sc.parentElement;
+      }
+      if (!sc || sc === document.body || !sc.clientHeight) return;
+      root.style.height = Math.max(460, sc.clientHeight - 54) + "px";
+    }
     function touch() {
       if (stopped) return;
       stopped = true;
@@ -328,15 +346,24 @@
     }
     heart.addEventListener("click", (e) => {
       e.stopPropagation();
-      touch();
       const it = items[view.active];
+      if (!it) return;
+      touch();
       const on = !hearted.has(it.id);
       on ? hearted.add(it.id) : hearted.delete(it.id);
       heart.setAttribute("aria-pressed", String(on));
       if (on && !REDUCED) gsap.fromTo(heart, { scale: 0.8 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
       onFeature(items[view.active], on ? "<b>Saved.</b> It's in your Hub with your other hearts." : "<b>Removed</b> from your hearts.");
     });
-    return { root, load, show: (id) => show(items.findIndex((x) => x.id === id), true), settle, touch, current: () => items[view.active] };
+    if (opts.onOpen) {
+      const ob = root.querySelector(".gm-openbtn");
+      ob && ob.addEventListener("click", (e) => { e.stopPropagation(); opts.onOpen(); });
+      root.querySelector("[data-viewer]").addEventListener("click", (e) => {
+        if (e.target.closest(".gm-heart,.gm-prev,.gm-next,.gm-openbtn,.gm-emptyview")) return;
+        opts.onOpen();
+      });
+    }
+    return { root, load, show: (id) => show(items.findIndex((x) => x.id === id), true), settle, touch, setHold, fit, current: () => items[view.active] };
   }
 
   /* ---------------- one market pane ---------------- */
@@ -348,7 +375,6 @@
     const wrap = h("div", "gm");
     wrap.dataset.gm = sec;
     pane.prepend(wrap);
-    wrap.appendChild(h("p", "gm-intro", esc(cfg.intro)));
 
     const items = cfg.items.map((it) => ({
       ...it,
@@ -359,9 +385,32 @@
     const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat || (x.also && x.also.includes(cat))));
     let cat = "All";
 
-    /* the category nav: seven or fewer is a chip row; more is a browse
-       index — headed groups of full-width rows (the count rule). Giftz and
-       Sellz carry groups; Artitz's art types are a flat index. */
+    /* The gallery IS the surface (Dec 11, Tucker): it fills the pane, the
+       categories steer it from a bar riding on the gallery itself, the
+       full category set lives in a layer inside the gallery's own box,
+       and a listing's card comes out from the right over the gallery.
+       Nothing is a separate area stacked in the pane any more. */
+    let cardOpen = false;
+    const gal = Gallery(wrap, sec, (it, msg) => { renderDeal(it, msg); if (msg && !cardOpen) flash(msg); }, null,
+      { main: true, onOpen: () => openCard() });
+    addEventListener("resize", () => gal.fit());
+
+    /* the steering bar: current category + count, steppers either side */
+    const topbar = h("div", "gm-topbar");
+    topbar.innerHTML =
+      '<button type="button" class="gm-catbtn" aria-haspopup="true" aria-expanded="false"><span class="gm-catname">Everything</span><span class="gm-catcount"></span><span class="gm-catcar" aria-hidden="true">▾</span></button>' +
+      '<div class="gm-catnav"><button type="button" class="gm-catprev" aria-label="Previous category">‹</button><button type="button" class="gm-catnext" aria-label="Next category">›</button></div>';
+    gal.root.prepend(topbar);
+    const catBtn = topbar.querySelector(".gm-catbtn");
+
+    /* the category layer: the whole set, inside the gallery's box. The
+       nav itself is unchanged — seven or fewer is a chip row; more is a
+       browse index of headed groups (the count rule). Giftz and Sellz
+       carry groups; Artitz's art types are a flat index. */
+    const catLayer = h("div", "gm-catlayer");
+    catLayer.hidden = true;
+    catLayer.innerHTML = '<div class="gm-cathead"><div><p class="gm-catlab">Categories</p><p class="gm-catintro">' + esc(cfg.intro) + '</p></div><button type="button" class="gm-catclose" aria-label="Close categories">✕</button></div>';
+    gal.root.appendChild(catLayer);
     const useIndex = !!cfg.groups || cfg.cats.length > 7;
     const chips = h("div", useIndex ? "gm-index" : "gm-cats");
     if (!useIndex) chips.setAttribute("role", "tablist");
@@ -393,15 +442,142 @@
       ["All"].concat(cfg.cats).forEach(makeChip);
     }
     refreshChips();
-    wrap.appendChild(chips);
+    catLayer.appendChild(chips);
 
+    /* the listing card: the bare object, in from the right over the
+       gallery, with the deal living on it. Back is a real button, a
+       swipe right backs out too, and closing hands the rotation back
+       at the piece it left. */
+    const lcard = h("div", "gm-lcard");
+    lcard.hidden = true;
+    lcard.setAttribute("role", "dialog");
+    lcard.setAttribute("aria-label", "Listing");
+    lcard.innerHTML =
+      '<div class="gm-lscroll"><div class="gm-lph"><img alt=""><button type="button" class="gm-lback">‹ Back</button></div>' +
+      '<div class="gm-lbody"><p class="gm-kick"></p><h3 class="gm-ltitle"></h3><p class="gm-line"></p></div></div>';
+    gal.root.appendChild(lcard);
     const deal = h("div", "gm-deal");
     deal.setAttribute("aria-live", "polite");
-    const gal = Gallery(wrap, sec, (it, msg) => renderDeal(it, msg), null);
-    wrap.appendChild(deal);
+    lcard.querySelector(".gm-lbody").appendChild(deal);
+
+    let lastFocus = null, closeT = null;
+    function openCard() {
+      const it = gal.current();
+      if (!it || cardOpen) return;
+      cardOpen = true;
+      lastFocus = document.activeElement;
+      const ph = lcard.querySelector(".gm-lph img");
+      ph.src = it.src;
+      ph.alt = it.alt || "";
+      ph.onerror = () => lcard.querySelector(".gm-lph").classList.add("gm-miss");
+      lcard.querySelector(".gm-lph").classList.toggle("gm-miss", false);
+      lcard.querySelector(".gm-kick").textContent = it.kick || it.cat;
+      lcard.querySelector(".gm-ltitle").textContent = it.title;
+      lcard.querySelector(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
+      renderDeal(it);
+      gal.setHold(true);
+      clearTimeout(closeT);
+      lcard.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        lcard.classList.add("on");
+        // Focus once the card is on its way in: focusing it while it is
+        // still off-canvas can make the browser scroll the gallery away.
+        lcard.querySelector(".gm-lback").focus({ preventScroll: true });
+      }));
+    }
+    function closeCard() {
+      if (!cardOpen) return;
+      cardOpen = false;
+      lcard.classList.remove("on");
+      gal.setHold(false);
+      clearTimeout(closeT);
+      closeT = setTimeout(() => { lcard.hidden = true; lcard.style.transform = ""; }, REDUCED ? 0 : 480);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+    lcard.querySelector(".gm-lback").addEventListener("click", closeCard);
+    /* swipe right to back out: the card follows the finger; a decisive
+       push closes it, a short one settles it back */
+    let drag = null;
+    lcard.addEventListener("pointerdown", (e) => {
+      if (!cardOpen || e.pointerType === "mouse") return;
+      drag = { x: e.clientX, y: e.clientY, on: false, t: Date.now() };
+    });
+    lcard.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (dx > 12 && dx > Math.abs(dy) * 1.3) { drag.on = true; lcard.classList.add("gm-drag"); }
+        else if (Math.abs(dy) > 12) { drag = null; return; }
+        else return;
+      }
+      lcard.style.transform = "translateX(" + Math.max(0, dx) + "px)";
+    });
+    const endDrag = (e) => {
+      if (!drag) return;
+      const was = drag.on, dx = Math.max(0, e.clientX - drag.x), fast = Date.now() - drag.t < 350;
+      drag = null;
+      lcard.classList.remove("gm-drag");
+      lcard.style.transform = "";
+      if (was && (dx > 90 || (fast && dx > 44))) closeCard();
+    };
+    lcard.addEventListener("pointerup", endDrag);
+    lcard.addEventListener("pointercancel", endDrag);
+
+    /* an empty category reads honestly on the gallery itself */
+    const emptyView = h("div", "gm-emptyview");
+    emptyView.hidden = true;
+    emptyView.innerHTML = '<p class="gm-note"></p><button type="button" class="gm-emptyall">See everything</button>';
+    gal.root.querySelector("[data-viewer]").appendChild(emptyView);
+    emptyView.querySelector(".gm-emptyall").addEventListener("click", (e) => { e.stopPropagation(); pickCat("All"); });
+
+    /* status notes (saved, claimed…) flash over the gallery; when the
+       card is open they land on the card's own status line instead */
+    const flashEl = h("p", "gm-flash");
+    flashEl.setAttribute("role", "status");
+    gal.root.appendChild(flashEl);
+    let flashT = null;
+    function flash(html) {
+      flashEl.innerHTML = html;
+      flashEl.classList.add("show");
+      clearTimeout(flashT);
+      flashT = setTimeout(() => flashEl.classList.remove("show"), 2800);
+    }
+
+    /* steering: the bar, the steppers, the layer */
+    const flatList = ["All"].concat(cfg.groups ? flatCats(cfg.groups) : cfg.cats);
+    function syncCatBtn(list) {
+      catBtn.querySelector(".gm-catname").textContent = cat === "All" ? "Everything" : cat;
+      catBtn.querySelector(".gm-catcount").textContent = list ? list.length + (list.length === 1 ? " piece" : " pieces") : "";
+    }
+    function stepCat(d) {
+      const i = flatList.indexOf(cat);
+      pickCat(flatList[(i + d + flatList.length) % flatList.length]);
+    }
+    topbar.querySelector(".gm-catprev").addEventListener("click", () => stepCat(-1));
+    topbar.querySelector(".gm-catnext").addEventListener("click", () => stepCat(1));
+    function openCat() {
+      catLayer.hidden = false;
+      gal.setHold(true);
+      catBtn.setAttribute("aria-expanded", "true");
+      const on = catLayer.querySelector("[data-cat].on");
+      if (on) on.scrollIntoView({ block: "center" });
+    }
+    function closeCat() {
+      if (catLayer.hidden) return;
+      catLayer.hidden = true;
+      if (!cardOpen) gal.setHold(false);
+      catBtn.setAttribute("aria-expanded", "false");
+    }
+    catBtn.addEventListener("click", () => (catLayer.hidden ? openCat() : closeCat()));
+    catLayer.querySelector(".gm-catclose").addEventListener("click", closeCat);
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (cardOpen) closeCard();
+      else closeCat();
+    });
 
     function pickCat(c, startId) {
-      if (c === cat && !startId) return;
+      if (c === cat && !startId) { closeCat(); return; }
       cat = c;
       chips.querySelectorAll("button").forEach((b) => {
         const on = b.dataset.cat === c;
@@ -409,18 +585,18 @@
         b.setAttribute("aria-selected", String(on));
       });
       const list = inCat(c);
+      syncCatBtn(list);
       gal.load(list, startId);
-      if (!list.length) {
-        deal.dataset.item = "";
-        deal.innerHTML = '<p class="gm-note"><b>Nothing in ' + esc(c) + " yet.</b> When the first one posts, it lands right here.</p>" + '<p class="gm-status"></p>';
-      }
+      const empty = !list.length;
+      gal.root.classList.toggle("gm-empty", empty);
+      emptyView.hidden = !empty;
+      if (empty) emptyView.querySelector(".gm-note").innerHTML = "<b>Nothing in " + esc(c) + " yet.</b> When the first one posts, it rotates through here.";
+      closeCat();
     }
     chips.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]");
       if (!b) return;
-      gal.touch();
       pickCat(b.dataset.cat);
-      b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
     });
 
     /* the deal under the gallery, per section */
@@ -494,7 +670,6 @@
       if (!it) return;
       const o = e.target.closest("[data-off]");
       if (o) {
-        gal.touch();
         offer = +o.dataset.off;
         deal.querySelectorAll("[data-off]").forEach((x) => x.classList.toggle("on", x === o));
         const go = deal.querySelector('[data-gm="offer"]');
@@ -503,7 +678,6 @@
       }
       const a = e.target.closest("[data-gm]");
       if (!a) return;
-      gal.touch();
       const act = a.dataset.gm;
       if (act === "dir") { deal.querySelector(".gm-steps")?.classList.toggle("show"); return; }
       if (act === "offer") {
@@ -517,9 +691,9 @@
       if (act === "release") { delete holds[it.id]; renderDeal(it, "<b>Released.</b> It's back for the next person."); return; }
       if (act === "queue") { it.queued = true; renderDeal(it, "<b>You're next.</b> If the hold lapses, it passes to you, and you'll hear in your Inbox."); return; }
       if (act === "pass") { status("<b>Passed on.</b> The next person in the queue has 24 hours to pick it up."); return; }
-      if (act === "artist") { openArtist(it.seller); return; }
+      if (act === "artist") { closeCard(); openArtist(it.seller); return; }
       if (act === "msg") { status("<b>Thread open</b> with " + esc(it.seller) + " in your Inbox."); return; }
-      if (act === "more") { pickCat(it.cat); return; }
+      if (act === "more") { closeCard(); pickCat(it.cat); return; }
       if (act === "renew") { status("<b>Renewed.</b> Back at the top for another 30 days."); return; }
       if (act === "sold") { status(it.cat === "Giftz" ? "<b>Marked given.</b> It leaves Giftz and the queue is told." : "<b>Marked sold.</b> It leaves " + (sec === "artitz" ? "Artitz" : "Sellz") + ", and the buyer gets the pickup thread."); return; }
     });
@@ -745,52 +919,19 @@
       renderMakers();
     }
 
-    /* a new post lands in the pane: chips, grid, makers and gallery follow */
-    function makeCard(it) {
-      const c = h("button", "gm-card");
-      c.type = "button";
-      c.dataset.id = it.id;
-      c.innerHTML = '<span class="gm-ph"><img alt="" loading="lazy" decoding="async"></span>' +
-        '<span class="gm-ct">' + esc(it.title) + '</span><span class="gm-cm">' + it.priceHtml + "<i>" + esc(it.area || it.seller) + "</i></span>";
-      const img = c.querySelector("img");
-      img.addEventListener("error", () => c.querySelector(".gm-ph").classList.add("gm-miss"), { once: true });
-      img.src = it.src;
-      c.setAttribute("aria-label", it.title + ", " + it.cat);
-      return c;
-    }
-    let gridEl = null;
+    /* a new post lands in the pane: chips, makers and gallery follow.
+       There is no everything grid any more — with Everything picked,
+       the gallery and its thumb strip ARE everything in the section. */
     function addItem(it0) {
       const it = { ...it0, priceHtml: priceLine(sec, it0), kick: [it0.cat, it0.flag].filter(Boolean).join(" · ") };
       items.push(it);
       cfg.all.unshift(it.id);
       if (!chips.querySelector('[data-cat="' + CSS.escape(it.cat) + '"]')) makeChip(it.cat);
       refreshChips();
-      if (gridEl) gridEl.prepend(makeCard(it));
       renderMakers();
       return it;
     }
     panes[sec] = { addItem, openArtist };
-
-    /* everything in the section */
-    if (cfg.more) {
-      const more = h("div", "gm-more");
-      more.appendChild(h("h3", "gm-h", esc(cfg.more)));
-      const grid = h("div", "gm-grid");
-      gridEl = grid;
-      items.forEach((it) => grid.appendChild(makeCard(it)));
-      more.appendChild(grid);
-      wrap.appendChild(more);
-      grid.addEventListener("click", (e) => {
-        const c = e.target.closest("[data-id]");
-        if (!c) return;
-        const it = byId(c.dataset.id);
-        gal.touch();
-        const target = cat !== "All" && it.cat === cat ? cat : cfg.all.includes(it.id) && cat === "All" ? "All" : it.cat;
-        if (target === cat) gal.show(it.id);
-        else pickCat(target, it.id);
-        gal.root.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
-      });
-    }
 
     if (sec === "mine") {
       const ss = h("div", "gm-more");
@@ -816,6 +957,8 @@
     }
 
     gal.load(inCat("All"));
+    syncCatBtn(inCat("All"));
+    requestAnimationFrame(() => gal.fit());
     return gal;
   }
 
@@ -849,7 +992,7 @@
   };
   // A pane that was hidden measures nothing; fit its pictures once it shows.
   world.addEventListener("click", (e) => {
-    if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => g.settle()));
+    if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => { g.settle(); g.fit(); }));
   });
 })();
 

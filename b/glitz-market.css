@@ -408,3 +408,96 @@
 .gm .gm-index button .gm-c{font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:0;opacity:.7}
 .gm .gm-index button.on{background:var(--metal);color:var(--m-ink);border-bottom-color:transparent;border-radius:10px;text-shadow:0 1px 0 color-mix(in srgb,var(--m-hi) 55%,transparent);box-shadow:0 0 12px -1px color-mix(in srgb,var(--m-glow) 50%,transparent),inset 0 1px 0 rgb(255 255 255/.7),inset 0 -1px 1px color-mix(in srgb,var(--m-lo) 60%,transparent)}
 .gm .gm-index button:focus-visible{outline:2px solid var(--m-mid);outline-offset:2px}
+
+/* ---- The gallery is the whole surface (Dec 11 2026, Tucker) ----
+   The flip gallery fills the pane; categories steer it from a bar that
+   rides on the gallery, and the full set lives in a layer inside the
+   gallery's own box — no index parked above it, no deal parked under
+   it, no everything grid. A listing's card comes out from the right
+   over the gallery, form-style, and backs out the same way.
+   Hierarchy (Dec 11): metal chrome is for EDGES — rims and outlines.
+   Buttons are ranked: metal fill is the primary action and the picked
+   state only; secondary and quiet buttons stay flat behind their rim. */
+.gm .gm-gal{display:flex;flex-direction:column}
+.gm .gm-viewer{flex:1 1 auto;aspect-ratio:auto;min-height:0}
+
+/* the steering bar */
+.gm .gm-topbar{display:flex;align-items:center;gap:8px}
+.gm .gm-catbtn{flex:1 1 auto;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 15px;border-radius:999px;cursor:pointer;text-align:left;
+  border:1.5px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rim) border-box;color:var(--m-mid);
+  font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.gm .gm-catcount{font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:0;opacity:.65}
+.gm .gm-catcar{margin-left:auto;font-size:13px}
+.gm .gm-catnav{display:flex;gap:6px;flex:none}
+.gm .gm-catnav button{width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--m-mid);font:700 22px/1 "Barlow",sans-serif;
+  border:1.5px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rim) border-box}
+.gm .gm-catbtn:focus-visible,.gm .gm-catnav button:focus-visible,.gm .gm-catclose:focus-visible,.gm .gm-emptyall:focus-visible{outline:2px solid var(--m-mid);outline-offset:2px}
+.gm .gm-catbtn:active,.gm .gm-catnav button:active{transform:scale(.97)}
+
+/* the category layer, inside the gallery's box */
+.gm .gm-catlayer{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--tint);animation:gm-layer-in .28s cubic-bezier(.22,1,.36,1)}
+.gm .gm-catlayer[hidden]{display:none}
+@keyframes gm-layer-in{from{opacity:0;transform:translateY(12px)}}
+.gm .gm-cathead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px 2px}
+.gm .gm-catlab{margin:0;font:700 13px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--m-mid)}
+.gm .gm-catintro{margin:5px 0 0;font:500 13.5px/1.45 "Barlow",sans-serif;color:var(--gm-dim)}
+.gm .gm-catclose{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;color:var(--m-mid);font-size:15px;
+  border:1.5px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rim) border-box}
+.gm .gm-catlayer .gm-index{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-top:0}
+.gm .gm-catlayer .gm-cats{flex-wrap:wrap;overflow:visible;align-content:flex-start}
+/* hierarchy in the index: rows flat and quiet, the picked row is metal */
+.gm .gm-index button{color:color-mix(in srgb,#fff 80%,transparent);text-shadow:none}
+.gm .gm-index button.on{color:var(--m-ink)}
+
+/* the Open pill on the viewer */
+.gm .gm-openbtn{position:absolute;top:10px;left:10px;pointer-events:auto;min-height:44px;padding:0 17px;border-radius:999px;cursor:pointer;color:#fff;
+  border:1.5px solid transparent;background:linear-gradient(rgb(0 0 0/.66),rgb(0 0 0/.66)) padding-box,var(--rim) border-box;
+  font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.gm .gm-openbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* the listing card, in from the right */
+.gm .gm-lcard{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--tint);
+  transform:translateX(104%);transition:transform .48s cubic-bezier(.22,1,.36,1);box-shadow:-18px 0 44px rgb(0 0 0/.55);touch-action:pan-y}
+.gm .gm-lcard[hidden]{display:none}
+.gm .gm-lcard.on{transform:translateX(0)}
+.gm .gm-lcard.gm-drag{transition:none}
+.gm .gm-lcard::before{content:"";position:absolute;top:0;bottom:0;left:0;width:1.5px;background:var(--rim);z-index:2}
+.gm .gm-lscroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.gm .gm-lph{position:relative;aspect-ratio:4/3;background:#000;overflow:hidden}
+.gm .gm-lph img{display:block;width:100%;height:100%;object-fit:cover}
+.gm .gm-lph.gm-miss{background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--m-base) 45%,#000),#000 70%)}
+.gm .gm-lph.gm-miss img{opacity:0}
+.gm .gm-lback{position:absolute;top:10px;left:10px;min-height:44px;padding:0 17px 0 12px;border-radius:999px;cursor:pointer;color:#fff;
+  border:1.5px solid transparent;background:linear-gradient(rgb(0 0 0/.72),rgb(0 0 0/.72)) padding-box,var(--rim) border-box;
+  font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.gm .gm-lback:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gm .gm-lbody{padding:14px 16px 22px}
+.gm .gm-ltitle{margin:0;font:700 clamp(30px,9vw,40px)/.98 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:#fff}
+.gm .gm-lcard .gm-deal{margin:12px 0 0}
+
+/* empty category, read on the gallery itself */
+.gm .gm-emptyview{position:absolute;inset:0;z-index:11;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;padding:24px;background:var(--tint)}
+.gm .gm-emptyview[hidden]{display:none}
+.gm .gm-emptyview .gm-note{max-width:260px;margin:0}
+.gm .gm-emptyall{min-height:44px;padding:0 17px;border-radius:999px;cursor:pointer;color:var(--m-mid);
+  border:1.5px solid transparent;background:linear-gradient(#000,#000) padding-box,var(--rim) border-box;
+  font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.gm .gm-gal.gm-empty .gm-heart,.gm .gm-gal.gm-empty .gm-ctrl{visibility:hidden}
+
+/* status flash over the gallery */
+.gm .gm-flash{position:absolute;left:50%;bottom:102px;transform:translateX(-50%) translateY(8px);z-index:20;max-width:86%;margin:0;
+  padding:10px 15px;border-radius:12px;text-align:center;font:500 13.5px/1.45 "Barlow",sans-serif;color:var(--gm-ink);
+  border:1.5px solid transparent;background:linear-gradient(rgb(5 5 5/.94),rgb(5 5 5/.94)) padding-box,var(--rim) border-box;
+  opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+.gm .gm-flash.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.gm .gm-flash b{background:var(--metal-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* hierarchy audit: quiet buttons keep the metal rim (the edge) and lose
+   the bloom — the light belongs to the primary action and picked rows */
+#app .world.gm-on[data-world="glitz"] .gm .mini-btn2:not(.go){box-shadow:none!important}
+
+@media (prefers-reduced-motion: reduce){
+  .gm .gm-lcard{transition:none}
+  .gm .gm-catlayer{animation:none}
+  .gm .gm-flash{transition:none}
+}
