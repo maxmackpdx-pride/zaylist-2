@@ -501,3 +501,34 @@
   .gm .gm-catlayer{animation:none}
   .gm .gm-flash{transition:none}
 }
+
+/* ---- The under-gallery stack is gone (Dec 11 2026, Tucker) ----
+   "Remove this from bottom on glitz. Some of these can live else ware."
+   A Glitz pane is its gallery, full stop — no makers row, no post
+   button, no board parked underneath it. What deserved to live moved:
+   the post action rides on the gallery itself — a pill floating on the
+   viewer, top centre between the Open pill and the heart (the pane's
+   primary action, so it carries the polished metal fill behind the
+   rim) — and the makers moved into the steering layer as a Makers
+   group under the categories: pick one and the gallery rotates only
+   their pieces. The board (My Boardz) left Artitz entirely; it lives
+   in Mizzed and the You pane. */
+#app .world.gm-on[data-world="glitz"] .gm .gm-gpost{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:12;
+  min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  border:1.5px solid transparent;background:var(--metal-polish) padding-box,var(--rim) border-box;color:var(--stamp-ink);
+  font:700 13.5px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  text-shadow:0 1px 0 color-mix(in srgb,var(--m-hi) 75%,transparent),0 -1px 0 rgb(0 0 0/.22);
+  box-shadow:var(--refract),inset 0 1px 0 rgb(255 255 255/.85),inset 0 -1px 0 color-mix(in srgb,var(--m-lo) 70%,transparent)}
+#app .world.gm-on[data-world="glitz"] .gm .gm-gpost:active{transform:translateX(-50%) scale(.97)}
+.gm .gm-gpost:focus-visible{outline:2px solid var(--m-mid);outline-offset:2px}
+/* long category names give way gracefully in the steering bar (the
+   full name is one tap away, in the layer); the count never wraps */
+.gm .gm-catbtn{min-width:0}
+.gm .gm-catname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm .gm-catcount{flex:none;white-space:nowrap}
+.gm .gm-catcar{flex:none}
+/* maker rows in the steering layer: index rows with a face */
+.gm .gm-mkrow .gm-mkwho{display:flex;align-items:center;gap:10px;min-width:0}
+.gm .gm-mkrow .gm-av{width:34px;height:34px;box-shadow:none}
+.gm .gm-mkrow .gm-av b{font-size:13px}
+.gm .gm-mkrow .gm-you{font:700 10px/1 "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-left:6px}

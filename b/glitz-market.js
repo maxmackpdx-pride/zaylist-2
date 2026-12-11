@@ -384,6 +384,7 @@
     const byId = (id) => items.find((x) => x.id === id);
     const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat || (x.also && x.also.includes(cat))));
     let cat = "All";
+    let maker = null; // steering by maker (Artitz layer) instead of by category
 
     /* The gallery IS the surface (Dec 11, Tucker): it fills the pane, the
        categories steer it from a bar riding on the gallery itself, the
@@ -402,6 +403,23 @@
       '<div class="gm-catnav"><button type="button" class="gm-catprev" aria-label="Previous category">‹</button><button type="button" class="gm-catnext" aria-label="Next category">›</button></div>';
     gal.root.prepend(topbar);
     const catBtn = topbar.querySelector(".gm-catbtn");
+
+    /* the section's post action rides on the gallery itself (Dec 11,
+       Tucker: the stack under the gallery goes): a pill floating on the
+       viewer, top centre, between the Open pill and the heart. It is the
+       pane's primary action, so it may carry the metal fill. The flow it
+       opens is unchanged: the Artitz compose view, or the section's
+       board compose (G18/G19). */
+    const postCfg = sec === "artitz" ? ["Post your art"] : cfg.post;
+    if (postCfg) {
+      const pb = h("button", "gm-gpost", esc(postCfg[0]));
+      pb.type = "button";
+      pb.addEventListener("click", () => {
+        if (sec === "artitz") openCompose();
+        else window.DemoFlows?.open(postCfg[1], { view: "compose" });
+      });
+      gal.root.appendChild(pb);
+    }
 
     /* the category layer: the whole set, inside the gallery's box. The
        nav itself is unchanged — seven or fewer is a chip row; more is a
@@ -577,8 +595,9 @@
     });
 
     function pickCat(c, startId) {
-      if (c === cat && !startId) { closeCat(); return; }
+      if (c === cat && !maker && !startId) { closeCat(); return; }
       cat = c;
+      maker = null;
       chips.querySelectorAll("button").forEach((b) => {
         const on = b.dataset.cat === c;
         b.classList.toggle("on", on);
@@ -594,10 +613,32 @@
       closeCat();
     }
     chips.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-maker]");
+      if (m) { pickMaker(m.dataset.maker); return; }
       const b = e.target.closest("[data-cat]");
       if (!b) return;
       pickCat(b.dataset.cat);
     });
+
+    /* makers steer too: a maker picked in the layer's Makers group
+       reloads the gallery through only their pieces, and the steering
+       bar carries their name until a category is picked again. */
+    function pickMaker(name) {
+      if (maker === name) { closeCat(); return; }
+      maker = name;
+      chips.querySelectorAll("button").forEach((b) => {
+        const on = b.dataset.maker === name;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      const list = piecesOf(name);
+      catBtn.querySelector(".gm-catname").textContent = name;
+      catBtn.querySelector(".gm-catcount").textContent = list.length + (list.length === 1 ? " piece" : " pieces");
+      gal.load(list);
+      gal.root.classList.remove("gm-empty");
+      emptyView.hidden = true;
+      closeCat();
+    }
 
     /* the deal under the gallery, per section */
     let offer = 0;
@@ -768,7 +809,7 @@
     function closeArtist() {
       wrap.classList.remove("gm-in-artist");
       Object.values(views).forEach((x) => x.classList.remove("on"));
-      requestAnimationFrame(() => { gal.settle(); makersEl && makersEl.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
+      requestAnimationFrame(() => { gal.settle(); gal.root.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
     }
 
     /* posting to Artitz: the post makes (or grows) the member's maker profile */
@@ -899,22 +940,28 @@
       }
     });
 
-    let makersEl = null;
+    /* The makers row under the gallery is gone (Dec 11, Tucker): the
+       makers live in the steering layer now, as a Makers group under
+       the categories — pick one and the gallery rotates only their
+       pieces (see pickMaker). A maker's profile still opens from a
+       listing's card, and the compose view from the gallery's post
+       button; neither is a row parked under the gallery any more. */
+    let makersBox = null;
     function renderMakers() {
-      if (!makersEl) return;
+      if (!makersBox) return;
       const names = Object.keys(ARTISTS).sort((x, y) => (ARTISTS[y].mine ? 1 : 0) - (ARTISTS[x].mine ? 1 : 0));
-      makersEl.innerHTML = '<div class="gm-mh"><h3 class="gm-h">Meet the makers</h3><button type="button" class="gm-postlink" data-post-art>Post your art ›</button></div><div class="gm-mrail">' +
-        names.map((n) => { const c = piecesOf(n).length; return '<button type="button" class="gm-mk" data-artist="' + esc(n) + '">' + avatar(n) + '<span class="gm-mn">' + esc(n) + '</span><span class="gm-ms">' + (ARTISTS[n].mine ? "You · " : "") + c + " " + (c === 1 ? "piece" : "pieces") + "</span></button>"; }).join("") + "</div>";
-      dropBroken(makersEl);
+      makersBox.innerHTML = names.map((n) => {
+        const c = piecesOf(n).length;
+        return '<button type="button" class="gm-mkrow' + (maker === n ? " on" : "") + '" data-maker="' + esc(n) + '" aria-selected="' + String(maker === n) + '">' +
+          '<span class="gm-mkwho">' + avatar(n) + "<span>" + esc(n) + (ARTISTS[n].mine ? '<i class="gm-you">You</i>' : "") + "</span></span>" +
+          '<span class="gm-c">' + c + " " + (c === 1 ? "piece" : "pieces") + "</span></button>";
+      }).join("");
+      dropBroken(makersBox);
     }
     if (sec === "artitz") {
-      makersEl = h("div", "gm-makers");
-      makersEl.addEventListener("click", (e) => {
-        if (e.target.closest("[data-post-art]")) { openCompose(); return; }
-        const b = e.target.closest("[data-artist]");
-        if (b) openArtist(b.dataset.artist);
-      });
-      wrap.appendChild(makersEl);
+      chips.appendChild(h("h3", "gm-idx-head", "Makers"));
+      makersBox = h("div", "gm-mkbox");
+      chips.appendChild(makersBox);
       wrap.appendChild(artistPane);
       renderMakers();
     }
@@ -933,28 +980,12 @@
     }
     panes[sec] = { addItem, openArtist };
 
-    if (sec === "mine") {
-      const ss = h("div", "gm-more");
-      ss.innerHTML = '<h3 class="gm-h">Saved searches</h3>' +
-        '<div class="gm-row"><span>Leather harness under $60, near me</span><i>Sellz</i></div>' +
-        '<div class="gm-row"><span>Moving boxes</span><i>Giftz</i></div>' +
-        '<p class="gm-fine">A match lands as an Inbox note.</p>' +
-        '<div class="btnrow"><button type="button" class="mini-btn2" data-form="savedsearch">Save a search</button></div>';
-      wrap.appendChild(ss);
-    }
-    if (cfg.post) {
-      const p = h("button", "mini-btn2 go gm-post", esc(cfg.post[0]));
-      p.type = "button";
-      p.addEventListener("click", () => window.DemoFlows?.open(cfg.post[1], { view: "compose" }));
-      wrap.appendChild(p);
-    }
-
-    if (sec === "artitz") {
-      const p = h("button", "mini-btn2 go gm-post", "Post your art");
-      p.type = "button";
-      p.addEventListener("click", openCompose);
-      wrap.appendChild(p);
-    }
+    /* Nothing is parked under the gallery any more (Dec 11, Tucker):
+       the Saved searches block that sat under Your Listings is gone with
+       the rest of the stack, and the post buttons that sat under the
+       Giftz / Sellz / Your Listings / Artitz galleries moved up onto
+       the gallery's own bar (see the topbar, above). A pane is its
+       gallery, full stop. */
 
     gal.load(inCat("All"));
     syncCatBtn(inCat("All"));
@@ -999,12 +1030,16 @@
 /* Glitz boards live in their own sections (Dec 11, Tucker: "please again
    remove this area" — the .flow-entries pill row under the switcher is
    gone). Each board renders inline inside its own section's view, a mini
-   world in its world: the Sellz board (G19) in the Sellz pane, the Giftz
-   board (G18) in the Giftz pane, and the Glitz Board (G16, My Boardz) at
-   the foot of the Artitz pane. Same routes, same data, same DemoFlows
-   inline plumbing as every other world — only the render target moved.
-   The boards are permanent residents of their panes: if a board's own
-   close path ever fires, it simply reopens in place. */
+   world in its world: the Sellz board (G19) in the Sellz pane and the
+   Giftz board (G18) in the Giftz pane. Same routes, same data, same
+   DemoFlows inline plumbing as every other world — only the render
+   target moved. The boards are permanent residents of their panes: if a
+   board's own close path ever fires, it simply reopens in place.
+   The Glitz Board (G16, My Boardz) is NOT mounted here any more: it sat
+   at the foot of the Artitz pane until Tucker removed the whole
+   under-gallery stack from Glitz (Dec 11, later). My Boardz is personal,
+   not Artitz's — it lives in the Mizzed world and opens from the You
+   pane, and the G16 route itself is untouched. */
 (() => {
   "use strict";
   const api = window.DemoFlows;
@@ -1013,7 +1048,6 @@
   const boards = [
     ["sellz", "G19"],
     ["giftz", "G18"],
-    ["artitz", "G16"],
   ];
   for (const [sec, id] of boards) {
     const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
