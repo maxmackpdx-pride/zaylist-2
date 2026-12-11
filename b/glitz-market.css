@@ -392,3 +392,19 @@
 .gm .gm-err{margin:12px 0 0;font:600 14px/1.3 "Barlow",system-ui,sans-serif;color:#ff8a8a}
 .gm .gm-submit{margin-top:14px;width:100%;min-height:48px}
 .gm .gm-hint{font-weight:500;opacity:.55;text-transform:none;letter-spacing:0;margin-left:6px}
+
+/* ---- Category browse index (Dec 11 2026, Tucker) ----
+   A category set over seven stops being a chip row and becomes a browse
+   index in the section's own metal: headed groups of full-width 44px
+   rows with live counts, the picked row filled with the same metal bar
+   as a picked chip. Giftz and Sellz carry the Marketplace group and the
+   Kink, Fetish & Circuit Wear group; Pet Play is its own headed section
+   inside it, banded and paw-marked so it never reads as one more row. */
+.gm .gm-index{padding:2px 16px 16px}
+.gm .gm-idx-head{margin:18px 2px 4px;font:700 13px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--m-mid);text-shadow:0 0 8px color-mix(in srgb,var(--m-glow) 45%,transparent)}
+.gm .gm-idx-pet{display:flex;align-items:center;gap:8px;margin-top:22px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--m-base) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--m-base) 14%,transparent);color:var(--m-hi);font-size:14px}
+.gm .gm-idx-pet svg{width:17px;height:17px;flex:none;fill:var(--m-mid);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--m-glow) 55%,transparent))}
+.gm .gm-index button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 12px;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--m-base) 26%,transparent);border-radius:0;color:var(--m-mid);font:600 15px/1.25 "Barlow",system-ui,sans-serif;letter-spacing:.01em;text-align:left;cursor:pointer;text-shadow:0 0 8px color-mix(in srgb,var(--m-glow) 32%,transparent)}
+.gm .gm-index button .gm-c{font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:0;opacity:.7}
+.gm .gm-index button.on{background:var(--metal);color:var(--m-ink);border-bottom-color:transparent;border-radius:10px;text-shadow:0 1px 0 color-mix(in srgb,var(--m-hi) 55%,transparent);box-shadow:0 0 12px -1px color-mix(in srgb,var(--m-glow) 50%,transparent),inset 0 1px 0 rgb(255 255 255/.7),inset 0 -1px 1px color-mix(in srgb,var(--m-lo) 60%,transparent)}
+.gm .gm-index button:focus-visible{outline:2px solid var(--m-mid);outline-offset:2px}

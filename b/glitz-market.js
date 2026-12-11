@@ -25,55 +25,74 @@
   const RING = 2 * Math.PI * 15;
   const money = (v) => "$" + v;
 
+  /* ---------------- category sets (Tucker, Dec 11 2026) ----------------
+     Giftz and Sellz carry the full Facebook Marketplace browse set, plus
+     the kink / fetish / circuit-party wear group Marketplace doesn't
+     have, with Pet Play as its own headed section inside that group.
+     Artitz carries art types instead — no Marketplace set there. A set
+     this size is a browse index in the pane, not a chip row (count rule:
+     more than seven stops being chips). */
+  const MARKET_GROUPS = [
+    { head: "Marketplace", cats: ["Vehicles", "Property Rentals", "Home Sales", "Clothing & Accessories", "Electronics", "Entertainment", "Books, Movies & Music", "Home Goods", "Furniture", "Appliances", "Home Improvement Supplies", "Garden & Outdoor", "Family", "Baby & Kids", "Health & Beauty", "Pet Supplies", "Sporting Goods", "Toys & Games", "Hobbies", "Antiques & Collectibles", "Arts & Crafts", "Musical Instruments", "Auto Parts", "Jewelry & Watches", "Luggage & Bags", "Office Supplies", "Garage Sale", "Classifieds", "Free Stuff", "Miscellaneous"] },
+    { head: "Kink, Fetish & Circuit Wear", cats: ["Leather", "Latex & Rubber", "Harnesses & Gear", "Boots", "Jocks & Party Wear", "Singlets & Wrestling"],
+      sub: { head: "Pet Play", cats: ["Hoods", "Tails", "Collars & Leashes", "Mitts & Paws"] } },
+  ];
+  const flatCats = (groups) => groups.flatMap((g) => g.cats.concat(g.sub ? g.sub.cats : []));
+  const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="4.3" ry="3.4"/><ellipse cx="4.5" cy="10.6" rx="1.7" ry="2.2" transform="rotate(-18 4.5 10.6)"/><ellipse cx="8.5" cy="7.5" rx="1.8" ry="2.4" transform="rotate(-6 8.5 7.5)"/><ellipse cx="15.5" cy="7.5" rx="1.8" ry="2.4" transform="rotate(6 15.5 7.5)"/><ellipse cx="19.5" cy="10.6" rx="1.7" ry="2.2" transform="rotate(18 19.5 10.6)"/></svg>';
+
   /* ---------------- the listings ---------------- */
   const SECTIONS = {
     artitz: {
       intro: "Art from makers near you. Meet the maker, pay in person.",
-      cats: ["Prints", "Originals", "Glass & light", "Objects"],
+      cats: ["Painting", "Photography", "Sculpture", "Installation", "Drawing", "Prints", "Mixed Media", "Digital", "Ceramics", "Glass", "Light & Neon", "Textile & Fiber"],
       all: ["a1", "a4", "a2", "a5", "a7"],
       more: "Everything in Artitz",
       items: [
         { id: "a1", title: "Low Sun", cat: "Prints", src: P("low-sun"), alt: "A framed geometric sun serigraph in mustard, plum and burnt orange", price: 45, note: "Serigraph · edition of 30 · signed", seller: "Studio Marrow", area: "Kerns", commissions: true },
-        { id: "a2", title: "River Mouth", cat: "Originals", src: P("river-mouth"), alt: "A framed painting of a river in blue, teal and rust", price: 380, note: "Acrylic on panel · one only", seller: "Studio Marrow", area: "Kerns", commissions: true },
+        { id: "a2", title: "River Mouth", cat: "Painting", src: P("river-mouth"), alt: "A framed painting of a river in blue, teal and rust", price: 380, note: "Acrylic on panel · one only", seller: "Studio Marrow", area: "Kerns", commissions: true },
         { id: "a3", title: "Night Market", cat: "Prints", src: P("night-market"), alt: "A framed print of glowing market stalls at night", price: 25, note: "Print · open edition · 11 × 14", seller: "Studio Marrow", area: "Kerns", commissions: true },
-        { id: "a4", title: "Prism", cat: "Glass & light", src: R("b4ad57085f2dd16120f6db90e0e09f7e26d078309889fa85ef08d329bcf574c0"), alt: "Two iridescent glass shapes floating on black", price: 140, note: "Two blown-glass pieces · iridescent", seller: "Hollow Glass", area: "Sellwood" },
-        { id: "a5", title: "Orbit", cat: "Glass & light", src: R("2e04f5439b0d8778bfbf579f6130d0daf032811ce3cb9c1a23e7ffadb3c2fddf"), alt: "A violet and blue ring of light on black", price: 160, note: "A ring of light for the desk", seller: "Neon Ward", area: "Central Eastside" },
-        { id: "a6", title: "Bloom", cat: "Glass & light", src: R("d66539ff49a2ab0efd8e8bf33e5e70ade3be812ac57711ec2ca651d8126eed40"), alt: "Blue glass discs crossing like petals on white", price: 95, note: "Glass discs, stacked like petals", seller: "Hollow Glass", area: "Sellwood" },
-        { id: "a8", title: "Ember", cat: "Glass & light", src: R("4da96820eeef0754647399d60899886cb21a7162e2899b7b763f9d150cba86cc"), alt: "Orange discs and stones balanced with clear glass", price: 120, note: "Stone, glass and fired clay · one only", seller: "Hollow Glass", area: "Sellwood" },
-        { id: "a9", title: "Wave", cat: "Originals", src: R("349b4f831469b675e357ef182a787e062023c01f65da7840ef400d1f27f55af4"), alt: "Black and white wavy lines on black", price: 120, note: "Pen plot on black stock · one only", seller: "Line Cook", area: "Montavilla" },
-        { id: "a10", title: "Afterlight", cat: "Prints", src: R("3990f65fc20c3055582fd76a34fcadc4d6acdc1aed70e2f98450d220a71ae583"), alt: "A wave of red and blue light on black", price: 35, note: "Light study · giclée · 12 × 18", seller: "Neon Ward", area: "Central Eastside" },
-        { id: "a7", title: "Queer zines", cat: "Objects", src: P("queer-zines"), alt: "A spread of small risograph zines on a table", price: 18, note: "Risograph · the full run, 8 issues", seller: "Riso Room", area: "Montavilla" },
-        { id: "a11", title: "Loop", cat: "Objects", src: R("7f4928eee8092a0e66dcb5480f8b5d34e85b76fb7da6d163998e0bd8831e5e74"), alt: "Chrome loops twisting on black", price: 220, note: "Chrome loop · cast in one piece", seller: "Neon Ward", area: "Central Eastside" },
+        { id: "a4", title: "Prism", cat: "Glass", src: R("b4ad57085f2dd16120f6db90e0e09f7e26d078309889fa85ef08d329bcf574c0"), alt: "Two iridescent glass shapes floating on black", price: 140, note: "Two blown-glass pieces · iridescent", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a5", title: "Orbit", cat: "Light & Neon", src: R("2e04f5439b0d8778bfbf579f6130d0daf032811ce3cb9c1a23e7ffadb3c2fddf"), alt: "A violet and blue ring of light on black", price: 160, note: "A ring of light for the desk", seller: "Neon Ward", area: "Central Eastside" },
+        { id: "a6", title: "Bloom", cat: "Glass", src: R("d66539ff49a2ab0efd8e8bf33e5e70ade3be812ac57711ec2ca651d8126eed40"), alt: "Blue glass discs crossing like petals on white", price: 95, note: "Glass discs, stacked like petals", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a8", title: "Ember", cat: "Sculpture", also: ["Ceramics"], src: R("4da96820eeef0754647399d60899886cb21a7162e2899b7b763f9d150cba86cc"), alt: "Orange discs and stones balanced with clear glass", price: 120, note: "Stone, glass and fired clay · one only", seller: "Hollow Glass", area: "Sellwood" },
+        { id: "a9", title: "Wave", cat: "Drawing", src: R("349b4f831469b675e357ef182a787e062023c01f65da7840ef400d1f27f55af4"), alt: "Black and white wavy lines on black", price: 120, note: "Pen plot on black stock · one only", seller: "Line Cook", area: "Montavilla" },
+        { id: "a10", title: "Afterlight", cat: "Light & Neon", also: ["Prints"], src: R("3990f65fc20c3055582fd76a34fcadc4d6acdc1aed70e2f98450d220a71ae583"), alt: "A wave of red and blue light on black", price: 35, note: "Light study · giclée · 12 × 18", seller: "Neon Ward", area: "Central Eastside" },
+        { id: "a7", title: "Queer zines", cat: "Prints", src: P("queer-zines"), alt: "A spread of small risograph zines on a table", price: 18, note: "Risograph · the full run, 8 issues", seller: "Riso Room", area: "Montavilla" },
+        { id: "a11", title: "Loop", cat: "Sculpture", src: R("7f4928eee8092a0e66dcb5480f8b5d34e85b76fb7da6d163998e0bd8831e5e74"), alt: "Chrome loops twisting on black", price: 220, note: "Chrome loop · cast in one piece", seller: "Neon Ward", area: "Central Eastside" },
       ],
     },
     giftz: {
       intro: "Free stuff, passed hand to hand. Claim it and it's held 24 hours for you.",
-      cats: ["Home", "Outdoors", "Plants", "Clothes"],
+      groups: MARKET_GROUPS,
+      cats: flatCats(MARKET_GROUPS),
       all: ["g1", "g3", "g5", "g2", "g4"],
       more: "Everything in Giftz",
       post: ["Give something", "G18"],
       items: [
-        { id: "g1", title: "Moving boxes", cat: "Home", src: P("moving-boxes"), alt: "A stack of flattened cardboard moving boxes", note: "Twenty, broken down, clean", seller: "Wren", area: "Sunnyside", state: "open" },
-        { id: "g2", title: "Reading lamp", cat: "Home", src: P("reading-lamp"), alt: "A small warm reading lamp on a side table", note: "Warm bulb included · works great", seller: "Dee", area: "Hawthorne", state: "open" },
-        { id: "g3", title: "Camping tent", cat: "Outdoors", src: P("camping-tent"), alt: "A green two-person tent on a lawn", note: "Two person · all poles and stakes", seller: "Mo", area: "Woodlawn", state: "held", holdMins: 1140 },
-        { id: "g4", title: "Plant cuttings", cat: "Plants", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "You", area: "Sunnyside porch", state: "mine", queue: 2 },
-        { id: "g5", title: "Cycling jacket", cat: "Clothes", src: P("cycling-jacket"), alt: "A silver reflective cycling jacket on a hanger", note: "Reflective · size M", seller: "Ari", area: "Alberta", state: "open" },
+        { id: "g1", title: "Moving boxes", cat: "Home Goods", src: P("moving-boxes"), alt: "A stack of flattened cardboard moving boxes", note: "Twenty, broken down, clean", seller: "Wren", area: "Sunnyside", state: "open" },
+        { id: "g2", title: "Reading lamp", cat: "Home Goods", src: P("reading-lamp"), alt: "A small warm reading lamp on a side table", note: "Warm bulb included · works great", seller: "Dee", area: "Hawthorne", state: "open" },
+        { id: "g3", title: "Camping tent", cat: "Sporting Goods", also: ["Garden & Outdoor"], src: P("camping-tent"), alt: "A green two-person tent on a lawn", note: "Two person · all poles and stakes", seller: "Mo", area: "Woodlawn", state: "held", holdMins: 1140 },
+        { id: "g4", title: "Plant cuttings", cat: "Garden & Outdoor", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "You", area: "Sunnyside porch", state: "mine", queue: 2 },
+        { id: "g5", title: "Cycling jacket", cat: "Clothing & Accessories", also: ["Sporting Goods"], src: P("cycling-jacket"), alt: "A silver reflective cycling jacket on a hanger", note: "Reflective · size M", seller: "Ari", area: "Alberta", state: "open" },
+        { id: "g6", title: "Pup hood", cat: "Hoods", src: P("leather-harness"), alt: "A black pup hood laid flat", note: "Neoprene · runs small, needs a bigger pup", seller: "Mo", area: "Woodlawn", state: "open" },
       ],
     },
     sellz: {
       intro: "Secondhand from people near you. Meet in public, pay in person.",
-      cats: ["Gear", "Clothing", "Vinyl", "Home"],
+      groups: MARKET_GROUPS,
+      cats: flatCats(MARKET_GROUPS),
       all: ["s1", "s5", "s3", "s6", "s4"],
       more: "Everything in Sellz",
       post: ["Sell something", "G19"],
       items: [
-        { id: "s1", title: "Leather harness", cat: "Gear", src: P("leather-harness"), alt: "A black leather harness laid flat", price: 60, was: 80, flag: "Just reduced", note: "Black, adjustable · worn twice", seller: "Jules", area: "SE Division" },
-        { id: "s2", title: "Leather cuff set", cat: "Gear", src: P("leather-cuffs"), alt: "A pair of black leather wrist cuffs with silver buckles", price: 25, note: "Pair · silver buckles", seller: "Jules", area: "SE Division" },
-        { id: "s3", title: "Boots", cat: "Clothing", src: P("boots"), alt: "Black lace-up boots on a wood floor", price: 45, note: "Size 10.5 · resoled this year", seller: "Jules", area: "SE Division" },
-        { id: "s4", title: "Denim jacket", cat: "Clothing", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "You", area: "Your listing", mine: true },
-        { id: "s5", title: "Disco crate", cat: "Vinyl", src: P("record-crate"), alt: "A wooden crate of used vinyl records", price: 120, flag: "Posted today", note: "Forty 12″ records · played, loved", seller: "Sol", area: "St. Johns" },
-        { id: "s6", title: "Walnut stools", cat: "Home", src: P("walnut-stools"), alt: "Two walnut bar stools in a kitchen", price: 90, note: "Pair · counter height", seller: "Bea", area: "Foster-Powell" },
-        { id: "s7", title: "Hush headphones", cat: "Home", src: R("d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04"), alt: "Sage over-ear headphones", price: 70, note: "Over-ear · forty hours a charge", seller: "Kit", area: "Kenton" },
+        { id: "s1", title: "Leather harness", cat: "Harnesses & Gear", also: ["Leather"], src: P("leather-harness"), alt: "A black leather harness laid flat", price: 60, was: 80, flag: "Just reduced", note: "Black, adjustable · worn twice", seller: "Jules", area: "SE Division" },
+        { id: "s2", title: "Leather cuff set", cat: "Leather", src: P("leather-cuffs"), alt: "A pair of black leather wrist cuffs with silver buckles", price: 25, note: "Pair · silver buckles", seller: "Jules", area: "SE Division" },
+        { id: "s3", title: "Boots", cat: "Boots", also: ["Clothing & Accessories"], src: P("boots"), alt: "Black lace-up boots on a wood floor", price: 45, note: "Size 10.5 · resoled this year", seller: "Jules", area: "SE Division" },
+        { id: "s4", title: "Denim jacket", cat: "Clothing & Accessories", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "You", area: "Your listing", mine: true },
+        { id: "s5", title: "Disco crate", cat: "Books, Movies & Music", also: ["Entertainment"], src: P("record-crate"), alt: "A wooden crate of used vinyl records", price: 120, flag: "Posted today", note: "Forty 12″ records · played, loved", seller: "Sol", area: "St. Johns" },
+        { id: "s6", title: "Walnut stools", cat: "Furniture", also: ["Home Goods"], src: P("walnut-stools"), alt: "Two walnut bar stools in a kitchen", price: 90, note: "Pair · counter height", seller: "Bea", area: "Foster-Powell" },
+        { id: "s7", title: "Hush headphones", cat: "Electronics", src: R("d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04"), alt: "Sage over-ear headphones", price: 70, note: "Over-ear · forty hours a charge", seller: "Kit", area: "Kenton" },
+        { id: "s8", title: "Leather collar", cat: "Collars & Leashes", also: ["Leather"], src: P("leather-cuffs"), alt: "A black leather collar with a silver ring", price: 30, note: "Black · silver ring · broken in soft", seller: "Jules", area: "SE Division" },
       ],
     },
     mine: {
@@ -340,13 +359,17 @@
     const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat || (x.also && x.also.includes(cat))));
     let cat = "All";
 
-    const chips = h("div", "gm-cats");
-    chips.setAttribute("role", "tablist");
+    /* the category nav: seven or fewer is a chip row; more is a browse
+       index — headed groups of full-width rows (the count rule). Giftz and
+       Sellz carry groups; Artitz's art types are a flat index. */
+    const useIndex = !!cfg.groups || cfg.cats.length > 7;
+    const chips = h("div", useIndex ? "gm-index" : "gm-cats");
+    if (!useIndex) chips.setAttribute("role", "tablist");
     chips.setAttribute("aria-label", sec + " categories");
     function makeChip(c) {
       const b = h("button", c === cat ? "on" : "", esc(c) + ' <span class="gm-c"></span>');
       b.type = "button";
-      b.setAttribute("role", "tab");
+      if (!useIndex) b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", String(c === cat));
       b.dataset.cat = c;
       chips.appendChild(b);
@@ -356,7 +379,19 @@
         b.querySelector(".gm-c").textContent = b.dataset.cat === "All" ? items.length : inCat(b.dataset.cat).length;
       });
     }
-    ["All"].concat(cfg.cats).forEach(makeChip);
+    if (cfg.groups) {
+      makeChip("All");
+      cfg.groups.forEach((g) => {
+        chips.appendChild(h("h3", "gm-idx-head", esc(g.head)));
+        g.cats.forEach(makeChip);
+        if (g.sub) {
+          chips.appendChild(h("h3", "gm-idx-head gm-idx-pet", PAW + "<span>" + esc(g.sub.head) + "</span>"));
+          g.sub.cats.forEach(makeChip);
+        }
+      });
+    } else {
+      ["All"].concat(cfg.cats).forEach(makeChip);
+    }
     refreshChips();
     wrap.appendChild(chips);
 
@@ -373,7 +408,12 @@
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", String(on));
       });
-      gal.load(inCat(c), startId);
+      const list = inCat(c);
+      gal.load(list, startId);
+      if (!list.length) {
+        deal.dataset.item = "";
+        deal.innerHTML = '<p class="gm-note"><b>Nothing in ' + esc(c) + " yet.</b> When the first one posts, it lands right here.</p>" + '<p class="gm-status"></p>';
+      }
     }
     chips.addEventListener("click", (e) => {
       const b = e.target.closest("[data-cat]");
