@@ -496,9 +496,7 @@
   /* One shared loop for every card's springs and the flip ring,
      the About build's single-loop shape. */
   var lastT = 0;
-  var tzcCur = 1;
   var tzciCur = 1;
-  var tzcbCur = 1;
   var tzdCur = 1;
   function trackChrome() {
     var sheetEl = document.getElementById("sheet");
@@ -509,25 +507,12 @@
     var frac = (pr.bottom - sr.top) / pr.height;
     var t = (frac - 0.46) / 0.08; t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
     var v = 1 - 0.4 * t;
-    if (Math.abs(v - tzcCur) > 0.002) {
-      tzcCur = v;
-      document.documentElement.style.setProperty("--tzc", v.toFixed(3));
-      document.documentElement.classList.toggle("tzc-on", t > 0);
-    }
-    /* Icon glyphs never condense past a 0.75 floor (25% shrink max);
-       the spacing above keeps riding the full --tzc factor. */
+    /* Drawer travel must not resize its hit areas. Keep lip/slider
+       spacing fixed; only glyph transforms follow the opening fraction. */
     var vi = v < 0.75 ? 0.75 : v;
     if (Math.abs(vi - tzciCur) > 0.002) {
       tzciCur = vi;
       document.documentElement.style.setProperty("--tzci", vi.toFixed(3));
-    }
-    /* The pull bar's factor: the same ride floored at 0.8, so the
-       bar shrinks at most 20% (Tucker's condense law, Dec 9:
-       spacing does the condensing, visuals keep their size). */
-    var vb = v < 0.8 ? 0.8 : v;
-    if (Math.abs(vb - tzcbCur) > 0.002) {
-      tzcbCur = vb;
-      document.documentElement.style.setProperty("--tzcb", vb.toFixed(3));
     }
     /* Bottom dock glyphs keep their regular size at every height below
        full; they ease to 0.85 only across the last stretch into the
@@ -1002,11 +987,12 @@
       sheet.appendChild(cz);
       var cd = null;
       cz.addEventListener("pointerdown", function (e) {
-        cd = { x: e.clientX, y: e.clientY, fwd: false, gel: null, vertical: false };
+        if (e.isPrimary === false || (e.button !== undefined && e.button !== 0) || cd) return;
+        cd = { id: e.pointerId, x: e.clientX, y: e.clientY, fwd: false, gel: null, vertical: false };
         try { cz.setPointerCapture(e.pointerId); } catch (_) {}
       });
       cz.addEventListener("pointermove", function (e) {
-        if (!cd) return;
+        if (!cd || e.pointerId !== cd.id) return;
         var dx = e.clientX - cd.x, dy = e.clientY - cd.y;
         if (!cd.fwd && !cd.vertical && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.2) {
           cd.vertical = true;
@@ -1027,7 +1013,7 @@
         if (cd.fwd && cd.gel) cd.gel.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true, clientX: Math.round(e.clientX), clientY: Math.round(e.clientY) }));
       });
       cz.addEventListener("pointerup", function (e) {
-        if (!cd) return;
+        if (!cd || e.pointerId !== cd.id) return;
         var wasFwd = cd.fwd, gel = cd.gel, vertical = cd.vertical; cd = null;
         if (vertical) {
           handle.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true, clientX: e.clientX, clientY: e.clientY }));
@@ -1043,10 +1029,23 @@
         handle.dispatchEvent(new PointerEvent("pointerdown", opts));
         handle.dispatchEvent(new PointerEvent("pointerup", opts));
       });
-      cz.addEventListener("pointercancel", function (e) {
-        if (cd && cd.vertical) handle.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true }));
-        else if (cd && cd.gel) cd.gel.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true }));
+      function cancelCatcher(e) {
+        if (!cd || e.pointerId !== cd.id) return;
+        var active = cd;
         cd = null;
+        if (active.vertical) handle.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 9873, pointerType: e.pointerType || "touch", isPrimary: true }));
+        else if (active.gel) active.gel.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType || "touch", isPrimary: true }));
+      }
+      cz.addEventListener("pointercancel", cancelCatcher);
+      cz.addEventListener("lostpointercapture", function (e) {
+        if (!cd || e.pointerId !== cd.id) return;
+        // A horizontal pull intentionally transfers the real pointer to the
+        // gel canvas. It now receives native move/up events; don't cancel it.
+        if (cd.fwd && cd.gel && cd.gel.hasPointerCapture(e.pointerId)) {
+          cd = null;
+          return;
+        }
+        cancelCatcher(e);
       });
     }
   }

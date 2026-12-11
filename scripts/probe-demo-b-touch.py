@@ -19,7 +19,11 @@ def verify(page, url):
         page.wait_for_function("""name => {
           const sheet=document.getElementById('sheet'), matrix=new DOMMatrix(getComputedStyle(sheet).transform);
           const rest=parseFloat(sheet.style.getPropertyValue('--sheet-rest-top'));
-          return __stageName()===name && !sheet.classList.contains('dragging') && Math.abs(matrix.m42-rest)<0.8;
+          const height=sheet.parentElement.clientHeight;
+          const destination=name==='full'?0:name==='browse'?height*.5:
+            height-document.getElementById('chrome').offsetHeight-document.getElementById('handle').offsetHeight;
+          return __stageName()===name && !sheet.classList.contains('dragging') &&
+            Math.abs(matrix.m42-destination)<0.8 && Math.abs(rest-destination)<0.8;
         }""", arg=expected)
 
     def arrange(world, stage):
@@ -59,6 +63,36 @@ def verify(page, url):
     box=page.locator('#tapCatcher').bounding_box()
     swipe(box['x']+box['width']/2,box['y']+5,0,-280); settle('full')
     print('Thin top-edge pull: passed',flush=True)
+
+    # A second pointer cannot replace the catcher’s primary gesture.
+    arrange('placez','browse')
+    page.evaluate("""() => {
+      const c=document.getElementById('tapCatcher'),r=c.getBoundingClientRect();
+      const send=(type,id,y,primary=true)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:id,isPrimary:primary,pointerType:'touch',clientX:r.left+r.width/2,clientY:y}));
+      send('pointerdown',81,r.top+5);
+      send('pointermove',81,r.top-25);
+      send('pointerdown',82,r.top+10,false);
+      send('pointerup',82,r.top+10,false);
+      send('pointermove',81,r.top-240);
+      send('pointerup',81,r.top-240);
+    }""")
+    settle('full')
+    arrange('placez','browse')
+    page.evaluate("""() => {
+      const c=document.getElementById('tapCatcher'),r=c.getBoundingClientRect();
+      for(const [type,y] of [['pointerdown',r.top+5],['pointermove',r.top-20],['lostpointercapture',r.top-20]])
+        c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:83,isPrimary:true,pointerType:'touch',clientX:r.left+r.width/2,clientY:y}));
+    }""")
+    settle('browse')
+    assert page.locator('#sheet').evaluate("e=>!e.classList.contains('dragging')")
+    print('Multitouch and capture-loss protection: passed',flush=True)
+
+    # Horizontal pulls on the same strip still belong to the world wheel.
+    arrange('placez','browse')
+    box=page.locator('#tapCatcher').bounding_box()
+    swipe(box['x']+box['width']*.8,box['y']+5,-220,0)
+    page.wait_for_function("document.querySelector('.world.active').dataset.world!=='placez'")
+    print('Horizontal world swipe preserved: passed',flush=True)
 
     # Grabbing an in-flight spring must freeze its current position, not jump.
     page.evaluate("__snapTo('peek')")
@@ -126,7 +160,7 @@ if __name__=='__main__':
             try:
                 verify(page,sys.argv[1])
             except Exception:
-                print(page.evaluate("({stage:window.__stageName?.(),style:document.getElementById('sheet')?.getAttribute('style'),cls:document.getElementById('sheet')?.className,matrix:getComputedStyle(document.getElementById('sheet')).transform})"),flush=True)
+                print(page.evaluate("({stage:window.__stageName?.(),style:document.getElementById('sheet')?.getAttribute('style'),cls:document.getElementById('sheet')?.className,matrix:getComputedStyle(document.getElementById('sheet')).transform,app:document.getElementById('sheet').parentElement.clientHeight,chrome:document.getElementById('chrome').offsetHeight,handle:document.getElementById('handle').offsetHeight})"),flush=True)
                 raise
         finally:
             browser.close()

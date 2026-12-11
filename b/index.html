@@ -311,6 +311,7 @@
         transform-origin:50% 100%;
       }
       .sheet.dragging{height:100%;transition:none;user-select:none;-webkit-user-select:none}
+      .sheet .handle{transition:none}
       body.drawer-full .sheet,body.drawer-full .sheet::before,body.drawer-full .handle{border-radius:0}
       @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
       /* the accent bar IS the sheet's top edge — not a line laid on top of
@@ -13110,7 +13111,7 @@ document.addEventListener("click", function (e) {
            and the chrome stays locked around them while they are open */
         function fitDropMenus(){ var lipH=handle?handle.offsetHeight:68; document.querySelectorAll('.dropmenu').forEach(function(m){ m.style.bottom=chromeH()+'px'; m.style.top=lipH+'px'; }); }
         fitScrollPad(); fitDropMenus();
-        window.addEventListener('load', function(){ fitScrollPad(); fitDropMenus(); applySheet(heights()[targetName]); });
+        window.addEventListener('load', function(){ fitScrollPad(); fitDropMenus(); if(dragY===null&&!drawerAnimation) snapTo(targetName); });
         window.addEventListener('resize', function(){ H=window.innerHeight; fitScrollPad(); fitDropMenus();
           /* never snap the sheet mid-gesture: a viewport resize that
              lands during a wheel/sheet drag (mobile chrome showing or
@@ -13942,7 +13943,7 @@ document.addEventListener('click', function(e){
     <script src="./drawer-entries.js?v=inline-boards-3"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
-    <script src="./treatments.js?v=treatments-12"></script>
+    <script src="./treatments.js?v=treatments-13"></script>
     <script src="./glitz-market.js?v=gm-11"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-7"></script>
