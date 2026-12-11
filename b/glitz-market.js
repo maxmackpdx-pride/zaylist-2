@@ -812,3 +812,35 @@
     if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => g.settle()));
   });
 })();
+
+/* Glitz boards live in their own sections (Dec 11, Tucker: "please again
+   remove this area" — the .flow-entries pill row under the switcher is
+   gone). Each board renders inline inside its own section's view, a mini
+   world in its world: the Sellz board (G19) in the Sellz pane, the Giftz
+   board (G18) in the Giftz pane, and the Glitz Board (G16, My Boardz) at
+   the foot of the Artitz pane. Same routes, same data, same DemoFlows
+   inline plumbing as every other world — only the render target moved.
+   The boards are permanent residents of their panes: if a board's own
+   close path ever fires, it simply reopens in place. */
+(() => {
+  "use strict";
+  const api = window.DemoFlows;
+  const world = document.querySelector('.world[data-world="glitz"]');
+  if (!api || !world || typeof api.openInline !== "function") return;
+  const boards = [
+    ["sellz", "G19"],
+    ["giftz", "G18"],
+    ["artitz", "G16"],
+  ];
+  for (const [sec, id] of boards) {
+    const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
+    if (!pane || pane.querySelector(":scope > .flow-inline")) continue;
+    const host = document.createElement("div");
+    host.className = "flow-inline";
+    host.hidden = true;
+    host.dataset.glitzBoard = id;
+    pane.appendChild(host);
+    const open = () => api.openInline(id, {}, host, open);
+    open();
+  }
+})();

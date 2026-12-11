@@ -93,11 +93,10 @@
       ["Jobs and talent", "G20"],
       ["My assignments", "G20", { view: "assignments" }],
     ],
-    glitz: [
-      ["Sellz listings", "G19"],
-      ["Giftz exchanges", "G18"],
-      ["Glitz Board", "G16", { chev: 1 }],
-    ],
+    /* glitz: no pill row (Dec 11, Tucker — "please again remove this
+       area"). The three boards live inside their own sections now;
+       glitz-market.js mounts them inline (Sellz board in Sellz, Giftz
+       board in Giftz, Glitz Board at the foot of Artitz). */
     mizzed: [
       ["Connections and replies", "G17"],
       ["By event", "G17", { eventsOnly: "1" }],
