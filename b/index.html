@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Zaylist · Demo B</title>
+    <script src="./world-gel.js?v=paw1"></script>
     <script src="./drawer-motion.js?v=header-1"></script>
     <link rel="manifest" href="./app.webmanifest">
     <link rel="stylesheet" href="./drawer-flows.css">
@@ -16,7 +17,7 @@
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-market.css?v=cards-1">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
-    <link rel="stylesheet" href="./hub-bento.css?v=weather12">
+    <link rel="stylesheet" href="./hub-bento.css?v=hubadmin2">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=deck1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
@@ -2893,6 +2894,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <nav class="hb-tabs" role="tablist" aria-label="Hub">
               <button type="button" role="tab" class="on" aria-selected="true" data-hb-tab="hub">Hub</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="night">Deck <b data-deck-total></b></button>
+              <button type="button" role="tab" aria-selected="false" data-hb-tab="admin" aria-controls="staffHub" hidden>Admin</button>
             </nav>
 
             <div class="hb-pane" data-hb-pane="hub" role="tabpanel">
@@ -2931,6 +2933,11 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
 
+            <div class="hb-pane" data-hb-pane="admin" id="staffHub" role="tabpanel" aria-label="Admin" hidden>
+              <button type="button" class="ha-back" hidden>Back to Inbox</button>
+              <div id="staffTools"></div>
+              <section id="staffStats" aria-label="Google Analytics" tabindex="-1"></section>
+            </div>
             <div class="hb-pane" data-hb-pane="night" role="tabpanel" hidden>
             <details class="deck-wallet"><summary><span>Guest passes</span><small>2 ready</small></summary>
             <div class="pass2" data-expand role="button" tabindex="0">
@@ -4238,6 +4245,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           </div>
           <div data-ib-pane="admin" hidden>
+            <div class="ha-links" hidden><button type="button" data-staff-to="tools">Hub admin</button><button type="button" data-staff-to="stats">Analytics</button></div>
           <p class="dm-sub">The keyholder queue, only the kinds this POV is granted. Counts count only what this role can see; a kind it lacks is not listed at all.</p>
           <div class="dm-items">
             <div class="dm-item" style="--i:0" data-pov-show="admin fullaccess owner"><span class="dt">Event submissions</span><span class="dm-sub">3 waiting &middot; soft-claim to take one</span></div>
@@ -4246,9 +4254,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="dm-item" style="--i:3" data-pov-show="admin keyholder fullaccess owner"><span class="dt">Ha&uuml;z money flags</span><span class="dm-sub">1 waiting &middot; deposit asked before a viewing</span></div>
             <div class="dm-item" style="--i:4" data-pov-show="admin fullaccess owner"><span class="dt">Scene claims</span><span class="dm-sub">0 waiting</span></div>
           </div>
-          <p class="stub-note">Demo B fixture: the Admin tab mirrors the decision queue only (decision pass O-4), the full production /admin console stays its own surface.</p>
+          <p class="stub-note">Open Hub admin to review submissions and manage your queue.</p>
           </div>
           <div data-ib-pane="owner" hidden>
+            <div class="ha-links" hidden><button type="button" data-staff-to="tools">Hub admin</button><button type="button" data-staff-to="stats">Analytics</button></div>
           <p class="dm-sub">The Owner Desk feed, primary owner only. Team and broadcast show here as status; the tools themselves live in the Hub.</p>
           <div class="dm-items">
             <div class="dm-item" style="--i:0"><span class="dt">Escalation &middot; report #41</span><span class="dm-sub">A keyholder sent this up · decide or send it back</span></div>
@@ -9810,11 +9819,18 @@ textarea.f-in{min-height:74px;resize:vertical}
             gel.devilVel+=dAcc*dt; gel.devilP+=gel.devilVel*dt;
             if(devilTgt===0 && gel.devilP<0.004 && Math.abs(gel.devilVel)<0.02){ gel.devilP=0; gel.devilVel=0; }
           }
-          drawGelBottom();
+          if(window.renderWorldGel){
+            gelCanvas.classList.add('arrival');
+            window.renderWorldGel(gelCanvas,now,gel,moving,glitzSection,glitzMetal,function(f,d,a){
+              if(feelSound) feelTone({f:f*.58,f2:f*1.2,dur:d,vol:a});
+            });
+          }else{
+            drawGelBottom();
+            drawZdSteamOverlay(now);
+            drawHouzKeyOverlay(now);
+            drawFxOverlay(now);
+          }
           drawGelTop();
-          drawZdSteamOverlay(now);
-          drawHouzKeyOverlay(now);
-          drawFxOverlay(now);
           /* the top colour bar's gradient follows the wheel
              continuously: centre is the colour at the wheel's live
              position, and a little of the colour a full step either
@@ -9903,7 +9919,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(flick!==gel.lastFlick){
             gel.lastFlick=flick;
             var flickStr=flick<1 ? String(Math.round(flick*1000)/1000) : '';
-            if(gelCanvas) gelCanvas.style.opacity=flickStr;
+            if(gelCanvas && !window.renderWorldGel) gelCanvas.style.opacity=flickStr;
             if(zdSteamCanvas) zdSteamCanvas.style.opacity=flickStr;
           }
           requestAnimationFrame(gelFrame);
@@ -10144,6 +10160,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             /* tap: if it landed on a side droplet, go to that world */
             var r=wheelDrag.el.getBoundingClientRect();
             var dClick=wheelInv(e.clientX-r.left, r.width, wheelDrag.F);
+            if(window.renderWorldGel){var offset=(e.clientX-r.left)/r.width-.5;dClick=Math.sign(offset)*(.475-Math.sqrt(Math.max(0,.225625-.2*Math.abs(offset))))/.05;}
             if(Math.abs(dClick)>=0.45){
               gel.target=Math.round(wheelDrag.startProg)+Math.round(dClick);
             } else {
@@ -14156,7 +14173,7 @@ document.addEventListener('click', function(e){
     <script type="module" src="../needz-embed/needz.js?v=deck1"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
     <script src="./forecast.js"></script>
-    <script src="./member-events.js?v=weather12"></script>
+    <script src="./member-events.js?v=hubadmin2"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
@@ -14166,7 +14183,7 @@ document.addEventListener('click', function(e){
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=hubwork1"></script>
+    <script src="./drawer-entries.js?v=hubadmin2"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-14"></script>
@@ -14174,7 +14191,7 @@ document.addEventListener('click', function(e){
     <script src="./world-details.js?v=2"></script>
     <script src="./glitz-market.js?v=cards-1"></script>
     <script src="./world-browse.js?v=2"></script>
-    <script src="./hub-bento.js?v=hubwork1"></script>
+    <script src="./hub-bento.js?v=hubadmin2"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-10"></script>
     <script src="./eventz-redesign.js?v=weather12"></script>

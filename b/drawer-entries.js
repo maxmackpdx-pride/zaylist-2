@@ -121,13 +121,8 @@
     const detail = document.createElement("p");
     detail.textContent = caption;
     tile.append(heading,detail);
-    grid.insertBefore(tile,firstPersonal);
-    if(title==="Admin tools"){
-      const recap=document.createElement("p");
-      recap.dataset.povShow="owner fullaccess";
-      recap.textContent="Promoter kit · 3 nights listed · 24 guest passes issued";
-      tile.append(recap);
-    }
+    if(title==="Admin tools"||title==="Owner desk")document.getElementById("staffTools").append(tile);
+    else grid.insertBefore(tile,firstPersonal);
     entries(tile,actions);
     tile.querySelector("nav").setAttribute("aria-label",title);
   }
@@ -161,7 +156,7 @@
     ["Managed listings","G21",{view:"manage"},"propmanager"],
   ]);
   function refreshWorkspaces(){
-    for(const tile of grid.querySelectorAll(".hb-work")){
+    for(const tile of world("hub").querySelectorAll(".hb-work")){
       const roles=tile.dataset.hubRoles;
       const recap=tile.querySelector("[data-pov-show]");
       if(recap) recap.style.display=recap.dataset.povShow.split(" ").includes(api.role())?"":"none";
@@ -214,8 +209,13 @@
     ["Owner Desk", "G33"],
     ["Operations", "G39"],
   ]);
+  const join=document.createElement("button");
+  join.type="button";join.className="mini-btn2";join.textContent="Create account";
+  join.onclick=()=>api.open("G01",{mode:"create"});
+  $("#homeLogin").after(join);
   function updateHome() {
     const guest = api.role() === "visitor";
+    join.hidden=!guest;join.style.display=guest?"":"none";
     $("#homeLogin").textContent = guest ? "Sign in" : "Open my Hub";
     $("#home .home-note").textContent = guest
       ? "Browse the public demo or sign in to save your schedule."
@@ -274,6 +274,9 @@
       e.stopImmediatePropagation();
       api.open(id, params);
     };
+    const inboxTrigger=target.closest("#mailBtn,[data-open-inbox]");
+    if(inboxTrigger&&api.role()==="visitor")
+      return launch("G01",{mode:"signin",fromInbox:inboxTrigger.dataset.ib||"msg"});
     if (target.closest("#avatarBtn") && api.role() === "visitor")
       return launch("G01", { mode: "signin" });
     /* Map layers live in the map's own chrome now (Dec 10, Tucker): the

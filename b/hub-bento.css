@@ -89,6 +89,32 @@
 #app .hb-work > .flow-entries > button:after{content:"";flex:none;width:6px;height:6px;border:solid var(--work);border-width:2px 2px 0 0;transform:rotate(45deg)}
 #app .hb-work > .flow-entries > button[hidden],#app .hb-work[hidden]{display:none!important}
 
+/* Admin lives in the same sheet as Hub and Deck. */
+#staffHub[hidden],#app [data-hb-tab=admin][hidden],#app .ha-links[hidden],#app .ha-back[hidden]{display:none!important}
+#staffTools{display:grid;gap:10px}
+#staffTools .hb-work:not([data-hub-roles]){order:-1}
+#staffHub{padding-bottom:34px}
+.ha-links{display:flex;gap:8px;margin:12px 14px}
+.ha-links button,.ha-back,#staffStats a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid #31636a;background:#092024;color:#86f9ff;font:700 14px var(--enh-body,sans-serif);text-decoration:none}
+.ha-back{margin-bottom:12px}
+#staffStats{color:#f6f8fa;scroll-margin-top:12px;margin-top:18px;font:14px/1.4 var(--enh-body,sans-serif);outline-offset:3px}
+#staffStats h2{font:800 28px/1 var(--enh-display,sans-serif);text-transform:uppercase;margin:0 0 8px}
+#staffStats p{margin:7px 0 12px;color:#bdbdc6}
+#staffStats small{color:#a9adb9;font-size:12px}
+#staffStats .ha-kicker{color:#ffda89;margin:22px 0 10px;font:700 11px var(--enh-mono,monospace);letter-spacing:.06em;text-transform:uppercase}
+.ha-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:7px;margin-bottom:10px}
+.ha-values div,#staffStats details{border:1px solid #2c2c35;background:#101015;border-radius:13px;padding:12px}
+.ha-values strong{display:block;font:800 25px/1.2 var(--enh-display,sans-serif);color:#8af9ff}
+#staffStats details{margin:7px 0}
+#staffStats summary{cursor:pointer;font-weight:700;min-height:30px;padding:5px 0}
+.ha-track{display:flex;gap:4px;height:88px;align-items:flex-end;margin:12px 0 7px}
+.ha-track i{flex:1;border-radius:3px 3px 0 0;background:#616575}
+.ha-track i:nth-child(n+8){background:#58edff}
+.ha-rank{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #292932;overflow-wrap:anywhere}
+.ha-rank b{color:#8af9ff;white-space:nowrap}
+#app .ha-links button[hidden],#app #staffStats[hidden]{display:none!important}
+#staffHub .ha-back{position:sticky;top:4px;z-index:3;box-shadow:0 2px 12px #0009}
+#staffHub:has(.ha-back:not([hidden])) #staffStats{scroll-margin-top:56px}
 #app .world[data-world="hub"] {padding-top:18px}
 #app local-forecast {
   display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;

@@ -732,26 +732,43 @@
       notify,
     }) => {
       const mode = p.mode || (role === "visitor" ? "signin" : "account");
-      function enter(name) {
+      function enter(name,handle) {
         const account = p.account || "user";
         const id = name ? "member-" + unique() : account;
         const member = person(s, id);
         if (name) member.name = name;
+        if (handle) member.handle = handle;
         ctx.data.sessionUserByPov ||= {};
+        const previous = ctx.data.sessionUserByPov.user;
         ctx.data.sessionUserByPov.user = id;
-        ctx.save();
+        if(!ctx.save()){
+          ctx.data.sessionUserByPov.user=previous;
+          if(name)delete s.people[id];
+          ctx.notify("Could not save this demo profile on this device.");
+          return;
+        }
         window.__setPov?.("user");
         if (p.textInvite) window.__setWorld?.("afterz", true);
         if (p.returnId && p.returnId !== "G01")
           jump(p.returnId, p.returnParams || {});
         else if (p.textInvite)
           jump("G28", { textInvite:p.textInvite, inviteAction:p.inviteAction });
-        else jump("G04");
+        else {
+          document.querySelector('#home.open [data-close="home"]')?.click();
+          ctx.close();
+          if(p.fromInbox){
+            window.DemoFlows.openRoomInbox(p.fromInbox === "notif" ? "notif" : "msg");
+          }else{
+            window.__setWorld?.("hub",true);
+            window.__snapTo?.("full");
+            window.hubShowTab?.("hub");
+          }
+        }
       }
       const title = {
         signin: "Sign in",
         google: "Choose a demo Google profile",
-        create: "Create a demo profile",
+        create: "Join ZayList",
         reset: "Reset password",
         expired: "Expired reset link",
         status: "Account status",
@@ -761,9 +778,9 @@
         (k) => k === "user" || k.startsWith("member-"),
       );
       const actions = {
-        mode: (key) => set({ mode: key }),
+        mode: (key) => set({ mode: key, googleCreate:key==="google" && mode==="create" }),
         account: (key) => set({ account: key }),
-        google: () => enter(),
+        google: () => p.googleCreate ? set({mode:"create",viaGoogle:true}) : enter(),
         status: () => set({ mode: "status" }),
         signout: () => {
           if (ctx.data.sessionUserByPov) delete ctx.data.sessionUserByPov.user;
@@ -860,10 +877,10 @@
                 textarea("reason", "", 'required maxlength="400"'),
               )
             : mode === "create"
-              ? field(
-                  "Demo display name",
-                  input("name", "", "text", 'required maxlength="45"'),
-                )
+              ? note("Demo B saves this profile on this device. Use the sample credentials below.") +
+                field("Handle",input("handle","","text",'required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="your_handle" aria-describedby="handleHelp"')) +
+                '<small id="handleHelp">3 to 32 letters, numbers or underscores.</small>' +
+                field("Display name (optional)",input("name","","text",'maxlength="45" autocomplete="off" placeholder="Defaults to your handle"'))
               : "";
         output(
           "<h3>" +
@@ -896,7 +913,7 @@
                         "readonly",
                       ),
                     )) +
-                (mode === "signin"
+                ((mode === "signin" || mode === "create") && !p.viaGoogle
                   ? field(
                       "Demo password",
                       input("password", "demo-member", "password", "readonly"),
@@ -913,13 +930,24 @@
                 ),
             ) +
             buttons(
-              btn("mode", "Demo Google sign-in", "google"),
+              p.viaGoogle && mode==="create" ? "" : btn("mode", "Demo Google sign-in", "google"),
               mode === "create" ? btn("mode", "Sign in instead", "signin") : btn("mode", "Create account", "create"),
               btn("mode", "Forgot password", "reset"),
             ),
           actions,
           {
-            account: (values) => {
+            account: (values,el) => {
+              if(mode==="create"){
+                const handle=String(values.handle||"").trim();
+                const field=el.elements.namedItem('handle');
+                const taken=Object.values(s.people).some(person=>person.handle?.toLowerCase()===handle.toLowerCase());
+                if(taken||!/^[A-Za-z0-9_]{3,32}$/.test(handle)){
+                  field.setCustomValidity(taken?"That handle is already used on this device.":"Use 3 to 32 letters, numbers or underscores.");
+                  field.oninput=()=>field.setCustomValidity("");
+                  field.reportValidity();return;
+                }
+                enter(values.name?.trim()||handle,handle);return;
+              }
               if (mode === "appeal") {
                 self.appeal = { reason: values.reason, time: now() };
                 notify("Account appeal received", "G01", { mode: "status" });
@@ -937,7 +965,7 @@
       output(
         row(
           role === "visitor" ? "Visitor" : self.name,
-          role === "visitor" ? "Browse public records" : "Current demo account",
+          role === "visitor" ? "Browse public records" : self.handle ? "@"+self.handle : "Current demo account",
         ) +
           buttons(
             btn("mode", "Sign in", "signin"),
