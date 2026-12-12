@@ -101,10 +101,6 @@
     var g=e.target.closest('[data-hb-go]'); if(g){ show(g.getAttribute('data-hb-go')); return; }
     if(e.target.closest('[data-hb-hearts]')){ show("night"); }
   });
-  document.addEventListener('demo:afterz-pov',function(){
-    var cur=world.querySelector('[data-hb-tab].on');
-    if(cur && cur.style.display==='none') show('hub');
-  });
   var cd=world.querySelector('[data-hb-countdown]');
   function tick(){
     if(!cd) return;

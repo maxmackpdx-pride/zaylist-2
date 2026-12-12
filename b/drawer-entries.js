@@ -74,17 +74,6 @@
       ["Activity", "G04"],
       ["People", "G04", { tab: "People" }],
       ["Pass wallet", "G12"],
-      ["Manage event", "G11", {}, "promoter"],
-      ["Event team & talent", "G11", {tab:"Team"}, "promoter"],
-      ["Venue team", "G13", {id:"5"}, "placezowner venueowner"],
-      ["Event Mode", "G12", { view: "door" }, "doorstaff promoter"],
-      ["Review queue", "G32"],
-      ["Owner Desk", "G33"],
-      ["Full admin", "G34"],
-      ["Research workspace", "G35"],
-      ["Operations", "G39"],
-      ["Talent assignments", "G20", { view: "assignments" }, "talent"],
-      ["Managed listings", "G21", { view: "manage" }, "propmanager"],
     ],
     placez: [
       ["Directory filters", "G14"],
@@ -119,9 +108,72 @@
     ],
     afterz: [["Invitations and guest lists", "G28"]],
   };
+  // Reuse the same route guards and inline panels as the rest of the drawer.
+  const grid = $(".hb-grid",world("hub"));
+  const firstPersonal = $(".hb-hearts",grid);
+  function workspace(title, caption, color, actions, roles) {
+    const tile = document.createElement("section");
+    tile.className = "hb-work";
+    tile.style.setProperty("--work",color);
+    if (roles) tile.dataset.hubRoles = roles;
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const detail = document.createElement("p");
+    detail.textContent = caption;
+    tile.append(heading,detail);
+    grid.insertBefore(tile,firstPersonal);
+    if(title==="Admin tools"){
+      const recap=document.createElement("p");
+      recap.dataset.povShow="owner fullaccess";
+      recap.textContent="Promoter kit · 3 nights listed · 24 guest passes issued";
+      tile.append(recap);
+    }
+    entries(tile,actions);
+    tile.querySelector("nav").setAttribute("aria-label",title);
+  }
+  workspace("Promoter kit","3 nights listed · 24 guest passes issued","#57e9ff",[
+    ["Manage event","G11",{},"promoter"],
+    ["Team & talent","G11",{tab:"Team"},"promoter"],
+    ["List an event","G10",{},"promoter"],
+    ["Event Mode","G12",{view:"door"},"promoter"],
+  ],"promoter");
+  workspace("Door staff","The Locker Room · Scan, count and check the door list","#ffce47",[
+    ["Event Mode","G12",{view:"door"},"doorstaff"],
+  ],"doorstaff");
+  workspace("Venue desk","Eagle Portland · Door and bar redemptions","#ff64b7",[
+    ["Venue team","G13",{id:"5"},"placezowner venueowner"],
+    ["Venue details","G14",{id:"5"},"placezowner venueowner"],
+  ],"placezowner venueowner");
+  workspace("Owner desk","Site access and operations","#ffce47",[
+    ["Audit log","G33"],
+    ["Team access","G33",{tab:"Team"}],
+    ["Place & scene links","G33",{tab:"Place/Scene links"}],
+    ["Broadcast","G33",{tab:"Broadcast"}],
+    ["Operations","G39"],
+  ],"owner");
+  workspace("Admin tools","Submissions and moderation","#bf9bff",[
+    ["Review queue","G32"],
+    ["Full admin","G34"],
+  ]);
+  workspace("Workspace","Your assignments and listings","#a5fb52",[
+    ["Research workspace","G35"],
+    ["Talent assignments","G20",{view:"assignments"},"talent"],
+    ["Managed listings","G21",{view:"manage"},"propmanager"],
+  ]);
+  function refreshWorkspaces(){
+    for(const tile of grid.querySelectorAll(".hb-work")){
+      const roles=tile.dataset.hubRoles;
+      const recap=tile.querySelector("[data-pov-show]");
+      if(recap) recap.style.display=recap.dataset.povShow.split(" ").includes(api.role())?"":"none";
+      tile.hidden=roles ? !roles.split(" ").includes(api.role()) : !tile.querySelector("[data-flow-entry]:not([hidden])");
+      const inline=tile.querySelector(".flow-inline");
+      if(inline && !inline.hidden) api.closeInline(inline);
+    }
+  }
+  refreshWorkspaces();
   for (const [room, items] of Object.entries(roomLinks)) {
     let node = world(room);
-    if (room === "hub") node = node.querySelector('[data-hb-pane="night"]') || node;
+    if (room === "hub") node = node.querySelector('[data-hb-pane="hub"]') || node;
     let anchor = null;
     if (room === "eventz") node = node.querySelector("#ezr") || node;
     else if (room !== "hub") anchor = node.children[room === "scenez" ? 1 : 2] || null;
@@ -179,6 +231,7 @@
         !b.dataset.flowRoles.split(" ").includes(api.role()) ||
         !api.allowed(b.dataset.flowEntry);
     });
+    refreshWorkspaces();
   });
   // Retain the selected native record so the next action opens that same object.
   const chosen = {
