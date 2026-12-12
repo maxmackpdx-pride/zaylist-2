@@ -1,0 +1,70 @@
+.flow-sheet:has(.zl-profile) {
+  --zp-lime:#c4f353;
+  --flow-accent:var(--zp-lime)!important;
+  inset:0;
+  margin:auto;
+  width:min(428px,calc(100vw - 22px));
+  height:fit-content;
+  max-height:min(90dvh,850px);
+  background:#10120f;
+  border:1px solid #33392e;
+  border-radius:25px;
+  box-shadow:0 24px 80px #000a;
+}
+.flow-sheet:has(.zl-profile) .flow-head {
+  position:absolute; z-index:2; top:0; left:0; right:0;
+  background:none; border:0; padding:8px; pointer-events:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.flow-sheet:has(.zl-profile) .flow-head button {
+  pointer-events:auto; color:white; background:#080a09b8; border-radius:28px;
+}
+.flow-sheet:has(.zl-profile) .flow-head span,
+.flow-sheet:has(.zl-profile) .flow-scroll>h1 {display:none}
+.flow-sheet:has(.zl-profile) .flow-scroll {padding:0;flex:0 1 auto}
+.zl-profile {text-align:center;color:#f5f7ef;font:500 16px/1.38 "Landing Barlow",Barlow,sans-serif}
+.zp-cover {
+  position:relative;height:110px;overflow:hidden;
+  background:radial-gradient(circle at 77% 10%,#ccef74 0 18%,transparent 18.5%),
+    radial-gradient(circle at 22% 116%,#afcd90 0 25%,transparent 25.5%),#d8e6bd;
+}
+.zp-cover img,.zp-photo img {display:block;width:100%;height:100%;object-fit:cover}
+.zp-body {display:flow-root;padding:0 20px 16px;background:radial-gradient(ellipse 75% 134px at 50% 0,#a9e34548,transparent)}
+.zp-photo {
+  position:relative;width:126px;height:126px;margin:-73px auto 12px;border-radius:28px;
+  border:4px solid #10120f;background:#25351a;overflow:hidden;
+  display:grid;place-items:center;font-size:54px;font-weight:700;
+}
+.zl-profile h2 {font:750 28px/1.13 "Landing Barlow",Barlow,sans-serif;letter-spacing:-.025em;margin:0;text-transform:none}
+.zp-meta,.zp-meta span,.zl-profile nav,.zl-profile button {display:flex;align-items:center;justify-content:center;gap:5px}
+.zp-meta {flex-wrap:wrap;gap:5px 13px;margin:5px auto 0;color:#c0c6b9;font-size:15px}
+.zl-profile p {margin:9px 0;color:#c0c6b9;font-size:15px;white-space:pre-wrap}
+.zl-profile nav {gap:6px 18px;flex-wrap:wrap}
+.zl-profile nav a {font-weight:600;text-decoration:none;line-height:42px;color:var(--zp-lime)}
+.zl-profile button {font:600 15px/1.22 "Landing Barlow",Barlow,sans-serif;color:inherit;background:none;padding:6px;border:0;text-align:center}
+.zl-profile button:hover,.zl-profile button:focus-visible {background-color:#ffffff0f}
+.zp-main,.zp-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.zp-main {margin:15px 0 12px}
+.zp-main button {border:1px solid #475039;border-radius:30px;font-size:18px;min-height:48px}
+.zp-main button:last-child {color:#172007;background:var(--zp-lime);border-color:var(--zp-lime)}
+.zp-actions {gap:2px 6px}
+.zp-actions button {color:#d0d5ca;justify-content:flex-start;text-align:left;font-size:14px;gap:8px}
+.zp-actions svg {width:16px;height:16px;flex-shrink:0}
+.zp-actions [aria-pressed=true] {color:var(--zp-lime)}
+.zp-panel {padding:10px 14px;background:#1b1f17;border-radius:15px;margin-top:8px;text-align:left}
+.zp-panel button,.zp-hosted button {width:100%;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff13;border-radius:0}
+.zp-panel button:last-child,.zp-hosted button:last-child {border:0}
+.zp-hosted {margin-top:12px;padding:16px 0 4px;border-top:1px solid #343a2d;text-align:left}
+.zp-hosted h3 {margin:0;font-size:19px}
+.zp-hosted button {gap:11px;text-align:left;font-size:17px}
+.zp-hosted button span {flex:1}
+.zp-hosted small {display:block;color:#c0c6b9;font-size:14px;font-weight:400}
+.zl-profile summary {cursor:pointer;text-align:left;color:#b6bdaf;padding:12px 0;font-size:14px}
+.zl-profile details button {display:inline-flex;min-width:80px}
+.flow-content .chat-window button.chat-face[data-profile-member] {padding:0;border-radius:50%;min-height:0;cursor:pointer;overflow:hidden}
+dialog.flow-sheet .flow-content .zl-profile button {text-transform:none;letter-spacing:normal}
+.zp-dark-invite {width:min(342px,90vw);margin:auto;padding:24px;box-sizing:border-box;background:#170f16;border:1px solid #64374c;border-radius:22px;color:white;text-align:center;font:500 17px/1.4 "Landing Barlow",sans-serif;overflow-wrap:anywhere}
+.zp-dark-invite::backdrop {background:#040306c9}
+.zp-dark-invite h2 {margin:12px 0 0;font-size:24px}
+.zp-dark-invite small {color:#ff9bbf}
+.zp-dark-invite button {display:block;width:100%;margin-top:10px;min-height:44px;border:0;border-radius:24px;color:white;background:#382231;font:600 16px "Landing Barlow",sans-serif;cursor:pointer}
+.zp-dark-invite button:not(:last-child) {background:#ff9bbf;color:#180d15}

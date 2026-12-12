@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
 import path from "node:path";
 
 // PREVIEW builds only (VITE_PREVIEW=1, set by scripts/build-preview.mjs):
@@ -40,7 +41,11 @@ export default defineConfig({
   // scripts/build-preview.mjs ("/zaylist-2-preview/" for the GitHub Pages
   // project site). Unset for the normal sandbox build, which serves at "/".
   base: process.env.PREVIEW_BASE || "/",
-  plugins: [react(), ...(PREVIEW ? [previewFonts()] : [])],
+  plugins: [react(), babel({
+    presets: [reactCompilerPreset({ compilationMode: "infer", target: "19" })],
+    include: /[\\/](?:src|b-src)[\\/].*\.[jt]sx?$/,
+    exclude: /[\\/]node_modules[\\/]|\.(?:test|spec)\.[jt]sx?$/,
+  }), ...(PREVIEW ? [previewFonts()] : [])],
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
   cacheDir: path.resolve(__dirname, ".vite-cache"),
   server: {

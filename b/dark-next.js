@@ -38,6 +38,9 @@
   const on=()=>world.classList.contains('active')&&!main.hidden;
   const visible=()=>until>Date.now()&&mode!=='ghost';
   const canSwipe=()=>visible()&&mode==='unmasked';
+  // A private profile invitation can only start from the current live identity.
+  window.ZLDarkShare=()=>me===account()&&canSwipe()&&me.consent&&me.data.name
+    ? {alias:me.data.name,interests:[...me.interests],line:me.data.unmaskedLine||"",until} : null;
   const nearby=()=>people.filter(p=>!me.blocks.has(p.id)&&p.mi<=filters.range&&(!filters.photos||p.photo)&&['Any',p.where].includes(filters.where)&&['Any',p.intent].includes(filters.intent));
   const queue=()=>nearby().filter(p=>p.photo&&!me.likes.has(p.id)&&!me.passes.has(p.id));
   const snap=stage=>{window.__snapTo?.(stage);document.getElementById('sheetScroll').scrollTop=0};
@@ -249,6 +252,7 @@
   }
   function back(){setup('');snap(view==='map'?'browse':'full')}
   function end(){
+    if (visible()) window.ZLProfile?.revoke(actor());
     until=0;mode='ghost';target=opened=message='';clearCity();view='map';if(on())back();else render();
   }
   function tick(){
@@ -266,7 +270,7 @@
     if(!me.consent&&!$('#dnConsent')?.checked){$('#dnError').textContent='Confirm you’re 18+ before going live.';$('#dnConsent').focus();return}
     me.consent=true;
     const d=new Date();d.setHours(6,0,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);
-    if(mode!==draft)clearCity();
+    if(mode!==draft){clearCity();window.ZLProfile?.revoke(actor());}
     until=value==='6am'?+d:Date.now()+(+value)*3600000;mode=draft;
     const next=target;target='';back();if(next)dm(next);
   }
@@ -348,7 +352,7 @@
     if(a==='request'){const title=b.querySelector('.t').textContent;window.WorldInbox.open({world:'zaydark',id:'host'+id,title:title+' · Host',peer:'host'+id,anonymous:mode!=='unmasked',draft:'Can I join '+title+'?'})}
   };
   function switchActor(){
-    me=account();filters=defaults();end();fields.querySelectorAll('input,textarea').forEach(f=>f.value='');
+    until=0;me=account();filters=defaults();end();fields.querySelectorAll('input,textarea').forEach(f=>f.value='');
     $all('[data-zd-photo]').forEach(f=>picture(f,''));$('#dnChoice').replaceChildren();
   }
   document.addEventListener('demo:afterz-pov',switchActor);

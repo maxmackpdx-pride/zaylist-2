@@ -182,6 +182,25 @@
     c.save();
     c.refresh();
   };
+  // The legacy drawer owns the route. React owns all fields, buttons and
+  // dynamic copy inside the empty host, including the inline promoter form.
+  function staffSheet(c, model) {
+    c.staff = model;
+    return '<div data-staff-root></div>';
+  }
+  function mountStaff(view) {
+    const host = view.page.querySelector("[data-staff-root]");
+    const release = window.ZLStaff.mount(host, view.staff);
+    // Inline Inbox settings can remain mounted underneath another dialog.
+    // Dispose only this root when its actual frame leaves the DOM.
+    const observer = new MutationObserver(() => {
+      if (!host.isConnected) {
+        observer.disconnect();
+        release();
+      }
+    });
+    observer.observe(host.closest("dialog") || view.root, { childList: true, subtree: true });
+  }
   let mounted = null;
   const render = (id, title, body, allow) =>
     window.DemoFlows.register(id, {
@@ -263,6 +282,7 @@
                   "This workspace is unavailable for the current demo role.",
                 )
               : body(view);
+          if (view.staff) mountStaff(view);
         }
         page.addEventListener("click", (e) => {
           const btn = e.target.closest("[data-mo-action]");
@@ -312,7 +332,7 @@
         }
         page.addEventListener("submit", (e) => {
           e.preventDefault();
-          if (active())
+          if (active() && e.target.hasAttribute("data-mo-form"))
             forms[Number(e.target.dataset.moForm)]?.(
               Object.fromEntries(new FormData(e.target)),
               e.target,
@@ -1624,60 +1644,52 @@
     });
     persist(c);
   }
-  // The audience picker and message share a single form. Changing the target
-  // never erases typed copy, and the final step rechecks the recipient list.
-  function broadcast(c, scope, targets) {
-    const key="preview:"+scope+":"+c.user;
-    const editKey="editing:"+scope+":"+c.user;
-    const draft=c.db[key];
-    const groups=typeof targets==="function"?["Community","Promoters","Staff"]:[scope];
-    const recipients=group=>typeof targets==="function"?targets(group):targets;
-    const count=group=>{
-      const n=recipients(group).length;
-      return n+" demo recipient"+(n===1?"":"s");
-    };
-    if(draft){
-      const audience=groups.includes(draft.scope)?draft.scope:scope;
-      const ids=recipients(audience);
-      const edit=()=>{
-        c.db[editKey]=draft;
-        delete c.db[key];
-        persist(c);
-      };
-      c.setTitle?.("Review broadcast");
-      return section(audience+" · "+count(audience),
-        '<blockquote class="staff-message">'+h(draft.message)+'</blockquote>'+
-        paragraph("Inbox delivery only. Wait one minute between sends.")+
-        '<div class="staff-actions">'+c.b("Edit",edit)+
-        c.b("Send demo broadcast",()=>{
-          const current=recipients(audience);
-          if(!current.length || JSON.stringify(current)!==JSON.stringify(draft.ids||ids)){
-            edit();
-            return c.msg("The audience changed. Preview again.");
-          }
-          const recent=c.db["broadcast:"+c.user+":"+audience];
-          if(recent && Date.now()-recent<60000)return c.msg("Wait one minute before sending again.");
-          delete c.db[key];
-          dispatch(c,draft,current);
-          c.msg("Sent to "+count(audience)+".");
-        })+"</div>");
-    }
-    const edited=c.db[editKey];
-    const selected=groups.includes(edited?.scope)?edited.scope:scope;
-    const picker=groups.length>1?
-      '<label class="staff-select">Audience<select name="audience">'+
-      groups.map(g=>'<option value="'+h(g)+'"'+(selected===g?" selected":"")+'>'+h(g+" · "+count(g))+'</option>').join("")+
-      "</select></label>":paragraph(count(selected));
-    const composer=c.form(picker+area("Message","message",edited?.message||""),"Preview",v=>{
-      const group=groups.includes(v.audience)?v.audience:scope;
-      const ids=recipients(group);
-      if(!ids.length)return c.msg("No eligible recipients.");
-      if(!v.message.trim())return c.msg("Write a message first.");
-      delete c.db[editKey];
-      c.db[key]={scope:group,message:v.message.trim(),ids};
+  function broadcast(c, scope, targets, history = []) {
+    const key = "preview:" + scope + ":" + c.user;
+    const editKey = "editing:" + scope + ":" + c.user;
+    const draft = c.db[key];
+    const saved = draft || c.db[editKey];
+    const groups = typeof targets === "function" ? ["Community", "Promoters", "Staff"] : [scope];
+    const recipients = group => typeof targets === "function" ? targets(group) : targets;
+    const audience = groups.includes(saved?.scope) ? saved.scope : scope;
+    if (draft) c.setTitle?.("Review broadcast");
+    function edit() {
+      if (!c.active() || !draft) return;
+      c.db[editKey] = draft;
+      delete c.db[key];
       persist(c);
+    }
+    return staffSheet(c, {
+      kind: "broadcast",
+      groups: groups.map(group => ({ scope: group, count: recipients(group).length })),
+      scope: audience,
+      message: saved?.message || "",
+      reviewing: !!draft,
+      history,
+      edit,
+      preview(group, message) {
+        if (!c.active() || !groups.includes(group)) return;
+        const ids = recipients(group);
+        if (!ids.length) return c.msg("No eligible recipients.");
+        if (!message) return c.msg("Write a message first.");
+        delete c.db[editKey];
+        c.db[key] = { scope: group, message, ids };
+        persist(c);
+      },
+      send() {
+        if (!c.active() || !draft || c.db[key] !== draft) return;
+        const current = recipients(audience);
+        if (!current.length || draft.scope !== audience || JSON.stringify(current) !== JSON.stringify(draft.ids)) {
+          edit();
+          return c.msg("The audience changed. Preview again.");
+        }
+        const recent = c.db["broadcast:" + c.user + ":" + audience];
+        if (recent && Date.now() - recent < 60000) return c.msg("Wait one minute before sending again.");
+        delete c.db[key];
+        dispatch(c, draft, current);
+        c.msg("Sent to " + current.length + " demo recipient" + (current.length === 1 ? "" : "s") + ".");
+      },
     });
-    return groups.length>1?composer:section(scope+" broadcast",composer);
   }
   render("G31", "Notifications & devices", (c) => {
     const prefs = (c.db.preferences[c.user] ||= {}),
@@ -2032,12 +2044,14 @@
         const grant=c.db.grants.keyholder||["Report","Housing flag"];
         const options=researcher?["Midnight Matinee"]:[...new Set(cases.map(x=>x.kind))];
         const enabled=kind=>researcher?c.db.research.grant==="active":grant.includes(kind);
-        const rows=options.map((kind,i)=>
-          '<label>'+h(kind)+'<input type="checkbox" role="switch" name="scope'+i+'"'+(enabled(kind)?" checked":"")+'></label>'
-        ).join("");
-        return paragraph(researcher?"Allow the researcher to review this event.":"Choose which cases this keyholder can review and decide.")+
-          c.form('<div class="staff-switches">'+rows+"</div>","Save permissions",v=>{
-            const next=options.filter((kind,i)=>v["scope"+i]);
+        return staffSheet(c, {
+          kind: "permissions",
+          researcher,
+          scopes: options,
+          enabled: options.filter(enabled),
+          save(selected) {
+            if (!c.active() || c.role !== "owner") return;
+            const next = options.filter(kind => selected.includes(kind));
             if(researcher){
               const status=next.length?"active":"revoked";
               if(status!==c.db.research.grant){
@@ -2053,7 +2067,8 @@
             }
             persist(c);
             c.msg("Permissions saved.");
-          });
+          },
+        });
       }
       let inner="";
       if (tab === "Place/Scene links") {
@@ -2092,9 +2107,7 @@
           (scope==="Community" || (scope==="Promoters"?x.role==="promoter":
             ["admin","fullaccess","keyholder","doorstaff","qsearch"].includes(x.role)))).map(x=>x.id);
         const history=c.db.audit.filter(x=>x.by===c.user&&x.title.includes("broadcast")).slice(0,8);
-        inner=broadcast(c,"Community",targets)+(history.length?
-          '<details class="staff-history"><summary>Recent broadcasts</summary>'+
-          history.map(x=>paragraph(when(x.time)+" · "+x.title)).join("")+"</details>":"");
+        inner=broadcast(c,"Community",targets,history.map(x=>when(x.time)+" · "+x.title));
       }
       return inner;
     },
@@ -2126,41 +2139,51 @@
       id,name: people[id]?.name || who(id), role: team[id] || id,
     }));
   }
-  function memberList(c,tab,q) {
+  function memberList(c, tab) {
     const owner = c.role === "owner";
     const rows = directory(c);
-    const editing = rows.find(x=>x.id===c.p.person);
-    if(owner && editing) {
+    const editing = rows.find(x => x.id === c.p.person);
+    if (owner && editing) {
       c.setTitle("Member access");
-      const {id,name,role} = editing;
+      const {id, name, role} = editing;
       const editable = ["guest","talent","user","promoter","admin"].includes(id);
-      const next = c.p.change;
-      const actions = ["promoter","admin","user"].filter(r=>r!==role);
-      return section(name, paragraph(id+" · "+role) +
-        (!editable ? paragraph("This profile has dedicated permissions.") :
-         actions.includes(next) ?
-          paragraph("Change site role to "+next+"? Event assignments stay separate.") +
-          c.b("Confirm role change",()=>{
-            c.db.team[id]=next;
-            c.db.audit.unshift({title:name+" · "+role+" → "+next,by:c.user,time:Date.now()});
-            notice(c.db,id,"Your site role is now "+next,"G31");
-            c.save();
-            c.go("G34",{tab});
-          }) : actions.map(r=>c.b(r==="user"?"Remove site access":r==="admin"?"Make admin":"Add promoter",
-            ()=>c.nav({change:r}))).join("")) + c.b("Back to list",()=>c.go("G34",{tab})));
+      const roles = editable ? ["promoter","admin","user"].filter(r => r !== role) : [];
+      const next = roles.includes(c.p.change) ? c.p.change : undefined;
+      return staffSheet(c, {
+        kind: "member",
+        person: editing,
+        roles,
+        next,
+        choose: change => c.active() && roles.includes(change) && c.nav({ change }),
+        back: () => c.active() && c.go("G34", { tab }),
+        confirm() {
+          if (!c.active() || !next) return;
+          c.db.team[id] = next;
+          c.db.audit.unshift({title:name+" · "+role+" → "+next,by:c.user,time:Date.now()});
+          notice(c.db,id,"Your site role is now "+next,"G31");
+          c.save();
+          c.go("G34",{tab});
+        },
+      });
     }
-    return (owner && tab!=="Members" ? c.b(tab==="Team"?"Add team member":"Add promoter",()=>c.go("G34",{tab:"Members"}),"Choose a member") : "") +
-      (rows.filter(x=>(tab==="Members" || (tab==="Promoters" ? x.role==="promoter" :
-        ["admin","owner","keyholder","qsearch","fullaccess"].includes(x.role))) &&
-        (x.id+" "+x.name+" "+x.role).toLowerCase().includes(q))
-        .sort((a,b)=>Number(["keyholder","qsearch"].includes(b.id))-Number(["keyholder","qsearch"].includes(a.id)))
-        .map(x=>{
-          if(!owner) return paragraph(x.name+" · "+x.role);
-          if(x.id==="keyholder"||x.id==="qsearch")
-            return c.b(x.name,()=>c.go("G33",{tab:"Team",person:x.id}),x.id==="keyholder"?"Review permissions":"Event access");
-          const role=x.role==="user"?"Member":x.role==="fullaccess"?"Full access":x.role;
-          return c.b(x.name,()=>c.nav({person:x.id}),x.name.toLowerCase()===role.toLowerCase()?"":role[0].toUpperCase()+role.slice(1));
-        }).join("") || paragraph("No matching members."));
+    const dedicated = id => ["keyholder", "qsearch"].includes(id);
+    const people = rows.filter(x => tab === "Members" || (tab === "Promoters"
+      ? x.role === "promoter"
+      : ["admin","owner","keyholder","qsearch","fullaccess"].includes(x.role)))
+      .sort((a,b) => Number(dedicated(b.id)) - Number(dedicated(a.id)));
+    return staffSheet(c, {
+      kind: "directory",
+      tab,
+      people,
+      query: c.p.q || "",
+      remember(query) { if (c.active()) c.p.q = query; },
+      add: owner && tab !== "Members" ? () => c.active() && c.go("G34", { tab: "Members" }) : undefined,
+      open: owner ? person => {
+        if (!c.active() || !people.some(x => x.id === person)) return;
+        if (dedicated(person)) c.go("G33", { tab: "Team", person });
+        else c.nav({ person });
+      } : undefined,
+    });
   }
   function sponsors(c) {
     const ads=c.db.sponsors ||= [];
@@ -2190,6 +2213,7 @@
         paragraph((c.data.memberEvents?.requests||[]).filter(x=>x.status==="Pending").length+" pending event requests")+
         paragraph(Object.values(c.db.cases).filter(x=>["Approved","Rejected"].includes(x.status)).length+" reviewed cases · "+c.db.notices.length+" notices"));
     } else if(tab==="Sponsors") inner=sponsors(c);
+    else if(["Team","Promoters","Members"].includes(tab)) return memberList(c,tab);
     else {
       if(!c.p.person) inner='<div class="staff-search">'+c.form(
         '<input type="search" placeholder="Search '+h(tab.toLowerCase())+'" aria-label="Search '+h(tab)+'" name="q" value="'+h(q)+'">',
@@ -2203,7 +2227,7 @@
             c.b(x.name,()=>c.go(x.dest,x.params),x.subtitle)).join("")+
             (start?c.b("Previous",()=>c.nav({start:start-12})):"")+
             (start+12<rows.length?c.b("Next",()=>c.nav({start:start+12})):""));
-      } else inner+=memberList(c,tab,q);
+      }
     }
     return inner;
   },c=>adminRoles.includes(c.role));

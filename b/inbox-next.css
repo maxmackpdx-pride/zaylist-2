@@ -45,3 +45,6 @@
 .wi-warning form {display:flex;gap:8px}
 .wi-warning button{flex:1;min-height:48px;border:0;border-radius:12px;background:#ffffff14;color:white;font:700 15px/1.25 var(--enh-body,Barlow,sans-serif)}
 .wi-warning button[value="go"]{background:#fff;color:#101012;flex:1.6}
+.wi-conversations{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);min-width:0}
+#wiRecent .wi-conversations{gap:0}
+.wi-attachment:empty{display:none}

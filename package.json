@@ -23,11 +23,14 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@rolldown/plugin-babel": "^0.2.4",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.183.1",
     "@vitejs/plugin-react": "6.2.1",
+    "babel-plugin-react-compiler": "^1.0.0",
     "esbuild": "^0.28.2",
     "typescript": "5.6.3",
     "vite": "8.3.5"
@@ -39,10 +42,11 @@
     "dev": "vite --port 5173 --host 127.0.0.1",
     "server": "node server/index.js",
     "start": "npm run build && node server/index.js",
-    "build:glitz-listing": "esbuild src/components/ui/glitz-listing.jsx --bundle --minify --format=iife --global-name=GlitzListing --outfile=b/glitz-listing.js",
+    "build:glitz-listing": "npm run build:demo-b",
     "build:cloth": "node scripts/build-cloth.mjs",
     "build:flyer-webgl": "node scripts/build-flyer-webgl.mjs",
-    "build:forms": "tailwindcss -i src/forms.css -o b/outing-fields.css --minify && npm run build:glitz-listing"
+    "build:forms": "tailwindcss -i src/forms.css -o b/outing-fields.css --minify && npm run build:glitz-listing",
+    "build:demo-b": "vite build --config vite.demo-b.config.ts"
   },
   "type": "module",
   "version": "0.1.0"

@@ -2,8 +2,8 @@
    conversations. Never duplicate a chat or copy its contents between stores. */
 (()=>{
   'use strict';
-  const api=window.DemoFlows, inbox=document.querySelector('#inbox');
-  if(!api||!inbox)return;
+  const api=window.DemoFlows, ui=window.ZLInbox, inbox=document.querySelector('#inbox');
+  if(!api||!inbox||!ui)return;
   const worlds={
     gigz:['Gigz','#c097ff'],ridez:['Ridez','#ff953d'],afterz:['Afterz','#ffdd00'],
     zaydark:['ZayDark','#ff565c'],scenez:['Scenez','#859fff'],mizzed:['Mizzed','#ff619e'],
@@ -23,17 +23,8 @@
   const isDark=t=>worldOf(t)==='zaydark';
   const isDM=t=>t.key.startsWith('zd-dm:');
   const showWarning=callback=>{
-    const box=document.createElement('dialog');
-    box.className='wi-warning';
-    box.setAttribute('aria-label','Shared profiles');
-    box.innerHTML='<h2>They know your profile</h2><p>You’ve chatted as profiles before. This opens that conversation with your identity visible.</p><form method="dialog"><button value="cancel" autofocus>Cancel</button><button value="go">Continue in chat</button></form>';
-    document.body.append(box);
     const user=actor();
-    box.onclose=()=>{
-      box.remove();
-      if(box.returnValue==='go'&&actor()===user)callback();
-    };
-    box.showModal();
+    ui.warning(()=>{if(actor()===user)callback();});
   };
   function open({world,id,title,peer,group=false,known=false,confirmed=false,anonymous=false,topic='',draft='',source}){
     if(api.role()==='visitor')return signIn();
@@ -95,14 +86,17 @@
   mount.id='wiRecent';
   const items=memberChats.parentNode;
   items.prepend(memberChats,mount);
-  memberChats.innerHTML='<span class="t">All conversations</span><span class="tag">Search &amp; filter</span>';
-  memberChats.onclick=()=>list();
+  ui.launcher(memberChats,()=>list());
+  let clearRecent;
   function project(){
+    clearRecent?.();
+    clearRecent=undefined;
     if(api.role()==='visitor'||!inbox.classList.contains('open')||inbox.classList.contains('is-you')){
       api.closeInline(mount);
       return;
     }
     api.openInline('G05',{inboxPreview:true},mount);
+    clearRecent=ui.conversations(mount,true);
   }
   new MutationObserver(project).observe(inbox,{attributes:true,attributeFilter:['class']});
   document.addEventListener('demo:afterz-pov',project);
@@ -136,16 +130,18 @@
     const label=masked?(isDM(t)?'Private message':'Private room'):t.anon?(isDark(t)?'Masked chat':'Anonymous conversation'):dmName||t.title;
     const last=t.messages.at(-1),unread=Math.max(0,t.messages.length-(t.read[user]||0));
     const text=masked?'Open to view':last?(last.by===user?'You · ':'')+(last.text||'Photo'):'Start the conversation';
-    return '<button class="wi-row" type="button" data-mcmd="thread" data-key="'+h(t.key)+'" style="--wi:'+color+'">'+
-      '<span class="wi-mark" aria-hidden="true">'+h(world[0])+'</span><span class="wi-copy"><small>'+h(world)+'</small><strong>'+h(label)+'</strong><span>'+h(text)+'</span></span>'+
-      (unread?'<b aria-label="'+unread+' unread">'+unread+'</b>':'<i aria-hidden="true">›</i>')+'</button>';
+    const row={id:t.key,world,color,label:String(label||''),text,unread};
+    return '<template data-wi-row="'+h(JSON.stringify(row))+'"></template>';
   }
   const sheet=document.querySelector('.flow-sheet');
   sheet.addEventListener('close', project);
+  let clearSheet;
   function decorate(){
-    if(api.current!=='G05')return;
     const target=sheet.querySelector('.flow-content');
-    if(!target||target.dataset.wi)return;
+    if(target?.dataset.wi)return;
+    clearSheet?.();
+    clearSheet=undefined;
+    if(api.current!=='G05'||!target)return;
     target.dataset.wi='true';
     const chat=target.querySelector('.chat-window');
     const record=api.params?.thread&&threadByKey(api.params.thread);
@@ -158,34 +154,11 @@
       const textarea=chat.querySelector('textarea');
       const scroller=sheet.querySelector('.flow-scroll');
       const input=chat.querySelector('[name=attachment]');
-      const attachment=document.createElement('button');
-      attachment.type='button';attachment.className='wi-attached';attachment.hidden=true;
-      input.onchange=()=>{
-        const name=input.files?.[0]?.name;
-        attachment.hidden=!name;
-        attachment.textContent='Remove photo · '+(name||'');
-      };
-      attachment.onclick=()=>{input.value='';attachment.hidden=true;};
-      input.closest('form').before(attachment);
+      if(input)clearSheet=ui.attachment(input);
       if(textarea)requestAnimationFrame(()=>{if(target.isConnected)scroller.scrollTop=scroller.scrollHeight;});
       return;
     }
-    const rows=target.querySelectorAll('.wi-row,[data-mcmd="native"]');
-    if(!rows.length)return;
-    const search=document.createElement('input');
-    search.type='search';search.className='wi-find';search.setAttribute('aria-label','Search conversations');search.placeholder='Search conversations';
-    const empty=document.createElement('p');empty.hidden=true;empty.textContent='No conversations found.';
-    search.oninput=()=>{
-      let visible=0;
-      for(const row of rows){
-        const node=row.closest('.me-row')||row;
-        node.hidden=!node.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
-        if(!node.hidden)visible++;
-      }
-      empty.hidden=visible>0;
-    };
-    const first=rows[0].closest('.me-row')||rows[0];
-    first.before(search,empty);
+    clearSheet=ui.conversations(target);
   }
   new MutationObserver(decorate).observe(sheet.querySelector('.flow-scroll'),{childList:true});
   // Let the existing membership view decide whether the club room is open.

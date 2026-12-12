@@ -108,132 +108,29 @@
     ],
     afterz: [["Invitations and guest lists", "G28"]],
   };
-  // Reuse the same route guards and inline panels as the rest of the drawer.
-  const grid = $('[data-hb-pane="work"] .hb-grid',world("hub"));
-  const firstPersonal = $(".hb-hearts",grid);
-  function workspace(title, caption, color, actions, roles) {
-    const tile = document.createElement("section");
-    tile.className = "hb-work";
-    tile.dataset.workspace = title;
-    tile.style.setProperty("--work",color);
-    if (roles) tile.dataset.hubRoles = roles;
-    const heading = document.createElement("h3");
-    heading.textContent = title;
-    const detail = document.createElement("p");
-    detail.textContent = caption;
-    tile.append(heading,detail);
-    grid.insertBefore(tile,firstPersonal);
-    entries(tile,actions);
-    tile.querySelector("nav").setAttribute("aria-label",title);
-  }
-  workspace("Event team","Assignments, crews and guest lists","var(--tok-houz)",[
-    ["Manage event","G11",{assigned:"manage"}],
-    ["Team & talent","G11",{assigned:"team",tab:"Team"}],
-    ["List an event","G10"],
-    ["Guest lists","G12",{assigned:"door",view:"lists"}],
-    ["Send update","G11",{assigned:"team",tab:"Updates"}],
-    ["Event Mode","G12",{assigned:"door",view:"door"}],
-  ]);
-  function eventAccess(){
-    const roles = api.assignmentRoles();
-    const has = (...kinds)=>roles.some(r=>kinds.includes(r));
-    const lead=has("Event owner","Event admin","Cohost");
-    const door=has("Event owner","Cohost","Door staff","Bar staff");
-    const title=api.role()==="promoter"?"Promoter kit":has("Door staff","Bar staff")&&!lead?"Door & bar":"Event team";
-    const tile=grid.querySelector('[data-workspace="Event team"]');
-    tile.querySelector("h3").textContent=title;
-    tile.querySelector('[data-flow-entry="G12"]').textContent=has("Bar staff")&&!lead?"Drink list":"Guest lists";
-    const access=[lead||has("Editor"),lead,api.role()==="promoter",door,lead,door];
-    tile.querySelectorAll("[data-flow-entry]").forEach((button,i)=>button.hidden=!access[i]);
-    tile.hidden=!access.some(Boolean);
-    const work=$('[data-hb-tab="work"]');
-    work.hidden=!grid.querySelector(".hb-work:not([hidden])");
-    $("#youWork").hidden=work.hidden && !api.allowed("G32");
-    if(work.hidden && work.classList.contains("on")) window.hubShowTab?.("hub");
-  }
-  document.addEventListener("demo:work-saved",eventAccess);
-  workspace("Venue desk","Eagle Portland · Door and bar redemptions","#ff64b7",[
-    ["Venue team","G13",{id:"5"},"placezowner venueowner"],
-    ["Venue details","G14",{id:"5"},"placezowner venueowner"],
-  ],"placezowner venueowner");
-  // Admin shares the Hub sheet. Show only routes the active member can use.
-  const staffTools = $("#staffTools");
-  function staffGroup(title, icon, actions) {
-    const group = document.createElement("details");
-    group.name = "staff-tools";
-    group.dataset.staffGroup = title;
-    const head = document.createElement("summary");
-    head.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + icon + '"/></svg><span>' + title + '<small></small></span>' + CHEV_SVG;
-    group.append(head);
-    staffTools.append(group);
-    entries(group,actions);
-    group.querySelector("nav").setAttribute("aria-label",title);
-    return group;
-  }
-  staffGroup("People","M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 6.5M17 14q5 0 5 6",[
-    ["Team & permissions","G34",{tab:"Team"},"owner"],
-    ["Promoters","G34",{tab:"Promoters"},"owner admin fullaccess"],
-    ["Members","G34",{tab:"Members"},"owner"],
-  ]);
-  staffGroup("Review","M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 3h8v4H8zM8 14l3 3 5-6",[
-    ["Review queue","G32"],
-    ["Event submissions & claims","G10",{mode:"queue"},"owner admin fullaccess"],
-    ["Owner inbox","G33",{tab:"Owner inbox"}],
-  ]);
-  staffGroup("Publishing","M3 10v5h4l13 5V4L7 10H3zM7 15l2 6h3l-1-4M7 10v5",[
-    ["Broadcast","G33",{tab:"Broadcast"}],
-    ["Eventz","G34",{tab:"Eventz"},"owner admin fullaccess"],
-    ["Gigz","G34",{tab:"Gigz"},"owner admin fullaccess"],
-    ["Place & scene links","G33",{tab:"Place/Scene links"}],
-    ["Sponsors","G34",{tab:"Sponsors"},"owner"],
-  ]);
-  const insights=staffGroup("Insights","M4 4v16h16M8 16v-5m5 5V5m5 11V8",[
-    ["Activity","G34",{tab:"Activity"},"owner fullaccess"],
-    ["Audit log","G33",{tab:"Review queue"}],
-    ["Operations","G39"],
-  ]);
-  const analytics=document.createElement("details");
-  analytics.className="staff-analytics";
-  analytics.innerHTML="<summary>Analytics</summary>";
-  analytics.append($("#staffStats"));
-  insights.append(analytics);
-  function refreshStaff(){
-    for(const group of staffTools.children){
-      const visible = [...group.querySelectorAll("[data-flow-entry]:not([hidden])")];
-      group.hidden=!visible.length;
-      group.open=false;
-      const hints = {"Team & permissions":"Team","Review queue":"Cases","Event submissions & claims":"Submissions","Owner inbox":"Inbox"};
-      const labels=visible.map(b=>hints[b.textContent]||b.textContent);
-      if(group===insights) labels.unshift("Analytics");
-      group.querySelector("summary small").textContent=labels.slice(0,3).join(" · ");
-    }
-    analytics.open=false;
-    const groups=[...staffTools.querySelectorAll(":scope > details:not([hidden])")];
-    if(groups.length===1)groups[0].open=true;
-  }
-  workspace("Workspace","Your assignments and listings","#a5fb52",[
-    ["Scene team","G15",{},"scenezadmin"],
-    ["Research workspace","G35"],
-    ["Talent assignments","G20",{view:"assignments"},"talent"],
-    ["Managed listings","G21",{view:"manage"},"propmanager"],
-  ]);
-  function refreshWorkspaces(){
-    refreshStaff();
-    for(const tile of world("hub").querySelectorAll(".hb-work")){
-      const roles=tile.dataset.hubRoles;
-      tile.hidden=roles ? !roles.split(" ").includes(api.role()) : !tile.querySelector("[data-flow-entry]:not([hidden])");
-      const inline=tile.querySelector(".flow-inline");
-      if(inline && !inline.hidden) api.closeInline(inline);
-    }
-    eventAccess();
-    $("#youWork .dt").textContent = api.allowed("G32") ? "Hub admin" : "Work";
-    for (const tab of ["owner","admin"]) {
+  // Avatar, workspaces and staff groups share the drawer's live permission model.
+  const avatar = window.ZLAvatar.mount(api, {
+    inbox: () => window.ibShowTab("msg"),
+    hub: tab => {
+      $('#inbox [data-dm-close]').click();
+      window.__setWorld("hub", true);
+      window.__snapTo("full");
+      window.hubShowTab(tab);
+    },
+  });
+  function refreshWorkspaces() {
+    const { canWork } = avatar.refresh();
+    const work = $('[data-hb-tab="work"]');
+    work.hidden = !canWork;
+    if (!canWork && work.classList.contains("on")) window.hubShowTab?.("hub");
+    for (const tab of ["owner", "admin"]) {
       const t = $('[data-ib-tab="' + tab + '"]');
-      const available = api.allowed(tab==="owner"?"G33":"G32");
+      const available = api.allowed(tab === "owner" ? "G33" : "G32");
       t.style.display = available ? "" : "none";
-      if(!available && t.classList.contains("on")) window.ibShowTab("msg");
+      if (!available && t.classList.contains("on")) window.ibShowTab("msg");
     }
   }
+  document.addEventListener("demo:work-saved", refreshWorkspaces);
   entries($('[data-ib-pane="admin"]'),[
     ["Open cases","G32"], ["Assigned to me","G32",{tab:"Mine"}],
     ["Event submissions & claims","G10",{mode:"queue"},"owner admin fullaccess"],
@@ -253,42 +150,6 @@
     else if (room !== "hub") anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }
-  const you = $('[data-ib-pane="you"] .dm-items');
-  entries(
-    you,
-    [
-      ["Account and recovery", "G01"],
-      ["View my profile", "G03"],
-      ["Settings & notifications", "G31"],
-      ["App and offline access", "G38"],
-    ],
-    null,
-  );
-  const rows = Array.from(you.querySelectorAll(":scope > .dm-item"));
-  rows.find(row=>row.textContent.trim()==="Settings")?.remove();
-  you.prepend($("#youPasses"), $("#youInbox"), $("#youWork"), $("#youSchedule"));
-  you.append($("#youAbout"));
-  /* Dec 9: these sit in the same list as Edit Profile, My Schedule and the rest,
-     so they take the same row format instead of pills. */
-  you?.querySelectorAll(":scope > .flow-entries > button").forEach((b) => {
-    b.classList.add("dm-item");
-    const t = document.createElement("span");
-    t.className = "dt";
-    t.textContent = b.textContent;
-    b.textContent = "";
-    b.append(t);
-  });
-  // Profile and settings expand in place. Keep notification controls inside Settings.
-  function branch(label,children){
-    const group=document.createElement("details"), summary=document.createElement("summary");
-    group.className="you-branch";summary.textContent=label;
-    group.append(summary,...children);you.insertBefore(group,$("#youAbout"));
-    group.addEventListener("toggle",()=>{
-      if(group.open)you.querySelectorAll(".you-branch").forEach(other=>{if(other!==group)other.open=false;});
-    });
-  }
-  branch("Profile & posts",[$('[data-flow-entry="G03"]',you),...rows.filter(r=>["Edit Profile","My Posts"].includes(r.textContent.trim()))]);
-  branch("Settings & access",[$(".flow-entries",you)]);
   entries(
     $("#about .dm-panel"),
     [["Help and information", "G36"]],
@@ -394,35 +255,8 @@
     }
     if (target.closest("#homeLogin") && api.role() === "visitor")
       return launch("G01", { mode: "signin" });
-    if (target.closest("#youSchedule"))
-      return launch("G08", { view: "schedule" });
-    if (target.closest("#youInbox,#youPasses,#youWork")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if(target.closest("#youInbox")) return window.ibShowTab("msg");
-      const work = !!target.closest("#youWork");
-      if(work && $("#youWork").hidden) return;
-      $('#inbox [data-dm-close]').click();
-      window.__setWorld("hub",true);
-      window.__snapTo("full");
-      window.hubShowTab(work ? (api.allowed("G32") ? "admin" : "work") : "night");
-      return;
-    }
     if (target.closest("#scanBtn")) return launch("G12", { view: "door" });
     if (target.closest("#flyerwall .fx-blank")) return launch("G10");
-    const youItem = target.closest('[data-ib-pane="you"] [data-dm-dismiss]');
-    if (youItem) {
-      const label = youItem.textContent.trim();
-      const id = {
-        "Edit Profile": "G02",
-        "My Posts": "G16",
-        Settings: "G31",
-      }[label];
-      if (id)
-        return launch(id, {
-          view: label === "My Posts" ? "My posts" : "Saved",
-        });
-    }
     const formButton = target.closest("[data-form]");
     const key = formButton?.dataset.form;
     if (typeof window.openForm === "function" && (key === "hostafterz" || key === "hostouting")) {

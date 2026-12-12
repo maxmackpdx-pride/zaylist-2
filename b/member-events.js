@@ -184,6 +184,7 @@
       ? value
       : "";
   const demoNames = ["Robin", "Jules", "Mika"];
+  const profileMembers = () => [...new Set([...(window.DemoLandingActivity?.vipList() || []).map(m=>m.id), ...demoNames])];
   const eventMoment = "2026-12-02T12:00";
   /* Event categories are Tucker's 26 (Dec 11, 2026) — the only types an
      event can carry in this world, in this order. Age is a filter driven
@@ -1019,6 +1020,10 @@
               input("name", self.name, "text", 'required maxlength="45"'),
             ) +
             field("About", textarea("bio", self.bio, 'maxlength="360"')) +
+            field("Hometown", input("hometown", self.hometown || "", "text", 'maxlength="60"')) +
+            field("Instagram", input("instagram", self.instagram || "", "text", 'maxlength="31" placeholder="@username" pattern="@?[a-zA-Z0-9_.]{1,30}"')) +
+            field("Bluesky", input("bluesky", self.bluesky || "", "text", 'maxlength="80" placeholder="@username.bsky.social" pattern="@?[a-zA-Z0-9.\\-]{1,79}"')) +
+            field("Website", input("website", self.website || "", "url", 'maxlength="240" placeholder="https://…"')) +
             field(
               "Profile visibility",
               select(
@@ -1070,6 +1075,10 @@
               } else if (section === "About") {
                 self.name = v.name.trim() || self.name;
                 self.bio = v.bio.trim();
+                self.hometown = v.hometown.trim();
+                self.instagram = v.instagram.trim().replace(/^@/,"");
+                self.bluesky = v.bluesky.trim().replace(/^@/,"");
+                self.website = safeUrl(v.website.trim());
                 self.private = v.visibility === "Private";
               } else self.ring = v.ring;
               ctx.save();
@@ -1111,6 +1120,7 @@
     "G03",
     "Member profile",
     ({
+      ctx,
       s,
       user,
       self,
@@ -1125,7 +1135,7 @@
       const member = p.member || (user === "visitor" ? "Robin" : user);
       if (
         typeof member !== "string" ||
-        (!Object.hasOwn(s.people, member) && !demoNames.includes(member))
+        (!Object.hasOwn(s.people, member) && !profileMembers().includes(member) && !["user","guest","promoter","talent","doorstaff","venueowner","owner"].includes(member))
       )
         return unavailable();
       const profile = person(s, member),
@@ -1136,6 +1146,14 @@
         self.blocked.includes(member)
       )
         return unavailable();
+      if (window.ZLProfile) {
+        return window.ZLProfile.render({
+          ctx, s, user, self, member, profile, owner,
+          events: allEvents(s), person: (id) => person(s, id),
+          photo: allowedImage(profile.photo), cover: allowedImage(profile.cover),
+          contacts: profileMembers(),
+        });
+      }
       const posts = s.posts.filter(
         (post) => post.by === member && post.audience === "Public",
       );
@@ -1246,7 +1264,7 @@
               )
             : group === "Following"
               ? self.following
-              : demoNames;
+              : profileMembers().filter(id => id !== user);
         body =
           buttons(
             ...["Following", "Followers", "Discover", "Places"].map((k) =>
@@ -1478,6 +1496,10 @@
           messages = t.messages;
         const group=!t.anon&&(t.participants.length>2||/^(event|scene|destination|beach|zd)-chat:/.test(key));
         const reactionIcons=["👍","🎉","❤️"];
+        const chatFace = (id, name, avatar) => id && !t.anon && !dark
+          ? '<button type="button" class="chat-face" data-profile-member="'+h(id)+'" aria-label="View profile of '+h(name)+'">'+avatar+'</button>'
+          : '<span class="chat-face">'+avatar+'</span>';
+        const peer = !group && key.startsWith("dm-") && t.participants.find(id => id !== user);
         const message=m=>{
           const name=m.by===user?"You":dark?"ZayDark member":anonymousLabel?"Other member":person(s,m.by).name;
           const photo=dark||anonymousLabel?"":allowedImage(person(s,m.by).photo);
@@ -1486,12 +1508,14 @@
             const list=i===2?m.likes||[]:m.reactions?.[i]||[];
             return '<button type="button" data-mcmd="react" data-key="'+i+':'+h(m.id)+'" aria-pressed="'+list.includes(user)+'">'+icon+' '+(list.length||'')+'</button>';
           }).join(''):heartBtn("heart",(m.likes||[]).includes(user),(m.likes||[]).includes(user)?"Liked":"Like",m.id);
-          return '<article class="chat-post"><span class="chat-face">'+avatar+'</span><div><strong>'+h(name)+'</strong><time>'+h(dateLabel(m.at))+'</time><p>'+h(m.text)+'</p>'+
+          return '<article class="chat-post">'+chatFace(m.by,name,avatar)+'<div><strong>'+h(name)+'</strong><time>'+h(dateLabel(m.at))+'</time><p>'+h(m.text)+'</p>'+
+            (peer && m.by === peer && !dark && !t.anon && m.darkPass ? btn("darkPass","View ZayDark profile · 18+",m.id) : "")+
+            (peer && !dark && !t.anon && m.sharedMember ? btn("sharedMember","View profile",m.id) : "")+
             (m.image?'<img class="me-attachment" alt="Attached image" src="'+allowedImage(m.image)+'">':'')+
             '<div class="chat-reactions">'+reactions+'</div></div></article>';
         };
         output(
-          '<section class="chat-window"><header><span class="chat-face">'+h(header.slice(0,1))+'</span><div><strong>'+h(header)+'</strong><small>'+
+          '<section class="chat-window"><header>'+chatFace(peer,header,h(header.slice(0,1)))+'<div><strong>'+h(header)+'</strong><small>'+
           (group?(t.participants.length>2?t.participants.length+" members":"Group chat"):"Conversation")+
           '</small></div><details><summary aria-label="Chat options">•••</summary>'+
             buttons(btn("list","All messages"),source,btn("archive",archived?"Restore":"Archive"),btn("report","Report thread"))+
@@ -1524,6 +1548,15 @@
               submit(p.retry?"Retry":"Send"),
             )+'</section>',
           {
+            sharedMember: id => {
+              const item=messages.find(m=>m.id===id);
+              if (eligible(t) && peer && !dark && !t.anon && item?.sharedMember) jump("G03",{member:item.sharedMember});
+            },
+            darkPass: id => {
+              const item=messages.find(m=>m.id===id);
+              if (!eligible(t) || !peer || t.anon || dark || item?.by !== peer) return;
+              window.ZLProfile?.reveal(item.darkPass, peer);
+            },
             react: (key,button)=>{
               if(!eligible(t)||!group)return;
               const i=Number(key[0]),m=messages.find(m=>m.id===key.slice(2));
@@ -1586,7 +1619,13 @@
                   ? await imageData(v.attachment, 1)
                   : "";
                 if (!eligible(t)) return unavailable();
+                const withShare = peer && !dark && !t.anon && p.draft === text && p.shareTo === peer;
+                if (withShare && p.darkPass && !window.ZLProfile?.valid(p.darkPass, peer)) {
+                  throw Error("This share has expired. Go live unmasked and try again.");
+                }
                 t.messages.push({
+                  ...(withShare && p.darkPass ? {darkPass:p.darkPass} : {}),
+                  ...(withShare && p.sharedMember ? {sharedMember:p.sharedMember} : {}),
                   id: unique(),
                   by: user,
                   text,
@@ -1596,6 +1635,7 @@
                 });
                 t.archived = [];
                 p.draft = "";
+                delete p.darkPass; delete p.sharedMember; delete p.shareTo;
                 p.retry = false;
                 redraw();
               } catch (error) {

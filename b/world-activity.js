@@ -198,7 +198,15 @@
     const id=actor();
     if (id==='visitor') return [];
     const selected=new Set(Array.isArray(data.vips[id]) ? data.vips[id] : []);
-    return members.filter(member=>member.id!==id).map(member=>({id:member.id,name:member.name,selected:selected.has(member.id)}));
+    // Only public members and ordinary demo profiles belong in the VIP picker.
+    let people={};
+    try { people=JSON.parse(localStorage.getItem("zaylist.demo-b.flows.v1"))?.memberEvents?.people || {}; } catch {}
+    const known = new Map(members.map(m=>[m.id,m.name]));
+    for (const key of ["Robin","Jules","Mika",...Object.keys(people).filter(k=>k.startsWith("member-"))])
+      known.set(key,people[key]?.name || key);
+    return [...known].filter(([key])=>key!==id && !people[key]?.private &&
+      !people[key]?.blocked?.includes(id) && !people[id]?.blocked?.includes(key))
+      .map(([key,name])=>({id:key,name:people[key]?.name || name,selected:selected.has(key)}));
   }
   function setVIPs(person, selected) {
     if (actor()==='visitor' || person!==actor() || !Array.isArray(selected)) return false;
