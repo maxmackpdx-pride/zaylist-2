@@ -15,6 +15,7 @@ import { mountMembers } from "./members.js";
 import { mountPush } from "./push.js";
 import { mountPlaceClaims } from "./placeClaims.js";
 import {distanceMeters} from "./rideEvents.js";
+import {mountWorkspace} from "./workspace.js";
 import {mountMemberIntake} from "./memberIntake.js";
 import { mountRooms } from "./rooms.js";
 import { mountInbox } from "./inbox.js";
@@ -278,6 +279,7 @@ const listings = mountListings(app, box, snap);
 mountRooms(app,box,{snapshot:snap,places:placeById});
 mountDarkMedia(app,box);
 mountMemberIntake(app,box);
+mountWorkspace(app,box);
 function catalogueStats() {
   const dateFormat=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"});
   const today=dateFormat.format(new Date());

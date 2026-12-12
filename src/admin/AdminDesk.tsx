@@ -1,10 +1,6 @@
-import {PlaceReviewDesk} from "../components/PlaceClaimActions";
-import {PropertyManagerDesk} from "../worlds/HousingManagement";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import "./admin.css";
-import {AccountReviewDesk} from "../you/AccountReview";
-import ReportQueue from "../community/ReportQueue";
 
 // The server and the wallet both enforce platform-owner access.
 
@@ -116,7 +112,7 @@ const STAT_LABEL: Record<string, string> = {
   boardPosts: "Board posts",
 };
 
-export default function AdminDesk() {
+export default function AdminDesk({moderation=false}:{moderation?:boolean}) {
   const overview = useAdmin<Overview>("/api/sandbox/admin/overview");
   const content = useAdmin<{ worlds: WorldContent[] }>("/api/sandbox/admin/content");
   const [queue, setQueue] = useState<QueueItem[] | null>(null);
@@ -126,6 +122,7 @@ export default function AdminDesk() {
 
   useEffect(() => {
     let live = true;
+    if (!moderation) return;
     getJson<{ queue: QueueItem[] }>("/api/sandbox/admin/moderation")
       .then((d) => {
         if (live) setQueue(d.queue);
@@ -165,6 +162,7 @@ export default function AdminDesk() {
 
   return (
     <div className="admin-desk">
+      {!moderation && <>
       <h3 className="admin-subhead eyebrow">Overview</h3>
       {overview.error ? (
         <p className="search-hint">Owner data unavailable — the admin endpoints did not answer.</p>
@@ -205,11 +203,9 @@ export default function AdminDesk() {
         </>
       )}
 
+      </>}
+      {moderation && <>
       <h3 className="admin-subhead eyebrow">Moderation</h3>
-      <ReportQueue />
-      <PlaceReviewDesk />
-      <AccountReviewDesk />
-      <PropertyManagerDesk />
       {queueError ? (
         <p className="search-hint">Moderation queue unavailable — the admin endpoints did not answer.</p>
       ) : queue === null ? (
@@ -258,6 +254,8 @@ export default function AdminDesk() {
         </>
       )}
 
+      </>}
+      {!moderation && <>
       <h3 className="admin-subhead eyebrow">Content by world</h3>
       {content.error ? (
         <p className="search-hint">Content summary unavailable — the admin endpoints did not answer.</p>
@@ -277,6 +275,7 @@ export default function AdminDesk() {
           </div>
         ))
       )}
+      </>}
     </div>
   );
 }

@@ -7,7 +7,9 @@ import EventUpdate from "./EventUpdate";
 import HubPreview from "./HubPreview";
 import GuestPassEntry from "./GuestPassEntry";
 import qr from "qrcode-generator";
-import AdminDesk from "../admin/AdminDesk";
+import Workspace,{useWorkspace} from "../admin/Workspace";
+import type {Nav} from "../store";
+import EventSubmissions from "../events/EventSubmissions";
 import { AccessMessage } from "../community/Controls";
 import { reasonText, request, staticPreview, useResource } from "../community/client";
 import { fmtDayTime } from "../you/shared";
@@ -53,7 +55,7 @@ type Wallet = {
   deskEvents:number[];
   wallet: { apple: boolean; google: boolean };
 };
-type Pending = { pendingPassId?: string | null; clearPendingPass?: () => void };
+type Pending = { initialSection?:string; nav:Nav; pendingPassId?: string | null; clearPendingPass?: () => void };
 
 const stateLabels: Record<string, string> = {
   pending: "Invitation",
@@ -556,7 +558,7 @@ function Hosting({ id }: { id: number }) {
     </section>
   );
 }
-function Configure({ refresh }: { refresh: () => void }) {
+function Configure({ refresh,owner }: { refresh: () => void;owner:boolean }) {
   const choices = useResource<Listing[]>(base + "/events");
   if (!choices.data) return <AccessMessage error={choices.error} retry={choices.refresh} />;
   if (!choices.data.length) return <p>No upcoming events available to configure.</p>;
@@ -588,7 +590,7 @@ function Configure({ refresh }: { refresh: () => void }) {
         </select>
       </label>
       <Quantity name="capacity" label="Guest spot limit" min={1} />
-      <Handle label="Host handle (defaults to you)" optional />
+      {owner && <Handle label="Host handle (defaults to you)" optional />}
     </ActionForm>
   );
 }
@@ -609,7 +611,7 @@ function PassDetail({id}:{id:number}) {
   return <GuestSpot spot={spot} providers={wallet.data.wallet} refresh={wallet.refresh} highlight />;
 }
 
-function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
+function PersonalWallet({ nav,initialSection, pendingPassId, clearPendingPass }: Pending) {
   const wallet = useResource<Wallet>(base, true);
   const readClaim = () => /^#invite=([a-zA-Z0-9_-]{43})$/.exec(location.hash)?.[1] || "";
   const [claim, setClaim] = useState(readClaim);
@@ -619,8 +621,9 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
     return () => window.removeEventListener("hashchange", read);
   }, []);
   const {open} = useDropIns();
-  const [view,setView] = useState("Personal");
-  const [enteredDesk,setEnteredDesk] = useState(false);
+  const access=useWorkspace();
+  const [view,setView] = useState(initialSection||"Personal");
+  useEffect(()=>setView(initialSection||"Personal"),[initialSection]);
   const [limit,setLimit] = useState(8);
   const [activeInvite,setActiveInvite] = useState<string|null>(null);
   useEffect(() => {
@@ -642,13 +645,13 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
       </section>
     );
   const w = wallet.data;
-  const sections = ["Personal", ...(w.teams.length || w.canConfigure ? ["Hosting"] : []), ...(w.canDesk ? ["Owner Desk"] : [])];
+  const sections = ["Personal", ...(access?.hosting || w.teams.length || w.canConfigure ? ["Work"] : []), ...(access?.scopes.length ? ["Admin"] : [])];
   const selected = claim || !sections.includes(view) ? "Personal" : view;
   return (
     <div className="pass-wallet hub-workspace">
       <nav className="hub-view-rail" aria-label="Hub views">{sections.map(section=>
         <button key={section} type="button" className="chip" aria-pressed={section===selected}
-          onClick={()=>{setView(section);setLimit(8);setEnteredDesk(false);}}>{section}</button>)}</nav>
+          onClick={()=>{setView(section);setLimit(8);}}>{section}</button>)}</nav>
       {selected==="Personal" && <>
         <h2 className="hub-section-title eyebrow">Guest passes</h2>
         {claim && <ClaimInvite claim={claim} onClaim={spot=>{
@@ -667,7 +670,8 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
         </div>
         {w.spots.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+8)}>More passes</button>}
       </>}
-      {selected==="Hosting" && <>
+      {selected==="Work" && <>
+        <EventSubmissions nav={nav}/>
         <h2 className="hub-section-title eyebrow">Assigned events</h2>
         <div className="hub-tool-rail" aria-label="Assigned events">{w.teams.slice(0,limit).map(event=>
           <button key={event.id} type="button" className="hub-tool-card" onClick={()=>open({
@@ -675,15 +679,9 @@ function PersonalWallet({ pendingPassId, clearPendingPass }: Pending) {
           })}><span className="eyebrow">Event team</span><strong>{event.title}</strong>
           <span>{[event.venue,fmtDayTime(event.dateStart)].filter(Boolean).join(" · ")}</span></button>)}</div>
         {w.teams.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+8)}>More events</button>}
-        {w.canConfigure && <Fold name="Set up a guest list"><Configure refresh={wallet.refresh}/></Fold>}
+        {w.canConfigure && <Fold name="Set up a guest list"><Configure owner={w.canAdmin} refresh={wallet.refresh}/></Fold>}
       </>}
-      {selected==="Owner Desk" && w.canDesk && (enteredDesk ? <>
-        <button className="btn-word" onClick={()=>{setEnteredDesk(false);setView("Personal");}}>Back to Hub</button>
-        {w.teams.filter(e=>w.deskEvents.includes(e.id)).map(e=><button key={e.id} className="hub-tool-card" onClick={()=>open({id:"desk-event-"+e.id,title:e.title,content:<Hosting id={e.id}/>})}><strong>{e.title}</strong><span>Team and allowances</span></button>)}
-        {w.canAdmin ? <AdminDesk/> : !w.deskEvents.length && <p>No assigned events to manage.</p>}
-      </> : <section><h2 className="display">Enter the Owner Desk</h2><p>Changes here affect your event team and their guest privileges.</p>
-        <button className="btn-word" onClick={()=>setEnteredDesk(true)}>Enter desk</button>
-        <button className="btn-word" onClick={()=>setView("Personal")}>Back to Hub</button></section>)}
+      {selected==="Admin" && access && <Workspace access={access} nav={nav}/>}
     </div>
   );
 }

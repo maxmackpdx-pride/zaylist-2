@@ -129,7 +129,7 @@ export function mountPlaceClaims(app, db, snapshot) {
   };
   const reviewer = (req) => {
     member(req);
-    if (req.account.role !== "owner") reject(403, "Owner access required.");
+    if (req.account.role !== "owner" && !app.locals.canReview?.(req.account,"places")) reject(403, "Owner access required.");
     return req.account.id;
   };
   const owner = (id) =>

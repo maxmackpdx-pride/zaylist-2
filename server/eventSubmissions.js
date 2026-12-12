@@ -42,7 +42,7 @@ export function mountEventSubmissions(app,db,snap){
     UNION ALL SELECT role FROM pass_team WHERE event=? AND member=?`).get(event,uid,event,uid,event,uid)?.role;
   const owns=(event,uid)=>["owner","full","promoter"].includes(role(event,uid));
   const claimed=event=>!!db.prepare("SELECT 1 FROM host_event_roles WHERE event=? UNION ALL SELECT 1 FROM pass_lists WHERE event=?").get(event,event);
-  const reviewer=(row,account)=>account.role==="owner" || row.kind==="join" && owns(row.event,account.id);
+  const reviewer=(row,account)=>account.role==="owner" || (row.actor!==account.id && ["submit","suggest","edit"].includes(row.kind) && app.locals.canReview?.(account,"events")) || row.kind==="join" && owns(row.event,account.id);
   function permissions(account,event){
     if(!account)return [];
     if(!event)return ["submit","suggest",...(["guest","talent","staff"].includes(account.role)?["promoter"]:[])];

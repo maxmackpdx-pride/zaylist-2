@@ -4,7 +4,7 @@ import {requireAccount} from "./auth.js";
 import {publicEvent} from "./snapshot.js";
 
 const minute = 60000;
-const supportedKinds = new Set(["room","scenez","event","message","mizzed","giftz","sellz","house","gig","ride","afterz","pass","zaydark"]);
+const supportedKinds = new Set(["announcement","room","scenez","event","message","mizzed","giftz","sellz","house","gig","ride","afterz","pass","zaydark"]);
 function supportedEndpoint(input) {
   if (typeof input !== "string" || input.length > 2048) return false;
   try {
@@ -124,7 +124,7 @@ export function mountPush(app,db,{snapshot,transport=transportFromEnvironment(),
       const spot=db.prepare("SELECT event FROM pass_spots WHERE id=? AND member=?").get(row.ref_id,row.account);
       if(!spot || !visibleEvent.get(spot.event)) return false;
     }
-    return !!(["event","pass","afterz"].includes(row.kind)?row.notify_events:row.notify_replies);
+    return !!(["announcement","event","pass","afterz"].includes(row.kind)?row.notify_events:row.notify_replies);
   }
   let busy=false;
   async function flush(){

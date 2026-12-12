@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type CSSProperties} from "react";
-import {api,type EventRow,type BusinessRow} from "../api";
+import {api,type EventRow} from "../api";
 import {useStore,type Nav} from "../store";
 import {useDropIns} from "../components/dropins/DropIns";
 import {dayColorVar} from "../components/board/EventFlyerFront";
@@ -9,7 +9,7 @@ import {useEventClock} from "../shared/eventCountdown";
 import EventSubmissions from "../events/EventSubmissions";
 import {GigDetail,WallGigPost,samplePosts,type Gig} from "./Gigz";
 import {GrowingGrid} from "./PlacezGrid";
-import {useOpenEventCard} from "./Placez";
+
 import "./flyer-board.css";
 import "./placez-grid.css";
 
@@ -80,18 +80,17 @@ function WallFlyer({event,index,open}:{event:EventRow;index:number;open:(e:Event
 }
 
 export default function FlyerWall({nav,onPoster}:{nav:Nav;onPoster?:(row:EventRow,origin:HTMLElement|null)=>void}){
-  const [events,setEvents]=useState<EventRow[]>([]),[places,setPlaces]=useState<BusinessRow[]>([]),[gigs,setGigs]=useState<Gig[]>([]);
+  const [events,setEvents]=useState<EventRow[]>([]),[gigs,setGigs]=useState<Gig[]>([]);
   const [filter,setFilter]=useState<typeof filters[number]>("All dates"),[tag,setTag]=useState(""),[revision,reload]=useState(0),[loading,setLoading]=useState(true),[error,setError]=useState("");
   const {open,activeId}=useDropIns(),{toast}=useStore(),now=useEventClock(activeId==="flyer-wall"),localGigs=samplePosts.useValue();
   const refresh=useCallback(()=>reload(n=>n+1),[]);
   useEffect(()=>{
     let current=true;
     setLoading(true);
-    Promise.allSettled([api.events(500),api.gigs(),api.businesses()]).then(([e,g,p])=>{
+    Promise.allSettled([api.events(500),api.gigs()]).then(([e,g])=>{
       if(!current)return;
       if(e.status==="fulfilled")setEvents(e.value);
       if(g.status==="fulfilled")setGigs(g.value);
-      if(p.status==="fulfilled")setPlaces(p.value);
       setError(e.status==="rejected"||g.status==="rejected"?"Some listings couldn’t load.":"");setLoading(false);
     });
     return()=>{current=false;};
@@ -101,7 +100,7 @@ export default function FlyerWall({nav,onPoster}:{nav:Nav;onPoster?:(row:EventRo
     return()=>{window.removeEventListener("event-catalogue-changed",refresh);window.removeEventListener("listing-changed",refresh);};
   },[refresh]);
   const upcoming=useMemo(()=>events.filter(e=>eventDate(e.date_end||e.date_start).getTime()>now).sort((a,b)=>eventDate(a.date_start).getTime()-eventDate(b.date_start).getTime()),[events,now]);
-  const eventCard=useOpenEventCard(nav,places,upcoming);
+  const eventCard=(row:EventRow)=>nav.openEvent(row.id);
   const matchDates=(at:number)=>{
     if(filter==="All dates")return true;
     if(!Number.isFinite(at))return false;

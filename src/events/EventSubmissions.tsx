@@ -9,7 +9,7 @@ import {readDemoIntake,reviewDemoIntake,submitDemoIntake,type Desk,type IntakeKi
 const labels:Record<IntakeKind,string>={submit:"Submit an event",suggest:"Suggest an event",claim:"Claim this event",promoter:"Apply as a promoter",edit:"Edit event",talent:"Add talent",join:"Join lineup"};
 const localDate=(s?:string|null)=>s?.replace(" ","T").slice(0,16) || "";
 
-export default function EventSubmissions({event,nav,board}:{event?:EventRow;nav:Nav;board?:(post:(()=>void)|null)=>ReactNode}){
+export default function EventSubmissions({event,nav,board,reviewOnly=false}:{event?:EventRow;nav?:Nav;reviewOnly?:boolean;board?:(post:(()=>void)|null)=>ReactNode}){
   const account=useAccount(),ref=event?.id??null, [desk,setDesk]=useState<Desk|null>(null);
   const [revision,refresh]=useState(0),[reviewer,setReviewer]=useState(false);
   const [kind,setKind]=useState<IntakeKind|null>(null),[busy,setBusy]=useState(false),[failure,setFailure]=useState(""),[notice,setNotice]=useState("");
@@ -47,12 +47,15 @@ export default function EventSubmissions({event,nav,board}:{event?:EventRow;nav:
   const post=account?desk?.actions.includes("submit")?()=>begin("submit"):null:openAccount;
   return <>{board?.(post)}<section className="event-intake">
     {desk?.lineup.length ? <section><h3>Lineup</h3>{desk.lineup.map(p=><p key={p.handle}>@{p.handle} · {p.role}</p>)}</section>:null}
-    <details><summary>{event?"Event submissions & lineup":"Host an event"}</summary>
+    <details open={reviewOnly || undefined}><summary>{reviewOnly?"Review submissions":event?"Event submissions & lineup":"Host an event"}</summary>
+      {reviewOnly && desk && !desk.queue.length && <p>No pending requests.</p>}
+      {!reviewOnly && <>
       {staticPreview && account && <label>Preview role<select aria-label="Preview role" value={reviewer?"reviewer":"member"} onChange={e=>setReviewer(e.target.value==="reviewer")}><option value="member">Member</option><option value="reviewer">Review desk</option></select></label>}
       {!account && <button className="btn-word" onClick={openAccount}>Sign in to participate</button>}
       <div className="community-actions">{desk?.actions.map(k=><button className="btn-word" key={k} onClick={()=>begin(k)}>{labels[k]}</button>)}</div>
       {!!desk?.mine.length && <details><summary>Your submissions</summary>{desk.mine.map(t=><article key={t.id}><p>{t.payload.title||labels[t.kind]} · {t.state}</p>{t.decision && <p>{t.decision}</p>}
         {t.eventResult && t.state==="approved" && <button className="btn-word" onClick={()=>nav.openEvent(t.eventResult!)}>Open event</button>}</article>)}</details>}
+      </>}
       {!!desk?.queue.length && <section><h3>Review requests</h3>{desk.queue.map(t=><article key={t.id}><h4>{labels[t.kind]}</h4>
         {Object.entries(t.payload).filter(([,v])=>v).map(([k,v])=><p key={k}>{k.replaceAll("_"," ")} · {v}</p>)}
         <div className="community-actions"><button className="btn-word" disabled={busy} onClick={()=>decide(t.id,true)}>Approve</button><button className="btn-word" disabled={busy} onClick={()=>decide(t.id,false)}>Decline</button></div>

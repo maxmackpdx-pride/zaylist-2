@@ -45,6 +45,7 @@ export function mountCommunity(app, db, { places, snapshot }) {
     CREATE TABLE IF NOT EXISTS destination_plans(account_id INTEGER NOT NULL, dest_id TEXT NOT NULL, day TEXT NOT NULL, note TEXT NOT NULL, PRIMARY KEY(account_id,dest_id));
     CREATE TABLE IF NOT EXISTS outings(id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, dest_id TEXT NOT NULL, title TEXT NOT NULL, starts_at TEXT NOT NULL, request_id TEXT NOT NULL, UNIQUE(account_id,request_id));
     CREATE TABLE IF NOT EXISTS mizzed_threads(id INTEGER PRIMARY KEY AUTOINCREMENT, post_id INTEGER NOT NULL, poster INTEGER NOT NULL, responder INTEGER NOT NULL, poster_reveal INTEGER NOT NULL DEFAULT 0, responder_reveal INTEGER NOT NULL DEFAULT 0, UNIQUE(post_id,responder));
+    CREATE TABLE IF NOT EXISTS review_claims(kind TEXT NOT NULL,item INTEGER NOT NULL,member INTEGER,escalated INTEGER DEFAULT 0,PRIMARY KEY(kind,item));
     CREATE TABLE IF NOT EXISTS community_reports(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, item_id INTEGER NOT NULL, account_id INTEGER NOT NULL, reason TEXT NOT NULL, created_at TEXT NOT NULL, outcome TEXT, UNIQUE(kind,item_id,account_id));
   `);
   const replyCols = new Set(db.prepare("PRAGMA table_info(mizzed_replies)").all().map(x => x.name));
@@ -248,19 +249,40 @@ export function mountCommunity(app, db, { places, snapshot }) {
     db.prepare("INSERT INTO community_reports(kind,item_id,account_id,reason,created_at) VALUES (?,?,?,?,?) ON CONFLICT(kind,item_id,account_id) DO UPDATE SET reason=excluded.reason,created_at=excluded.created_at,outcome=NULL WHERE community_reports.outcome IS NOT NULL").run(kind,id,req.account.id,reason,now());
     res.json({ok:true});
   });
-  app.use("/api/community/moderation",(req,res,next)=> req.account.role==="owner" ? next() : res.sendStatus(403));
-  app.get("/api/community/moderation", (_req,res) => {
+  app.use("/api/community/moderation",(req,res,next)=> req.account.role==="owner" || app.locals.canReview?.(req.account,"reports") ? next() : res.sendStatus(403));
+  // All reports on a post share one assignment. Private messages stay with the site owner.
+  function assignment(kind,id){
+    return db.prepare("SELECT * FROM review_claims WHERE kind=? AND item=?").get(kind,id);
+  }
+  function reviewable(req,kind,item){
+    if(req.account.role==="owner")return true;
+    if(kind==="reply" || assignment(kind,item)?.escalated)return false;
+    if(db.prepare("SELECT 1 FROM community_reports WHERE kind=? AND item_id=? AND account_id=? AND outcome IS NULL").get(kind,item,req.account.id))return false;
+    const content=db.prepare("SELECT * FROM "+reportTable(kind)+" WHERE id=?").get(item);
+    return !!content && content.account_id!==req.account.id;
+  }
+  app.get("/api/community/moderation", (req,res) => {
     const reports=db.prepare("SELECT id,kind,item_id AS itemId,reason,created_at AS createdAt FROM community_reports WHERE outcome IS NULL ORDER BY id").all();
     res.json(reports.flatMap(report=>{
+      if(!reviewable(req,report.kind,report.itemId))return [];
       const row=db.prepare("SELECT "+(report.kind==="waypoint"?"tip":"body")+" AS text FROM "+reportTable(report.kind)+" WHERE id=?").get(report.itemId);
-      return row ? [{...report,text:row.text}] : [];
+      const a=assignment(report.kind,report.itemId);
+      return row ? [{...report,text:row.text,assigned:!!a?.member,mine:a?.member===req.account.id,escalated:!!a?.escalated,owner:req.account.role==="owner"}] : [];
     }));
   });
   app.post("/api/community/moderation/:id", (req,res)=>{
     const {outcome}=req.body;
-    if(!["remove","dismiss"].includes(outcome)) return res.status(400).json({error:"Choose remove or dismiss."});
+    if(!["remove","dismiss","claim","release","escalate"].includes(outcome)) return res.status(400).json({error:"Choose a review action."});
     const report=db.prepare("SELECT * FROM community_reports WHERE id=? AND outcome IS NULL").get(req.params.id);
-    if (!report) return res.status(404).json({error:"Report already resolved."});
+    if (!report || !reviewable(req,report.kind,report.item_id)) return res.status(404).json({error:"Report unavailable."});
+    const key=[report.kind,report.item_id], a=assignment(...key), mine=a?.member===req.account.id;
+    if(req.account.role!=="owner" && (outcome==="claim"?a?.member&&!mine:!mine))
+      return res.status(409).json({error:"Claim this case before deciding. Another reviewer may have it."});
+    if(["claim","release","escalate"].includes(outcome)){
+      if(outcome==="release")db.prepare("DELETE FROM review_claims WHERE kind=? AND item=?").run(...key);
+      else db.prepare("INSERT OR REPLACE INTO review_claims VALUES(?,?,?,?)").run(...key,outcome==="claim"?req.account.id:null,Number(outcome==="escalate"));
+      return res.json({ok:true});
+    }
     db.transaction(()=>{
       if(outcome==="remove") {
         if(report.kind==="mizzed") {
@@ -269,6 +291,7 @@ export function mountCommunity(app, db, { places, snapshot }) {
         }
         db.prepare("DELETE FROM "+reportTable(report.kind)+" WHERE id=?").run(report.item_id);
       }
+      db.prepare("DELETE FROM review_claims WHERE kind=? AND item=?").run(...key);
       db.prepare("UPDATE community_reports SET outcome=? WHERE kind=? AND item_id=? AND outcome IS NULL").run(outcome,report.kind,report.item_id);
     })();
     res.json({ok:true});

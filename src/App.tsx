@@ -1,23 +1,24 @@
+import HomeRails from "./shell/HomeRails";
+import RoomDrawers from "./shell/RoomDrawers";
 import { useOverlayFocus } from "./shell/useOverlayFocus";
-import SectionMark from "./components/SectionMark";
-import type { CSSProperties } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
-import WorldMap from "./components/WorldMap";
+import { DropInProvider, DropInHost, useDropIns } from "./components/dropins/DropIns";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import WorldMap, {type RoomMapPosition} from "./components/WorldMap";
 import MemberProfileOverlay from "./you/MemberProfileOverlay";
 import AccountDialog from "./you/AccountDialog";
-import { useInbox } from "./inbox/Inbox";
+import { DockInbox, useInbox, type DockChannel } from "./inbox/Inbox";
 import { useStore, type Detent, type HubName, type Nav, type WorldKey, type YouPage } from "./store";
 import Worldmark from "./shell/Worldmark";
 import WheelDock from "./shell/WheelDock";
 import { useAccount } from "./you/account";
-import type { KeyLensHandle } from "./shell/keyLens";
-import { InboxStatus, YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
+import { YouMenu, type NotifRow, type NotifTarget } from "./shell/Drawer";
 import Home from "./shell/Home";
 import AboutOverlay from "./shell/AboutOverlay";
 import Search from "./shell/Search";
-import HubOverlay from "./shell/Hubs";
+import HubContent from "./shell/Hubs";
 import Placez from "./worlds/Placez";
+import Gigz from "./worlds/Gigz";
+import { WHEEL_WORLDS } from "./wheel/worlds";
 import Outzide from "./worlds/Outzide";
 import Afterz from "./worlds/Afterz";
 import Ridez from "./worlds/Ridez";
@@ -29,22 +30,20 @@ import YouOverlay from "./you/YouOverlay";
 import { applyCalmMode, getSettings } from "./you/youApi";
 import "./shell/shell.css";
 
-const HUB_ACCENTS: Record<HubName, string> = {
-  scenez: "var(--red)",
-  mizzed: "var(--magenta)",
-  hub: "var(--cyan)",
-  needz: "var(--acid-green)",
-  glitz: "var(--w-glitz)",
-};
-
-type Overlay = "flyerwall" | "search" | "about" | null;
-type DrawerTab = "world" | "notifications" | "you";
+type Overlay = "search" | "about" | null;
+type DrawerTab = "world" | "you";
 
 export default function App() {
+  return <DropInProvider><AppShell /></DropInProvider>;
+}
+function AppShell() {
+  const drop = useDropIns();
+  const dropRef = useRef(drop);
+  dropRef.current = drop;
   const phoneRef = useRef<HTMLDivElement>(null);
   useOverlayFocus(phoneRef);
   const { toastMsg } = useStore();
-  const [screen, setScreen] = useState<"home" | WorldKey>("home");
+  const [screen, setScreen] = useState<"home" | WorldKey>(import.meta.env.VITE_PREVIEW ? "placez" : "home");
   const [hub, setHub] = useState<HubName | null>(null);
   const [youPage, setYouPage] = useState<YouPage | null>(null);
   // Apply a saved Calm Mode from cold start (the Settings page owns the toggle).
@@ -54,17 +53,25 @@ export default function App() {
       .catch(() => {});
   }, []);
   const [overlay, setOverlay] = useState<Overlay>(null);
-  // The unified dock starts in its brief start state: drawer closed,
-  // all five apps visible (the "apps" position).
-  const [detent, setDetentState] = useState<Detent>("apps");
+  const [detent, setDetentState] = useState<Detent>(import.meta.env.VITE_PREVIEW ? "rest" : "closed");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("world");
   // The gel wheel's stop (shell/WheelDock). App owns it so wheel
   // landings and the shell's own navigation stay in sync both ways.
   const [wheelStop, setWheelStop] = useState("placez");
-  const suppressWheelSync = useRef(false);
   // The account drives the home rule: signed out → the globe page,
   // signed in → the Hub. undefined while the session resolves.
   const account = useAccount();
+  const [sessionGeneration,setSessionGeneration]=useState(0);
+  const identity=JSON.stringify([account?.id??null,account?.role??null,sessionGeneration]);
+  const memory=useMemo(()=>({
+    detents:new Map<string,Detent>(), scroll:new Map<string,number>(), maps:new Map<string,RoomMapPosition>()
+  }),[identity]);
+  const positions=useRef(memory);positions.current=memory;
+  const currentRoom=hub || screen!=="home"?wheelStop:null;
+  const closedWheelOrigin = useRef<string | null>(null);
+  const locationRef=useRef({room:currentRoom,detent});
+  locationRef.current={room:currentRoom,detent};
+  const [auxDetent,setAuxDetent]=useState<Detent>("tall");
   const accountRef = useRef(account);
   accountRef.current = account;
   const [pendingDest, setPendingDest] = useState<string | null>(null);
@@ -75,228 +82,127 @@ export default function App() {
   // the event/business deep links already use).
   const [pendingMizzedId, setPendingMizzedId] = useState<number | string | null>(null);
   const [pendingRideOfferId, setPendingRideOfferId] = useState<string | null>(null);
+  const [housingFilter,setHousingFilter] = useState("");
   const [pendingHouzId, setPendingHouzId] = useState<number | null>(null);
   const [pendingAfterzId, setPendingAfterzId] = useState<string | null>(null);
+  const [hubSection,setHubSection] = useState("Personal");
   const [pendingPassId,setPendingPassId] = useState<string | null>(null);
   const [pendingMarket, setPendingMarket] = useState<{family:"giftz"|"sellz";id:string|number}|null>(null);
   const [pendingGigId, setPendingGigId] = useState<number | null>(null);
-  const [bgMap, setBgMap] = useState<maplibregl.Map | null>(null);
-  // Key-lens feed: the dock's glass refracts the ACTUAL map. Two feeds:
-  // a LIVE one — every map render event hands the lens the map canvas
-  // itself, uploaded inside that event (the documented snapshot
-  // window), so while the camera moves the glass refracts the frame
-  // just drawn — and the settled snapshot below (moveend capture, the
-  // canvas's display filter baked in), which retakes the texture when
-  // the camera comes to rest. The snapshot is viewport-sized, so the
-  // lens texture stays registered to the viewport either way.
-  const [lensImage, setLensImage] = useState<HTMLImageElement | null>(null);
-  const lensCapPending = useRef(false);
-  const lensApiRef = useRef<KeyLensHandle | null>(null);
-  useEffect(() => {
-    setLensImage(null);
-    if (!bgMap || screen === "home") return;
-    let alive = true;
-    let objectUrl: string | null = null;
-    const capture = () => {
-      if (lensCapPending.current) return;
-      lensCapPending.current = true;
-      bgMap.once("render", () => {
-        lensCapPending.current = false;
-        if (!alive) return;
-        try {
-          const src = bgMap.getCanvas();
-          const c = document.createElement("canvas");
-          c.width = src.width;
-          c.height = src.height;
-          const ctx = c.getContext("2d");
-          if (!ctx) return;
-          ctx.filter = src.style.filter || "none";
-          ctx.drawImage(src, 0, 0);
-          ctx.filter = "none";
-          c.toBlob((b) => {
-            if (!b || !alive) return;
-            const url = URL.createObjectURL(b);
-            const img = new Image();
-            img.onload = () => {
-              if (!alive) {
-                URL.revokeObjectURL(url);
-                return;
-              }
-              if (objectUrl) URL.revokeObjectURL(objectUrl);
-              objectUrl = url;
-              setLensImage(img);
-            };
-            img.src = url;
-          }, "image/png");
-        } catch {
-          /* best-effort: the lens falls back to its dark backdrop */
-        }
-      });
-      bgMap.triggerRepaint();
-    };
-    // Live feed: MapLibre fires "render" after every frame it draws —
-    // during a pan that is every animation frame. Handing the canvas
-    // over inside the event lets the lens upload the fresh frame while
-    // its drawing buffer is still readable, so the chrome glass tracks
-    // the moving map instead of the last moveend snapshot.
-    const feedLive = () => {
-      const api = lensApiRef.current;
-      if (!api) return;
-      try { api.setLiveCanvas(bgMap.getCanvas()); } catch { /* best-effort */ }
-    };
-    bgMap.on("render", feedLive);
-    bgMap.on("moveend", capture);
-    capture();
-    return () => {
-      alive = false;
-      lensCapPending.current = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-      bgMap.off("render", feedLive);
-      bgMap.off("moveend", capture);
-      lensApiRef.current?.setLiveCanvas(null);
-    };
-  }, [bgMap, screen]);
-
   const inbox = useInbox();
-  const [notifRead, setNotifRead] = useState(false);
-
-  const nav: Nav = useMemo(
-    () => ({
-      goHome() {
-        setScreen("home");
-        setHub(null);
-        setYouPage(null);
-        setOverlay(null);
-        // Home's dock rests at the apps position, on its HOME tab.
-        setDetentState("apps");
-        setDrawerTab("world");
-        // Home rule: signed in → the Hub is home; signed out → the
-        // globe page (screen "home" above) with the wheel at Placez.
-        if (accountRef.current) {
-          setHub("hub");
-          setWheelStop("hub");
-        } else {
-          setWheelStop("placez");
-        }
-      },
-      goWorld(w: WorldKey) {
-        setScreen(w);
-        setDetentState("rest");
-        setDrawerTab("world");
-        setHub(null);
-        setYouPage(null);
-        setOverlay(null);
-      },
-      openHub(h: HubName) {
-        setHub(h);
-        setYouPage(null);
-        setOverlay(null);
-      },
-      closeHub() {
-        setHub(null);
-      },
-      openFlyerWall() {
-        setOverlay("flyerwall");
-      },
-      closeFlyerWall() {
-        setOverlay((o) => (o === "flyerwall" ? null : o));
-      },
-      openSearch() {
-        setOverlay("search");
-      },
-      closeSearch() {
-        setOverlay((o) => (o === "search" ? null : o));
-      },
-      openAbout() {
-        setOverlay("about");
-      },
-      closeAbout() {
-        setOverlay((o) => (o === "about" ? null : o));
-      },
-      openDestination(id: string) {
-        setPendingDest(id);
-        setScreen("outzide");
-        setDetentState("rest");
-        setDrawerTab("world");
-        setHub(null);
-        setYouPage(null);
-        setOverlay(null);
-      },
-      openPlace(id: number) {
-        setPendingBizId(id);
-        setScreen("placez");
-        setDetentState("rest");
-        setDrawerTab("world");
-        setHub(null);
-        setYouPage(null);
-        setOverlay(null);
-      },
-      openPass(id: number) {
-        setPendingPassId(String(id));
-        setOverlay(null);
-        setYouPage(null);
-        setHub("hub");
-      },
-      openEvent(id: number) {
-        setPendingEventId(id);
-        setScreen("placez");
-        setDetentState("rest");
-        setDrawerTab("world");
-        setHub(null);
-        setYouPage(null);
-        setOverlay(null);
-      },
-      openYou(p: YouPage) {
-        setYouPage(p);
-      },
-      closeYou() {
-        setYouPage(null);
-      },
-      setDetent(d: Detent) {
-        setDetentState(d);
-      },
-    }),
-    []
-  );
-
-  // A wheel landing becomes shell navigation. Gigz has no shell
-  // surface of its own — gigs live in Placez — so its stop lands there
-  // while the wheel itself stays on Gigz.
-  const landStop = (key: string) => {
-    suppressWheelSync.current = true;
-    setWheelStop(key);
-    if (key === "gigz") {
-      nav.goWorld("placez");
-    } else if (key === "placez" || key === "afterz" || key === "outzide" || key === "ridez" || key === "houz" || key === "zaydark") {
-      nav.goWorld(key as WorldKey);
-    } else {
-      nav.openHub(key as HubName);
+  const [dockChannel,setDockChannel] = useState<DockChannel|null>(null);
+  const [mailThread,setMailThread] = useState<number|null>(null);
+  const [inboxThreadOpen,setInboxThreadOpen]=useState(false);
+  useEffect(()=>{
+    const thread=(e:Event)=>setInboxThreadOpen((e as CustomEvent<boolean>).detail===true);
+    window.addEventListener("zaylist:inbox-thread",thread);
+    return ()=>window.removeEventListener("zaylist:inbox-thread",thread);
+  },[]);
+  useEffect(() => {
+    function reset() {
+      setSessionGeneration(n=>n+1);
+      setDockChannel(null); setMailThread(null); setInboxThreadOpen(false);
+      setHousingFilter(""); setPendingDest(null); setPendingBizId(null); setPendingEventId(null);
+      setPendingMizzedId(null); setPendingRideOfferId(null); setPendingHouzId(null);
+      setPendingAfterzId(null); setPendingPassId(null); setPendingMarket(null); setPendingGigId(null);
+      setYouPage(null); setOverlay(null); setDrawerTab("world");
     }
-  };
+    window.addEventListener("account-changed", reset);
+    return () => window.removeEventListener("account-changed", reset);
+  },[]);
 
-  // The reverse direction: shell navigation that did NOT come from the
-  // wheel (deep links, notification targets, hub close buttons) moves
-  // the wheel to the stop the shell is actually showing. A landing's
-  // own navigation is suppressed exactly once (the clear effect below
-  // runs after every commit, so the flag can never go stale).
-  const shellStop = hub ?? (screen === "home" ? null : screen);
-  useEffect(() => {
-    if (!shellStop || shellStop === wheelStop) return;
-    if (suppressWheelSync.current) return;
-    setWheelStop(shellStop);
-  }, [shellStop, wheelStop]);
-  useEffect(() => {
-    suppressWheelSync.current = false;
-  });
+  function rememberDetent(outgoing?: Detent) {
+    const {room,detent}=locationRef.current;
+    if(room) {
+      positions.current.detents.set(room,outgoing ?? detent);
+      const scroll=phoneRef.current?.querySelector<HTMLElement>(".drawer-scroll");
+      if(scroll?.dataset.scrollView===room && scroll.clientHeight>0)positions.current.scroll.set(room,scroll.scrollTop);
+    }
+  }
+  function enterRoom(key:string,first:Detent,outgoing?:Detent) {
+    rememberDetent(outgoing);
+    const saved=positions.current.detents.get(key);
+    setDetentState(saved ?? (key==="mizzed"?"full":key==="needz"?"tall":first));
+    setWheelStop(key); setDrawerTab("world"); setOverlay(null); setYouPage(null);
+    if(["hub","scenez","glitz","needz","mizzed"].includes(key)) {
+      setHub(key as HubName); setScreen("placez");
+    } else {
+      setHub(null); setScreen(key==="gigz"?"placez":key as WorldKey);
+    }
+  }
+  const nav: Nav = useMemo(() => {
+    const depart = (next: () => void) => dropRef.current.depart(() => {setDockChannel(null);setInboxThreadOpen(false);next();});
+    const leave = (next: () => void) => dropRef.current.leaveRoom(() => {setDockChannel(null);setInboxThreadOpen(false);next();});
+    function world(key: WorldKey | HubName | "gigz") {
+      enterRoom(key,"rest");
+    }
+    return {
+      goHome: () => leave(() => {
+        if (accountRef.current) { world("hub"); return; }
+        rememberDetent(); setHub(null); setWheelStop("placez"); setScreen("home");
+        setOverlay(null); setYouPage(null); setDrawerTab("world"); setDetentState("closed");
+      }),
+      goWorld: key => leave(() => world(key)),
+      openGigz: id => leave(() => {if(id!=null)setPendingGigId(id);world("gigz");}),
+      openHub: (key,section="Personal") => leave(() => {
+        setHubSection(section);world(key);
+        if(section!=="Personal")setDetentState("full");
+      }),
+      openInbox: ()=>leave(()=>{setDrawerTab("world");setOverlay(null);setDockChannel("notifications");}),
+      closeHub: () => leave(() => world("placez")),
+      openFlyerWall: () => {
+        setOverlay(null);
+        dropRef.current.open({id:"flyer-wall", remember:true, title:"Events · Flyer Wall", presentation:"panel", content:<FlyerWall nav={nav}/>});
+      },
+      closeFlyerWall: () => dropRef.current.close("flyer-wall"),
+      openSearch: () => leave(() => setOverlay("search")),
+      closeSearch: () => setOverlay(o => o === "search" ? null : o),
+      openAbout: () => leave(() => { setDrawerTab("world"); setAuxDetent("tall"); setOverlay(o => o === "about" ? null : "about"); }),
+      closeAbout: () => setOverlay(o => o === "about" ? null : o),
+      openDestination: id => depart(() => { world("outzide"); setPendingDest(id); }),
+      openPlace: id => depart(() => { world("placez"); setPendingBizId(id); }),
+      openPass: id => depart(() => { world("hub"); setPendingPassId(String(id)); }),
+      openEvent: id => depart(() => { world("placez"); setPendingEventId(id); }),
+      openYou: page => leave(() => { setOverlay(null); setYouPage(page); }),
+      closeYou: () => setYouPage(null),
+      setDetent: d => setDetentState(d),
+    };
+  }, []);
+
+  // All twelve rooms share the same dock and sheet.
+  const landStop = (key: string) => {
+    const {room,detent} = locationRef.current;
+    const origin = closedWheelOrigin.current;
+    closedWheelOrigin.current = null;
+    if (room === key && dropRef.current.activeId) return;
+    dropRef.current.leaveRoom(() => {
+      setDockChannel(null);
+      setInboxThreadOpen(false);
+      enterRoom(key, detent === "closed" ? "rest" : detent, origin === room && key !== room ? "closed" : undefined);
+      if (room === key && detent === "closed") setDetentState("rest");
+    });
+  };
 
   // Initial landing, once the session resolves: signed in → home is
   // the Hub; signed out stays on the globe.
   const homeInitRef = useRef(false);
+  const lastSession=useRef<number|null|undefined>(undefined);
+  useEffect(()=>{
+    if(account===undefined)return;
+    const id=account?.id??null, previous=lastSession.current;
+    lastSession.current=id;
+    if(previous!==undefined && previous!==id && !location.hash.startsWith("#invite=")){
+      setHub(account?"hub":null); setScreen(account?"placez":"home"); setWheelStop(account?"hub":"placez");
+      setDrawerTab("world"); setOverlay(null); setYouPage(null); setDetentState(account?"rest":"closed");
+    }
+  },[account,nav]);
   useEffect(() => {
     if (homeInitRef.current || account === undefined) return;
     homeInitRef.current = true;
-    if (account) {
+    const landing = new URL(window.location.href);
+    if (account && !landing.searchParams.has("event") && !landing.searchParams.has("open")) {
       setHub("hub");
+      setDetentState("rest");
       setWheelStop("hub");
     }
   }, [account]);
@@ -308,8 +214,26 @@ export default function App() {
       const params=url.searchParams;
       const eventId=Number(params.get("event"));
       if(params.has("event") && Number.isSafeInteger(eventId) && eventId!==0) nav.openEvent(eventId);
+      else if(import.meta.env.VITE_PREVIEW && params.get("open")==="yes-coach") nav.openEvent(-311);
+      else if(params.get("open")==="our-hauz") {
+        const listing=Number(params.get("listing"));
+        if(Number.isSafeInteger(listing)&&listing!==0)setPendingHouzId(listing);
+        nav.goWorld("houz");
+      }
+      else if(WHEEL_WORLDS.some(w=>w.key===params.get("open"))) {
+        const key=params.get("open")!;
+        if(key==="gigz") nav.openGigz?.();
+        else if(["hub","scenez","mizzed","glitz","needz"].includes(key)) nav.openHub(key as HubName);
+        else nav.goWorld(key as WorldKey);
+      }
       else if(params.get("open")==="events") nav.openFlyerWall();
-      else if(params.get("open")==="inbox") {setDetentState("rest");setDrawerTab("notifications");}
+      else if(params.get("open")==="inbox") {
+        const thread = Number(params.get("thread"));
+        const valid = Number.isSafeInteger(thread) && thread>0;
+        setMailThread(valid ? thread : null);
+        setDockChannel(valid ? "mail" : "notifications");
+        if (valid) { url.searchParams.delete("thread"); history.replaceState(history.state, "", url); }
+      }
     };
     openLink();
     window.addEventListener("hashchange", openLink);
@@ -328,8 +252,13 @@ export default function App() {
   // lands on the real object it concerns; opening a row marks the inbox
   // read (the same badge behavior as opening the tab).
   const openNotifTarget = (t: NotifTarget) => {
-    setNotifRead(true);
-    if (t.kind === "mizzed") {
+    if (t.kind === "event") {
+      nav.openEvent(Number(t.refId));
+    } else if (t.kind === "scenez") {
+      sessionStorage.setItem("zaylist:open-club",String(t.refId));
+      nav.openHub("scenez");
+      window.dispatchEvent(new Event("open-club"));
+    } else if (t.kind === "mizzed") {
       setPendingMizzedId(t.refId);
       nav.openHub("mizzed");
     } else if (t.kind === "ride") {
@@ -351,88 +280,32 @@ export default function App() {
       nav.openHub("glitz");
     } else if (t.kind === "gig") {
       setPendingGigId(Number(t.refId));
-      nav.goWorld("placez");
+      nav.openGigz?.();
     }
   };
 
-  // Sample rows, but every target is a real object in the data the app
-  // loads: the seeded Mizzed post at Rooster Rock, Ridez's standing
-  // incoming offer, the Sunnyside housing listing, and the Zaylist gig
-  // posting in Services & Shops.
-  const notifications: NotifRow[] = import.meta.env.VITE_PREVIEW ? [
-    {
-      id: "mizzed-reply",
-      title: "Mizzed reply",
-      sub: "New reply on your post · Rooster Rock",
-      target: { kind: "mizzed", refId: 1 },
-      onTap: () => openNotifTarget({ kind: "mizzed", refId: 1 }),
-    },
-    {
-      id: "ride-offer",
-      title: "Ride offer",
-      sub: "Alex offered you a ride · Going",
-      target: { kind: "ride", refId: "offer-alex" },
-      onTap: () => openNotifTarget({ kind: "ride", refId: "offer-alex" }),
-    },
-    {
-      id: "house-chat",
-      title: "House chat",
-      sub: "New message in the Sunnyside thread",
-      target: { kind: "house", refId: 1 },
-      onTap: () => openNotifTarget({ kind: "house", refId: 1 }),
-    },
-    {
-      id: "gig-reply",
-      title: "Gig reply",
-      sub: "New reply · Site Admins Needed: Zaylist",
-      target: { kind: "gig", refId: 5 },
-      onTap: () => openNotifTarget({ kind: "gig", refId: 5 }),
-    },
-  ] : inbox.rows.map(n => ({id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
-    target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId})}));
-  const badge = import.meta.env.VITE_PREVIEW ? (notifRead ? 0 : notifications.length) : inbox.unread;
+  const notifications: NotifRow[] = inbox.rows.map(n => ({
+    id:String(n.id), title:n.title, sub:n.sub, unread:!n.seen,
+    target:{kind:n.kind,refId:n.refId}, onTap:()=>openNotifTarget({kind:n.kind,refId:n.refId}),
+  }));
+  const badge = Math.max(0, inbox.unread - inbox.mailUnread);
 
-  const overlayOpen = hub !== null || overlay !== null || youPage !== null;
-  const activeWorld = screen === "home" ? null : screen;
+  const overlayOpen = overlay !== null || youPage !== null || dockChannel !== null || drop.activeId !== null;
+  const globeHome = !hub && screen === "home";
+  const mapWorld = hub || screen === "home" ? "placez" : screen;
 
-  const pickTab = (t: DrawerTab) => {
-    setDrawerTab(t);
-    if (t === "notifications") setNotifRead(true);
-  };
 
-  // The dock's bell / inbox buttons: open the Notifications view in
-  // place (the build's standing behavior for the inbox disc), raising
-  // the dock to the open position when it is tucked or at apps.
-  const worldInbox = () => {
-    pickTab("notifications");
-    setDetentState((d) => (d === "peek" || d === "apps" ? "rest" : d));
-  };
-
-  // Home's dock: the bell (or the Notifications tab) raises it to rest;
-  // returning to the HOME tab restores the apps position. The badge
-  // count is the notifications list itself, so it can never drift from
-  // the queue.
-  const homeTab = (t: DrawerTab) => {
-    setDrawerTab(t);
-    if (t === "notifications") {
-      setNotifRead(true);
-      setDetentState("rest");
-    } else if (t === "you") {
-      setDetentState("rest");
-    } else {
-      setDetentState("apps");
-    }
-  };
-
+  function selectDockChannel(channel: DockChannel) {
+    dropRef.current.leaveRoom(() => { nav.closeSearch(); setInboxThreadOpen(false); setDockChannel(channel); });
+  }
   // The avatar tap, in any sheet: raise to rest on the YOU view.
   const openYouView = () => {
-    setDrawerTab("you");
-    setDetentState("rest");
+    dropRef.current.leaveRoom(() => { setDockChannel(null); setOverlay(null); setDrawerTab(t => t === "you" ? "world" : "you"); setAuxDetent("rest"); });
   };
 
   useEffect(()=>{
     function escape(event:KeyboardEvent){
-      if(event.key!=="Escape"||event.defaultPrevented||document.querySelector("dialog[open]"))return;
+      if(event.key!=="Escape"||event.defaultPrevented||dropRef.current.activeId||document.querySelector("dialog[open]"))return;
       if(youPage) nav.closeYou();
       else if(overlay) setOverlay(null);
       else if(hub) nav.closeHub();
@@ -441,21 +314,56 @@ export default function App() {
     return ()=>document.removeEventListener("keydown",escape);
   },[nav,youPage,overlay,hub]);
   const youMenu = <YouMenu nav={nav} />;
+  const auxiliary=drawerTab==="you" || overlay==="about";
+  const cardRoom = auxiliary || overlay || dockChannel || youPage ? null : currentRoom;
+  useLayoutEffect(() => {
+    drop.restoreRoom(cardRoom, account === undefined ? null : identity);
+  }, [cardRoom, identity, account === undefined, drop.restoreRoom]);
+  const resize=auxiliary?setAuxDetent:setDetentState;
+  function roomDrawer(key:string) {
+    switch(key) {
+      case "placez": return <Placez nav={nav} active pendingBizId={pendingBizId} pendingEventId={pendingEventId}
+        pendingGigId={null} clearPendingBiz={clearPendingBiz} clearPendingEvent={clearPendingEvent} clearPendingGig={clearPendingGig}/>;
+      case "outzide": return <Outzide nav={nav} active pendingDest={pendingDest} clearPendingDest={clearPendingDest}/>;
+      case "afterz": return <Afterz nav={nav} active pendingRoomId={pendingAfterzId} clearPendingRoom={()=>setPendingAfterzId(null)}/>;
+      case "ridez": return <Ridez nav={nav} active pendingOfferId={pendingRideOfferId} clearPendingOffer={clearPendingRideOffer}/>;
+      case "houz": return <Houz nav={nav} active filter={housingFilter} onFilter={setHousingFilter}
+        pendingHouzId={pendingHouzId} clearPendingHouz={clearPendingHouz}/>;
+      case "zaydark": return <ZayDark nav={nav} active/>;
+      case "mizzed": return <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed}/>;
+      case "gigz": return <Gigz nav={nav} active pendingGigId={pendingGigId} clearPendingGig={clearPendingGig}/>;
+      case "hub": case "scenez": case "needz": case "glitz":
+        return <HubContent nav={nav} hub={key} pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
+          initialSection={hubSection} pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}/>;
+      default: return null;
+    }
+  }
 
   return (
-    <InboxStatus.Provider value={inbox.state}><div ref={phoneRef} className="phone">
+    <div ref={phoneRef} className="phone" data-world={wheelStop}
+      onPointerDownCapture={event => {
+        // Save the departing room before the existing wheel gesture lifts a closed dock.
+        const onWheel = event.target instanceof Element && event.target.closest(".wheel-zone,.wheel-top-strip");
+        closedWheelOrigin.current = event.isPrimary && onWheel && detent === "closed" ? currentRoom : null;
+      }}
+      onPointerCancelCapture={() => { closedWheelOrigin.current = null; }}
+      onKeyDownCapture={() => { closedWheelOrigin.current = null; }}>
       {/* Map behind everything on world screens; home hides it behind the globe. */}
-      {screen !== "home" && (
+      {!globeHome && (
         <div className="map-wrap">
-          <WorldMap key={screen === "zaydark" ? "private" : "public"} world={screen} nav={nav} onReady={setBgMap}
-            onBoard={(kind,refId)=>openNotifTarget({kind,refId})} />
+          <WorldMap key={identity+":"+(mapWorld === "zaydark" ? "private" : mapWorld === "houz" ? "houz" : "public")}
+            world={mapWorld} room={wheelStop} memory={memory.maps} nav={nav} housingFilter={housingFilter}
+            onBoard={(kind,refId)=>{
+              if(kind==="house"){setPendingHouzId(Number(refId));nav.goWorld("houz");}
+              else openNotifTarget({kind,refId});
+            }} />
         </div>
       )}
-      {screen !== "home" && <div className="map-top-scrim" aria-hidden="true" />}
+      {!globeHome && <div className="map-top-scrim" aria-hidden="true" />}
 
       <Worldmark
-        variant={screen === "home" ? "home" : "world"}
-        hidden={overlayOpen}
+        variant={globeHome ? "home" : "world"}
+        hidden={overlayOpen || detent === "full"}
         onTap={nav.goHome}
       />
 
@@ -463,140 +371,41 @@ export default function App() {
         {import.meta.env.VITE_PREVIEW ? "SANDBOX · PREVIEW" : "SANDBOX"}
       </div>
 
-      {/* Search lives in the dock's lip now (the brief's top shortcuts).
-          Home's top bar is gone entirely (Tucker, Nov 29, 2026): only
-          the worldmark stays at the top — Home, About, Search and the
-          avatar all live in the top of the drawer. */}
-
-      {screen === "home" && (
-        <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "apps"} />
+      {globeHome && (
+        <Home nav={nav} sheetEngaged={drawerTab !== "world" || detent !== "closed"} />
       )}
 
-      {/* The shell's drawer: the gel wheel is its navigation now
-          (shell/WheelDock.tsx), wired to the same plumbing the old
-          dock used — the inbox context and its badge, the You view,
-          the key-lens feed, the detent ladder. On Home its reveal
-          carries the home note; on worlds it carries the active world. */}
-      {(screen === "home" || activeWorld) && (
         <WheelDock
           stop={wheelStop}
           onLand={landStop}
           onHome={nav.goHome}
-          onSearch={nav.openSearch}
+          onSearch={overlay === "search" ? nav.closeSearch : nav.openSearch}
+          search={overlay === "search" ? <Search nav={nav} /> : null}
           onAbout={nav.openAbout}
-          detent={detent}
-          onDetent={(d) => setDetentState(d)}
+          detent={drop.expanded || dockChannel && inboxThreadOpen ? "full" : dockChannel ? "tall" : auxiliary ? auxDetent : detent}
+          onDetent={drop.activeId ? d => drop.depart(() => resize(d)) : resize}
           tab={drawerTab}
           badge={badge}
-          onInbox={() => (screen === "home" ? homeTab("notifications") : worldInbox())}
-          notifications={notifications}
-          onYou={openYouView}
+          mailBadge={inbox.mailUnread}
+          onNotifications={() => selectDockChannel("notifications")}
+          onMail={() => { setMailThread(null); selectDockChannel("mail"); }}
+          onYou={() => { nav.closeSearch(); openYouView(); }}
           youMenu={youMenu}
-          lensImage={lensImage}
-          lensHandleRef={lensApiRef}
-          overlayOpen={overlayOpen}
-          showHero={screen !== "home"}
+          overlayOpen={overlay === "search" || youPage !== null}
+          scrollResize={!overlayOpen}
+          scrollMemory={memory.scroll}
+          scrollView={drawerTab==="you"?"you":overlay==="about"?"about":currentRoom??"globe"}
+          showHero={!globeHome && overlay !== "about"}
         >
-          {screen === "home" ? (
-            <></>
-          ) : (
-            <>
-              <div style={{ display: screen === "placez" ? "block" : "none" }}>
-                <Placez
-                  nav={nav}
-                  active={screen === "placez"}
-                  pendingBizId={pendingBizId}
-                  pendingEventId={pendingEventId}
-                  pendingGigId={pendingGigId}
-                  clearPendingBiz={clearPendingBiz}
-                  clearPendingEvent={clearPendingEvent}
-                  clearPendingGig={clearPendingGig}
-                />
-              </div>
-              <div style={{ display: screen === "afterz" ? "block" : "none" }}>
-                <Afterz nav={nav} active={screen === "afterz"} pendingRoomId={pendingAfterzId} clearPendingRoom={()=>setPendingAfterzId(null)} />
-              </div>
-              <div style={{ display: screen === "outzide" ? "block" : "none" }}>
-                <Outzide
-                  nav={nav}
-                  active={screen === "outzide"}
-                  pendingDest={pendingDest}
-                  clearPendingDest={clearPendingDest}
-                />
-              </div>
-              <div style={{ display: screen === "ridez" ? "block" : "none" }}>
-                <Ridez
-                  nav={nav}
-                  active={screen === "ridez"}
-                  pendingOfferId={pendingRideOfferId}
-                  clearPendingOffer={clearPendingRideOffer}
-                />
-              </div>
-              <div style={{ display: screen === "houz" ? "block" : "none" }}>
-                <Houz
-                  nav={nav}
-                  active={screen === "houz"}
-                  pendingHouzId={pendingHouzId}
-                  clearPendingHouz={clearPendingHouz}
-                />
-              </div>
-              <div style={{ display: screen === "zaydark" ? "block" : "none" }}>
-                <ZayDark nav={nav} active={screen === "zaydark"} />
-              </div>
-            </>
-          )}
+          <RoomDrawers key={identity} room={overlay==="about"?null:currentRoom} render={roomDrawer}/>
+          {overlay==="about" && <AboutOverlay nav={nav}/>}
+          {globeHome && overlay!=="about" && detent!=="closed" && <HomeRails nav={nav} openWorld={landStop}/>}
         </WheelDock>
-      )}
 
-      {hub && hub !== "mizzed" && (
-        <HubOverlay
-          hub={hub}
-          pendingMarket={pendingMarket} clearPendingMarket={()=>setPendingMarket(null)}
-          pendingPassId={pendingPassId} clearPendingPass={()=>setPendingPassId(null)}
-          nav={nav}
-          badge={badge}
-          notifications={notifications}
-          onInboxSeen={() => setNotifRead(true)}
-        />
-      )}
+      <DropInHost />
+      {dockChannel && <DockInbox channel={dockChannel} inbox={inbox} rows={notifications}
+        threadId={mailThread} onSelect={selectDockChannel} onClose={()=>setDockChannel(null)} />}
 
-      {hub === "mizzed" && (
-        <div className="overlay" role="dialog" aria-label="Mizzed">
-          <header
-            className="overlay-header"
-            style={{ "--overlay-accent": HUB_ACCENTS.mizzed } as CSSProperties}
-          >
-            <span className="overlay-title display"><SectionMark name="mizzed" label="Mizzed" /></span>
-            <button type="button" className="overlay-close" onClick={nav.closeHub} aria-label="Close Mizzed">
-              ✕
-            </button>
-          </header>
-          <div className="overlay-body">
-            <Mizzed nav={nav} pendingPostId={pendingMizzedId} clearPendingPost={clearPendingMizzed} />
-          </div>
-        </div>
-      )}
-
-      {overlay === "flyerwall" && (
-        <div className="overlay" role="dialog" aria-label="Flyer Wall">
-          <header
-            className="overlay-header"
-            style={{ "--overlay-accent": "var(--ink)" } as CSSProperties}
-          >
-            <span className="overlay-title display"><SectionMark name="flyerwall" label="Flyer Wall" /></span>
-            <button type="button" className="overlay-close" onClick={nav.closeFlyerWall} aria-label="Close Flyer Wall">
-              ✕
-            </button>
-          </header>
-          <div className="overlay-body">
-            <FlyerWall nav={nav} />
-          </div>
-        </div>
-      )}
-
-      {overlay === "search" && <Search nav={nav} />}
-
-      {overlay === "about" && <AboutOverlay nav={nav} />}
 
       {youPage && (
         <YouOverlay page={youPage} onClose={nav.closeYou} onNavigate={nav.openYou} nav={nav} />
@@ -609,6 +418,6 @@ export default function App() {
           {toastMsg}
         </div>
       )}
-    </div></InboxStatus.Provider>
+    </div>
   );
 }

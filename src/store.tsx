@@ -13,8 +13,9 @@ export type Detent = "closed" | "rest" | "tall" | "full";
 export interface Nav {
   goHome(): void;
   goWorld(w: WorldKey): void;
-  openGigz?(): void;
-  openHub(h: HubName): void;
+  openGigz?(id?:number): void;
+  openHub(h: HubName, section?:string): void;
+  openInbox?():void;
   closeHub(): void;
   openFlyerWall(): void;
   closeFlyerWall(): void;

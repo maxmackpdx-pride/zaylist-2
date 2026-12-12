@@ -1,3 +1,4 @@
+import {Reviews,useWorkspace} from "../admin/Workspace";
 import {IntakeHistory} from "../community/MemberIntake";
 import {createPortal} from "react-dom";
 import FormCard from "../components/dropins/FormCard";
@@ -188,6 +189,15 @@ export function DockInbox({channel,onSelect,onClose,inbox,rows,threadId}:{
   channel:DockChannel;onSelect:(channel:DockChannel)=>void;onClose:()=>void;
   inbox:InboxState;rows:NotifRow[];threadId:number|null;
 }) {
+  const access=useWorkspace();
+  const [office,setOffice]=useState("");
+  const [announcement,setAnnouncement]=useState("");
+  const desk=office==="Owner" ? access?.owner && office : access?.scopes.length && office;
+  const select=(name:string)=>{
+    setTicket(null);setAnnouncement("");
+    if(name==="mail"||name==="notifications"){setOffice("");onSelect(name);}
+    else setOffice(name);
+  };
   const dialog=useRef<HTMLDialogElement>(null);
   const host=document.querySelector<HTMLElement>(".mdock-reveal");
   const [ticket,setTicket]=useState<string|number|null>(null);
@@ -222,23 +232,26 @@ export function DockInbox({channel,onSelect,onClose,inbox,rows,threadId}:{
   },[onClose]);
   useEffect(()=>{
     setReadError(false);
-    if(preview || !unread || !newest || inbox.state!=="ready") return;
+    if(desk || preview || !unread || !newest || inbox.state!=="ready") return;
     let live=true;
     request("/seen",{channel,through:newest}).then(refresh).catch(()=>{if(live)setReadError(true);});
     return ()=>{live=false;};
-  },[channel,newest,unread,inbox.state,attempt]);
+  },[channel,newest,unread,inbox.state,attempt,desk]);
   if(!host)return null;
   return createPortal(<dialog ref={dialog} className="dock-inbox" aria-labelledby="dock-inbox-title"
     onCancel={event=>{event.preventDefault();onClose();}}
     onClick={event=>{if(event.target!==dialog.current)return;const box=dialog.current.getBoundingClientRect();
       if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)onClose();}}>
-    <header className="dock-inbox-head"><h2 id="dock-inbox-title">{channel==="mail"?"Chats":"Notifications"}</h2>
+    <header className="dock-inbox-head"><h2 id="dock-inbox-title">{desk || (channel==="mail"?"Chats":"Notifications")}</h2>
       <button type="button" autoFocus className="btn-word" aria-label={"Close "+channel} onClick={onClose}>Close</button></header>
     <div className="hub-view-rail" role="group" aria-label="Inbox panels">
-      <button type="button" className="chip" aria-pressed={channel==="notifications"} onClick={()=>onSelect("notifications")}>Notifications</button>
-      <button type="button" className="chip" aria-pressed={channel==="mail"} onClick={()=>onSelect("mail")}>Chats</button>
+      <button type="button" className="chip" aria-pressed={!desk && channel==="notifications"} onClick={()=>select("notifications")}>Notifications</button>
+      <button type="button" className="chip" aria-pressed={!desk && channel==="mail"} onClick={()=>select("mail")}>Chats</button>
+      {!!access?.scopes.length && <button className="chip" aria-pressed={desk==="Admin"} onClick={()=>select("Admin")}>Admin</button>}
+      {access?.owner && <button className="chip" aria-pressed={desk==="Owner"} onClick={()=>select("Owner")}>Owner</button>}
     </div>
     <div className="dock-inbox-scroll">
+      {desk && access ? <Reviews key={desk} access={access} owner={desk==="Owner"}/> : announcement ? <article><button className="btn-word" onClick={()=>setAnnouncement("")}>Back to inbox</button><h3>Zaylist update</h3><p>{announcement}</p></article> : <>
       {ticket!==null && <><button className="btn-word" onClick={()=>setTicket(null)}>Back to inbox</button><IntakeHistory ticket={ticket}/></>}
       {readError && <p role="alert">Read status could not be saved. <button className="btn-word" onClick={()=>setAttempt(n=>n+1)}>Retry</button></p>}
       {ticket!==null ? null : inbox.state==="guest" ? <button className="btn-word" onClick={()=>{onClose();openAccount();}}>{preview?"Enter demo profile":"Sign in"} to open {channel}</button>
@@ -248,11 +261,12 @@ export function DockInbox({channel,onSelect,onClose,inbox,rows,threadId}:{
 
         {rooms.filter(r=>r.unread && !rows.some(n=>n.target.kind==="room" && n.target.refId===r.kind+"/"+r.refId)).map(r=><button className="notif-row" key={r.kind+":"+r.refId} onClick={()=>{setInitialRoom(r);onSelect("mail");}}><strong>{r.title}</strong><span>{r.unread} new {r.unread===1?"message":"messages"} · {roomLabels[r.kind]}</span></button>)}
         {!rows.length && !rooms.some(r=>r.unread) && <p>No notifications yet.</p>}
-        {rows.slice(0,limit).map(row=><button className="notif-row" key={row.id} onClick={()=>{if(row.target.kind==="feedback"){setTicket(row.target.refId);return;}if(row.target.kind==="room"){const r=rooms.find(r=>r.kind+"/"+r.refId===row.target.refId);if(r){setInitialRoom(r);onSelect("mail");}return;}onClose();row.onTap();}}>
+        {rows.slice(0,limit).map(row=><button className="notif-row" key={row.id} onClick={()=>{if(row.target.kind==="announcement"){setAnnouncement(row.sub);return;}if(row.target.kind==="feedback"){setTicket(row.target.refId);return;}if(row.target.kind==="room"){const r=rooms.find(r=>r.kind+"/"+r.refId===row.target.refId);if(r){setInitialRoom(r);onSelect("mail");}return;}onClose();row.onTap();}}>
           <span className="notif-main"><strong className="notif-title">{row.title}</strong><span className="notif-sub">{row.sub}</span></span>
         </button>)}
         {rows.length>limit && <button className="btn-word" onClick={()=>setLimit(n=>n+10)}>More notifications</button>}
       </> : <MailContent initialRoom={initialRoom} notices={rows} state={inbox.state} initialThread={threadId} onClose={onClose} />}
+      </>}
     </div>
   </dialog>,host);
 }

@@ -19,7 +19,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
   const drawer = root;
   void drawer;
         var ideaToggle = root.querySelector("#ideaToggle");
-        var ideaBody = root.querySelector("#ideaBody");
+        var ideaBody = root.querySelector<HTMLElement>("#ideaBody");
         ideaBody.inert = true;
         ideaBody.setAttribute('aria-hidden', 'true');
         ideaToggle.addEventListener('click', function(){
@@ -44,7 +44,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
           });
         });
 
-        var text = root.querySelector("#ideaText");
+        var text = root.querySelector<HTMLTextAreaElement>("#ideaText");
         var count = root.querySelector("#count");
         text.addEventListener('input', function(){
           count.textContent = text.value.length + ' / 280';
@@ -52,7 +52,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
 
         var done = root.querySelector("#ideaDone");
         var echo = root.querySelector("#ideaEcho");
-        var mail = root.querySelector("#mailLink");
+        var mail = root.querySelector<HTMLAnchorElement>("#mailLink");
         root.querySelector("#submitBtn").addEventListener('click', function(){
           var idea = text.value.trim();
           if(!idea){
@@ -90,7 +90,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
         var feelAC = null, feelMaster = null;
         function feelUnlock(){
           if(!feelAC){
-            var AC = window.AudioContext || window.webkitAudioContext;
+            var AC = window.AudioContext || (window as Window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
             if(!AC) return;
             feelAC = new AC();
             feelMaster = feelAC.createGain(); feelMaster.gain.value = 0.5;
@@ -176,7 +176,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
 
         /* The light beam: fills the timeline path as you scroll the drawer */
         var wrap = root.querySelector("#tlWrap");
-        var beam = root.querySelector("#tlBeam");
+        var beam = root.querySelector<HTMLElement>("#tlBeam");
         var items = Array.prototype.slice.call(wrap.querySelectorAll('.tl-item, .dated li'));
         var ticking = false;
         function updateBeam(){
@@ -382,7 +382,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
         var BLOOM_BASE = 8;
         var BLOOM_TOP = 5;
         var GEL_BLOOM_TOP = BLOOM_TOP;
-        function bloomBlur(pos, isCentre, base){
+        function bloomBlur(pos, isCentre, base?:number){
           if(base === undefined) base = BLOOM_BASE;
           var taper = 1 - smooth(0, 0.91, Math.min(1, pos));
           if(taper <= 0) return 0;
@@ -392,7 +392,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
           if(base === undefined) base = BLOOM_BASE;
           return bloomBlur(0, true, base) * TIMING.capsuleBloomFactor * (offWorld ? TIMING.offBloomBoost : 1);
         }
-        function dropletBloomBlur(pos, isCentre, key, zdDark, azDark, L, base){
+        function dropletBloomBlur(pos, isCentre, key, zdDark, azDark, L, base?:number){
           if(base === undefined) base = BLOOM_BASE;
           var b = bloomBlur(pos, isCentre, base);
           if(key === "zaydark") b *= 1 + 0.15 * (L.zdOff || 0);
@@ -548,7 +548,7 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
           if(reduced || !landed) return 1;
           return flickerLevel(AZ_FLICKER_KEYS, ageMs, 0.06);
         }
-        function gigzFlip(now, landAt, reduced){
+        function gigzFlip(now, landAt, reduced?:boolean){
           if(reduced || !landAt || landAt < 0) return { c:1, face:0, vis:0, ang:0, on:false };
           var ft = (now - landAt) / 6500;
           if(ft < 0 || ft >= 1) return { c:1, face:8, vis:0, ang:Math.PI * 8, on:false };
@@ -850,7 +850,7 @@ function gelTireMarkings(ctx, cx, cy, rad, sel, rot) {
 }
 
 /* ------------- Afterz crescent + house (clone 1554-1596) ------------- */
-function gelCrescentSelector(ctx, cx, cy, rad, alpha, bloom, fillCol) {
+function gelCrescentSelector(ctx, cx, cy, rad, alpha, bloom, fillCol?:string) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.globalAlpha = alpha;
@@ -1209,12 +1209,12 @@ function gelHouzSig(ctx, cx, cy, age, sessA, inPhase, khMul) {
            SelectorMorph draw blocks, merged onto the one canvas in the
            clone's own draw order: selector under-block, beam, droplets,
            over-block), driven by WheelDock's drag model. ---- */
-        var wheelZone = root.querySelector("#wheelZone");
-        var wheelCanvas = root.querySelector("#wheelCanvas");
-        var wheelTopbar = root.querySelector("#wheelTopbar");
+        var wheelZone = root.querySelector<HTMLElement>("#wheelZone");
+        var wheelCanvas = root.querySelector<HTMLCanvasElement>("#wheelCanvas");
+        var wheelTopbar = root.querySelector<HTMLElement>("#wheelTopbar");
         var wheelCtx = wheelCanvas.getContext("2d");
-        var wheelCard = root.querySelector("#wheelCard");
-        var wheelImg = root.querySelector("#wheelImg");
+        var wheelCard = root.querySelector<HTMLElement>("#wheelCard");
+        var wheelImg = root.querySelector<HTMLImageElement>("#wheelImg");
         var wheelAboutName = root.querySelector("#wheelAboutName");
         var wheelAboutEl = root.querySelector("#wheelAbout");
         WHEEL_WORLDS.forEach(function(w){ var im = new Image(); im.src = w.img; });
@@ -1538,7 +1538,7 @@ function gelHouzSig(ctx, cx, cy, age, sessA, inPhase, khMul) {
               var hgr = ctx.createRadialGradient(ccx, ccy, 0, ccx, ccy, hSize * 1.05);
               hgr.addColorStop(0, "rgba(255,51,85," + (0.20 * hs) + ")");
               hgr.addColorStop(1, "rgba(255,51,85,0)");
-              ctx.beginPath(); ctx.arc(ccx, ccy, hSize * 1.05, 0, 0, Math.PI * 2);
+              ctx.beginPath(); ctx.arc(ccx, ccy, hSize * 1.05, 0, Math.PI * 2);
               ctx.fillStyle = hgr; ctx.fill();
               ctx.restore();
               gelHeartSelector(ctx, ccx, ccy, hSize, -0.30, 0.95 * hs, CENTRE_BLOOM * 0.90 * hs);

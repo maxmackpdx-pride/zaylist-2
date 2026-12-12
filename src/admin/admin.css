@@ -128,3 +128,19 @@
   color: var(--ink);
   margin-right: 3px;
 }
+
+.work-panel {color:var(--ink);overflow-wrap:anywhere;min-width:0;padding:12px 0 22px}
+.work-panel details {padding:8px 0;border-bottom:1px solid var(--line)}
+.work-panel summary {padding:12px 4px;min-height:44px;cursor:pointer;font-weight:700}
+.work-panel small {display:block;margin-top:4px;color:var(--ink-dim)}
+.work-panel .work-panel {padding-top:0}
+.work-panel .community-form {margin:12px 0}
+
+.mdock .hub-workspace {padding:14px 16px 40px}
+.mdock .hub-workspace .hub-view-rail {gap:8px}
+.work-panel .community-form input {border:1px solid var(--line)}
+.work-panel :is(button,select,input) {min-height:44px}
+.work-picker {width:100%;padding:10px 12px;margin:0 0 12px;background:var(--z-oled);color:var(--cyan);font-size:16px;border:1px solid var(--line);border-radius:10px}
+.permission-list button {display:flex;width:100%;align-items:center;justify-content:space-between;color:inherit;background:none;border:none;border-top:1px solid var(--line)}
+.permission-list button:after {content:"";width:34px;height:20px;border-radius:16px;background:radial-gradient(circle at 10px center,var(--ink) 7px,transparent 8px),var(--line)}
+.permission-list button[aria-checked=true]:after {background:radial-gradient(circle at 24px center,var(--z-oled) 7px,transparent 8px),var(--cyan)}

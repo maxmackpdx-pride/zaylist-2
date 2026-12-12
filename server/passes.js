@@ -297,7 +297,7 @@ export function mountPasses(app, db, snap) {
     res.json({
       spots,
       teams,
-      canConfigure: user.role === "owner",
+      canConfigure: user.role === "owner" || !!app.locals.hostedEvents?.(user.id).length,
       canAdmin: user.role === "owner",
       deskEvents: teams.filter(e=>access(e.id,user.id)?.allocate).map(e=>e.id),
       canDesk: user.role === "owner" || user.role === "full" || teams.some(e=>access(e.id,user.id)?.role==="full"),
@@ -312,7 +312,8 @@ export function mountPasses(app, db, snap) {
     res.json({spot:spot ?? null});
   });
   app.get("/api/passes/events", (req, res) => {
-    if (req.account.role !== "owner") return unavailable(res);
+    const hosted = app.locals.hostedEvents?.(req.account.id) || [];
+    if (req.account.role !== "owner" && !hosted.length) return unavailable(res);
     const rows = snap
       .prepare(
         "SELECT id,title,venue_name AS venue,date_start AS dateStart,date_end AS dateEnd FROM events WHERE status='LIVE' AND is_public=1 AND coalesce(is_private,0)=0 ORDER BY date_start",
@@ -324,10 +325,11 @@ export function mountPasses(app, db, snap) {
         .all()
         .map((s) => s.event),
     );
-    res.json(rows.filter((e) => !taken.has(e.id) && !ended(e)));
+    res.json(rows.filter((e) => (req.account.role==="owner" || hosted.includes(e.id)) && !taken.has(e.id) && !ended(e)));
   });
   mutation("/configure", (req) => {
-    if (req.account.role !== "owner") fail("This guest list is unavailable.", 404);
+    if (req.account.role !== "owner" && (req.body.handle || !app.locals.hostedEvents?.(req.account.id).includes(Number(req.body.event))))
+      fail("This guest list is unavailable.", 404);
     const e = event(Number(req.body.event));
     if (!e || !num(req.body.capacity) || !req.body.capacity)
       fail("Choose an event and a positive spot limit.", 400);

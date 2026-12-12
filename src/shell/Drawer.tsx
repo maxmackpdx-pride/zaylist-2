@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import {useWorkspace} from "../admin/Workspace";
 import type { Nav, YouPage } from "../store";
 import UserAvatar from "../components/UserAvatar";
 import { getMe, getProfile, type YouProfile } from "../you/youApi";
@@ -14,7 +15,7 @@ import { getMe, getProfile, type YouProfile } from "../you/youApi";
 /* A notification's typed target: the actual object the row concerns.
    App resolves the target into a navigation (pending-id deep link, the
    same pattern as event/business deep links) — no row is a dead end. */
-export type NotifKind = "feedback" | "room" | "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message" | "event" | "scenez";
+export type NotifKind = "announcement" | "feedback" | "room" | "mizzed" | "ride" | "house" | "gig" | "pass" | "afterz" | "zaydark" | "giftz" | "sellz" | "message" | "event" | "scenez";
 export interface NotifTarget {
   kind: NotifKind;
   refId: string | number;
@@ -158,6 +159,7 @@ const rowGlyph = (paths: ReactNode, filled = false) => (
    About opens the About overlay. Notifications is its own tab, never a
    row here. */
 export function YouMenu({ nav }: { nav: Nav }) {
+  const access=useWorkspace();
   const [me, setMe] = useState<{ name: string; handle: string | null } | null>(null);
   useEffect(() => {
     let live = true;
@@ -254,6 +256,10 @@ export function YouMenu({ nav }: { nav: Nav }) {
     },
   ];
 
+  if(nav.openInbox) rows.unshift({label:"Inbox",glyph:rowGlyph(<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>),onTap:nav.openInbox});
+  for(const section of [access?.hosting && "Work",access?.scopes.length && "Admin"].filter(Boolean) as string[]){
+    rows.unshift({label:"Hub · "+section,glyph:rowGlyph(<path d="M3 6h18v15H3zM8 6V3h8v3M3 12h18"/>),onTap:()=>nav.openHub("hub",section)});
+  }
   return (
     <div className="you-menu">
       <div className="you-profile">
