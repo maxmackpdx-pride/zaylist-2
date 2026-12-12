@@ -129,6 +129,7 @@
 .gm-workspace .gm-back svg{width:14px;height:14px}
 /* One expanded market card. The sheet itself owns vertical scrolling. */
 .gm-workspace .gm-detail{
+  overflow:clip;
   border:1px solid var(--gm-line);
   border-radius:var(--gm-radius);
   background:linear-gradient(155deg,color-mix(in srgb,var(--g) 5%,#0e0e10),#0c0c0e 72%);
