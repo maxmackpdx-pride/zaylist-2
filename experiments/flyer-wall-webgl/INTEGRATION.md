@@ -2,7 +2,7 @@
 
 Components live in src/components/ui/cloth-works-gallery.tsx and src/components/ui/satin.tsx. The gallery now contains the supplied Three.js renderer, wrapping row, spring, membrane, fold shader, pointer capture and Index view. Satin contains the supplied WebGL2 Verlet membrane, stick constraints, pinch, sheen and settling. The pasted gallery shader strings needed escaped newlines to compile. Both demos are alongside the components with distinct filenames.
 
-Demo B mounts src/components/ui/flyer-wall-scroll.ts in the original wall. Build the checked-in b/flyer-air.js with npm run build:flyer-webgl. Downward pulls lift the bottom edge around the pinned top. Scrolling farther down the wall presses the sheets flat and moves a band of light across them. A damped spring settles the visible sheets after input ends. The wall uses the original DOM for both animation and hit testing. Reduced motion leaves the sheets at rest.
+Demo B mounts src/components/ui/flyer-wall-scroll.ts in the original wall. Build the checked-in b/flyer-air.js with npm run build:flyer-webgl. Downward pulls lift the bottom edge around the pinned top. Scrolling farther down the wall presses the sheets flat and moves a band of light across them. Coupled springs down both edges of each visible sheet flex nine material strips. The top stays pinned and the two lower corners can curl and settle independently. The wall uses the original DOM for both animation and hit testing. Reduced motion leaves the sheets at rest.
 
 The flyer-wall styles in b/index.html hide printed copy while preserving it for accessibility and restoration. Hearts remain interactive. Remove the scoped paper styles and flyer-air entry to restore the original appearance.
 

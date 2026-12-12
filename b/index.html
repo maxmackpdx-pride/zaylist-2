@@ -2804,10 +2804,12 @@ textarea.f-in{min-height:74px;resize:vertical}
   <style>
 /* Keep the original artwork, row heights, hit targets and accessible copy. */
 #flyerwall .fw-row3 > :is(.fx-poster,.fx-blank) > :not(.fx-heart,.ab-pin,.tape,.outing-photo,.fw-fold) { opacity:0; user-select:none }
-#flyerwall .fw-row3 > :is(.fx-poster,.fx-blank) { transform-origin:50% 0; rotate:x var(--air-lift,0deg) }
-#flyerwall .fw-row3 { perspective:800px }
-#flyerwall .fw-fold { pointer-events:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit; z-index:1 }
-#flyerwall .fw-fold i { position:absolute; inset:-35% 0; opacity:0; background:linear-gradient(173deg,transparent 25%,rgba(0,0,0,.15) 40%,rgba(255,255,255,.26) 48%,transparent 57%,rgba(0,0,0,.15) 67%,transparent 78%); }
+#flyerwall .fw-fold { display:none; pointer-events:none; position:absolute; inset:0; z-index:1 }
+#flyerwall .fw-fold i { position:absolute; inset:0 0 auto; width:100%; transform-origin:0 0; background-repeat:no-repeat }
+#flyerwall .fw-fold i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(0,0,0,var(--fold-left,0)),rgba(0,0,0,var(--fold-right,0))) }
+#flyerwall .fw-bending { background:transparent!important; border-color:transparent!important; box-shadow:none; overflow:visible }
+#flyerwall .fw-bending > .outing-photo,#flyerwall .outing-poster.fw-bending::after { visibility:hidden }
+#flyerwall .fw-bending > .fw-fold { display:block }
 </style>
     </head>
   <body>
@@ -13897,6 +13899,6 @@ document.addEventListener('click', function(e){
     <script src="./eventz-redesign.js?v=ezr-3"></script>
     <script src="./placez-redesign.js?v=pzr-3"></script>
     <script src="./gel.js?v=gel-1"></script>
-    <script src="./flyer-air.js?v=1"></script>
+    <script src="./flyer-air.js?v=2"></script>
 </body>
 </html>

@@ -1,5 +1,4 @@
-// A pinned sheet catches air under its hem on a downward pull. The opposite
-// stroke presses it to the wall and launches a travelling wave of fold light.
+import { FlyerFabric, bands } from "./flyer-fabric";
 const paperSelector = ".fw-row3 > :is(.fx-poster, .fx-blank)";
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -7,21 +6,27 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   const body = wall.querySelector<HTMLElement>(".fw-body");
   if (!body) return;
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
-  const papers = new Map<HTMLElement, { phase: number; light: HTMLElement }>();
+  type Paper = {
+    fabric: FlyerFabric; layer: HTMLElement; strips: HTMLElement[]; heart: HTMLElement | null;
+    w: number; h: number; brush: number; contact: number;
+  };
+  const papers = new Map<HTMLElement, Paper>();
   const visible = new Set<HTMLElement>();
   let frame = 0, lastFrame = 0, lastInput = 0, lastScroll = body.scrollTop;
-  let speed = 0, angle = 0, angularVelocity = 0, ripple = 0, phase = 0;
+  let speed = 0, phase = 0;
   let finger: { id: number; y: number; time: number } | undefined;
 
   function rest(el: HTMLElement) {
-    el.style.removeProperty("--air-lift");
-    const light = papers.get(el)?.light;
-    if (light) light.style.opacity = "0";
+    const p = papers.get(el);
+    if (!p) return;
+    p.fabric.reset(); p.brush = 0;
+    el.classList.remove("fw-bending");
+    p.heart?.style.removeProperty("translate");
   }
   function reset() {
     cancelAnimationFrame(frame);
     frame = 0;
-    speed = angle = angularVelocity = ripple = 0;
+    speed = 0;
     finger = undefined;
     lastScroll = body!.scrollTop;
     visible.forEach(rest);
@@ -31,28 +36,52 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
     const dt = Math.min(0.032, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (now - lastInput > 45) speed *= Math.exp(-dt * 16);
-    const lift = clamp(speed / 1200, 0, 1) * 17;
-    const pressure = clamp(-speed / 1100, 0, 1);
-    // Air pressure lifts the lower edge. Weight, spring tension and damping
-    // return it to the wall. Contact dissipates inward velocity.
-    angularVelocity += ((lift - angle) * 88 - angularVelocity * 12 - 10 - pressure * 75) * dt;
-    angle = clamp(angle + angularVelocity * dt, 0, 19);
-    if (angle === 0 && angularVelocity < 0) angularVelocity = 0;
-    ripple += (pressure - ripple) * (1 - Math.exp(-dt * (pressure > ripple ? 16 : 5)));
-    phase += dt * (6 + pressure * 7);
-    if (Math.abs(speed) < 1 && angle < 0.025 && Math.abs(angularVelocity) < 0.15 && ripple < 0.005) {
-      visible.forEach(rest);
-      return;
-    }
+    phase += dt;
+    let busy = Math.abs(speed) > 2;
     for (const el of visible) {
-      const paper = papers.get(el)!;
-      const wave = Math.sin(phase + paper.phase);
-      const liftAngle = angle * (0.9 + 0.09 * Math.cos(paper.phase)) + ripple * (1 + wave) * 0.55;
-      el.style.setProperty("--air-lift", liftAngle.toFixed(2) + "deg");
-      paper.light.style.opacity = Math.min(0.55, angle * 0.012 + ripple * 0.47).toFixed(3);
-      paper.light.style.transform = "translateY(" + (wave * 17).toFixed(1) + "%)";
+      const p = papers.get(el)!;
+      if (!p.w || !p.h) continue;
+      p.brush *= Math.exp(-dt * 12);
+      const wind = clamp(speed / 1100, -1, 1);
+      const steps = Math.ceil(dt * 120);
+      let moving = false;
+      for (let i = 0; i < steps; i++) moving = p.fabric.step(dt / steps, wind, phase, p.brush, p.contact);
+      if (!moving && Math.abs(wind) < 0.002 && p.brush < 0.1) {
+        if (el.classList.contains("fw-bending")) rest(el);
+        continue;
+      }
+      busy = true;
+      p.fabric.project(p.w, p.h);
+      const {x, y, angle} = p.fabric;
+      const bandHeight = p.h / bands;
+      for (let j = 0; j < bands; j++) {
+        // Map this material strip to its four projected seam points.
+        const i = j * 2, ax = x[i], ay = y[i];
+        const bx = x[i+1], by = y[i+1], cx = x[i+3], cy = y[i+3], dx = x[i+2], dy = y[i+2];
+        const ux = bx-cx, uy = by-cy, vx = dx-cx, vy = dy-cy;
+        const sx = ax-bx+cx-dx, sy = ay-by+cy-dy;
+        const det = ux*vy-vx*uy;
+        if (Math.abs(det) < 0.01) continue;
+        const g = (sx*vy-vx*sy)/det, k = (ux*sy-sx*uy)/det;
+        const strip = p.strips[j];
+        strip.style.transform = 'matrix3d(' + [
+          (bx-ax+g*bx)/p.w,(by-ay+g*by)/p.w,0,g/p.w,
+          (dx-ax+k*dx)/bandHeight,(dy-ay+k*dy)/bandHeight,0,k/bandHeight,
+          0,0,1,0,ax,ay,0,1
+        ].join(',') + ')';
+        // Matte diffuse shadow follows local curvature along both seams.
+        strip.style.setProperty('--fold-left', String(clamp(0.24*angle[i+2],0,0.2)));
+        strip.style.setProperty('--fold-right', String(clamp(0.24*angle[i+3],0,0.2)));
+      }
+      if (p.heart) {
+        const u = clamp(1 - 23 / p.w, 0, 1), row = clamp((1 - 23 / p.h)*bands,0,bands-0.001);
+        const i = 2*Math.floor(row), f = row%1;
+        const sample = (a: Float64Array) => (1-f)*(a[i]*(1-u)+a[i+1]*u)+f*(a[i+2]*(1-u)+a[i+3]*u);
+        p.heart.style.translate = (sample(x)-u*p.w).toFixed(2)+'px '+(sample(y)-row*bandHeight).toFixed(2)+'px';
+      }
+      el.classList.add("fw-bending");
     }
-    frame = requestAnimationFrame(animate);
+    if (busy) frame = requestAnimationFrame(animate);
   }
   function drive(delta: number, elapsed: number) {
     if (!delta || !wall.classList.contains("open") || preference.matches || document.hidden) return;
@@ -83,7 +112,14 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   }
   function endTouch() { finger = undefined; }
   function tap(e: PointerEvent) {
-    if (e.isPrimary && (e.target as Element).closest(paperSelector)) drive(2, 20);
+    if (!e.isPrimary || preference.matches) return;
+    const el = (e.target as Element).closest<HTMLElement>(paperSelector);
+    const p = el && papers.get(el);
+    if (!p || !el) return;
+    const r = el.getBoundingClientRect();
+    p.contact = clamp((e.clientY-r.top)/r.height,0,1);
+    p.brush = 9;
+    if (!frame) { lastFrame = performance.now(); frame = requestAnimationFrame(animate); }
   }
   const view = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -92,17 +128,45 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
       else { visible.delete(el); rest(el); }
     }
   }, { root: body });
+  const size = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const el = entry.target as HTMLElement, p = papers.get(el);
+      if (!p) continue;
+      p.w = el.clientWidth; p.h = el.clientHeight;
+      const photo = el.querySelector<HTMLImageElement>('.outing-photo');
+      for (const [j, strip] of p.strips.entries()) {
+        const h = p.h/bands;
+        strip.style.height = (h + (j === bands-1 ? 0 : 0.45))+'px';
+        strip.style.backgroundSize = p.w+'px '+p.h+'px';
+        strip.style.backgroundPosition = '0 '+(-j*h)+'px';
+        if (photo) strip.style.backgroundImage = 'url('+JSON.stringify(photo.currentSrc || photo.src)+')';
+      }
+    }
+  });
   function sync() {
-    for (const [el, paper] of papers) if (!body!.contains(el)) {
-      rest(el); view.unobserve(el); visible.delete(el); papers.delete(el); paper.light.parentElement?.remove();
+    for (const [el, p] of papers) if (!body!.contains(el)) {
+      rest(el); view.unobserve(el); size.unobserve(el); visible.delete(el); papers.delete(el); p.layer.remove();
     }
     body!.querySelectorAll<HTMLElement>(paperSelector).forEach(el => {
       if (papers.has(el)) return;
-      const clip = document.createElement("span"), light = document.createElement("i");
-      clip.className = "fw-fold"; clip.setAttribute("aria-hidden", "true");
-      clip.append(light); el.append(clip);
-      papers.set(el, { phase: papers.size * 1.7, light });
-      view.observe(el);
+      const layer = document.createElement("span");
+      layer.className = "fw-fold"; layer.setAttribute("aria-hidden", "true");
+      const paint = getComputedStyle(el);
+      const strips = Array.from({length: bands}, (_, j) => {
+        const strip = document.createElement("i");
+        strip.style.backgroundColor = paint.backgroundColor;
+        strip.style.backgroundImage = paint.backgroundImage;
+        if (paint.borderTopStyle !== 'none') {
+          strip.style.borderInline = paint.borderLeft;
+          if (!j) strip.style.borderTop = paint.borderTop;
+          if (j === bands-1) strip.style.borderBottom = paint.borderBottom;
+        }
+        layer.append(strip);
+        return strip;
+      });
+      el.append(layer);
+      papers.set(el, {fabric:new FlyerFabric(papers.size*1.71), layer, strips, heart:el.querySelector(".fx-heart"), w:0,h:0,brush:0,contact:1});
+      size.observe(el); view.observe(el);
     });
   }
   sync();
@@ -123,8 +187,8 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   document.addEventListener("visibilitychange", reset);
   preference.addEventListener("change", reset);
   return () => {
-    reset(); changes.disconnect(); visibility.disconnect(); view.disconnect();
-    papers.forEach(p => p.light.parentElement?.remove());
+    reset(); changes.disconnect(); visibility.disconnect(); view.disconnect(); size.disconnect();
+    papers.forEach(p => p.layer.remove());
     body.removeEventListener("scroll", scroll); body.removeEventListener("pointerdown", tap);
     body.removeEventListener("touchstart", touchStart); body.removeEventListener("touchmove", touchMove);
     body.removeEventListener("touchend", endTouch); body.removeEventListener("touchcancel", endTouch);
