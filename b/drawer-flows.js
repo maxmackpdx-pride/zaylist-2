@@ -159,7 +159,12 @@
   };
   const data = read();
   const actor = () => data.sessionUserByPov?.[pov()] || pov();
-  const role = () => (actor() === pov() ? pov() : "user");
+  const role = () => {
+    const base = actor() === pov() ? pov() : "user";
+    const grant = data.mobilityOps?.team?.[actor()];
+    return ["user","guest","talent","promoter","admin"].includes(base) &&
+      ["user","promoter","admin"].includes(grant) ? grant : base;
+  };
   const allowed = (id) => !grant[id] || grant[id].includes(role());
   function save() {
     try {
@@ -456,6 +461,7 @@
     const latest = read();
     Object.keys(data).forEach((key) => delete data[key]);
     Object.assign(data, latest);
+    document.dispatchEvent(new Event("demo:afterz-pov"));
     if (current && !current.dirty) render();
   });
   function start() {

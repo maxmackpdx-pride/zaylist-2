@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-market.css?v=cards-1">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
-    <link rel="stylesheet" href="./hub-bento.css?v=hubadmin2">
+    <link rel="stylesheet" href="./hub-bento.css?v=work-1">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
     <link rel="stylesheet" href="./eventz-redesign.css?v=deck1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
@@ -2894,6 +2894,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             <nav class="hb-tabs" role="tablist" aria-label="Hub">
               <button type="button" role="tab" class="on" aria-selected="true" data-hb-tab="hub">Hub</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="night">Deck <b data-deck-total></b></button>
+              <button type="button" role="tab" aria-selected="false" data-hb-tab="work" hidden>Work</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="admin" aria-controls="staffHub" hidden>Admin</button>
             </nav>
 
@@ -2933,6 +2934,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               </div>
             </div>
 
+            <div class="hb-pane" data-hb-pane="work" role="tabpanel" hidden><div class="hb-grid"></div></div>
             <div class="hb-pane" data-hb-pane="admin" id="staffHub" role="tabpanel" aria-label="Admin" hidden>
               <button type="button" class="ha-back" hidden>Back to Inbox</button>
               <div id="staffTools"></div>
@@ -4246,27 +4248,9 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div data-ib-pane="admin" hidden>
             <div class="ha-links" hidden><button type="button" data-staff-to="tools">Hub admin</button><button type="button" data-staff-to="stats">Analytics</button></div>
-          <p class="dm-sub">The keyholder queue, only the kinds this POV is granted. Counts count only what this role can see; a kind it lacks is not listed at all.</p>
-          <div class="dm-items">
-            <div class="dm-item" style="--i:0" data-pov-show="admin fullaccess owner"><span class="dt">Event submissions</span><span class="dm-sub">3 waiting &middot; soft-claim to take one</span></div>
-            <div class="dm-item" style="--i:1" data-pov-show="admin fullaccess owner"><span class="dt">Venue &amp; place claims</span><span class="dm-sub">1 waiting &middot; Eagle Portland documents attached</span></div>
-            <div class="dm-item" style="--i:2" data-pov-show="admin keyholder fullaccess owner"><span class="dt">Reports</span><span class="dm-sub">2 waiting &middot; outcomes go back bare, never with notes</span></div>
-            <div class="dm-item" style="--i:3" data-pov-show="admin keyholder fullaccess owner"><span class="dt">Ha&uuml;z money flags</span><span class="dm-sub">1 waiting &middot; deposit asked before a viewing</span></div>
-            <div class="dm-item" style="--i:4" data-pov-show="admin fullaccess owner"><span class="dt">Scene claims</span><span class="dm-sub">0 waiting</span></div>
-          </div>
-          <p class="stub-note">Open Hub admin to review submissions and manage your queue.</p>
           </div>
           <div data-ib-pane="owner" hidden>
             <div class="ha-links" hidden><button type="button" data-staff-to="tools">Hub admin</button><button type="button" data-staff-to="stats">Analytics</button></div>
-          <p class="dm-sub">The Owner Desk feed, primary owner only. Team and broadcast show here as status; the tools themselves live in the Hub.</p>
-          <div class="dm-items">
-            <div class="dm-item" style="--i:0"><span class="dt">Escalation &middot; report #41</span><span class="dm-sub">A keyholder sent this up · decide or send it back</span></div>
-            <div class="dm-item" style="--i:1"><span class="dt">Logo request &middot; new Placez business</span><span class="dm-sub">Approve or deny the finished logo</span></div>
-            <div class="dm-item" style="--i:2"><span class="dt">Sponsor enquiry</span><span class="dm-sub">From the contact feed · reply from the Owner Desk</span></div>
-            <div class="dm-item" style="--i:3"><span class="dt">Activation &middot; wallet credentials</span><span class="dm-sub">Prices are set to free for now; the credential step is still yours</span></div>
-            <div class="dm-item" style="--i:4"><span class="dt">Team &middot; status mirror</span><span class="dm-sub">4 admins &middot; 6 promoters linked · manage them in the Hub kit</span></div>
-            <div class="dm-item" style="--i:5"><span class="dt">Broadcast &middot; status mirror</span><span class="dm-sub">Last push Nov 29 &middot; compose in the Hub kit</span></div>
-          </div>
           </div>
           <div data-ib-pane="notif" hidden>
           <p class="dm-sub">Notifications, everything you follow, plus anything that needs a yes or no. One decision, two views: what you settle here is the same record the other side sees in their asks.</p>
@@ -4334,9 +4318,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             <button class="dm-item" style="--i:0" id="youAbout"><span class="dt">About</span></button>
             <button class="dm-item" style="--i:1" data-dm-dismiss="inbox"><span class="dt">Edit Profile</span></button>
             <button class="dm-item" style="--i:2" id="youSchedule"><span class="dt">My Schedule</span></button>
-            <button class="dm-item" style="--i:3" data-dm-dismiss="inbox"><span class="dt">My Hearts</span></button>
+            <button class="dm-item" id="youWork" hidden><span class="dt">Work</span></button>
+            <button class="dm-item" id="youInbox"><span class="dt">Inbox</span></button>
             <button class="dm-item" style="--i:4" data-dm-dismiss="inbox"><span class="dt">My Posts</span></button>
-            <button class="dm-item" style="--i:5" id="youPasses"><span class="dt">My Passes</span></button>
+            <button class="dm-item" style="--i:5" id="youPasses"><span class="dt">Deck · Passes & saves</span></button>
             <button class="dm-item" style="--i:6" data-dm-dismiss="inbox"><span class="dt">Settings</span></button>
           </div>
           </div>
@@ -11153,6 +11138,7 @@ function renderEv(id){
 
         /* ---------- inbox tabs: Messages / Notifications / You (Dec 7) ---------- */
         function ibShowTab(name){
+          if((name==="owner" || name==="admin") && !window.DemoFlows?.allowed(name==="owner"?"G33":"G32")) name="msg";
           document.querySelectorAll('[data-ib-tab]').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-ib-tab')===name); });
           document.querySelectorAll('[data-ib-pane]').forEach(function(p){ p.hidden=p.getAttribute('data-ib-pane')!==name; });
           /* Dec 9: the avatar opens "You", which is not the Inbox: own title, no inbox line, no inbox tabs */
@@ -13465,7 +13451,7 @@ document.addEventListener("click", function (e) {
     document.body.setAttribute("data-pov", stop);
     document.dispatchEvent(new Event("demo:afterz-pov"));
     document.querySelectorAll("[data-pov-show]").forEach(function(el){
-      var ok=el.getAttribute("data-pov-show").split(/\s+/).indexOf(stop)>-1;
+      var ok=el.getAttribute("data-pov-show").split(/\s+/).indexOf(window.DemoFlows?.role() || stop)>-1;
       el.style.display=ok?"":"none";
     });
     panel.querySelectorAll(".pov-opt").forEach(function(o){ o.classList.toggle("on", o.dataset.povStop===stop); });
@@ -14171,19 +14157,19 @@ document.addEventListener('click', function(e){
       })();
     </script>
     <script type="module" src="../needz-embed/needz.js?v=deck1"></script>
-    <script src="./drawer-flows.js?v=inline-boards-2"></script>
+    <script src="./drawer-flows.js?v=work-1"></script>
     <script src="./forecast.js"></script>
     <script src="./member-events.js?v=hubadmin2"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
     <script src="./home-globe.js?v=hs-1"></script>
-    <script src="./mobility-ops.js?v=inline-boards-2"></script>
+    <script src="./mobility-ops.js?v=work-1"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=hubadmin2"></script>
+    <script src="./drawer-entries.js?v=work-1"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-14"></script>

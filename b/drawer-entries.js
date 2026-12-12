@@ -109,7 +109,7 @@
     afterz: [["Invitations and guest lists", "G28"]],
   };
   // Reuse the same route guards and inline panels as the rest of the drawer.
-  const grid = $(".hb-grid",world("hub"));
+  const grid = $('[data-hb-pane="work"] .hb-grid',world("hub"));
   const firstPersonal = $(".hb-hearts",grid);
   function workspace(title, caption, color, actions, roles) {
     const tile = document.createElement("section");
@@ -126,10 +126,12 @@
     entries(tile,actions);
     tile.querySelector("nav").setAttribute("aria-label",title);
   }
-  workspace("Promoter kit","3 nights listed · 24 guest passes issued","#57e9ff",[
+  workspace("Promoter kit","Your events, crews and guest lists","#57e9ff",[
     ["Manage event","G11",{},"promoter"],
     ["Team & talent","G11",{tab:"Team"},"promoter"],
     ["List an event","G10",{},"promoter"],
+    ["Guest lists","G12",{view:"lists"},"promoter"],
+    ["Send update","G11",{tab:"Updates"},"promoter"],
     ["Event Mode","G12",{view:"door"},"promoter"],
   ],"promoter");
   workspace("Door staff","The Locker Room · Scan, count and check the door list","#ffce47",[
@@ -140,17 +142,24 @@
     ["Venue details","G14",{id:"5"},"placezowner venueowner"],
   ],"placezowner venueowner");
   workspace("Owner desk","Site access and operations","#ffce47",[
+    ["Members","G34",{tab:"Members"}],
+    ["Promoters","G34",{tab:"Promoters"}],
+    ["Site team","G34",{tab:"Team"}],
     ["Audit log","G33"],
-    ["Team access","G33",{tab:"Team"}],
+    ["Review permissions","G33",{tab:"Team"}],
     ["Place & scene links","G33",{tab:"Place/Scene links"}],
-    ["Broadcast","G33",{tab:"Broadcast"}],
+    ["Push & Inbox","G33",{tab:"Broadcast"}],
     ["Operations","G39"],
   ],"owner");
   workspace("Admin tools","Submissions and moderation","#bf9bff",[
     ["Review queue","G32"],
-    ["Full admin","G34"],
+    ["Eventz & Gigz","G34",{tab:"Eventz"},"owner admin fullaccess"],
+    ["Promoters","G34",{tab:"Promoters"},"admin fullaccess"],
+    ["Activity stats","G34",{tab:"Activity"},"owner fullaccess"],
+    ["Sponsors","G34",{tab:"Sponsors"},"owner"],
   ]);
   workspace("Workspace","Your assignments and listings","#a5fb52",[
+    ["Scene team","G15",{},"scenezadmin"],
     ["Research workspace","G35"],
     ["Talent assignments","G20",{view:"assignments"},"talent"],
     ["Managed listings","G21",{view:"manage"},"propmanager"],
@@ -158,13 +167,32 @@
   function refreshWorkspaces(){
     for(const tile of world("hub").querySelectorAll(".hb-work")){
       const roles=tile.dataset.hubRoles;
-      const recap=tile.querySelector("[data-pov-show]");
-      if(recap) recap.style.display=recap.dataset.povShow.split(" ").includes(api.role())?"":"none";
       tile.hidden=roles ? !roles.split(" ").includes(api.role()) : !tile.querySelector("[data-flow-entry]:not([hidden])");
       const inline=tile.querySelector(".flow-inline");
       if(inline && !inline.hidden) api.closeInline(inline);
     }
+    const work = $('[data-hb-tab="work"]');
+    work.hidden = !grid.querySelector(".hb-work:not([hidden])");
+    $("#youWork").hidden = work.hidden && !api.allowed("G32");
+    $("#youWork .dt").textContent = api.allowed("G32") ? "Hub admin" : "Work";
+    if (work.hidden && work.classList.contains("on")) window.hubShowTab?.("hub");
+    for (const tab of ["owner","admin"]) {
+      const t = $('[data-ib-tab="' + tab + '"]');
+      const available = api.allowed(tab==="owner"?"G33":"G32");
+      t.style.display = available ? "" : "none";
+      if(!available && t.classList.contains("on")) window.ibShowTab("msg");
+    }
   }
+  entries($('[data-ib-pane="admin"]'),[
+    ["Open cases","G32"], ["Assigned to me","G32",{tab:"Mine"}],
+    ["Event submissions & claims","G10",{mode:"queue"},"owner admin fullaccess"],
+    ["Decision history","G32",{tab:"History"}],
+  ]);
+  entries($('[data-ib-pane="owner"]'),[
+    ["Contact & support","G33",{tab:"Owner inbox"}],
+    ["Escalations","G32",{tab:"Escalated"}],
+    ["Access requests","G10",{mode:"queue"}],
+  ]);
   refreshWorkspaces();
   for (const [room, items] of Object.entries(roomLinks)) {
     let node = world(room);
@@ -180,12 +208,15 @@
     [
       ["Account and recovery", "G01"],
       ["View my profile", "G03"],
-      ["My Boardz", "G16"],
-      ["Notifications", "G31"],
+      ["Settings & notifications", "G31"],
       ["App and offline access", "G38"],
     ],
-    you?.firstChild,
+    null,
   );
+  const rows = Array.from(you.querySelectorAll(":scope > .dm-item"));
+  rows.find(row=>row.textContent.trim()==="Settings")?.remove();
+  you.prepend($("#youPasses"), $("#youInbox"), $("#youWork"), $("#youSchedule"));
+  you.append($("#youAbout"));
   /* Dec 9: these sit in the same list as Edit Profile, My Schedule and the rest,
      so they take the same row format instead of pills. */
   you?.querySelectorAll(":scope > .flow-entries > button").forEach((b) => {
@@ -303,31 +334,25 @@
       return launch("G01", { mode: "signin" });
     if (target.closest("#youSchedule"))
       return launch("G08", { view: "schedule" });
-    if (target.closest("#youPasses")) return launch("G12");
+    if (target.closest("#youInbox,#youPasses,#youWork")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if(target.closest("#youInbox")) return window.ibShowTab("msg");
+      const work = !!target.closest("#youWork");
+      if(work && $("#youWork").hidden) return;
+      $('#inbox [data-dm-close]').click();
+      window.__setWorld("hub",true);
+      window.__snapTo("full");
+      window.hubShowTab(work ? (api.allowed("G32") ? "admin" : "work") : "night");
+      return;
+    }
     if (target.closest("#scanBtn")) return launch("G12", { view: "door" });
     if (target.closest("#flyerwall .fx-blank")) return launch("G10");
     const youItem = target.closest('[data-ib-pane="you"] [data-dm-dismiss]');
     if (youItem) {
       const label = youItem.textContent.trim();
-      /* Settings is a section in this pane now, not a sheet (Dec 10,
-         Tucker): hand the tap to the pane's own G31 entry row, which
-         toggles the inline settings section, and keep the pane open —
-         the row's own dismiss handler must not fire. */
-      if (label === "Settings") {
-        const entryBtn = document.querySelector(
-          '[data-ib-pane="you"] [data-flow-entry="G31"]',
-        );
-        if (entryBtn) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          e.stopPropagation();
-          entryBtn.click();
-          return;
-        }
-      }
       const id = {
         "Edit Profile": "G02",
-        "My Hearts": "G16",
         "My Posts": "G16",
         Settings: "G31",
       }[label];

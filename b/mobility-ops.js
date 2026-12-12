@@ -149,6 +149,7 @@
     owner: "Tucker",
     keyholder: "Keyholder",
     admin: "Admin",
+    fullaccess: "Full access",
     qsearch: "Researcher",
   };
   const who = (id) => members[id] || id;
@@ -2021,7 +2022,7 @@
               ).length + " pending",
             )
           : "") +
-        c.b("Open full admin", () => c.go("G34", {}))
+        c.b("Administration", () => c.go("G34", {}))
       );
     },
     (c) => adminRoles.includes(c.role),
@@ -2037,6 +2038,7 @@
           c.b("Open escalations", () => c.go("G32", { tab: "Escalated" })) +
           c.b("Operations", () => c.go("G39", {})) +
           auditList(c);
+      if (tab === "Owner inbox") inner = ownerInbox(c);
       if (tab === "Team") {
         const grant = c.db.grants.keyholder || ["Report", "Housing flag"];
         inner =
@@ -2123,13 +2125,19 @@
                 .join(""),
         );
       }
-      if (tab === "Broadcast")
-        inner =
-          broadcast(c, "Community", ["user", "guest", "talent"]) +
-          auditList(c, c.user);
+      if (tab === "Broadcast") {
+        const groups=["Community","Promoters","Staff"];
+        const scope=groups.includes(c.p.scope)?c.p.scope:groups[0];
+        const targets=directory(c).filter(x=>x.id!==c.user &&
+          c.db.preferences[x.id]?.Events!==false &&
+          (scope==="Community" || (scope==="Promoters"?x.role==="promoter":
+            ["admin","keyholder","doorstaff","qsearch"].includes(x.role)))).map(x=>x.id);
+        inner='<div class="mo-toolbar">'+groups.map(g=>c.b(g,()=>c.nav({scope:g}),"",scope===g)).join("")+"</div>"+
+          (targets.length?broadcast(c,scope,targets):paragraph("No eligible recipients."))+auditList(c,c.user);
+      }
       return (
         '<div class="mo-toolbar">' +
-        ["Review queue", "Team", "Place/Scene links", "Broadcast"]
+        ["Owner inbox", "Review queue", "Team", "Place/Scene links", "Broadcast"]
           .map((t) =>
             c.b(
               t,
@@ -2145,41 +2153,103 @@
     },
     (c) => c.role === "owner",
   );
-  const consoleLinks = [
-    ["Catalogue", "events", ["owner", "admin", "fullaccess"]],
-    ["All users", "users", ["owner"]],
-    ["Promoters", "promoters", ["owner", "admin", "fullaccess"]],
-    ["Place claims", "venue-claims", ["owner", "admin", "fullaccess"]],
-    ["Ad manager", "ads", ["owner"]],
-    ["Aggregate metrics", "stats", ["owner", "fullaccess"]],
-  ];
-  render(
-    "G34",
-    "Specialist administration",
-    (c) => {
-      const grantedLinks = consoleLinks.filter((x) => x[2].includes(c.role));
-      return (
-        section(
-          "Your console destinations",
-          paragraph(
-            "The full Zaylist console opens in a new tab and checks its own sign-in. Your Demo B case stays open here.",
-          ) +
-            grantedLinks
-              .map(([title, tab]) =>
-                link(title, "https://www.zaylist.com/admin?tab=" + tab),
-              )
-              .join("") +
-            (!grantedLinks.length
-              ? paragraph("Your demo grant covers review cases.")
-              : ""),
-        ) +
-        c.b("Return to review queue", () =>
-          c.go("G32", c.p.case ? { case: c.p.case } : {}),
-        )
-      );
-    },
-    (c) => adminRoles.includes(c.role),
-  );
+  function ownerInbox(c) {
+    const rows = c.db.contacts.filter(x => x.status !== "Saved for retry").reverse();
+    return section("Member messages", rows.map(x =>
+      section(x.topic + " · " + who(x.by),
+        paragraph(when(x.time)) + paragraph(x.message) +
+        (x.screen ? paragraph(x.screen) : "") +
+        (x.reply ? paragraph("Replied · " + x.reply) :
+          c.form(area("Private reply","reply"),"Reply in demo",v=>{
+            const reply = v.reply.trim();
+            if (!reply || x.reply) return;
+            x.reply = reply;
+            x.status = "Answered";
+            notice(c.db,x.by,"Owner replied · " + x.topic,"G36",{topic:x.topic,receipt:x.id});
+            c.db.audit.unshift({title:"Replied · "+x.id.slice(0,8),by:c.user,time:Date.now()});
+            persist(c);
+          })))
+    ).join("") || paragraph("No contact or bug reports yet.")) +
+      c.b("Review escalations",()=>c.go("G32",{tab:"Escalated"}));
+  }
+  function directory(c) {
+    const people = c.data.memberEvents?.people || {};
+    const team = c.db.team ||= {};
+    return [...new Set([...Object.keys(members), ...Object.keys(people)])].map(id=>({
+      id,name: people[id]?.name || who(id), role: team[id] || id,
+    }));
+  }
+  function memberList(c,tab,q) {
+    const owner = c.role === "owner";
+    const rows = directory(c);
+    const editing = rows.find(x=>x.id===c.p.person);
+    if(owner && editing) {
+      const {id,name,role} = editing;
+      const editable = ["guest","talent","user","promoter","admin"].includes(id);
+      const next = c.p.change;
+      const actions = ["promoter","admin","user"].filter(r=>r!==role);
+      return section(name, paragraph(id+" · "+role) +
+        (!editable ? paragraph("This profile has dedicated permissions.") :
+         actions.includes(next) ?
+          paragraph("Change site role to "+next+"? Event assignments stay separate.") +
+          c.b("Confirm role change",()=>{
+            c.db.team[id]=next;
+            c.db.audit.unshift({title:name+" · "+role+" → "+next,by:c.user,time:Date.now()});
+            notice(c.db,id,"Your site role is now "+next,"G31");
+            c.save();
+            c.go("G34",{tab});
+          }) : actions.map(r=>c.b(r==="user"?"Remove site access":r==="admin"?"Make admin":"Add promoter",
+            ()=>c.nav({change:r}))).join("")) + c.b("Back to list",()=>c.go("G34",{tab})));
+    }
+    return (owner && tab!=="Members" ? c.b(tab==="Team"?"Add team member":"Add promoter",()=>c.go("G34",{tab:"Members"}),"Choose a member") : "") +
+      (rows.filter(x=>(tab==="Members" || (tab==="Promoters" ? x.role==="promoter" :
+        ["admin","owner","keyholder","qsearch","fullaccess"].includes(x.role))) &&
+        (x.id+" "+x.name+" "+x.role).toLowerCase().includes(q))
+        .map(x=>owner?c.b(x.name,()=>c.nav({person:x.id}),x.id+" · "+x.role):paragraph(x.name+" · "+x.role)).join("") || paragraph("No matching members."));
+  }
+  function sponsors(c) {
+    const ads=c.db.sponsors ||= [];
+    return section("Sponsor placements · demo",
+      c.form(input("Sponsor","name","","required")+input("Placement","slot","","required"),
+        "Save draft",v=>{
+          ads.unshift({name:v.name.trim(),slot:v.slot.trim(),active:false});
+          persist(c);
+        }) + ads.map(x=>c.b(x.name,()=>{
+          x.active=!x.active;
+          c.db.audit.unshift({title:x.name+(x.active?" activated":" paused"),by:c.user,time:Date.now()});
+          persist(c);
+        },x.slot+" · "+(x.active?"Pause":"Activate"))).join(""));
+  }
+  render("G34","Administration",c=>{
+    if(c.role==="keyholder") return c.b("My review queue",()=>c.go("G32",{}));
+    const tabs=["Eventz","Gigz","Promoters"];
+    if(["owner","fullaccess"].includes(c.role)) tabs.push("Activity");
+    if(c.role==="owner") tabs.push("Team","Members","Sponsors");
+    const tab=tabs.includes(c.p.tab)?c.p.tab:tabs[0];
+    const q=sourceText(c.p.q).toLowerCase();
+    let inner="";
+    if(tab==="Activity") {
+      const list=directory(c);
+      inner=section("Demo activity",paragraph(list.length+" profiles · "+list.filter(x=>x.role==="promoter").length+" promoters")+
+        paragraph((c.data.memberEvents?.requests||[]).filter(x=>x.status==="Pending").length+" pending event requests")+
+        paragraph(Object.values(c.db.cases).filter(x=>["Approved","Rejected"].includes(x.status)).length+" reviewed cases · "+c.db.notices.length+" notices"));
+    } else if(tab==="Sponsors") inner=sponsors(c);
+    else {
+      if(!c.p.person) inner=c.form(input("Search "+tab,"q",q),"Search",v=>c.go("G34",{tab,q:v.q}));
+      if(tab==="Eventz" || tab==="Gigz") {
+        const rows=catalogRows(c).filter(x=>x.dest===(tab==="Eventz"?"G07":"G20") &&
+          (x.name+" "+x.subtitle).toLowerCase().includes(q));
+        const start=Number(c.p.start)||0, file=tab==="Eventz"?"events":"gigs";
+        inner+= !catalogue.get(file)?.result ? loadStatus(c,[file]) :
+          section(rows.length+" matches", rows.slice(start,start+12).map(x=>
+            c.b(x.name,()=>c.go(x.dest,x.params),x.subtitle)).join("")+
+            (start?c.b("Previous",()=>c.nav({start:start-12})):"")+
+            (start+12<rows.length?c.b("Next",()=>c.nav({start:start+12})):""));
+      } else inner+=memberList(c,tab,q);
+    }
+    return '<div class="mo-toolbar">'+tabs.map(t=>c.b(t,()=>c.go("G34",{tab:t}),"",tab===t)).join("")+"</div>"+inner+
+      c.b("Review queue",()=>c.go("G32",{}));
+  },c=>adminRoles.includes(c.role));
   render(
     "G35",
     "Research workspace",
@@ -2295,6 +2365,7 @@
           paragraph(one.topic + " · " + one.id.slice(0, 8)) +
             paragraph(when(one.time) + " · " + one.status) +
             paragraph(one.message) +
+            (one.reply ? paragraph("Owner reply · " + one.reply) : "") +
             (one.screen ? paragraph("Screen included · " + one.screen) : "") +
             (one.status === "Saved for retry"
               ? c.b("Retry local submission", () => {

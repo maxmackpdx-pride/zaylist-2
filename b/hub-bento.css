@@ -126,3 +126,12 @@
 #app local-forecast strong {color:var(--tok-houz);font-weight:700}
 #app local-forecast a {margin-left:auto;font:400 12px/1.4 var(--enh-body);color:var(--ink-dim);text-decoration:underline}
 #app .evc-card local-forecast {padding-inline:16px}
+
+#app #youWork[hidden],#app [data-hb-tab][hidden]{display:none!important}
+#app #inbox .ib-tabs{flex-wrap:wrap;gap:8px}
+#app #inbox .ib-tab{min-height:44px}
+#app #inbox :is([data-ib-pane="admin"],[data-ib-pane="owner"]) .flow-entries{display:grid;gap:8px;padding:16px;margin:0}
+#app #inbox :is([data-ib-pane="admin"],[data-ib-pane="owner"]) .flow-entries button{min-height:48px;text-align:left;white-space:normal}
+#app #inbox #youWork .dt{color:var(--tok-houz)}
+#app #inbox [data-ib-pane="you"] button.dm-item{min-height:44px!important}
+#app .hb-work > .flow-entries{gap:8px}

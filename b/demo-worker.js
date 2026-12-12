@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261212-forecast-rev4-cards-staff-paw2";
+const edition = "zaylist-demo-b-20261212-work-1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
