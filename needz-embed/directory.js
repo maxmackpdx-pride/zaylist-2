@@ -1,6 +1,6 @@
 // The embedded directory uses its own React runtime and shadow root.
 // Keep its category filters, ZIP lookup and provider data in that runtime.
-export function directory(React, {load, starts, matches, inArea, urgent, accent,
+export function directory(React, {deckMark, load, starts, matches, inArea, urgent, accent,
   Icon, Search, Talk, Safety, Results, Category, Food, Details, focus}) {
   const {createElement:h,useState,useRef,useLayoutEffect,useEffect}=React;
   const button=(label,onClick,className,props={})=>h('button',{type:'button',onClick,className,...props},label);
@@ -12,6 +12,11 @@ export function directory(React, {load, starts, matches, inArea, urgent, accent,
     const [provider,select]=useState(null),[saved,setSaved]=useState([]);
     const root=useRef(null),previous=useRef([]),transition=useRef(null);
     const rows=(records||[]).filter(row=>inArea(row,area));
+    useLayoutEffect(()=>{
+      const rowsForDeck=(records||[]).filter(row=>saved.includes(row.id)).map(({id,name,sub,scope})=>({id,name,sub:sub||scope,mark:deckMark(id)}));
+      window.deckServices=()=>rowsForDeck;
+      return ()=>{delete window.deckServices};
+    },[records,saved]);
     const term=query.trim();
     const active=page && page.id!=='all' && page.id!=='saved';
     useEffect(()=>{

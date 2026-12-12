@@ -848,6 +848,15 @@
     updateGlassEdge();
   }
   window.GlitzMarket = {
+    deck(){
+      const seen=new Set();
+      return Object.entries(SECTIONS).flatMap(([sec,cfg])=>cfg.items
+        .filter(it=>hearted.has(it.id)&&!seen.has(it.id)&&seen.add(it.id))
+        .map(it=>({...it,open(){
+          world.querySelector('.segtabs [data-seg="'+sec+'"]')?.click();
+          panes[sec]?.openListing(it.id);
+        }})));
+    },
     openMaker(name) {
       window.__setWorld?.('glitz', true);
       world.querySelector('.segtabs [data-seg="artitz"]')?.click();

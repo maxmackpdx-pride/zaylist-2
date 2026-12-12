@@ -108,7 +108,7 @@
 #app .world[data-world="ridez"] .rz-when > button.on{color:#ff7b00!important}
 #app .world[data-world="hub"] .hb-tabs > button.on{color:#fff!important}
 #app .world[data-world="hub"]{--tab-g:linear-gradient(90deg in oklch,#ff2a6d 0%,#ffb21a 25%,#7af23a 48%,#19d2f0 70%,#7a4dff 88%,#d000d9 100%)}
-#app .world[data-world="hub"] .hb-tabs > button.on::after{inset:-3px!important;filter:blur(14px)!important;opacity:.85!important}
+#app .world[data-world="hub"] .hb-tabs > button.on::after{inset:-3px!important;filter:blur(14px)!important;opacity:.425!important}
 /* Inner ring sits inside the 3px ring itself (no black gap, no extra width):
    outer 1.5px lit core, inner 1.5px pure token. */
 #app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when) > :is(button,a):is(.on,[aria-selected="true"])::before,

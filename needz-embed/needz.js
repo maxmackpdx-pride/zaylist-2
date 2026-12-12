@@ -10207,8 +10207,8 @@ function ke({ start: e, records: t, nav: n, show: r }) {
 		]
 	});
 }
-import {directory} from './directory.js?v=1';
-const Ae=directory(_, {load:se,starts:fe,matches:ue,inArea:de,urgent:ie,accent:E,
+import {directory} from './directory.js?v=deck1';
+const Ae=directory(_, {deckMark:id=>he[id]==null?null:{sheet:ge,index:he[id]},load:se,starts:fe,matches:ue,inArea:de,urgent:ie,accent:E,
   Icon:xe,Search:Ce,Talk:T,Safety:Ee,Results:De,Category:ke,Food:ve,Details:Oe,
   focus(){const request=ye; ye={query:"",id:""};return request.id||request.query?request:null;}
 });

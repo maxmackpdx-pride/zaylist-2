@@ -14,14 +14,14 @@
     <link rel="stylesheet" href="./mobility-ops.css">
     <link rel="stylesheet" href="./hauz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
-    <link rel="stylesheet" href="./glitz-market.css?v=gm-workspace-27">
+    <link rel="stylesheet" href="./glitz-market.css?v=deck1">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
-    <link rel="stylesheet" href="./hub-bento.css?v=hub-4">
+    <link rel="stylesheet" href="./hub-bento.css?v=deck1">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
-    <link rel="stylesheet" href="./eventz-redesign.css?v=ezr-2">
+    <link rel="stylesheet" href="./eventz-redesign.css?v=deck1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
     <link rel="stylesheet" href="./zaydark-flow.css?v=zd-10">
-    <link rel="stylesheet" href="./placez-redesign.css?v=pzr-1">
+    <link rel="stylesheet" href="./placez-redesign.css?v=deck1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
       #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
@@ -2802,7 +2802,7 @@ textarea.f-in{min-height:74px;resize:vertical}
     </style>
     <link rel="stylesheet" href="./home-stage.css?v=hs-1">
     <link rel="stylesheet" href="./gel.css?v=gel-1">
-    <link rel="stylesheet" href="./world-tabs.css?v=tabs-23">
+    <link rel="stylesheet" href="./world-tabs.css?v=deck1">
     <link rel="stylesheet" href="./card-hearts.css">
   <style>
 /* Keep each sheet centred in its existing grid slot as it bends. */
@@ -2928,7 +2928,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="world" data-world="hub">
             <nav class="hb-tabs" role="tablist" aria-label="Hub">
               <button type="button" role="tab" class="on" aria-selected="true" data-hb-tab="hub">Hub</button>
-              <button type="button" role="tab" aria-selected="false" data-hb-tab="night">Night <b>2</b></button>
+              <button type="button" role="tab" aria-selected="false" data-hb-tab="night">Deck <b data-deck-total></b></button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="promoter" data-pov-show="promoter owner fullaccess">Promoter</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="door" data-pov-show="doorstaff promoter owner fullaccess">Door</button>
               <button type="button" role="tab" aria-selected="false" data-hb-tab="owner" data-pov-show="owner placezowner venueowner">Owner</button>
@@ -2939,13 +2939,13 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <button type="button" class="hb-tile hb-next" data-hb-go="night">
                   <span class="hb-k">Up next · Thu 9 PM</span>
                   <span class="hb-t">Red Hanky Social</span>
-                  <span class="hb-m">Eagle Portland · pass ready in Night</span>
+                  <span class="hb-m">Eagle Portland · pass ready in Deck</span>
                   <span class="hb-cd"><span data-hb-countdown="2026-12-10T21:00:00-08:00">35:22</span><small>HRS</small></span>
                 </button>
                 <button type="button" class="hb-tile hb-hearts" data-hb-hearts>
                   <span class="hb-k">Hearted</span>
                   <span class="hb-fan" aria-hidden="true"><i style="--c:#ff1fa0"></i><i style="--c:#00ffff"></i><i style="--c:#ff7b00"></i></span>
-                  <span class="hb-n">6<small>still live</small></span>
+                  <span class="hb-n"><b data-deck-total></b><small>saved</small></span>
                 </button>
                 <button type="button" class="hb-tile hb-sched" data-goto-world="eventz">
                   <span class="hb-k">Schedule</span>
@@ -2963,7 +2963,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                   <span class="hb-n">4<small>unread</small></span>
                 </button>
                 <button type="button" class="hb-tile hb-night" data-hb-go="night">
-                  <span class="hb-k">Night</span>
+                  <span class="hb-k">Deck</span>
                   <span class="hb-t sm">2 passes ready</span>
                   <span class="hb-k">Open <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></span>
                 </button>
@@ -2971,6 +2971,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </div>
 
             <div class="hb-pane" data-hb-pane="night" role="tabpanel" hidden>
+            <details class="deck-wallet"><summary><span>Guest passes</span><small>2 ready</small></summary>
             <div class="pass2" data-expand role="button" tabindex="0">
               <span style="flex:1;min-width:0"><span class="pt">Yes Coach · Anniversary Night</span>
                 <span class="pm2" style="display:block">Guest pass · You + 1 · Sanctuary Club</span>
@@ -2987,7 +2988,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <span style="font-size:13px;color:var(--ink-dim);line-height:1.5">Door + bar redemption on this one pass.</span></span>
               </span>
             </div>
-            <p class="db-note">Closed, a pass is a name, a place, a status. The QR appears only when the pass is open.</p>
+
             <div class="db-card">
               <span class="ck">Gift a spot</span>
               <p style="font-size:13px;line-height:1.55;color:var(--ink-dim);margin:8px 0 0">Transfer a guest pass to someone by name. The old QR dies the moment they accept, and yours is replaced.</p>
@@ -2996,6 +2997,8 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div class="btnrow" style="margin-top:12px"><button class="mini-btn2 go" data-gift>Gift this pass</button></div>
               <div class="db-status" data-status></div>
             </div>
+            </details>
+            <section id="savedDeck" aria-label="Saved cards"></section>
             </div>
             <div class="hb-pane" data-hb-pane="promoter" role="tabpanel" hidden>
             <div class="db-card">
@@ -12722,6 +12725,7 @@ document.addEventListener("click", function (e) {
   var currentScene=null;
 
   function byId(id){ return document.getElementById(id); }
+  window.deckScenes=()=>SZ_SCENES.filter(s=>hearts.has(s.id));
   function sceneById(id){
     for(var i=0;i<SZ_SCENES.length;i++) if(SZ_SCENES[i].id===id) return SZ_SCENES[i];
     return null;
@@ -14216,7 +14220,7 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script type="module" src="../needz-embed/needz.js?v=profile-1"></script>
+    <script type="module" src="../needz-embed/needz.js?v=deck1"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
     <script src="./member-events.js?v=zd-rooms-3"></script>
     <script src="./gift-requests.js"></script>
@@ -14228,19 +14232,19 @@ document.addEventListener('click', function(e){
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=teams-3"></script>
+    <script src="./drawer-entries.js?v=deck1"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-14"></script>
     <script src="./glitz-listing.js?v=forms-1"></script>
     <script src="./world-details.js?v=2"></script>
-    <script src="./glitz-market.js?v=gm-artist-16"></script>
+    <script src="./glitz-market.js?v=deck1"></script>
     <script src="./world-browse.js?v=2"></script>
-    <script src="./hub-bento.js?v=hub-1"></script>
+    <script src="./hub-bento.js?v=deck1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-10"></script>
-    <script src="./eventz-redesign.js?v=ezr-calendar-7"></script>
-    <script src="./placez-redesign.js?v=pzr-heart-4"></script>
+    <script src="./eventz-redesign.js?v=deck1"></script>
+    <script src="./placez-redesign.js?v=deck1"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>
 </body>

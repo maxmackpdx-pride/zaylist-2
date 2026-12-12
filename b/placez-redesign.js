@@ -493,5 +493,5 @@
   }, 60000);
 
   render();
-  window.PlacezDirectory = { places: P, status: status, open: openDetail, close: closeDetail, toggleSave: toggleSave, saved: function () { return Object.keys(saved); }, state: S, render: render };
+  window.PlacezDirectory = { logo:id=>LOGO_FILES[id]?"directory-logos/"+LOGO_FILES[id]:"", places: P, status: status, open: openDetail, close: closeDetail, toggleSave: toggleSave, saved: function () { return Object.keys(saved); }, state: S, render: render };
 })();

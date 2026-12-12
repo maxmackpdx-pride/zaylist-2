@@ -663,5 +663,5 @@
   restore();
   render();
   requestAnimationFrame(syncMonth);
-  window.EventzRedesign = {render, open:openSheet, close:closeSheet, state, isMine, toggle:toggleMine};
+  window.EventzRedesign = {deck:()=>events().filter(e=>isMine(e.id)).map(e=>({...e,past:e.end<now(),date:dayLabel(e.start),color:dayColor(e.start)})), render, open:openSheet, close:closeSheet, state, isMine, toggle:toggleMine};
 })();
