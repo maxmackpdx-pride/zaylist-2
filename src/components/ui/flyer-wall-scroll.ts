@@ -69,7 +69,9 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
           (dx-ax+k*dx)/bandHeight,(dy-ay+k*dy)/bandHeight,0,k/bandHeight,
           0,0,1,0,ax,ay,0,1
         ].join(',') + ')';
-        // Matte diffuse shadow follows local curvature along both seams.
+        // A soft ridge catches light where adjacent strips change direction.
+        const curvature = (angle[i+2] - angle[i] + angle[i+3] - angle[i+1]) / 2;
+        strip.style.setProperty('--silk', clamp(Math.abs(curvature) * 0.4, 0, 0.055).toFixed(3));
         strip.style.setProperty('--fold-left', String(clamp(0.24*angle[i+2],0,0.2)));
         strip.style.setProperty('--fold-right', String(clamp(0.24*angle[i+3],0,0.2)));
       }

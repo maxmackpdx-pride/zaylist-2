@@ -21,7 +21,7 @@ export class FlyerFabric {
         const lift = Math.max(0, wind) * (33 + 20 * gust);
         const press = Math.max(0, -wind) * (-4 + 12 * gust);
         const push = brush * Math.exp(-12 * (v - contact) ** 2);
-        const torque = freedom * (lift + press + push)
+        const torque = freedom * (1.08 * (lift + press) + push)
           + 155 * (above + below - 2 * a) + 11 * (across - a)
           - (29 + 32 * (1 - v)) * a - 6.7 * this.velocity[i];
         this.velocity[i] += dt * torque;
