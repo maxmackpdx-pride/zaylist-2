@@ -358,10 +358,13 @@ body.peeking #sheet:has(.world.active.gm-on) > .handle::before {
 .gm-workspace :is(.gm-product-bottom,.gm-detail-footer,.gm-maker-footer) {
   text-shadow: 0 -1px 0 #080809, 0 1px 0 rgb(255 255 255 / .09);
 }
+.gm-workspace[data-gm="sellz"] :is(.gm-product,.gm-detail) {
+  --gm-dim: color-mix(in srgb, var(--ink-dim, #a8a39f) 84%, var(--g));
+}
 .gm-workspace[data-gm="sellz"] :is(.gm-product-bottom,.gm-detail-copy) {
   background:
     repeating-linear-gradient(0deg, transparent 0 2px, rgb(211 217 223 / .045) 2px 3px, rgb(0 0 0 / .2) 3px 4px),
-    linear-gradient(115deg, #16191c, color-mix(in srgb, var(--g) 21%, #101316) 22%, #121518 48%, #090b0d 80%);
+    linear-gradient(115deg, #16191c, color-mix(in srgb, var(--g) 24%, #101316) 22%, #121518 48%, #090b0d 80%);
 }
 .gm-workspace :is(.gm-cap,.gm-detail-footer) {
   padding: 10px 12px;
