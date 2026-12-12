@@ -23,8 +23,32 @@
     return clean.title && clean.area && clean.when ? clean : null;
   }
 
+  // Small, URL-safe fragments for SMS. No host object, street address or
+  // attendee list is serialized. A fragment stays out of the HTTP request.
+  const fields = ['title','area','when','alcohol','substances','nudity','sexPositive','eventTitle','description','planned'];
+  const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+  function compact(invite) {
+    if (!uuid.test(invite.code) || !uuid.test(invite.room)) return '';
+    const ids = (invite.code + invite.room).replaceAll('-','').match(/../g).map(x => parseInt(x,16));
+    const values = fields.map(k => invite[k] || '');
+    while (values.length && !values.at(-1)) values.pop();
+    const body = new TextEncoder().encode(JSON.stringify(values));
+    return 'v1.' + btoa(String.fromCharCode(...ids,...body)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+  }
+  function unpack(token) {
+    const bytes = Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0));
+    const id = start=>Array.from(bytes.slice(start,start+16), (v,i)=>
+      ([4,6,8,10].includes(i)?'-':'')+v.toString(16).padStart(2,'0')).join('');
+    const values = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.slice(32)));
+    if (!Array.isArray(values)) return null;
+    return publicDetails({code:id(0),room:id(16),...Object.fromEntries(fields.map((k,i)=>[k,values[i]]))});
+  }
+
   function readHash() {
     if (location.hash.length > 6500) return null;
+    if (location.hash.startsWith('#v1.')) {
+      try { return unpack(location.hash.slice(4)); } catch { return null; }
+    }
     try { return publicDetails(JSON.parse(new URLSearchParams(location.hash.slice(1)).get('invite') || 'null')); }
     catch { return null; }
   }
@@ -56,7 +80,7 @@
   function urlFor(path, invite, intent) {
     const url = new URL(path,route);
     if (intent) url.searchParams.set('inviteAction',intent);
-    url.hash = new URLSearchParams({invite:JSON.stringify(invite)});
+    url.hash = compact(invite) || new URLSearchParams({invite:JSON.stringify(invite)});
     return url;
   }
 
@@ -80,7 +104,11 @@
       when:'Tonight', area:'Inner SE Portland', description:'Cards and conversation around the kitchen table.',
       alcohol:'No', substances:'No', nudity:'No', sexPositive:'No', planned:'Kitchen hangs, Late-night snacks'
     } : null);
-    if (!invite) return;
+    if (!invite) {
+      page.querySelector('#invite-title').textContent = 'Check your invite link';
+      page.querySelector('#invite-note').textContent = 'Open the complete link from your text, or ask your host for another invite.';
+      return;
+    }
     if (signedIn()) {
       location.replace(urlFor('./',invite,'spot'));
       return;
@@ -128,7 +156,7 @@
     }
   }
 
-  window.AfterzTextInvite = {share, readPending, publicDetails, savedInvites, rememberInvite};
+  window.AfterzTextInvite = {share, inviteUrl:invite=>urlFor('afterz-invite/', publicDetails(invite)), readPending, publicDetails, savedInvites, rememberInvite};
   const page = document.getElementById('invite-page');
   if (page) showLanding(page);
   else document.addEventListener('DOMContentLoaded',continueInvite);

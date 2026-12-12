@@ -1,0 +1,95 @@
+/* Ridez • the route floats above the same georeferenced map as the other worlds. */
+#app #heroBg[data-world="ridez"] .hero-media{height:clamp(70px,11.8dvh,120px)}
+#app #heroBg[data-world="ridez"]{--art-scale:1.54}
+#app .world[data-world="ridez"]{--zx-accent:#ff7b00;--rx-line:#ffffff20;--rx-metal:#141416;--rx-signal:#ff943e}
+#app #rx,#app .rx-drawers{font:600 16px/1.2 var(--enh-body);color:#fff}
+#rx button,.rx-drawer>summary,#rx summary,#rx select{cursor:pointer;touch-action:manipulation}
+#rx button,#rx input,#rx select{font:inherit;color:inherit;min-height:44px;min-width:0}
+#rx button,#rx .rx-mode>div,#rx .rx-heading,.rx-drawer>summary{display:flex;align-items:center;gap:8px}
+#rx button{justify-content:center;background:transparent}
+#rx button:disabled{opacity:.46;cursor:default}
+#rx button:not(:disabled):active{transform:scale(.97)}
+#rx svg,.rx-drawer>summary svg{width:20px;height:20px;flex:none}
+#rx button:focus-visible,#rx summary:focus-visible,.rx-drawer>summary:focus-visible{outline:2px solid #fff;outline-offset:1px}
+#rx .rx-modes{display:grid;grid-template-columns:1fr 1.13fr;gap:9px}
+#rx .rx-mode{display:grid;grid-template-rows:1fr 44px;gap:10px;padding:10px;background:linear-gradient(150deg,#2d2119,#151416 70%);border:1px solid #ff8e3347;border-radius:16px}
+#rx .rx-mode>div{gap:5px;white-space:nowrap}
+#rx .rx-mode strong,#rx .rx-heading b,#rx h3{font:800 clamp(16px,4.9vw,21px)/1.04 var(--enh-display);text-transform:uppercase}
+#rx .rx-mode svg,#rx .rx-home svg:first-child,#rx .rx-row strong svg,#rx .rx-points svg{color:var(--rx-signal)}
+#app #rx .rx-mode button{flex:1;padding:0 2px;background:#ffffff0a;border:1px solid #ffffff24;border-radius:11px;font-weight:700}
+#app #rx .rx-mode button:first-child,#app #rx .rx-commit [type=submit]{background:var(--zx-accent);border-color:transparent;color:#100900}
+#rx .rx-home,.rx-drawer>summary{justify-content:flex-start;min-height:56px;padding:0 4px;width:100%;border-bottom:1px solid var(--rx-line);font-weight:600;list-style:none}
+#rx .rx-home svg:last-child,.rx-drawer>summary svg{margin-left:auto;color:#bbb}
+#rx h3{font-size:22px;margin:20px 2px 9px}
+#rx .rx-row{display:flex;align-items:center;gap:10px;padding:10px;background:var(--rx-metal);border:1px solid var(--rx-line);border-radius:16px;margin-bottom:10px}
+#rx .rx-row [data-rx=map],#rx .rx-heading button,#rx [data-rx=swap]{width:44px;flex-shrink:0;border-radius:12px;background:#ff7b0014;border:1px solid #ff7b0036;color:var(--rx-signal)}
+#rx .rx-row button:last-child{flex:1;justify-content:space-between;text-align:left;overflow-wrap:anywhere}
+#rx .rx-row button:last-child>svg{color:#aaa}
+#rx .rx-row strong{display:block;font:800 20px/1.12 var(--enh-display)}
+#rx .rx-row strong svg{vertical-align:middle;margin:0 5px}
+#rx .rx-row small,#rx .rx-safety{display:block;font:500 14px/1.36 var(--enh-body);color:#c2bfbd;margin:4px 0 0}
+.rx-drawer>summary::-webkit-details-marker{display:none}
+.rx-drawer[open]>summary{margin-bottom:12px;border-color:transparent;color:var(--rx-signal)}
+.rx-drawer[open]>summary svg{transform:rotate(90deg)}
+#app .rx-drawer .rx-native button{width:100%;justify-content:center;border-radius:12px}
+#app .rx-drawer .activity-empty{display:none}
+#rx .rx-heading{margin-bottom:10px;gap:12px}
+#rx .rx-heading b{font-size:26px}
+#rx .rx-form{display:grid;gap:10px}
+#rx .rx-form label{font:600 14px/1.1 var(--enh-body);color:#cac8c6}
+#rx .rx-points{display:grid;position:relative;padding:0 10px 0 14px;border-radius:16px;background:var(--rx-metal);border:1px solid var(--rx-line)}
+#rx .rx-points label{display:flex;align-items:center;gap:12px;padding:11px 54px 8px 0}
+#rx .rx-points label:first-child{border-bottom:1px solid var(--rx-line)}
+#rx .rx-points label span{flex:1;min-width:0}
+#rx .rx-points i{display:block;width:12px;height:12px;background:#fff;border:3px solid #222;outline:2px solid #fff;border-radius:50%;margin:0 4px}
+#rx input,#rx select{font:600 17px/1.2 var(--enh-body);color-scheme:dark;color:#fff;width:100%;padding:0 10px;border-radius:12px;background:var(--rx-metal);border:1px solid var(--rx-line);margin-top:5px}
+#rx .rx-points input{display:block;min-height:30px;font-size:20px;background:none;border:0;outline:none;border-radius:0;padding:0;margin:0}
+#rx .rx-points label:focus-within{color:var(--rx-signal)}
+#rx .rx-points:focus-within{border-color:var(--rx-signal)}
+#rx [data-rx=swap]{position:absolute;right:10px;top:calc(50% - 22px);background:#29211b}
+#rx .rx-picks{display:flex;gap:8px;justify-content:space-between}
+#rx .rx-picks button{font-size:14px;border-bottom:1px solid #ffffff24;color:#ffb26e}
+#rx .rx-fields{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+#rx summary{font-size:15px;color:#ddd;padding:12px 0}
+#rx .rx-commit{display:flex;gap:10px}
+#rx .rx-commit button{border:1px solid var(--rx-line);border-radius:12px;height:50px;padding:0 14px;font:800 18px var(--enh-display);text-transform:uppercase;letter-spacing:.03em}
+#rx .rx-commit button:last-child{flex:1}
+#rx .rx-alert:empty{display:none}
+#rx .rx-alert{color:#ffc99b;font-size:15px}
+#rx .rx-safety{margin:0 2px}
+#liveMap .rx-route{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#liveMap .rx-route[hidden],.rx-route:not(.rx-offline) :is(image,.rx-credit){display:none}
+.rx-route.rx-offline{background:#071017}
+.rx-route .rx-credit{position:absolute;top:3px;left:5px;font:10px var(--enh-body);color:#ddd}
+#liveMap[data-room="ridez"]:has(.rx-offline:not([hidden]))+#liveMapStatus{display:none}
+#app:has(#liveMap[data-room="ridez"]) .map-tag{top:calc(env(safe-area-inset-top,0px) + 33px);max-width:calc(100% - 45px);letter-spacing:.025em;font-size:11px;color:#fff;text-shadow:0 1px 3px #000}
+.rx-glow{stroke:#f60;stroke-width:13;filter:blur(7px);opacity:.82}
+.rx-line{stroke:#ff7800;stroke-width:5}
+.rx-trace{stroke:#ffdf92;stroke-width:2;stroke-dasharray:9 91}
+.rx-begin circle:first-child{fill:#120a00;stroke:#fff;stroke-width:3}
+.rx-begin circle:last-child,.rx-end path{fill:#ff7b00}
+.rx-end path{stroke:#ffe9c6;stroke-width:1.5}
+.rx-end circle{fill:#110a07}
+@media(prefers-reduced-motion:no-preference){
+  .rx-trace{animation:rxDrive 3.4s linear infinite}
+  @keyframes rxDrive{to{stroke-dashoffset:-100}}
+  #rx .rx-form{animation:rxPlan .2s ease-out}
+  @keyframes rxPlan{from{opacity:0;transform:translateY(6px)}}
+}
+#app #rx .rx-mode strong{font-size:clamp(16px,4.45vw,19px);letter-spacing:0}
+#app #rx .rx-mode svg{width:18px;height:18px}
+#app #rx .rx-picks button{font:600 14px/1.1 var(--enh-body);letter-spacing:0;text-transform:none}
+#app #rx .rx-points input{font:600 19px/1.2 var(--enh-body)}
+#app #rx .rx-heading button{position:relative;z-index:2}
+#app #rx :is(.rx-mode button,.rx-home){font-size:15px}
+#app #rx .rx-time[hidden],.flow-sheet .rx-time[hidden]{display:none!important}
+#app #rx .rx-time input{max-width:100%;appearance:none;display:block}
+@media(max-width:387px){
+  #app #rx .rx-mode svg{display:none}
+  #app #rx .rx-mode{padding:7px}
+  #app #rx .rx-heading b{font-size:22px}
+}
+@media(max-width:340px){
+  #app #rx .rx-mode strong{font-size:14px}
+  #app #rx .rx-mode button{font-size:14px;letter-spacing:0}
+}

@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261212-work-1";
+const edition = "zaylist-demo-b-20261212-worlds-3";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -46,7 +46,27 @@ const files = [
   "./hub-bento.js",
   "./world-gel.js",
   "./lip-layout.js",
-  "./zaydark-flow.js",
+  "./inbox-next.js",
+  "./afterz-next.js",
+  "./ridez-next.js",
+  "./gigz-next.js",
+  "./dark-next.js",
+  "./continuity.css",
+  "./inbox-next.css",
+  "./afterz-next.css",
+  "./ridez-next.css",
+  "./gigz-next.css",
+  "./dark-next.css",
+  "./afterz-night.webp",
+  "./gigz-dj.webp",
+  "./gigz-artist.webp",
+  "./gigz-stage.webp",
+  "./gigz-camera.webp",
+  "./dark-1.webp",
+  "./dark-2.webp",
+  "./dark-3.webp",
+  "./dark-4.webp",
+  "./afterz-invite/",
   "./eventz-redesign.js",
   "./placez-redesign.js",
   "./gel.js",

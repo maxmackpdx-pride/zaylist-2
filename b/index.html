@@ -2791,6 +2791,12 @@ textarea.f-in{min-height:74px;resize:vertical}
 </style>
     <link rel="stylesheet" href="./outing-fields.css">
     <link rel="stylesheet" href="./world-details.css?v=4">
+    <link rel="stylesheet" href="./continuity.css?v=3">
+    <link rel="stylesheet" href="./inbox-next.css?v=3">
+    <link rel="stylesheet" href="./afterz-next.css?v=3">
+    <link rel="stylesheet" href="./ridez-next.css?v=3">
+    <link rel="stylesheet" href="./gigz-next.css?v=3">
+    <link rel="stylesheet" href="./dark-next.css?v=3">
 </head>
   <body>
     <div class="app" id="app">
@@ -13482,7 +13488,7 @@ document.addEventListener('click', function(e){
 });
 </script>
 <script src="./afterz-demo.js"></script>
-<script src="./afterz-invite.js?v=1"></script>
+<script src="./afterz-invite.js?v=3"></script>
 <script src="./world-activity.js?v=text-invite-1"></script>
 <script src="./outings.js?v=plans-3"></script>
 <script src="./outing-card.js?v=weather12"></script>
@@ -14159,7 +14165,7 @@ document.addEventListener('click', function(e){
     <script type="module" src="../needz-embed/needz.js?v=deck1"></script>
     <script src="./drawer-flows.js?v=work-1"></script>
     <script src="./forecast.js"></script>
-    <script src="./member-events.js?v=work-2"></script>
+    <script src="./member-events.js?v=rooms3"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
@@ -14177,12 +14183,24 @@ document.addEventListener('click', function(e){
     <script src="./world-details.js?v=2"></script>
     <script src="./glitz-market.js?v=cards-1"></script>
     <script src="./world-browse.js?v=2"></script>
-    <script src="./hub-bento.js?v=hubadmin2"></script>
+    <script src="./hub-bento.js?v=talent3"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
-    <script src="./zaydark-flow.js?v=zd-10"></script>
     <script src="./eventz-redesign.js?v=weather12"></script>
     <script src="./placez-redesign.js?v=deck1"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>
+    <script src="./inbox-next.js?v=3"></script>
+    <script src="./afterz-next.js?v=3"></script>
+    <script src="./ridez-next.js?v=3"></script>
+    <script src="./gigz-next.js?v=3"></script>
+    <script src="./dark-next.js?v=3"></script>
+    <script>
+      // Direct links open the normal world and map, without overriding deeper links.
+      document.addEventListener('DOMContentLoaded', function () {
+        const params=new URLSearchParams(location.search), world=params.get('world');
+        if (params.has('inviteAction') || location.hash || !['ridez','afterz','gigz','zaydark'].includes(world)) return;
+        window.__setWorld(world,true);
+      }, {once:true});
+    </script>
 </body>
 </html>

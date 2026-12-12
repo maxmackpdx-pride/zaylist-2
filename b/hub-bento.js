@@ -25,6 +25,8 @@
       add('placez',p.name,p.area,places.logo(p.id),'#ff259e',()=>places.open(p.id));
     for(const it of window.GlitzMarket?.deck()||[])
       add('glitz',it.title,it.seller,it.src,'#ffd75e',it.open);
+    for(const it of window.GigzNext?.deck()||[])
+      add('gigz',it.title,it.meta,it.src,'#b591ff',it.open);
     for(const s of window.deckScenes?.()||[])
       add('scenez',s.name,s.kind,null,'#719aff',()=>openScenez(s.id));
     for(const r of window.deckServices?.()||[])
@@ -36,7 +38,7 @@
     head.append(node('h2','Your deck'),node('span',cards.length+' saved'));
     wall.replaceChildren(head);
     if(!cards.length){
-      wall.append(node('p','Heart a flyer, place, trail or service to save it here.'));
+      wall.append(node('p','Heart a card to save it here.'));
       return;
     }
     if(labels.length>2){

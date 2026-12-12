@@ -1,0 +1,306 @@
+/* Shared content controls. The world slider, navigation rings, photo cards
+   and map controls retain their own geometry and motion. */
+:root {
+  --zx-radius: 12px;
+  --zx-gap: 10px;
+  --zx-rule: rgb(255 255 255 / .16);
+  --zx-muted: #b9b9c4;
+  --zx-glass: linear-gradient(165deg, rgb(255 255 255 / .065), rgb(255 255 255 / .025)), #0b0b0e;
+}
+
+/* The same action can appear in a world, a full page or a dialog on body.
+   Optional --zx-accent and --zx-ink belong to the nearest component. */
+:is(#app,body) .zx-actions:not([hidden]) {
+  display: flex;
+  align-items: stretch;
+  gap: var(--zx-gap);
+}
+:is(#app,body) .zx-actions > :where(button, a, .zx-action):not(.zx-icon) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+:is(#app,body) :is(.zx-action,.zx-icon) {
+  --_zx: var(--zx-accent, var(--flow-accent, var(--accent, white)));
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 14px;
+  max-width: 100%;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: 800 17px/1.08 var(--enh-display);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  color: var(--zx-ink, #050506);
+  border: 1px solid transparent;
+  border-radius: var(--zx-radius);
+  background: var(--_zx);
+  box-shadow: inset 0 1px rgb(255 255 255 / .14), 0 7px 18px -14px var(--_zx);
+  transition: scale var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+:is(#app,body) :is(.zx-action.zx-secondary,.zx-icon) {
+  color: var(--text-hi);
+  background: var(--zx-glass);
+  border-color: var(--zx-rule);
+  box-shadow: none;
+}
+:is(#app,body) .zx-icon {
+  flex: 0 0 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+:is(#app,body) :is(.zx-action,.zx-icon) > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+:is(#app,body) :is(.zx-action,.zx-icon):disabled {
+  cursor: default;
+  opacity: .5;
+}
+:is(#app,body) :is(.zx-action,.zx-icon):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+:is(#app,body) :is(.zx-action,.zx-icon)[hidden] { display: none; }
+:is(#app,body) .zx-title {
+  margin: 0;
+  color: var(--text-hi);
+  font: 800 28px/1.02 var(--enh-display);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:is(#app,body) .zx-kicker {
+  margin: 0;
+  color: var(--zx-accent, var(--flow-accent, var(--accent)));
+  font: 500 11px/1.3 var(--enh-mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+:is(#app,body) .zx-meta {
+  margin: 0;
+  font: 400 14px/1.4 var(--enh-body);
+  color: var(--zx-muted);
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Related actions fit on narrow screens without clipping long labels.
+   Existing role-gated controls and world tab rails keep their visibility. */
+#app .world .flow-entries[hidden] { display: none; }
+#app .world[data-world] > .flow-entries,
+#app .world [data-hb-pane] > .flow-entries {
+  gap: 8px;
+  align-items: stretch;
+}
+#app .world[data-world] > .flow-entries > button,
+#app .world [data-hb-pane] > .flow-entries > button {
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--zx-rule);
+  border-radius: var(--zx-radius);
+  background: var(--zx-glass);
+  box-shadow: none;
+  color: var(--text-hi);
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app .world[data-world] .flow-entries > button[aria-expanded="true"] {
+  border-color: var(--work,var(--accent));
+  background: color-mix(in srgb, var(--work,var(--accent)) 15%, #0b0b0e);
+  color: var(--text-hi);
+}
+#app .world[data-world] .big-action,
+#app .world[data-world] .btnrow > .mini-btn2,
+#app :is(#openLayer,#formLayer) :is(.mini-btn2,.big-action,.ol-back,.evc-sched),
+#app #formcard :is(.fc-done,.fc-submit,.fc-discard button),
+#app > .inbox .mz-close,
+#app .ha-links button, #app .ha-back, #app #staffStats a,
+#app .float-scrim .float-btns button,
+#app #sheet > .dropmenu .share-btn {
+  border-radius: var(--zx-radius);
+  text-wrap: balance;
+}
+#app .world[data-world] .btnrow > .mini-btn2 {
+  min-width: 0;
+  padding: 9px 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #formcard .fc-chip,
+#app #formLayer .f-chips button,
+#app .search-scopes .search-scope {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+/* Invite recipients who continue to Home get the same pair of actions. */
+#home #homeLogin,
+#home #homeLogin + .mini-btn2 {
+  width: min(100%,320px);
+  min-height: 48px;
+  flex: 0 0 auto;
+  border-radius: var(--zx-radius);
+  font: 800 17px/1.1 var(--enh-display);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+#home #homeLogin + .mini-btn2 {
+  margin-top: var(--zx-gap);
+  background: var(--text-hi);
+  border: 1px solid transparent;
+  color: #050506;
+}
+#home #homeLogin:has(+ .mini-btn2:not([hidden])) {
+  background: var(--zx-glass);
+  border: 1px solid var(--zx-rule);
+  color: var(--text-hi);
+  box-shadow: none;
+}
+#home .home-body .home-note {
+  color: var(--zx-muted);
+  font: 400 14px/1.4 var(--enh-body);
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+/* Apply the same recipes to an inline board and its modal editor. */
+:is(.flow-content,.flow-inline) {
+  font-family: var(--enh-body);
+  color-scheme: dark;
+  overflow-wrap: anywhere;
+}
+:is(.flow-content,.flow-inline) :is(.cm-screen .cm-btn,.me-workspace .me-button,.mo-page button,button[type="submit"]) {
+  border-radius: var(--zx-radius);
+  touch-action: manipulation;
+  min-width: 0;
+  max-width: 100%;
+}
+.flow-inline .mo-page button {
+  border: 1px solid var(--zx-rule);
+  background: var(--zx-glass);
+  color: var(--text-hi);
+}
+.flow-inline .mo-page button:is([aria-pressed="true"],.on) {
+  border-color: var(--flow-accent);
+  background: color-mix(in srgb, var(--flow-accent) 14%, #0b0b0e);
+}
+:is(.flow-content,.flow-inline) :is(.cm-actions,.me-actions,.mo-toolbar) {
+  align-items: stretch;
+}
+:is(.flow-content,.flow-inline) :is(.cm-actions,.me-actions,.mo-toolbar) > :is(button,a):not(:has(small)) {
+  text-align: center;
+  text-wrap: balance;
+}
+:is(.flow-content,.flow-inline) :is(.cm-btn.cm-primary,.me-button.primary,button[type="submit"]) {
+  min-height: 48px;
+  font: 800 17px/1.1 var(--enh-display);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--flow-accent);
+  color: #050506;
+  border-color: transparent;
+  box-shadow: inset 0 1px rgb(255 255 255 / .14);
+}
+.flow-inline :is(.cm-screen h3,.mo-page h3,.me-workspace h4) {
+  font: 800 21px/1.1 var(--enh-display);
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+:is(.flow-content,.flow-inline) :is(.cm-field,.me-field) > span {
+  font: 500 11px/1.3 var(--enh-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--zx-muted);
+}
+:is(.flow-content,.flow-inline) :is(.me-row,.cm-card,.mo-section) :is(p,small,.me-note,.cm-note) {
+  text-wrap: pretty;
+}
+.flow-sheet .flow-head span {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.flow-sheet .flow-head button {
+  flex: 0 0 auto;
+  text-align: center;
+  font: 800 15px/1.1 var(--enh-display);
+}
+.flow-sheet .flow-scroll h1 {
+  font-size: clamp(28px, 7vw, 32px);
+  text-wrap: balance;
+}
+
+/* Keep the phone viewport still when a text field receives focus. */
+#app :is(#formLayer,#formcard,.world,.dropmenu) :is(input:not([type="checkbox"],[type="radio"],[type="file"],[type="range"]),textarea,select),
+:is(.flow-content,.flow-inline) :is(.me-field,.cm-screen,.mo-page) :is(input,textarea,select) {
+  font-size: 16px;
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-block: 14px;
+}
+:is(.flow-inline,.flow-content) :is(input,textarea,select) {
+  accent-color: var(--flow-accent);
+}
+:is(.flow-inline,.flow-content) :is(input,textarea,select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+#app .fc-pick label:has(input:checked) {
+  border-color: var(--fc-accent,var(--accent));
+  background: color-mix(in srgb, var(--fc-accent,var(--accent)) 10%, #0b0b0e);
+}
+
+/* Brief feedback fits between the safe area and the active content. */
+.gov-toast-viewport .gov-toast {
+  padding: 15px 50px 15px 16px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.gov-toast .gt-x {
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.gov-toast .gt-action { min-height: 44px; border-radius: var(--zx-radius); }
+@media (max-width: 639px) {
+  body > .gov-toast-viewport { top: env(safe-area-inset-top,0px); }
+}
+@media (hover:hover) and (pointer:fine) {
+  :is(#app,body) :is(.zx-action,.zx-icon):not(:disabled):hover { filter: brightness(1.1); }
+  :is(#app,body) :is(.zx-action.zx-secondary,.zx-icon):not(:disabled):hover,
+  #app .world .flow-entries button:not(:disabled):hover {
+    border-color: color-mix(in srgb, var(--zx-accent,var(--accent)) 65%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#app,body) :is(.zx-action,.zx-icon),
+  .flow-content button, .flow-inline button, .gov-toast-viewport .gov-toast {
+    animation: none;
+    transition: none;
+  }
+  :is(#app,body) :is(.zx-action,.zx-icon):active,
+  :is(.flow-content,.flow-inline) button:active { scale: 1; }
+}

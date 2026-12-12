@@ -1,0 +1,115 @@
+/* Charcoal, oxblood and an on-air signal. No place or member labels on pins. */
+#app #zdMain{--dn:#ff525c;--dn-line:#ffffff20;--dn-dim:#b2b0b7;padding-bottom:32px;color:#fff;text-align:left;font:500 15px/1.35 var(--enh-body,Barlow),sans-serif;overflow-wrap:anywhere}
+#app #zdMain [hidden],#app #dnPins[hidden]{display:none!important}
+#app #zdMain :is(.dn-btn,.zd-opts button),#app button.zd-map-chat{
+  display:inline-flex;gap:8px;justify-content:center;align-items:center;
+  min-width:0;min-height:44px;margin:0;padding:0 13px;
+  border:1px solid var(--dn-line,#ffffff20);border-radius:12px;
+  background:#171619;color:#fff;text-shadow:none;box-shadow:none;
+  font:650 15px/1.2 var(--enh-body,Barlow),sans-serif;
+  text-transform:none;letter-spacing:0;cursor:pointer;transition:background .18s,transform .18s
+}
+#app #zdMain :is(.dn-btn,.zd-opts button):active{transform:scale(.97)}
+#app #zdMain :is(.dn-btn,.zd-opts button):focus-visible,#dnPins button:focus-visible{outline:2px solid white;outline-offset:-2px}
+#app #zdMain :is(.dn-btn.dn-strong,[data-zd-save-line]){background:linear-gradient(155deg,#fb2338,#bb091d);color:#fff;border-color:#ff656866;min-height:48px;font-weight:750}
+#app #zdMain :is(.dn-btn.dn-hot,.zd-opts button.on){background:#3e1019;color:#fff;border-color:var(--dn)}
+#app #zdMain :is(.dn-btn,.dn-tip) svg,#app button.zd-map-chat svg{width:20px;height:20px;flex-shrink:0}
+#app #zdMain .dn-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#app #dnStatus{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+#app #dnStatus>div{flex:1;min-width:0}
+#app #dnStatus b{font:700 22px/1.1 var(--enh-display,"Barlow Condensed"),sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#app #dnStatus i{vertical-align:3px;display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff243b;box-shadow:0 0 14px #ff1038}
+#app #zdMain small{display:block;color:#c5c3ca;font:500 13px/1.4 var(--enh-body,Barlow),sans-serif}
+#app #dnStatus time{font-variant-numeric:tabular-nums}
+#app #dnStatus :is([data-dn=manage],[data-dn=filter]){width:44px;padding:0}
+#app #zdMain .dn-nav{display:flex;margin-bottom:12px;border-bottom:1px solid var(--dn-line)}
+#app #zdMain .dn-nav button{flex:1;background:none;border:0;border-radius:0;color:#aaa8af;font:700 16px/1 var(--enh-display,"Barlow Condensed"),sans-serif;text-transform:uppercase;letter-spacing:.065em;padding:0}
+#app #zdMain .dn-nav button[aria-pressed=true]{box-shadow:0 2px var(--dn);color:white}
+#app #zdMain .dn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#app #zdMain .dn-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+#app #zdMain .dn-rail button{flex:0 0 42%;scroll-snap-align:start}
+#app #zdMain .dn-tile,#app #zdMain .dn-card{padding:0;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;border-radius:16px;border:0;background:radial-gradient(ellipse at 50% 38%,#571322,#140f16 74%)}
+#app #zdMain :is(.dn-tile,.dn-card)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 40%,#040407e8);box-shadow:inset 0 0 0 1px var(--dn-line);border-radius:inherit}
+#app #zdMain :is(.dn-tile,.dn-card)>img{pointer-events:none;position:absolute;inset:0;z-index:-2;object-fit:cover;object-position:50% 28%;height:100%;width:100%}
+#app #zdMain :is(.dn-tile,.dn-card)>svg{position:absolute;width:40%;height:42%;top:15%;left:30%;stroke-width:1;opacity:.74}
+#app #zdMain .dn-tile span{padding:12px;display:block}
+#app #zdMain .dn-tile b{font:700 20px/1.15 var(--enh-display,"Barlow Condensed"),sans-serif}
+#app #zdMain .dn-card{width:100%;height:min(42dvh,420px);aspect-ratio:auto;margin-bottom:10px}
+#app #zdMain .dn-card>div{padding:18px;font-size:16px;text-shadow:0 1px 5px #000}
+#app #zdMain .dn-card small{color:#fff;text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:700}
+#app #zdMain h2{font:700 34px/1 var(--enh-display,"Barlow Condensed"),sans-serif;margin:5px 0}
+#app #zdMain #dnSwipe{touch-action:pan-y;user-select:none;cursor:grab}
+#app #zdMain #dnSwipe[data-vote]:not([data-vote=""])::before{content:attr(data-vote);position:absolute;top:24px;left:24px;transform:rotate(-8deg);padding:6px 12px;font:bold 28px/1 var(--enh-display),sans-serif;border:3px solid currentColor;background:#070709a6;color:#fff}
+#app #zdMain .dn-tip{text-align:center;border:1px solid var(--dn-line);background:radial-gradient(ellipse at 50% 10%,#50151d,#100c11 80%);padding:24px 18px;border-radius:16px}
+#app #zdMain .dn-tip>svg{width:40px;height:40px;color:var(--dn)}
+#app #zdMain p{color:var(--dn-dim);margin:10px 0 16px;font-size:14px}
+#app #zdMain #dnBody>p{text-align:center}
+#app #zdMain #dnBody>.dn-btn,#app #zdMain .dn-tip>.dn-btn,#app #zdMain form>.dn-btn,#app #zdMain details>.dn-btn,#app #zdMain #dnChoice>.dn-btn,#app #zdMain [data-zd-save-line]{width:100%;margin-bottom:8px}
+#app #zdMain #dnBody>.dn-row,#app #zdMain #dnChoice>.dn-row{padding:16px 6px;gap:14px;text-align:left;border:0;border-bottom:1px solid var(--dn-line);border-radius:0;background:none}
+#app #zdMain .dn-row span{flex:1}
+#app #zdMain .dn-row b{font-size:18px}
+#app #zdMain .dn-row svg:first-child{width:25px;height:25px;color:var(--dn)}
+#app #zdMain .dn-row svg:last-child{color:#bbb9be}
+#app #zdMain :is(summary,#dnEdit header){display:flex;align-items:center;gap:14px;min-height:48px}
+#app #zdMain summary{cursor:pointer;border-top:1px solid var(--dn-line);justify-content:space-between}
+#app #zdMain summary::after{content:'+'}
+#app #zdMain details[open]>summary::after{content:'−'}
+#app #zdMain #dnEdit header{margin-bottom:16px;font-size:22px}
+#app #zdMain .zd-opts{gap:7px;justify-content:flex-start}
+#app #zdMain .zd-opts button{flex:1 0 auto;padding:0 11px}
+#app #zdMain .zd-events{display:block!important}
+#app #zdMain .zd-events button.row-card{border-radius:14px}
+#app #zdMain form label{display:block;margin:12px 0 16px;font-weight:600}
+#app #zdMain :is(.zd-in,form select,form input:not([type=checkbox])){display:block;font:500 16px/1.3 var(--enh-body),sans-serif;text-align:left;padding:12px;background:#131215;border-radius:10px;border:1px solid var(--dn-line);width:100%;color:#fff;min-height:46px;margin-top:6px}
+#app #zdMain input[type=checkbox]{accent-color:var(--dn);width:20px;height:20px;vertical-align:middle}
+#app #zdMain [role=alert]{color:#ff8792}
+#app #dnPins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#app #dnPins button{pointer-events:auto;position:absolute;left:0;top:0;width:44px;height:44px;border:none;display:grid;place-items:center;padding:0;background:none;cursor:pointer}
+#app #dnPins button i{display:block;width:15px;height:15px;border-radius:50%;background:#ff1632;border:2px solid #ff97a3;box-shadow:0 0 0 6px #ff12372b,0 0 22px #ff1237;position:relative}
+#app #dnPins button i::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid #ff365a;animation:dn-tide 3s ease-out infinite}
+#app #dnPins button:nth-child(even) i::after{animation-delay:-1.5s}
+#app #dnPins button[data-id=self] i{background:white;border-color:#ff1838}
+#app #dnPins button[data-id=self] i::after{border-color:white}
+@keyframes dn-tide{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+#app button.zd-map-chat{top:calc(env(safe-area-inset-top,0px) + 48px);z-index:3;background:#130e14e6;border-color:#ff626880}
+#app button.zd-map-chat svg{color:#ff525c}
+#app:has(.world.active[data-world=zaydark]) .map-tag{top:calc(env(safe-area-inset-top,0px) + 24px)}
+@media(max-height:760px){#app #heroBg[data-world=zaydark] .hero-media{height:86px}}
+@media(prefers-reduced-motion:reduce){#app #dnPins button i::after{animation:none}}
+/* Collapse the header in map mode so the half-sheet leaves room for people. */
+body:not(.drawer-full) #app #heroBg[data-world=zaydark]{display:none}
+#app #zdMain .dn-btn.dn-tile{display:flex;justify-content:flex-end;align-items:flex-start;min-height:0;text-align:left;padding:0;border-radius:16px;border:0;background:radial-gradient(ellipse at 50% 38%,#571322,#140f16 74%)}
+#app #zdMain .dn-rail .dn-btn.dn-tile{flex:0 0 32%;aspect-ratio:4/5}
+#app #zdMain .dn-rail .dn-tile span{padding:8px}
+#app #zdMain .dn-rail .dn-tile b{font-size:18px}
+#app #zdMain .dn-rail .dn-tile small{font-size:12px}
+#app #zdMain .dn-rail .dn-tile>svg{top:12%}
+#app #zdMain .dn-tile>span{color:#fff;text-shadow:0 1px 5px #000}
+#app #zdMain .dn-tile small{color:#ebeaf1}
+#app #zdMain .dn-tip>svg:not([fill]),#app #zdMain .dn-votes button svg:not([fill]){fill:currentColor}
+#app #zdMain .dn-tip h2,#app #zdMain .dn-confirm,#app #zdMain #dnChoice .dn-grid{display:block;margin-bottom:16px}
+#app #zdMain #dnChoice .dn-grid{display:grid}
+#app #zdMain .dn-confirm{display:flex;gap:10px;align-items:center}
+#app #zdMain .dn-confirm input{flex-shrink:0}
+#app #zdMain .zd-photos{grid-template-columns:repeat(3,1fr)}
+#app #zdMain .zd-photo{aspect-ratio:1/1}
+#app #zdMain .zd-profile details{margin-bottom:10px}
+#app #zdMain .zd-chips{gap:4px}
+#app #zdMain .zd-chips button{font-size:14px;padding:0 7px}
+#app #zdMain .dn-card{height:clamp(225px,calc(100dvh - 536px),400px)}
+#app #zdMain .dn-card>img{object-position:50% 30%}
+#app #heroBg[data-world=zaydark] .hero-media{height:clamp(80px,10dvh,98px)}
+#app #heroBg[data-world=zaydark]{--art-scale:2}
+body:not(.drawer-full) #app #zdMain{padding-top:10px}
+#app #zdMain .dn-rail .dn-btn.dn-tile{aspect-ratio:1/1.12}
+#app #zdMain .dn-rail .dn-tile span{padding:8px 6px}
+#app #zdMain .dn-rail .dn-tile>svg{top:9%}
+#app #zdMain .dn-self{display:flex;align-items:center;gap:12px;padding:10px 0}
+#app #zdMain .dn-self img,#app #zdMain .dn-pair img{width:62px;height:62px;object-fit:cover;border-radius:50%;border:2px solid #fe344b}
+#app #zdMain .dn-pair{position:relative;width:100px;margin:0 auto 15px}
+#app #zdMain .dn-pair img{width:100px;height:100px}
+#app #zdMain .dn-pair svg{width:38px;height:38px;position:absolute;right:-4px;bottom:0;background:#ff2145;border-radius:50%;padding:6px;fill:white}
+@media(prefers-reduced-motion:no-preference){
+ #app #zdMain #dnSwipe,#app #zdMain .dn-pair{animation:dn-appear .24s ease-out}
+ @keyframes dn-appear{from{opacity:.5;scale:.975}to{opacity:1;scale:1}}
+}

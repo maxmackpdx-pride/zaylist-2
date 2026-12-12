@@ -1353,8 +1353,17 @@
       );
     },
   );
+  // ZayDark-only blocks live with that profile. A sitewide block must
+  // also reach the shared list used for discovery and ordinary messages.
+  register("PrivateProfileBlock","Privacy",({self,p,role,persist})=>{
+    if(role==="visitor"||!/^pdxd[0-9]+$/.test(p.peer))return;
+    const blocked=new Set(self.blocked);
+    if(p.enabled)blocked.add(p.peer);else blocked.delete(p.peer);
+    self.blocked=[...blocked];
+    persist();
+  });
   function threadVisible(thread, user, s, ctx) {
-    if (!thread) return false;
+    if (!thread || window.WorldInbox?.blocked(thread.key,user)) return false;
     if (
       window.DemoMobility?.threadAllowed &&
       !window.DemoMobility.threadAllowed(thread.key, user, ctx.data)
@@ -1402,6 +1411,8 @@
       feedback,
     }) => {
       if (!gate()) return;
+      const rooms = window.WorldInbox;
+      rooms?.seed(s,user);
       const key = String(p.thread || ""),
         eligible = (t) => threadVisible(t, user, s, ctx);
       const safeKey =
@@ -1415,6 +1426,7 @@
         const thread = {
           key,
           title: String(p.title),
+          world: p.world,
           topic: key.startsWith("zd-chat:") ? String(p.topic || "") : "",
           participants: [...new Set(members)],
           source: p.source?.id ? p.source : null,
@@ -1431,6 +1443,12 @@
       }
       if (key) {
         const t = safeKey && Object.hasOwn(s.threads, key) && s.threads[key];
+        if (key==='zd-chat:forum:after-hours' && p.joinForum && p.participants?.includes(user) &&
+            t && !t.participants.includes(user)) {
+          const next={...t,participants:[...t.participants,user]};
+          if(!eligible(next))return unavailable();
+          t.participants=next.participants;
+        }
         if (!eligible(t)) return unavailable();
         t.read[user] = t.messages.length;
         ctx.save();
@@ -1445,14 +1463,16 @@
               "Open " + (anonymousLabel ? "source post" : "source record"),
             )
           : "";
-        const header = t.anon ? "Anonymous conversation" : t.title;
+        const dark = rooms?.isDark(t) || key.startsWith('zd-');
+        const header = t.anon ? (dark ? "Masked chat" : "Anonymous conversation") :
+          key.startsWith("dm-") ? person(s,t.participants.find(id=>id!==user)||user).name : t.title;
         const archived = t.archived.includes(user),
           messages = t.messages;
         const group=!t.anon&&(t.participants.length>2||/^(event|scene|destination|beach|zd)-chat:/.test(key));
         const reactionIcons=["👍","🎉","❤️"];
         const message=m=>{
-          const name=m.by===user?"You":anonymousLabel?"Other member":person(s,m.by).name;
-          const photo=anonymousLabel?"":allowedImage(person(s,m.by).photo);
+          const name=m.by===user?"You":dark?"ZayDark member":anonymousLabel?"Other member":person(s,m.by).name;
+          const photo=dark||anonymousLabel?"":allowedImage(person(s,m.by).photo);
           const avatar=photo?'<img alt="" src="'+photo+'">':h(name.slice(0,1));
           const reactions=group?reactionIcons.map((icon,i)=>{
             const list=i===2?m.likes||[]:m.reactions?.[i]||[];
@@ -1468,7 +1488,9 @@
           '</small></div><details><summary aria-label="Chat options">•••</summary>'+
             buttons(btn("list","All messages"),source,btn("archive",archived?"Restore":"Archive"),btn("report","Report thread"))+
             '</details></header>'+(t.topic?note(t.topic):'')+
-            (t.anon
+            (dark
+              ? note(t.anon ? "Masked · Your main profile stays hidden." : "ZayDark · Your main profile stays separate.")
+              : t.anon
               ? row(
                   revealed
                     ? "Names shared"
@@ -1596,6 +1618,7 @@
           ? []
           : legacyRows.filter(
               (t) =>
+                (!p.worldFilter || String(t.context).toLowerCase()===p.worldFilter) &&
                 (!p.scope ||
                   String(t.context).toLowerCase() ===
                     String(p.scope).toLowerCase()) &&
@@ -1622,6 +1645,7 @@
           : "");
       const threads = Object.values(s.threads)
         .filter(eligible)
+        .filter((t) => !p.worldFilter || rooms?.worldOf(t)===p.worldFilter)
         .filter((t) => !p.scope || t.key.startsWith(p.scope))
         .filter((t) =>
           filter === "Archived"
@@ -1634,6 +1658,13 @@
             a.messages.at(-1)?.at || a.created,
           ),
         );
+      const preview=(t)=>rooms.preview(t,user,h,p.worldFilter==="zaydark",s);
+      if (p.inboxPreview && rooms) {
+        output(threads.map(preview).join(""),{
+          thread:(thread)=>api.open("G05",{thread})
+        });
+        return;
+      }
       output(
         buttons(
           ...["Messages", "Notifications"].map((k) =>
@@ -1658,12 +1689,12 @@
                 ...["Unread", "All", "Archived"].map((k) =>
                   btn("filter", k, k, k === filter ? "selected" : ""),
                 ),
-                p.scope ? btn("clear", "Clear context filter") : "",
+                p.scope||p.worldFilter ? btn("clear", "All worlds") : "",
               ) +
               (threads.length
                 ? threads
                     .map((t) =>
-                      row(
+                      rooms ? preview(t) : row(
                         t.anon ? "Anonymous conversation" : t.title,
                         t.messages.at(-1)?.text || "No messages yet",
                         btn("thread", "Open", t.key),
@@ -1701,7 +1732,7 @@
           tab: (k) =>
             set({ view: k === "Notifications" ? "notifications" : "messages" }),
           filter: (filter) => set({ filter }),
-          clear: () => set({ scope: "" }),
+          clear: () => set({ scope: "", worldFilter:"" }),
           people: () => jump("G04", { tab: "People", group: "Discover" }),
           thread: (thread) => jump("G05", { thread }),
           notice: (id) => {
