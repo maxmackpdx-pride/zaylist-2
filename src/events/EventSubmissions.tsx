@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
+import {useCallback,useEffect,useState,type FormEvent,type ReactNode} from "react";
 import type {EventRow} from "../api";
 import type {Nav} from "../store";
 import {useAccount,openAccount} from "../you/account";
@@ -13,7 +13,7 @@ export default function EventSubmissions({event,nav,board,reviewOnly=false}:{eve
   const account=useAccount(),ref=event?.id??null, [desk,setDesk]=useState<Desk|null>(null);
   const [revision,refresh]=useState(0),[reviewer,setReviewer]=useState(false);
   const [kind,setKind]=useState<IntakeKind|null>(null),[busy,setBusy]=useState(false),[failure,setFailure]=useState(""),[notice,setNotice]=useState("");
-  const requestId=useRef("");
+  const [requestId,setRequestId]=useState("");
   useEffect(()=>{
     let live=true;
     setDesk(null);
@@ -23,7 +23,7 @@ export default function EventSubmissions({event,nav,board,reviewOnly=false}:{eve
   },[ref,account?.id,reviewer,revision]);
   const reload=useCallback(()=>refresh(n=>n+1),[]);
   useEffect(()=>{window.addEventListener("event-catalogue-changed",reload);return()=>window.removeEventListener("event-catalogue-changed",reload);},[reload]);
-  function begin(k:IntakeKind){requestId.current=crypto.randomUUID();setNotice("");setFailure("");setKind(k);}
+  function begin(k:IntakeKind){setRequestId(crypto.randomUUID());setNotice("");setFailure("");setKind(k);}
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();if(!kind || busy)return;
     const payload=Object.fromEntries([...new FormData(e.currentTarget)].map(([k,v])=>[k,String(v).trim()]));
@@ -31,18 +31,22 @@ export default function EventSubmissions({event,nav,board,reviewOnly=false}:{eve
     setBusy(true);setFailure("");
     try{
       if(staticPreview)submitDemoIntake(kind,ref,payload,reviewer);
-      else await request("/api/event-intake","POST",{...payload,kind,event:ref,requestId:requestId.current});
+      else await request("/api/event-intake","POST",{...payload,kind,event:ref,requestId});
       setKind(null);setNotice("Submitted for review.");reload();
-    }catch(err){setFailure(reasonText(err));}finally{setBusy(false);}
+    }catch(err){setFailure(reasonText(err));}
+    setBusy(false);
   }
   async function decide(id:number,approve:boolean){
     if(busy)return;setBusy(true);setFailure("");
+    const outcome=approve?"approve":"decline";
+    const message=approve?"Approved.":"Declined.";
     try{
       if(staticPreview)reviewDemoIntake(id,approve,reviewer);
-      else await request("/api/event-intake/"+id+"/review","POST",{outcome:approve?"approve":"decline"});
+      else await request("/api/event-intake/"+id+"/review","POST",{outcome});
       window.dispatchEvent(new Event("event-catalogue-changed"));
-      setNotice(approve?"Approved.":"Declined.");
-    }catch(err){setFailure(reasonText(err));}finally{setBusy(false);}
+      setNotice(message);
+    }catch(err){setFailure(reasonText(err));}
+    setBusy(false);
   }
   const post=account?desk?.actions.includes("submit")?()=>begin("submit"):null:openAccount;
   return <>{board?.(post)}<section className="event-intake">

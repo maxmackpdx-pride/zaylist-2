@@ -9,7 +9,8 @@ export default function ReportQueue({escalations=false}:{escalations?:boolean}){
   const decide=async(id:number,outcome:string)=>{
     setBusy(true);setFailure("");
     try {await request(path+"/"+id,"POST",{outcome}); refresh();window.dispatchEvent(new Event("community-moderated"));}
-    catch(e){setFailure(reasonText(e));refresh();} finally {setBusy(false);}
+    catch(e){setFailure(reasonText(e));refresh();}
+    setBusy(false);
   };
   if(error?.status===403 || error?.status===401) return null;
   return <section className="community-reports"><h3>Reported content</h3>

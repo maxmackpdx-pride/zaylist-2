@@ -38,6 +38,15 @@ async function request<T>(path:string, body?:unknown):Promise<T> {
 }
 const refresh = () => window.dispatchEvent(new Event("inbox-changed"));
 const emptyInbox = (state:InboxState["state"]):InboxState => ({state,rows:[],unread:0,mailUnread:0,latestMail:null});
+async function readInbox(): Promise<InboxState> {
+  try {
+    const result=await request<Omit<InboxState,"state">>("?channel=notifications");
+    return {...result,state:"ready"};
+  } catch(error) {
+    return emptyInbox((error as {status?:number}).status===401?"guest":"error");
+  }
+}
+
 export function useInbox(): InboxState {
   const account = useAccount();
   const accountId = account?.id;
@@ -49,15 +58,12 @@ export function useInbox(): InboxState {
     let active=true, sequence=0;
     const read=async ()=>{
       if(document.hidden) return;
-      const revision=++sequence;
-      try {
-        const result=await request<Omit<InboxState,"state">>("?channel=notifications");
-        if(active && revision===sequence) setData({owner:accountId,inbox:{...result,state:"ready"}});
-      } catch(error) {
-        if(active && revision===sequence) setData({owner:accountId,inbox:emptyInbox((error as {status?:number}).status===401?"guest":"error")});
-      }
+      sequence=sequence+1;
+      const revision=sequence;
+      const inbox=await readInbox();
+      if(active && revision===sequence) setData({owner:accountId,inbox});
     };
-    const changed=()=>{sequence++;setData(null);};
+    const changed=()=>{sequence=sequence+1;setData(null);};
     void read();
     const timer=setInterval(read,8000);
     window.addEventListener("account-changed",changed);
@@ -74,6 +80,10 @@ export function useInbox(): InboxState {
   if(account===null)return emptyInbox("guest");
   if(data && accountId===data.owner)return {...data.inbox,unread:data.inbox.unread+roomUnread,mailUnread:data.inbox.mailUnread+roomUnread};
   return emptyInbox("loading");
+}
+
+function previewConversation(peer: string) {
+  return previewRows().find(r=>r.kind==="dm" && r.refId===peer) || null;
 }
 
 function MailContent({state,initialThread,onClose,notices,initialRoom}:{initialRoom?:RoomRow|null;state:InboxState["state"];initialThread:number|null;onClose:()=>void;notices:NotifRow[]}) {
@@ -119,7 +129,8 @@ function MailContent({state,initialThread,onClose,notices,initialRoom}:{initialR
         }
         if(alive) setError("");
       } catch(e){if(alive) setError((e as Error).message);}
-      finally{inFlight=false;if(alive) setLoading(false);}
+      inFlight=false;
+      if(alive) setLoading(false);
     };
     void load(true);
     const timer=setInterval(load,4000);
@@ -134,14 +145,22 @@ function MailContent({state,initialThread,onClose,notices,initialRoom}:{initialR
     if(busy || !body.trim()) return;
     setBusy(true);setError("");
     const current=sequence.current;
-    sendKey.current ||= crypto.randomUUID();
+    if(!sendKey.current) sendKey.current=crypto.randomUUID();
     try {
       const form=e.currentTarget;
-      if(preview){const peer=previewDirect(handle,body);form.dispatchEvent(new Event("form-saved",{bubbles:true}));setRoom(previewRows().find(r=>r.kind==="dm" && r.refId===peer) || null);setMode("threads");setBody("");setHandle("");return;}
-      const reply=await request<{threadId:number}>("/messages",{body,handle,threadId,requestId:sendKey.current});
-      if(current===sequence.current){form.dispatchEvent(new Event("form-saved",{bubbles:true}));setBody("");sendKey.current="";setThreadId(reply.threadId);setMode("thread");setLater(n=>n+1);refresh();}
+      if(preview){
+        const peer=previewDirect(handle,body);
+        form.dispatchEvent(new Event("form-saved",{bubbles:true}));
+        setRoom(previewConversation(peer));
+        setMode("threads");
+        setBody("");
+        setHandle("");
+      } else {
+        const reply=await request<{threadId:number}>("/messages",{body,handle,threadId,requestId:sendKey.current});
+        if(current===sequence.current){form.dispatchEvent(new Event("form-saved",{bubbles:true}));setBody("");sendKey.current="";setThreadId(reply.threadId);setMode("thread");setLater(n=>n+1);refresh();}
+      }
     }catch(e){if(current===sequence.current)setError((e as Error).message);}
-    finally{setBusy(false);}
+    setBusy(false);
   }
   async function older(){
     if(!page?.messages.length || busy) return;
@@ -149,7 +168,8 @@ function MailContent({state,initialThread,onClose,notices,initialRoom}:{initialR
     try{
       const result=await request<Page>(`/threads/${threadId}?before=${page.messages[0].id}`);
       if(current===sequence.current)setPage(prev=>prev?{...prev,older:result.older,messages:[...result.messages,...prev.messages]}:prev);
-    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    }catch(e){setError((e as Error).message);}
+    setBusy(false);
   }
   const composer=<form onSubmit={send}>
       {mode==="compose"&&<label>Member handle<input required autoComplete="off" placeholder="@handle" value={handle} onChange={e=>{sendKey.current="";setHandle(e.target.value);}}/></label>}

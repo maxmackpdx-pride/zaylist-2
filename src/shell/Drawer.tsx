@@ -165,7 +165,8 @@ export function YouMenu({ nav }: { nav: Nav }) {
     let live = true;
     let sequence=0;
     const load = () => {
-      const current=++sequence;
+      sequence = sequence + 1;
+      const current = sequence;
       getMe().then(({profile}) => {
         if (live && sequence===current) setMe({name: profile.displayName || "Guest", handle: profile.handle ? "@" + profile.handle.replace(/^@/, "") : null});
       }).catch(() => { if(live && sequence===current) setMe(null); });

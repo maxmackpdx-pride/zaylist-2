@@ -243,23 +243,26 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
     let alive = true,
       stream: MediaStream | undefined,
       timer = 0;
+    const activeVideo = () => alive ? video.current : null;
     const start = async () => {
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
           audio: false,
         });
-        if (!alive || !video.current) {
+        const target = activeVideo();
+        if (!target) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
         const reader = new detector({ formats: ["qr_code"] });
-        video.current.srcObject = stream;
-        await video.current.play();
+        target.srcObject = stream;
+        await target.play();
         const scan = async () => {
-          if (!alive || !video.current) return;
+          const frame = activeVideo();
+          if (!frame) return;
           try {
-            const [match] = await reader.detect(video.current);
+            const [match] = await reader.detect(frame);
             if (!alive) return;
             if (match) {
               setCode(match.rawValue);
@@ -295,7 +298,7 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
     if (busy || !code.trim()) return;
     setBusy(true);
     setReport("");
-    key.current ??= crypto.randomUUID();
+    if (key.current === null) key.current = crypto.randomUUID();
     try {
       const result = await request<{ message: string; name: string; remaining: number }>(
         base + "/team/" + id + "/scan",
@@ -309,10 +312,9 @@ function Scanner({ id, refresh }: { id: number; refresh: () => void }) {
       refresh();
     } catch (e) {
       setReport(reasonText(e));
-      if ((e as { status?: number }).status === 404) setInspected("");
-    } finally {
-      setBusy(false);
+      if ((e as { status?: number } | null)?.status === 404) setInspected("");
     }
+    setBusy(false);
   }
   return (
     <section className="pass-form" aria-label="Door scanner">

@@ -39,7 +39,6 @@ export default function App() {
 function AppShell() {
   const drop = useDropIns();
   const dropRef = useRef(drop);
-  dropRef.current = drop;
   const phoneRef = useRef<HTMLDivElement>(null);
   useOverlayFocus(phoneRef);
   const { toastMsg } = useStore();
@@ -66,14 +65,19 @@ function AppShell() {
   const memory=useMemo(()=>({
     detents:new Map<string,Detent>(), scroll:new Map<string,number>(), maps:new Map<string,RoomMapPosition>()
   }),[identity]);
-  const positions=useRef(memory);positions.current=memory;
+  const positions=useRef(memory);
   const currentRoom=hub || screen!=="home"?wheelStop:null;
   const closedWheelOrigin = useRef<string | null>(null);
   const locationRef=useRef({room:currentRoom,detent});
-  locationRef.current={room:currentRoom,detent};
   const [auxDetent,setAuxDetent]=useState<Detent>("tall");
   const accountRef = useRef(account);
-  accountRef.current = account;
+  // Stable navigation callbacks read the latest committed room and account.
+  useLayoutEffect(() => {
+    dropRef.current = drop;
+    positions.current = memory;
+    locationRef.current = {room:currentRoom, detent};
+    accountRef.current = account;
+  }, [drop, memory, currentRoom, detent, account]);
   const [pendingDest, setPendingDest] = useState<string | null>(null);
   const [pendingBizId, setPendingBizId] = useState<number | null>(null);
   const [pendingEventId, setPendingEventId] = useState<number | null>(null);
@@ -136,7 +140,7 @@ function AppShell() {
     function world(key: WorldKey | HubName | "gigz") {
       enterRoom(key,"rest");
     }
-    return {
+    const navigation: Nav = {
       goHome: () => leave(() => {
         if (accountRef.current) { world("hub"); return; }
         rememberDetent(); setHub(null); setWheelStop("placez"); setScreen("home");
@@ -152,7 +156,7 @@ function AppShell() {
       closeHub: () => leave(() => world("placez")),
       openFlyerWall: () => {
         setOverlay(null);
-        dropRef.current.open({id:"flyer-wall", remember:true, title:"Events · Flyer Wall", presentation:"panel", content:<FlyerWall nav={nav}/>});
+        dropRef.current.open({id:"flyer-wall", remember:true, title:"Events · Flyer Wall", presentation:"panel", content:<FlyerWall nav={navigation}/>});
       },
       closeFlyerWall: () => dropRef.current.close("flyer-wall"),
       openSearch: () => leave(() => setOverlay("search")),
@@ -167,6 +171,7 @@ function AppShell() {
       closeYou: () => setYouPage(null),
       setDetent: d => setDetentState(d),
     };
+    return navigation;
   }, []);
 
   // All twelve rooms share the same dock and sheet.

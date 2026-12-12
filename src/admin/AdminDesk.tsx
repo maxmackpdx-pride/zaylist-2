@@ -39,8 +39,8 @@ type QueueItem = {
 
 type WorldContent = { world: string; label: string; stats: Record<string, number> };
 
-async function getJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(url, init);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return (await r.json()) as T;
 }
@@ -140,21 +140,13 @@ export default function AdminDesk({moderation=false}:{moderation?:boolean}) {
     const key = `${item.kind}:${item.id}`;
     setRemoving(key);
     setRemoveError(null);
-    try {
-      const r = await fetch("/api/sandbox/admin/moderation/remove", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: item.kind, id: item.id }),
-      });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const d = (await r.json()) as { removed: number; queue: QueueItem[] };
-      setQueue(d.queue);
-    } catch {
-      // Fail visibly — the row stays in the queue; nothing is hidden.
+    await getJson<{ removed: number; queue: QueueItem[] }>("/api/sandbox/admin/moderation/remove", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: item.kind, id: item.id }),
+    }).then(d => setQueue(d.queue)).catch(() => {
       setRemoveError("Could not remove that item — it is still in the queue. Try again.");
-    } finally {
-      setRemoving(null);
-    }
+    }).finally(() => setRemoving(null));
   };
 
   const o = overview.data;

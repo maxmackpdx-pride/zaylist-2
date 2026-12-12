@@ -24,11 +24,33 @@ const fresh={self:null as Profile|null,night:null as Deck["night"],decided:[] as
 const demo=demoState("dark.deck",fresh);
 const day=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date());
 const red="var(--w-zaydark,var(--red))";
+async function runAction(
+  setBusy: (busy: boolean) => void,
+  setError: (message: string) => void,
+  action: () => Promise<void>,
+) {
+  setBusy(true);
+  try {
+    await action();
+  } catch (error) {
+    setError((error as Error).message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+// A warning pauses the original attempt. Only an explicit Continue retries it
+// with permission to reopen the existing conversation.
+function withConfirmation(action: (confirmed: boolean, confirm: () => void) => Promise<void>) {
+  const confirm = () => { void action(true, confirm); };
+  return action(false, confirm);
+}
+
 function ProfileForm({profile,save}:{profile:Profile|null;save:(p:Profile)=>Promise<void>}){
   const [error,setError]=useState(""),[busy,setBusy]=useState(false);
   return <form className="world-form-stack" onSubmit={async e=>{e.preventDefault();const d=new FormData(e.currentTarget),intents=d.getAll("intent").map(String);
     if(!intents.length){setError("Choose at least one thing you want.");return;}
-    setBusy(true);try{await save({persona:String(d.get("persona")).trim(),description:String(d.get("description")).trim(),tags:String(d.get("tags")||"").split(",").map(t=>t.trim()).filter(Boolean),gender:String(d.get("gender")||""),identity:String(d.get("identity")||""),pronouns:String(d.get("pronouns")||""),matchesOnly:d.has("matchesOnly"),intents,discoverable:d.has("deck")});}catch(err){setError((err as Error).message);}finally{setBusy(false);}
+    await runAction(setBusy,setError,()=>save({persona:String(d.get("persona")).trim(),description:String(d.get("description")).trim(),tags:String(d.get("tags")||"").split(",").map(t=>t.trim()).filter(Boolean),gender:String(d.get("gender")||""),identity:String(d.get("identity")||""),pronouns:String(d.get("pronouns")||""),matchesOnly:d.has("matchesOnly"),intents,discoverable:d.has("deck")}));
   }}><label>Persona name<input className="wz-input" required name="persona" maxLength={48} defaultValue={profile?.persona}/></label>
     <p>Lead with what you want.</p><label>About you<textarea className="wz-input" name="description" maxLength={400} defaultValue={profile?.description}/></label>
     <fieldset><legend>Looking for</legend>{goals.map(v=><label className="world-check" key={v}><input type="checkbox" name="intent" value={v} defaultChecked={profile?.intents.includes(v)}/> {v}</label>)}</fieldset>
@@ -67,32 +89,56 @@ export default function DarkLobby({controls}:{controls:ReactNode}){
   async function enter(){
     setError("");if(mode==="Profile"&&!current.self){profile();return;}
     if(mode==="Profile"&&!complete){setError("Add a first photo, a looking-for choice and a tag to appear as your profile.");return;}
-    setBusy(true);try{
+    await runAction(setBusy,setError,async()=>{
       if(preview){let end=Date.now()+({"30 min":30,"1 hr":60,"2 hrs":120}[duration]||0)*60000;
         if(duration==="Until 6 AM"){end=Math.floor(Date.now()/3600000)*3600000+3600000;while(new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hourCycle:"h23",hour:"2-digit"}).format(new Date(end))!=="06")end+=3600000;}
         setPreviewNightMode(mode,end);demo.update(s=>({...s,night:{mode,ends:end}}));}
       else{await worldRequest("zaydark/tonight",{mode,duration});await load();}tick(Date.now());setEditNight(false);
-    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+    });
   }
   if(!night||editNight)return <section className="wz zd world-form-stack"><h2 className="display room-question">Tonight I appear as</h2>
     <div className="world-action-rail">{(["Anonymous","Profile"] as const).map(v=><button key={v} className="chip" aria-pressed={mode===v} onClick={()=>setMode(v)}>{v==="Profile"?"My ZayDark profile":v}</button>)}</div>
     <label>For<select className="wz-input" value={duration} onChange={e=>setDuration(e.target.value)}>{["30 min","1 hr","2 hrs","Until 6 AM"].map(v=><option key={v}>{v}</option>)}</select></label>
     {mode==="Profile"&&current.self&&!complete&&<><button className="btn-word" onClick={profile}>Finish profile details</button><DarkPhotos onChange={()=>{tick(Date.now());void load();}}/></>}{error&&<p role="alert">{error}</p>}<button className="btn-word" disabled={busy} onClick={enter}>{mode==="Profile"&&!current.self?"Create your profile":"Go"}</button></section>;
   const decided=(p:Peer,like:boolean)=>demo.update(s=>({...s,decided:[...s.decided,p.id],likes:Math.max(0,s.likes-Number(like)),bank:like&&!s.likes?Math.max(0,(s.bank||0)-1):(s.bank||0),passes:s.passes-Number(!like)}));
-  async function swipe(p:Peer,like:boolean,confirmed=false){
-    if(busy||!night)return;setBusy(true);setError("");
-    const warn=()=>open({id:"dark:known",title:"You know each other",accent:red,presentation:"float",content:<div><p>You have already spoken as profiles. This continues in your original chat.</p><button className="btn-word" onClick={()=>close("dark:known")}>Cancel</button><button className="btn-word" onClick={()=>{close("dark:known");void swipe(p,true,true);}}>Continue</button></div>});
-    try{
-      let thread:string|null=null;
-      if(preview){if(like&&p.id==="fern"){
-        const result=previewMatch(p.id,night.mode,confirmed);
-        if(result.warning){warn();return;}
-        thread=p.id;
-      }decided(p,like);}
-      else if(like){const r=await request<{matched:boolean;refId?:string;warning?:boolean}>("/api/inbox/rooms/dark-directory","POST",{action:"like",member:p.id,confirmExposure:confirmed});if(r.warning){warn();return;}thread=r.refId||null;await load();}
-      else{await worldRequest("zaydark/deck/pass",{member:p.id});await load();}
-      if(thread)open({id:"dark:match:"+thread,title:"It’s a match",presentation:"float",accent:red,content:<><RoomChat kind="match" refId={thread} title="Your match"/><DarkPhotoGallery peer={thread}/></>});
-    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
+  function swipe(p: Peer, like: boolean) {
+    if (busy || !night) return;
+    return withConfirmation(async (confirmed, confirm) => {
+      setError("");
+      const warn = () => open({
+        id: "dark:known", title: "You know each other", accent: red, presentation: "float",
+        content: <div>
+          <p>You have already spoken as profiles. This continues in your original chat.</p>
+          <button className="btn-word" onClick={() => close("dark:known")}>Cancel</button>
+          <button className="btn-word" onClick={() => { close("dark:known"); confirm(); }}>Continue</button>
+        </div>,
+      });
+      await runAction(setBusy, setError, async () => {
+        let thread: string | null = null;
+        if (preview) {
+          if (like && p.id === "fern") {
+            const result = previewMatch(p.id, night.mode, confirmed);
+            if (result.warning) { warn(); return; }
+            thread = p.id;
+          }
+          decided(p, like);
+        } else if (like) {
+          const result = await request<{matched:boolean;refId?:string;warning?:boolean}>(
+            "/api/inbox/rooms/dark-directory", "POST", {action:"like",member:p.id,confirmExposure:confirmed},
+          );
+          if (result.warning) { warn(); return; }
+          thread = result.refId || null;
+          await load();
+        } else {
+          await worldRequest("zaydark/deck/pass", {member:p.id});
+          await load();
+        }
+        if (thread) open({
+          id: "dark:match:" + thread, title: "It’s a match", presentation: "float", accent: red,
+          content: <><RoomChat kind="match" refId={thread} title="Your match"/><DarkPhotoGallery peer={thread}/></>,
+        });
+      });
+    });
   }
   const peer=current.peers[0];
   return <section className="wz zd world-form-stack">

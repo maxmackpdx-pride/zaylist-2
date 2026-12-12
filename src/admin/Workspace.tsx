@@ -49,11 +49,10 @@ function Directory({group,add}:{group:string;add:()=>void}){
   async function apply(){
     if(!change||busy)return;
     setBusy(true);
-    try{
-      await request(root+"/access","POST",{...change,member:change.member.id});
-      setNote("Access updated for @"+change.member.handle+".");
-    }catch(e){setNote(reasonText(e));}
-    finally{setChange(null);setBusy(false);refresh();}
+    await request(root+"/access","POST",{...change,member:change.member.id})
+      .then(()=>setNote("Access updated for @"+change.member.handle+"."))
+      .catch(e=>setNote(reasonText(e)))
+      .finally(()=>{setChange(null);setBusy(false);refresh();});
   }
   if(change)return <section className="community-form">
     <h3>{change.grant?"Grant":"Remove"} {change.scope} access for @{change.member.handle}?</h3>
@@ -90,15 +89,16 @@ function Broadcast(){
   async function submit(){
     if(busy)return;
     setBusy(true);setNote("");
-    try{
-      if(!preview)setPreview(await request<Preview>(root+"/preview","POST",{audience,message}));
-      else{
-        const sent=await request<{count:number}>(root+"/send","POST",{id:preview.id});
-        setNote("Delivered to "+sent.count+" inboxes. Device delivery depends on push settings.");
-        setPreview(null);write("");
-      }
-    }catch(e){setNote(reasonText(e));if([404,409].includes(e.status))setPreview(null);}
-    finally{setBusy(false);}
+    const action = preview
+      ? request<{count:number}>(root+"/send","POST",{id:preview.id}).then(sent=>{
+          setNote("Delivered to "+sent.count+" inboxes. Device delivery depends on push settings.");
+          setPreview(null);write("");
+        })
+      : request<Preview>(root+"/preview","POST",{audience,message}).then(setPreview);
+    await action.catch(e=>{
+      setNote(reasonText(e));
+      if([404,409].includes(e.status))setPreview(null);
+    }).finally(()=>setBusy(false));
   }
   return <section className="community-form">
     <h3>Push & Inbox</h3>
@@ -125,8 +125,10 @@ function Sponsors(){
   async function save(body:object,form?:HTMLFormElement){
     if(busy)return;
     setBusy(true);setFailure("");
-    try{await request(root+"/sponsors","POST",body);form?.reset();refresh();}
-    catch(e){setFailure(reasonText(e));}finally{setBusy(false);}
+    await request(root+"/sponsors","POST",body)
+      .then(()=>{form?.reset();refresh();})
+      .catch(e=>setFailure(reasonText(e)))
+      .finally(()=>setBusy(false));
   }
   return !data?<AccessMessage error={error} retry={refresh}/>:<>
     <form className="community-form" onSubmit={e=>{e.preventDefault();void save(Object.fromEntries(new FormData(e.currentTarget)),e.currentTarget);}}>
