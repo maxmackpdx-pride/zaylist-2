@@ -7,14 +7,27 @@ src/store.tsx (StoreProvider, useStore, Nav/WorldKey/HubName/Detent types),
 src/components/MapView.tsx (MapLibre, OpenFreeMap tiles, darkened canvas, labels prop),
 src/components/art.css (.art-screenprint treatment, .art-contour fallback).
 
+## This repo is not production (Tucker, 2026-12-12)
+
+- Live site is **https://www.zaylist.com** = `maxmackpdx-pride/pdx-pride-guide` on
+  Railway `pdx-pride-guide`. This sandbox (`zaylist-2` / Demo B) is never that.
+- Transfer: **copy** approved Demo B into Pride Guide. Do not "connect" production
+  to this repo. Do not say Demo B is live.
+- Maps in this sandbox are **fake/stub**. Production map engine on zaylist.com
+  (`map-foundation` + Mapz) must be wired into the copied Demo B shell.
+- Identity check: `npm run identity` or `node scripts/print-not-production.mjs`.
+  See `AGENTS.md`.
+
 ## Approved reference sources (outbound, for reference)
 Approved outbound traffic for reference — these two, nothing implied beyond them:
 - https://zaylist.com — production, the reference of record for porting: live
-  artwork, the worldmark vector, computed styles, production behavior. Copies
-  are made by moving bytes or by measuring from it, never by eye.
+  artwork, the worldmark vector, computed styles, production behavior, and the
+  **real map engine**. Copies are made by moving bytes or by measuring from it,
+  never by eye. Demo B does not replace that engine with sandbox stubs.
 - https://zaylist-foundation-library.maxmackpdx.workers.dev/ — the Foundation
   Library, the design guide of record: tokens, card law, standards.
-(Added Nov 30, 2026, on Tucker's order.)
+(Added Nov 30, 2026, on Tucker's order. Production-identity / copy-not-connect /
+map-engine rules added Dec 12, 2026.)
 
 ## Hard rules (design guide as filter)
 - UI CSS uses ONLY token vars from tokens.css. No raw hex in UI CSS except the token
