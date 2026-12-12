@@ -80,3 +80,40 @@
  .nz-provider-copy strong{font-size:21px;overflow-wrap:anywhere}
  .nz-provider .nz-quick-call{font-size:14px;padding:0 8px}
 }
+
+/* Situation guides stay inside Needz so the regular Save and Back actions work. */
+.nz-directory .nz-search input{font-size:16px}
+.nz-bar .nz-share{display:grid;place-items:center;flex:0 0 44px;height:44px;color:#d1d1da}
+.nz-bar .nz-share:hover,.nz-bar .nz-share:focus-visible{color:var(--nz)}
+.nz-profile .nz-bar span{margin-left:auto}
+.nz-guide{background:linear-gradient(125deg,#ffffff06,transparent 70%),#101013;border:1px solid #303034;border-radius:17px;padding:14px 15px 4px;overflow-wrap:anywhere}
+.nz-guide h3{margin:0 0 7px;font:750 22px/1.12 var(--font-display);color:var(--ink)}
+.nz-guide p,.nz-ask blockquote,.nz-no-match p{margin:8px 0;font:400 16px/1.45 var(--font-body);color:#ceced7}
+.nz-guide svg{width:18px;height:18px;flex:none}
+.nz-issues button{display:flex;width:100%;align-items:center;gap:12px;border-top:1px solid #ffffff13;min-height:46px;color:var(--ink);font:600 16px/1.25 var(--font-body);padding:10px 0;text-align:left}
+.nz-issues button svg:first-child{color:var(--nz,var(--red))}
+.nz-issues button svg:last-child{margin-left:auto;color:#aaaab5;width:15px}
+.nz-issues button:hover,.nz-guide summary:hover strong{color:var(--acid-green)}
+.nz-guide button,.nz-guide summary{scroll-margin-top:80px}
+.nz-guide .nz-more-issues,.nz-guide .nz-switch,.nz-guide .nz-copy{display:block;min-height:44px;color:var(--acid-green);font:600 15px/1.2 var(--font-body)}
+.nz-guide .nz-more-issues{border-top:1px solid #ffffff13;width:100%;text-align:left}
+.nz-guide-open{padding-top:2px;padding-bottom:8px}
+.nz-guide-open h3{font-size:26px}
+.nz-guide details{border-top:1px solid #ffffff20;padding:0 0 2px}
+.nz-guide summary{display:grid;align-items:center;gap:3px 12px;grid-template-columns:1fr auto;cursor:pointer;padding:13px 0;list-style:none}
+.nz-guide summary::-webkit-details-marker{display:none}
+.nz-guide summary::after{content:'+';grid-column:2;grid-row:1/3;font-size:23px;color:#aaaab5}
+.nz-guide details[open] summary::after{content:'−'}
+.nz-guide summary strong{grid-column:1;color:var(--ink);font:700 19px/1.15 var(--font-display)}
+.nz-guide small{font:500 13px/1.35 var(--font-body);color:#b8b8c2}
+.nz-guide details p{margin-top:0;color:var(--ink)}
+.nz-tool-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.nz-tool-links :is(a,button){display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 11px;border:1px solid #424249;border-radius:10px;color:var(--ink);text-decoration:none;font:600 15px/1.3 var(--font-body);text-align:center}
+.nz-tool-links>:first-child{background:var(--acid-green);border-color:var(--acid-green);color:#080809}
+.nz-ask{border-top:1px solid #ffffff20;padding:8px 0}
+.nz-ask>div{display:flex;align-items:center;justify-content:space-between}
+.nz-ask strong{font:700 20px var(--font-display)}
+.nz-ask blockquote{padding-left:12px;margin:0 0 4px;border-left:2px solid var(--nz,var(--red));color:var(--ink);user-select:text}
+.nz-ask [role=status]{color:var(--acid-green);font-size:14px}
+.nz-guide .nz-copy{min-width:52px}
+.nz-guide :is(button,summary,a):focus-visible,.nz-share:focus-visible{outline:2px solid #fff;outline-offset:2px}

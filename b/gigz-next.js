@@ -212,6 +212,8 @@
   const wallBlank=q('#flyerwall .fw-grid .fx-blank',document);
   function profile(c,p,wall){
     const own=p.owner===c.user;
+    const published=samples.some(sample=>sample.id===p.id);
+    const ownerCard=own&&p.gigProfile&&mine()?.id===p.id;
     const photos=p.photos.map((src,i)=>'<img alt="'+h(p.title)+' · '+(i+1)+'" src="'+h(src)+'">').join('');
     const blocked=nextDate()>Date.now();
     c.root.innerHTML='<div class="gn-detail"><div class="gn-carousel">'+photos+'</div><b>'+h(p.role)+' · '+h(p.pay)+'</b><p>'+h(p.skills)+'</p><p>'+h(p.schedule)+' · '+h(p.area)+'</p>'+
@@ -220,10 +222,12 @@
       (wall&&blocked?'<strong>'+label()+'</strong>'+btn('view','View on Flyer Wall','gn-cta'):wall?btn('publish','Post to Flyer Wall','gn-cta'):'')+
       (!own?btn('message','Message '+h(p.title),'gn-cta'):p.gigProfile?btn('edit','Edit profile',wall?'':'gn-cta'):'')+
       (!wall&&own&&p.gigProfile&&canPromote()?btn('wall',label()):'')+
-      (!wall?btn('manage',own?'Manage listing':'Listing & report'):'')+'</div>';
+      (!wall?btn('manage',own?'Manage listing':'Listing & report'):'')+
+      (published?window.ZayShare.button('gigz',p.id):ownerCard?btn('portfolio','Share my card','zs-trigger'):'')+'</div>';
     c.root.onclick=e=>{
       const k=e.target.closest('[data-gn]')?.dataset.gn;
       if(!k||c.user!==api.user())return;
+      if(k==='portfolio'&&ownerCard)return window.ZayShare.portfolio(p);
       if(k==='edit')return api.open('GigzPortfolio',{view:'edit',toWall:wall});
       if(k==='wall')return api.open('GigzPortfolio',{view:'wall'});
       if(k==='publish'&&wall&&canPromote()&&own&&mine()?.id===p.id&&nextDate()<=Date.now()){

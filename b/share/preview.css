@@ -1,0 +1,26 @@
+@font-face{font-family:Barlow;src:url(../../fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Display;src:url(../../fonts/barlow-condensed-latin-800-normal.woff2);font-weight:800}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));font:18px/1.35 Barlow,system-ui,sans-serif;color:#fcfcff;background:#050508}
+main{background:#101014;border:1px solid #292930;border-radius:24px;overflow:hidden;width:min(100%,455px)}
+header,footer,a{display:flex;align-items:center;justify-content:space-between}
+header{padding:16px 23px;background:#08080b}
+header img{width:110px;height:38px}
+span{font:700 12px/1.25 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--tone)}
+header span{color:#c7c7ce;font-size:10px}
+.visual{height:clamp(155px,32svh,320px);display:grid;place-items:center;position:relative;isolation:isolate;background:radial-gradient(ellipse at 54% 95%,color-mix(in srgb,var(--tone) 18%,#101014),transparent 75%),#09090d}
+.visual:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 74%,transparent 0 24px,#ffffff0c 25px 26px);z-index:-1}
+.visual img{position:absolute;object-fit:contain;height:100%;width:100%}
+.visual img.mark{width:69%;height:69%}
+section{padding:clamp(18px,5vw,27px)}
+h1{font:800 clamp(34px,9vw,54px)/.99 Display,system-ui,sans-serif;margin:7px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+p{color:#d8d8e0;margin:0;text-wrap:pretty}
+a{font:700 15px/1.25 system-ui,sans-serif;text-decoration:none;color:var(--tone);min-height:44px}
+a:focus-visible{outline:3px solid white;outline-offset:3px}
+.open{margin-top:22px;padding:13px 18px;min-height:52px;border-radius:12px;background:var(--tone);color:#0a0a0e}
+.open b{font-size:23px;line-height:1}
+.provider{justify-content:center;margin-top:6px;color:white}
+footer{border-top:1px solid #ffffff20;margin-top:19px;padding-top:17px;gap:16px}
+footer p{font-size:16px}
+footer a{flex:none}
+@media(max-width:360px){footer{display:block}}

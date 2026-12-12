@@ -743,6 +743,7 @@
         '<button class="gm-button" data-wd="trip">Adjust in Trip planner</button></div>'+
         (s.note?'<p class="gm-description">'+esc(s.note)+'</p>':'')+
         '<div class="gm-detail-actions">'+button('host','Host outing')+button('ride','Find a ride')+button('offer','Offer a ride')+button('checkin','Check in & chat')+'</div>'+
+        window.ZayShare.button('outzide',id)+
         '<div class="wd-outings"></div>'+
         '<details open><summary>Conditions · sample</summary><dl class="gm-facts">'+
         fact('Access',s.flags.access||info.access)+fact('Season',info.season)+fact('Weather',info.wx)+fact('Wind',info.wind)+

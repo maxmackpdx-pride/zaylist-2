@@ -76,14 +76,14 @@
       more: "Everything in Sellz",
       post: ["Sell something", "G19"],
       items: [
-        { id: "s1", title: "Leather harness", cat: "Harnesses & Gear", also: ["Leather"], src: P("leather-harness"), alt: "A black leather harness laid flat", price: 60, was: 80, flag: "Just reduced", label: "Leather", note: "Black, adjustable", condition: "Worn twice", seller: "Jules", area: "SE Division" },
+        { id: "s1", title: "Leather harness", cat: "Harnesses & Gear", also: ["Leather"], src: P("leather-harness"), alt: "A black leather harness laid flat", price: 60, was: 80, flag: "Just reduced", note: "Black, adjustable · worn twice", seller: "Jules", area: "SE Division" },
         { id: "s2", title: "Leather cuff set", cat: "Leather", src: P("leather-cuffs"), alt: "A pair of black leather wrist cuffs with silver buckles", price: 25, note: "Pair · silver buckles", seller: "Jules", area: "SE Division" },
-        { id: "s3", title: "Boots", cat: "Boots", also: ["Clothing & Accessories"], src: P("boots"), alt: "Black lace-up boots on a wood floor", price: 45, note: "Size 10.5", condition: "Resoled this year", seller: "Jules", area: "SE Division" },
+        { id: "s3", title: "Boots", cat: "Boots", also: ["Clothing & Accessories"], src: P("boots"), alt: "Black lace-up boots on a wood floor", price: 45, note: "Size 10.5 · resoled this year", seller: "Jules", area: "SE Division" },
         { id: "s4", title: "Denim jacket", cat: "Clothing & Accessories", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "You", area: "Your listing", mine: true },
         { id: "s5", title: "Disco crate", cat: "Books, Movies & Music", also: ["Entertainment"], src: P("record-crate"), alt: "A wooden crate of used vinyl records", price: 120, flag: "Posted today", note: "Forty 12″ records · played, loved", seller: "Sol", area: "St. Johns" },
         { id: "s6", title: "Walnut stools", cat: "Furniture", also: ["Home Goods"], src: P("walnut-stools"), alt: "Two walnut bar stools in a kitchen", price: 90, note: "Pair · counter height", seller: "Bea", area: "Foster-Powell" },
         { id: "s7", title: "Hush headphones", cat: "Electronics", src: R("d474d70c14252a46474dd15b6e14c68d1df635cd6465b40ae03438cf14518b04"), alt: "Sage over-ear headphones", price: 70, note: "Over-ear · forty hours a charge", seller: "Kit", area: "Kenton" },
-        { id: "s8", title: "Leather collar", cat: "Collars & Leashes", also: ["Leather"], src: P("leather-cuffs"), alt: "A black leather collar with a silver ring", price: 30, note: "Black · silver ring", condition: "Broken in soft", seller: "Jules", area: "SE Division" },
+        { id: "s8", title: "Leather collar", cat: "Collars & Leashes", also: ["Leather"], src: P("leather-cuffs"), alt: "A black leather collar with a silver ring", price: 30, note: "Black · silver ring · broken in soft", seller: "Jules", area: "SE Division" },
       ],
     },
     mine: {
@@ -118,6 +118,10 @@
      linked: the name and area are the profile's, not typed again. */
   const MEMBER = { name: "Tucker Casey", area: "Portland", bio: "" };
   const panes = {};
+  // Snapshot the published inventory before any member-created items are added.
+  const sharedSections = new Map(Object.entries(SECTIONS)
+    .filter(([sec]) => sec !== "mine")
+    .flatMap(([sec, cfg]) => cfg.items.map(item => [item.id, sec])));
 
   /* ---------------- helpers ---------------- */
   const h = (tag, cls, html) => {
@@ -138,15 +142,14 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
   }
 
-  function isGift(sec, item) { return sec === "giftz" || item.cat === "Giftz"; }
   function giftMeter(sec, item) {
-    if (!isGift(sec, item) || stateOf(item).closed) return "";
+    if ((sec !== "giftz" && item.cat !== "Giftz") || stateOf(item).closed) return "";
     const count = window.GiftRequests.read(item.id).length;
     const left = window.GiftRequests.limit - count;
     const glyphs = Array.from({length: window.GiftRequests.limit}, (_, index) =>
       '<i' + (index < count ? ' class="filled"' : '') + '>' + heartSvg() + '</i>').join("");
     return '<span class="gm-meter"><span aria-hidden="true">' + glyphs + '</span>' +
-      '<span class="gm-sr">' + (left ? left + (left === 1 ? " spot left" : " spots left") : "List full") + '</span></span>';
+      '<span>' + (left ? left + (left === 1 ? " spot left" : " spots left") : "List full") + '</span></span>';
   }
   /* ---------------- one gallery ---------------- */
   function Gallery(host, sec, onFeature, onTouch, opts) {
@@ -163,7 +166,7 @@
       '<div class="gm-over">' +
       (opts.onOpen ? '<button type="button" class="gm-openbtn">Open</button>' : "") +
       '<button type="button" class="gm-heart evc-heart" aria-pressed="false" aria-label="Save"><span class="evc-heart-disc">' + heartSvg() + "</span></button>" +
-      '<div class="gm-feature-count"></div><div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p></div></div></div></div>' +
+      '<div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p><div class="gm-feature-count"></div></div></div></div></div>' +
       '<ul class="gm-thumbs"></ul>' +
       '<div class="gm-layer" aria-hidden="true"></div>' +
       '<p class="gm-sr" aria-live="polite"></p>';
@@ -192,7 +195,6 @@
       $(".gm-feature-count").innerHTML = giftMeter(sec, it);
       $(".gm-title").textContent = it.title;
       $(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
-      heart.hidden = isGift(sec, it);
       const saved=opts.isSaved ? opts.isSaved(it) : hearted.has(it.id);
       heart.setAttribute("aria-pressed", String(saved));
       heart.setAttribute("aria-label", (saved ? "Saved: " : "Save ") + it.title);
@@ -234,7 +236,7 @@
       relabelThumbs();
       settle();
       label(view.active);
-      $("[aria-live=polite]").textContent = items[view.active] ? items[view.active].title + ". " + items[view.active].alt : "";
+      $(".gm-sr").textContent = items[view.active] ? items[view.active].title + ". " + items[view.active].alt : "";
       root.classList.toggle("gm-single", items.length < 2);
       drift(view.active);
       if (!REDUCED) {
@@ -272,7 +274,7 @@
       placed = view;
       relabelThumbs();
       const fs = frames();
-      $("[aria-live=polite]").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
+      $(".gm-sr").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
       if (REDUCED) { settle(); label(to); arm(); return; }
       busy = true;
       if (driftTw) driftTw.kill();
@@ -436,7 +438,7 @@
             <span class="gm-product-identity"><span class="gm-product-kind">${esc(kind)}</span>
               <span class="gm-product-title">${esc(it.title)}</span><span class="gm-product-seller">${avatar}${esc(seller)}</span></span>
             <span class="gm-product-bottom"><span class="gm-product-price">${it.priceHtml}</span>
-              ${area ? '<span class="gm-product-location">' + icons.pin + esc(area) + "</span>" : ""}${meter}</span>
+              <span class="gm-product-location">${icons.pin}${esc(area)}</span>${meter}</span>
           </span>
         </button>${saveButton}${it.flag && !ended ? '<span class="gm-product-flag">' + esc(it.flag) + '</span>' : ''}
       </article>`;
@@ -519,23 +521,18 @@
     const find = (id) => allItems().find((it) => it.id === id);
     const changed = () => world.dispatchEvent(new CustomEvent("glitz:change"));
     function save(it) { hearted.has(it.id) ? hearted.delete(it.id) : hearted.add(it.id); persist(); changed(); toast(hearted.has(it.id) ? "Saved to your Glitz collection." : "Removed from your collection."); }
-    function heart(it) {
-      if (isGift(sec, it)) return giftMeter(sec, it);
-      return '<button type="button" class="gm-save evc-heart" data-action="save" data-value="' + esc(it.id) + '" aria-pressed="' + hearted.has(it.id) + '" aria-label="' + (hearted.has(it.id) ? "Unsave " : "Save ") + esc(it.title) + '"><span class="evc-heart-disc">' + heartSvg() + '</span></button>'; }
+    function heart(it) { return '<button type="button" class="gm-save evc-heart" data-action="save" data-value="' + esc(it.id) + '" aria-pressed="' + hearted.has(it.id) + '" aria-label="' + (hearted.has(it.id) ? "Unsave " : "Save ") + esc(it.title) + '"><span class="evc-heart-disc">' + heartSvg() + '</span></button>'; }
     function listingCard(it, index) {
       const st = stateOf(it), ended = !!st.closed;
-      const kind = ended ? (it.cat === "Giftz" || sec === "giftz" ? "Given" : "Sold") : (it.label || it.cat);
+      const kind = ended ? (it.cat === "Giftz" || sec === "giftz" ? "Given" : "Sold") : it.cat;
       const seller = sec === "mine" ? (it.views || 0) + " views · " + (it.saves || 0) + " saves" : it.seller;
       const area = sec === "mine" || it.area === "Your listing" ? MEMBER.area : it.area;
-      return productTemplate(it,index,kind,sec === "sellz" ? seller + " · " + area : seller,sec === "sellz" ? "" : area,sec==="mine"?"":sellerAvatar(seller),heart(it),"",ended);
-    }
-    function workFan(pieces) {
-      return '<span class="gm-work-fan" aria-hidden="true">' + pieces.slice(0, 3).map(pictureItem => picture(pictureItem)).join("") + "</span>";
+      return productTemplate(it,index,kind,seller,area,sec==="mine"?"":sellerAvatar(seller),heart(it),giftMeter(sec,it),ended);
     }
     function makerCard(name, index) {
       const a = ARTISTS[name], pieces = allItems().filter((it) => it.seller === name), first = pieces[0];
       if (!first) return "";
-      return '<button type="button" class="gm-maker-card" data-action="artist" aria-label="Open studio: ' + esc(name) + '" data-value="' + esc(name) + '" style="--card-i:' + index + '">' + workFan(pieces) + '<span class="gm-eyebrow">' + esc(a.area) + ' · ' + pieces.length + (pieces.length === 1 ? ' work' : ' works') + '</span><strong>' + esc(name) + '</strong><span class="gm-maker-medium">' + esc(a.works) + '</span><span class="gm-maker-footer">' + (a.commissions ? '<i class="gm-dot"></i> Commissions open' : "Explore the studio") + icons.arrow + '</span></button>';
+      return '<button type="button" class="gm-maker-card" data-action="artist" aria-label="Open studio: ' + esc(name) + '" data-value="' + esc(name) + '" style="--card-i:' + index + '"><span class="gm-maker-stack">' + pieces.slice(0, 3).reverse().map((it) => picture(it)).join("") + '</span><span class="gm-eyebrow">' + esc(a.area) + ' · ' + pieces.length + (pieces.length === 1 ? ' work' : ' works') + '</span><strong>' + esc(name) + '</strong><span class="gm-maker-medium">' + esc(a.works) + '</span><span class="gm-maker-footer">' + (a.commissions ? '<i class="gm-dot"></i> Commissions open' : "Explore the studio") + icons.arrow + '</span></button>';
     }
     function wireImages(root) {
       root.querySelectorAll(".gm-picture img").forEach((img) => { const broken = () => img.parentElement.classList.add("gm-miss"); img.addEventListener("error", broken, { once: true }); if (img.complete && !img.naturalWidth) broken(); });
@@ -647,12 +644,12 @@
       const original = sec === "mine" && SECTIONS[it.cat.toLowerCase()]?.items.find((item) => item.id === keyOf(it));
       const item = original || it;
       const status = closed ? (gift ? "Given" : "Sold") : gift && full ? "Request list full" : "Available";
-      const category = esc(item.label || item.cat);
+      const category = [item.cat, ...(item.also || [])].map(esc).join(" · ");
       const related = allItems().filter((x) => x.id !== it.id && !stateOf(x).closed && (!art || x.seller === it.seller)).slice(0, 4);
       const identity = artist
         ? `<button type="button" class="gm-artist-link" data-action="artist" data-value="${esc(it.seller)}">
              ${sellerAvatar(it.seller)}
-             <span><small>Artist studio &amp; gallery</small><b>${esc(it.seller)}</b></span>${workFan(allItems().filter(piece => piece.seller === it.seller))}${icons.arrow}
+             <span><small>Artist studio &amp; gallery</small><b>${esc(it.seller)}</b></span>${icons.arrow}
            </button>`
         : `<p class="gm-seller-line">${sellerAvatar(own ? MEMBER.name : item.seller)}<span>${esc(own ? MEMBER.name : item.seller)} · ${esc(item.area === "Your listing" ? MEMBER.area : item.area)}</span></p>`;
       let facts = "";
@@ -665,6 +662,7 @@
         facts = `<div><dt>Studio</dt><dd>${esc(artist.area)}</dd></div><div><dt>Commissions</dt><dd>${artist.commissions ? "Open · " + esc(artist.lead) : "Ask the artist"}</dd></div>`;
       }
       const requestInfo = gift && !closed ? `<div class="gm-requests">
+        ${giftMeter(sec, it)}
         <b>${position >= 0 ? requests.position(position) + " · you" : people.length + " of 3 requests"}</b>
         <span>${people.length ? Math.max(0, people.length - 1) + " of 2 waiting-list spots taken" : "One first requester · two waiting-list spots"}</span>
       </div>` : "";
@@ -677,11 +675,12 @@
           <div class="gm-detail-copy">
             <div class="gm-detail-kicker"><span class="gm-eyebrow">${category}</span><span class="gm-availability"><i class="gm-dot"></i>${status}</span></div>
             <div class="gm-detail-heading"><h2 id="gm-title-${sec}">${esc(it.title)}</h2><div class="gm-detail-price">${it.priceHtml}</div></div>
-            ${identity}
             <p class="gm-description">${esc(item.note)}</p>
+            ${identity}
             ${requestInfo}
             <div class="gm-detail-actions">${actions}</div>
-            <footer class="gm-detail-footer"><dl class="gm-facts">${facts}<div><dt>${gift ? "Pickup" : "Handoff"}</dt><dd>Arrange in person</dd></div>${item.condition ? `<div><dt>Condition</dt><dd>${esc(item.condition)}</dd></div>` : ""}</dl>
+            ${sharedSections.has(item.id) ? window.ZayShare.button("glitz", item.id) : ""}
+            <footer class="gm-detail-footer"><dl class="gm-facts">${facts}<div><dt>${gift ? "Pickup" : "Handoff"}</dt><dd>Arrange in person</dd></div></dl>
             <p class="gm-fine">${own ? "Listing changes apply to this demo." : "Demo enquiries stay on this device."}</p></footer>
           </div>`;
       stage.innerHTML = panelHead(names[sec]) + '<div class="gm-detail-host"></div>' +
@@ -854,6 +853,13 @@
     updateGlassEdge();
   }
   window.GlitzMarket = {
+    openShared(id) {
+      const sec = sharedSections.get(id);
+      if (!sec || !panes[sec]) return false;
+      world.querySelector('.segtabs [data-seg="' + sec + '"]')?.click();
+      panes[sec].openListing(id);
+      return true;
+    },
     deck(){
       const seen=new Set();
       return Object.entries(SECTIONS).flatMap(([sec,cfg])=>cfg.items

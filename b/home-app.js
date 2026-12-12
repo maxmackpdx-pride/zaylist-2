@@ -74,7 +74,7 @@
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
-      .register("./demo-worker.js", { scope: "./" })
+      .register("./demo-worker.js?v=discover1", { scope: "./" })
       .then(async (reg) => {
         registration = reg;
         const ready = await navigator.serviceWorker.ready;

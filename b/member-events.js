@@ -747,6 +747,8 @@
           ctx.notify("Could not save this demo profile on this device.");
           return;
         }
+        // A POV change can replace the account form. Keep the dialog until history unwinds.
+        const flowDialog = ctx.root.closest("dialog.flow-sheet");
         window.__setPov?.("user");
         if (p.textInvite) window.__setWorld?.("afterz", true);
         if (p.returnId && p.returnId !== "G01")
@@ -755,6 +757,12 @@
           jump("G28", { textInvite:p.textInvite, inviteAction:p.inviteAction });
         else {
           document.querySelector('#home.open [data-close="home"]')?.click();
+          if (p.shared && flowDialog && window.ZayShare?.visit) {
+            const shared = p.shared;
+            flowDialog.addEventListener("close", () => window.ZayShare.visit(shared), { once: true });
+            ctx.close();
+            return;
+          }
           ctx.close();
           if(p.fromInbox){
             window.DemoFlows.openRoomInbox(p.fromInbox === "notif" ? "notif" : "msg");

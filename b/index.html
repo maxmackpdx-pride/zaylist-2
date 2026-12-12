@@ -6,6 +6,8 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Zaylist · Demo B</title>
+    <script src="./share/art.js?v=discover1"></script>
+    <script src="./share/share.js?v=discover1" data-demo></script>
     <script src="./world-gel.js?v=paw1"></script>
     <script src="./drawer-motion.js?v=header-1"></script>
     <link rel="manifest" href="./app.webmanifest">
@@ -22,7 +24,7 @@
     <link rel="stylesheet" href="./eventz-redesign.css?v=deck1">
     <link rel="stylesheet" href="./lip-layout.css?v=lip-16">
     <link rel="stylesheet" href="./zaydark-flow.css?v=zd-10">
-    <link rel="stylesheet" href="./placez-redesign.css?v=deck1">
+    <link rel="stylesheet" href="./placez-redesign.css?v=discover1">
     <style>
       /* Dec 9: the avatar's You sheet is not the Inbox */
       #inbox.is-you .dm-sub,#inbox.is-you .ib-tabs{display:none!important}
@@ -2381,7 +2383,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./outings.css">
     <link rel="stylesheet" href="./enhance.css">
     <script src="./enhance.js" defer></script>
-<script src="./outzide-explore.js?v=planner-3" defer></script>
+<script src="./outzide-explore.js?v=discover1" defer></script>
 <script src="./hike-please.js?v=groups-1" defer></script>
 <script src="./afterz-tabs.js?v=host-first-20261208" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
@@ -2797,6 +2799,8 @@ textarea.f-in{min-height:74px;resize:vertical}
     <link rel="stylesheet" href="./ridez-next.css?v=3">
     <link rel="stylesheet" href="./gigz-next.css?v=3">
     <link rel="stylesheet" href="./dark-next.css?v=4">
+    <link rel="stylesheet" href="./whats-new.css?v=discover1">
+    <link rel="stylesheet" href="./share/share.css?v=discover1">
 </head>
   <body>
     <div class="app" id="app">
@@ -11070,7 +11074,7 @@ function renderEv(id){
     setStub('Tickets, the official ticket link isn\'t in the demo\'s data; the button stands where the link will sit.');
   });
   var sh=evcBody.querySelector('[data-evc-share]');
-  if(sh) sh.addEventListener('click', function(){ setFootStub('Share sheet isn\'t wired in the demo.'); });
+  if(sh) sh.addEventListener('click', function(){ window.ZayShare.open({world:'eventz',id:String(id)}); });
 
   /* countdown ticker — one timer, rebuilt per render; updates [data-cd-ev] each second */
   if(renderEv._cdTimer){ clearInterval(renderEv._cdTimer); renderEv._cdTimer=null; }
@@ -14162,17 +14166,17 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script type="module" src="../needz-embed/needz.js?v=deck1"></script>
-    <script src="./drawer-flows.js?v=staff3"></script>
+    <script type="module" src="../needz-embed/needz.js?v=discover1"></script>
+    <script src="./drawer-flows.js?v=discover1"></script>
     <script src="./forecast.js"></script>
-    <script src="./member-events.js?v=staff3"></script>
+    <script src="./member-events.js?v=discover1"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
     <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=staff3"></script>
     <script src="./offline-drafts.js"></script>
-    <script src="./home-app.js"></script>
+    <script src="./home-app.js?v=discover1"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
     <script src="./drawer-entries.js?v=staff3"></script>
@@ -14181,24 +14185,25 @@ document.addEventListener('click', function(e){
     <script src="./treatments.js?v=treatments-14"></script>
     <script src="./glitz-listing.js?v=forms-1"></script>
     <script src="./world-details.js?v=2"></script>
-    <script src="./glitz-market.js?v=cards-1"></script>
+    <script src="./glitz-market.js?v=discover1"></script>
     <script src="./world-browse.js?v=2"></script>
     <script src="./hub-bento.js?v=staff3"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
-    <script src="./eventz-redesign.js?v=weather12"></script>
-    <script src="./placez-redesign.js?v=deck1"></script>
+    <script src="./eventz-redesign.js?v=discover1"></script>
+    <script src="./placez-redesign.js?v=discover1"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>
     <script src="./inbox-next.js?v=3"></script>
     <script src="./afterz-next.js?v=3"></script>
     <script src="./ridez-next.js?v=3"></script>
-    <script src="./gigz-next.js?v=3"></script>
+    <script src="./gigz-next.js?v=discover1"></script>
     <script src="./dark-next.js?v=4"></script>
+    <script src="./whats-new.js?v=discover1"></script>
     <script>
       // Direct links open the normal world and map, without overriding deeper links.
       document.addEventListener('DOMContentLoaded', function () {
         const params=new URLSearchParams(location.search), world=params.get('world');
-        if (params.has('inviteAction') || location.hash || !['ridez','afterz','gigz','zaydark'].includes(world)) return;
+        if (params.has('inviteAction') || params.has('shared') || params.has('flow') || location.hash || !['ridez','afterz','gigz','zaydark','placez','needz'].includes(world)) return;
         window.__setWorld(world,true);
       }, {once:true});
     </script>

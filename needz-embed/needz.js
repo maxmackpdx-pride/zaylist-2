@@ -9791,7 +9791,7 @@ function Ce({ value: e, set: t, scope: n = "the directory" }) {
 				type: "search",
 				autoComplete: "off",
 				"aria-label": "Search " + n,
-				placeholder: "Search name, service or phone",
+				placeholder: "Search a need, name or phone",
 				value: e,
 				onChange: (e) => t(e.target.value)
 			}),
@@ -10207,7 +10207,7 @@ function ke({ start: e, records: t, nav: n, show: r }) {
 		]
 	});
 }
-import {directory} from './directory.js?v=deck1';
+import {directory} from './directory.js?v=help1';
 const Ae=directory(_, {deckMark:id=>he[id]==null?null:{sheet:ge,index:he[id]},load:se,starts:fe,matches:ue,inArea:de,urgent:ie,accent:E,
   Icon:xe,Search:Ce,Talk:T,Safety:Ee,Results:De,Category:ke,Food:ve,Details:Oe,
   focus(){const request=ye; ye={query:"",id:""};return request.id||request.query?request:null;}
@@ -10222,7 +10222,7 @@ var D = ":root{--blue:#06f;--cyan:#0ff;--magenta:#ff1fa0;--acid-yellow:#d4ff00;-
 		let n = document.createElement("div");
 		const style=document.createElement("link");
         style.rel="stylesheet";
-        style.href=new URL("./directory.css?v=1",import.meta.url).href;
+        style.href=new URL("./directory.css?v=help1",import.meta.url).href;
         e.replaceChildren(t,style,n), this.root = (0, v.createRoot)(n), this.root.render(/* @__PURE__ */ (0, b.jsx)(S, { children: /* @__PURE__ */ (0, b.jsx)(Ae, { embedded: !0 }) }));
 	}
 	disconnectedCallback() {

@@ -504,7 +504,7 @@
         '<div class="gm-detail-actions">'+
         (e.outing ? button('more','Outing details',true) : ended ? button('mizzed','Find someone in Mizzed',true) :
           button('rsvp',drawer.saved(id)?'Going · Edit RSVP':'RSVP',true)+button('ride','Ridez')+button('after','Afterz'))+
-        (e.outing?'':button('share','Share'))+button('chat','Inbox')+'</div><p data-ezr-note role="status" hidden></p>'+
+        (e.outing?'':button('share','Share'))+button('chat','Inbox')+'</div>'+
         '<p class="gm-description">'+esc(e.about)+'</p>'+
         (!e.outing?'<footer class="gm-detail-footer">'+button('more','Lineup & event tools')+'</footer>':''),
       more:'More Eventz', related:related.map(x=>({id:x.id,title:x.title,image:x.poster,meta:dayLabel(x.start)+' · '+time12(x.start)}))
@@ -514,7 +514,7 @@
     if (btn.hasAttribute('data-ezr-heart')) return toggleMine(id);
     const e = events().find(x=>x.id===id);
     if (!e) return;
-    if (key==='share') share(id, detail.stage.querySelector('[data-ezr-note]'));
+    if (key==='share' && !e.outing) window.ZayShare.open({world:'eventz',id:String(id)});
     if (key==='rsvp') window.openForm('rsvp',{event:id,on:drawer.saved(id)});
     if (key==='after') window.openForm('afterzEvent',{event:id});
     if (key==='ride') window.DemoFlows.open('G27',{mode:'Get a ride',event:e.title+' · '+e.venue});
@@ -537,19 +537,6 @@
     const rsvp=detail.stage.querySelector('[data-wd="rsvp"]');
     if(rsvp) rsvp.textContent=drawer.saved(id)?'Going · Edit RSVP':'RSVP';
   }
-  async function share(id, note) {
-    const e = events().find(x => x.id === String(id));
-    if (!e) return;
-    const url = location.href.split('#')[0] + '#event-' + encodeURIComponent(e.id);
-    const text = e.title + ', ' + dayLabel(e.start) + ' ' + time12(e.start) + ' at ' + e.venue;
-    const say = msg => { if (note) { note.textContent = msg; note.hidden = false; } };
-    try {
-      if (navigator.share) { await navigator.share({title:e.title, text, url}); say('Shared.'); return; }
-    } catch (err) { if (err && err.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(text + ' ' + url); say('Link copied. Paste it anywhere.'); }
-    catch (err) { say('Copy this link: ' + url); }
-  }
-
   /* ---------- schedule mode, tied to eventz-tickets' showSchedule ---------- */
   const backBtn = world.querySelector('#etSchedule');
   function setMine(on) {

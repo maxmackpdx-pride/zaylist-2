@@ -1,9 +1,17 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261212-worlds4-staff3";
+const edition = "zaylist-demo-b-20261212-worlds4-staff3-discover1";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
+  "./whats-new.js",
+  "./whats-new.css",
+  "./share/art.js",
+  "./share/share.js",
+  "./share/share.css",
+  "./share/catalog.json",
+  "./share/codes.json",
+  "../brand/sections/needz.svg",
   "./forecast.js",
   "./drawer-motion.js",
   "./flyer-fabric.js",
@@ -135,7 +143,7 @@ const published = new Set(files);
 // Only checked-in public artwork is cached on demand. Never cache API calls,
 // arbitrary same-origin URLs, external tiles or member data.
 const artwork = [
-  "./map-engine/", "./landing-art/", "./directory-logos/", "./outzide-art/",
+  "./map-engine/", "./glitz-photos/items/", "./landing-art/", "./directory-logos/", "./outzide-art/",
   "./home-globe/", "./about-redesign/", "../outzide-art/", "../avatars/",
   "../directory-logos/", "../placez-photos/", "../board-posters/", "../img/",
 ].map((path) => new URL(path, shell).href);
