@@ -2,7 +2,7 @@
    Featured motion adapted from ReactHive's 21st.dev Flip Gallery:
    https://21st.dev/@reacthive/components/flip-gallery */
 #app .world.gm-on[data-world="glitz"] :is(.gm-legacy,.glitz-solo){display:none!important}
-.gm-workspace{--gm-gutter:12px;--g:#e5b5a5;--evc-acc:var(--g);--gm-ink:var(--ink,#f6f2ed);--gm-dim:var(--ink-dim,#a8a39f);--gm-surface:#101011;--gm-line:rgb(255 255 255/.12);--gm-radius:16px;--gm-ease:cubic-bezier(.22,1,.36,1);--gm-metal:linear-gradient(115deg,#9c6c60,#f5d5c5 40%,#c6907b 66%,#f4d5c5);position:relative;isolation:isolate;container-type:inline-size;color:var(--gm-ink);font:400 14px/1.5 "Barlow",sans-serif;padding:8px var(--gm-gutter) 24px;scroll-margin-top:80px}
+.gm-workspace{--gm-gutter:12px;--g:#e5b5a5;--evc-acc:var(--g);--gm-ink:var(--ink,#f6f2ed);--gm-dim:var(--ink-dim,#a8a39f);--gm-surface:#101011;--gm-line:rgb(255 255 255/.12);--gm-radius:var(--world-card-radius,14px);--gm-ease:cubic-bezier(.22,1,.36,1);--gm-metal:linear-gradient(115deg,#9c6c60,#f5d5c5 40%,#c6907b 66%,#f4d5c5);position:relative;isolation:isolate;container-type:inline-size;color:var(--gm-ink);font:400 14px/1.5 "Barlow",sans-serif;padding:8px var(--gm-gutter) 24px;scroll-margin-top:80px}
 .gm-workspace[data-gm="giftz"],.gm-workspace[data-gm="mine"]{--g:var(--tok-glitz,#d4af37);--gm-metal:linear-gradient(115deg,#9c782e,#f2dda0 40%,#d4af37 66%,#f2dda0)}
 .gm-workspace[data-gm="sellz"]{--g:#d3d9df;--gm-metal:linear-gradient(115deg,#929ca5,#eef3f7 40%,#acb7c2 66%,#edf2f5)}
 .gm-workspace *{box-sizing:border-box}
@@ -89,7 +89,7 @@
 .gm-workspace .gm-picture img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .65s var(--gm-ease)}
 .gm-workspace .gm-image-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--g);font:600 18px "Barlow Condensed",sans-serif;padding:12px;text-align:center}
 .gm-workspace .gm-miss .gm-image-fallback{display:flex}
-.gm-workspace .gm-product .gm-picture{width:100%;flex:none;aspect-ratio:4/5;border-radius:15px 15px 0 0}
+.gm-workspace .gm-product .gm-picture{width:100%;flex:none;aspect-ratio:4/5;border-radius:0}
 .gm-workspace .gm-product-meta{flex:1;display:flex;flex-direction:column;--caption-pad:14px;background:linear-gradient(145deg,color-mix(in srgb,var(--g) 8%,#101012),#0b0b0e 80%)}
 .gm-workspace .gm-product-identity{display:grid;gap:4px;padding:14px var(--caption-pad)}
 .gm-workspace .gm-product-kind{font:500 10px/1.35 "JetBrains Mono",monospace;letter-spacing:.09em;color:var(--g);text-transform:uppercase}
@@ -130,7 +130,7 @@
   box-shadow:0 8px 28px rgb(0 0 0/.25);
   animation:gm-enter .32s var(--gm-ease) both;
 }
-.gm-workspace .gm-detail-art{position:relative;overflow:hidden;border-radius:15px 15px 0 0;background:#101012}
+.gm-workspace .gm-detail-art{position:relative;overflow:hidden;border-radius:0;background:#101012}
 .gm-workspace .gm-detail-art>.gm-picture{height:clamp(154px,56cqi,270px);background:transparent}
 .gm-workspace .gm-detail-art img{object-fit:cover}
 @supports (animation-timeline: view()){
@@ -239,7 +239,7 @@
 @container (min-width:660px){
   .gm-workspace .gm-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .gm-workspace .gm-detail{display:grid;grid-template-columns:1fr 1fr}
-  .gm-workspace .gm-detail-art{border-radius:15px 0 0 15px;min-height:270px}
+  .gm-workspace .gm-detail-art{min-height:270px}
   .gm-workspace .gm-detail-art>.gm-picture{position:absolute;inset:0;height:100%}
   .gm-workspace .gm-detail-copy{border-top:0;border-left:1px solid var(--gm-line)}
 }

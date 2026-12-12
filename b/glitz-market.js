@@ -234,7 +234,7 @@
       relabelThumbs();
       settle();
       label(view.active);
-      $(".gm-sr").textContent = items[view.active] ? items[view.active].title + ". " + items[view.active].alt : "";
+      $("[aria-live=polite]").textContent = items[view.active] ? items[view.active].title + ". " + items[view.active].alt : "";
       root.classList.toggle("gm-single", items.length < 2);
       drift(view.active);
       if (!REDUCED) {
@@ -272,7 +272,7 @@
       placed = view;
       relabelThumbs();
       const fs = frames();
-      $(".gm-sr").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
+      $("[aria-live=polite]").textContent = items[to].title + ", " + (to + 1) + " of " + n + ". " + items[to].alt;
       if (REDUCED) { settle(); label(to); arm(); return; }
       busy = true;
       if (driftTw) driftTw.kill();

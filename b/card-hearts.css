@@ -39,3 +39,44 @@
 #app .world[data-world="outzide"] .oze-card-lg .oze-act .oz-count { position: absolute; bottom: 12px; right: 12px; }
 #app .world[data-world="outzide"] .ozt-card .ozt-top { padding-right: calc(var(--card-heart-size) + var(--card-heart-inset)); }
 #flyerwall .fx-adm { top: auto; bottom: 8px; }
+
+/* Shared card geometry and feedback. Each world supplies its own accent. */
+#app .world {
+  --world-card-radius: 14px;
+}
+#app .world[data-world] :is(
+  .hb-tile, .pzr-card, .ezr-row, .sz-row, .gm-product, .gm-maker-card, .gm-detail,
+  .oze-card, .ozt-card, .db-card, .pf-card, .row-card, .ws2-card, .road-card,
+  .place-card, .wide-card, .cd-card, .shift-card, .deck-card, .folio-card
+) {
+  border-radius: var(--world-card-radius);
+  --card-feedback: var(--g, var(--c, var(--accent, var(--focus-ring))));
+  &:is(button, a, [role="button"], [tabindex="0"]):focus-visible,
+  &:has(> :is(.gm-product-open,.pzr-card-open):focus-visible) {
+    outline: 2px solid var(--card-feedback);
+    outline-offset: 2px;
+  }
+  &:is(button, a, [role="button"], [tabindex="0"]):active,
+  &:has(> :is(.gm-product-open,.pzr-card-open):active) {
+    outline: 1px solid color-mix(in srgb, var(--card-feedback) 75%, white);
+    outline-offset: -1px;
+  }
+}
+#app .world :is(.gm-product-open,.pzr-card-open):focus-visible { outline: none; }
+#app .world .gm-product-flag {
+  max-width: calc(100% - var(--card-heart-size) - 2 * var(--card-heart-inset) - 6px);
+  overflow-wrap: anywhere;
+}
+#app .world .pzr-card .pzr-logo {
+  max-width: calc(100% - var(--card-heart-size) - 6px);
+}
+#app .world .pzr-logo img { object-fit: contain; object-position: left bottom; }
+#app .world .sz-row-top { flex-wrap: wrap; }
+#app .world .sz-row-name { white-space: normal; overflow-wrap: anywhere; }
+#app .world .ezr-body { gap: 4px; }
+#app .world :is(.sz-row-about,.pzr-kind,.deck-meta,.pf-main .t + .m,.row-card .t + .m,.db-card .ct + .cm) {
+  margin-top: 4px;
+  font-family: var(--enh-body, "Barlow", sans-serif);
+  text-transform: none;
+}
+#app .world .hb-tile:has(> .hb-t + .hb-m) { row-gap: 4px; }
