@@ -113,3 +113,9 @@ body:not(.drawer-full) #app #zdMain{padding-top:10px}
  #app #zdMain #dnSwipe,#app #zdMain .dn-pair{animation:dn-appear .24s ease-out}
  @keyframes dn-appear{from{opacity:.5;scale:.975}to{opacity:1;scale:1}}
 }
+
+#app #dnStreets{position:absolute;inset:0;background:#080d12 url("../maps/portland-streets.webp") no-repeat;touch-action:none;cursor:grab;overflow:hidden;z-index:1}
+#app #dnStreets:active{cursor:grabbing}
+#dnStreets small{position:absolute;top:2px;left:4px;padding:2px 4px;font:10px/1.2 var(--enh-body);background:#000b;color:#ccc}
+#app #dnPins{z-index:2}
+#app #dnStreets[hidden],#app #dnPins[hidden],#liveMap[data-room=zaydark]:has(#dnStreets:not([hidden]))+#liveMapStatus{display:none!important}

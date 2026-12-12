@@ -116,10 +116,57 @@
   }
   const pins=document.createElement('div');pins.id='dnPins';map.append(pins);
   let mapRef;
+  // Use the bundled street sheet while the interactive renderer loads, or if
+  // WebGL is missing. Pin positions and map share the same Mercator transform.
+  const streets=document.createElement('div');
+  streets.id='dnStreets';streets.hidden=true;
+  streets.innerHTML='<small>Portland preview · © OpenStreetMap contributors · OpenFreeMap</small>';
+  map.insertBefore(streets,pins);
+  const mY=lat=>Math.asinh(Math.tan(lat*Math.PI/180))*180/Math.PI;
+  let factor=1,offsetX=0,offsetY=0,pan=null;
+  const buttons=['mapZoomIn','mapZoomOut','mapLocate'].map(id=>document.getElementById(id));
+  const fallback=()=>on()&&!mapRef;
+  function paintStreets(){
+    const w=map.clientWidth,h=map.clientHeight;
+    const scale=Math.max(w/.19,h/.19,Math.min((w-60)/.068,Math.max(180,h*.5-105)/.06))*factor;
+    const cx=w*.51,cy=h*.25+32;
+    const width=.263671875*scale,height=(mY(45.6140374)-mY(45.39845))*scale;
+    const left=cx-(-122.6757+122.783203125)*scale;
+    const top=cy-(mY(45.6140374)-mY(45.5241))*scale;
+    offsetX=Math.min(-left,Math.max(w-width-left,offsetX));
+    offsetY=Math.min(-top,Math.max(h*.54-height-top,offsetY));
+    streets.style.backgroundSize=width+'px '+height+'px';
+    streets.style.backgroundPosition=(left+offsetX)+'px '+(top+offsetY)+'px';
+    return ([x,y])=>({x:cx+offsetX+(x+122.6757)*scale,y:cy+offsetY+(mY(45.5241)-mY(y))*scale});
+  }
+  function zoom(n){
+    if(!fallback())return;
+    const next=n?Math.max(.88,Math.min(3.5,factor*n)):1;
+    offsetX=n?offsetX*next/factor:0;offsetY=n?offsetY*next/factor:0;
+    factor=next;project();
+  }
+  buttons.forEach((b,i)=>b.addEventListener('click',()=>zoom([1.35,1/1.35,0][i])));
+  streets.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    pan={x:e.clientX-offsetX,y:e.clientY-offsetY};
+    streets.setPointerCapture(e.pointerId);
+  };
+  streets.onpointermove=e=>{
+    if(!pan||!e.isPrimary)return;
+    offsetX=e.clientX-pan.x;offsetY=e.clientY-pan.y;project();
+  };
+  streets.onlostpointercapture=()=>pan=null;
+  streets.ondblclick=()=>zoom(1.35);
+  new ResizeObserver(()=>{if(fallback())project()}).observe(map);
+  function toggleFallback(){
+    streets.hidden=!fallback();
+    if(!window.__liveMap)buttons.forEach(b=>{b.disabled=streets.hidden});
+  }
   function project(){
-    if(!on()||!mapRef)return;
+    if(!on())return;
+    const position=mapRef?pt=>mapRef.project(pt):paintStreets();
     for(const b of pins.children){
-      const pt=mapRef.project(b.dataset.id==='self'?[-122.6757,45.5241]:byId(b.dataset.id).coord);
+      const pt=position(b.dataset.id==='self'?[-122.6757,45.5241]:byId(b.dataset.id).coord);
       b.style.transform='translate('+(pt.x-22)+'px,'+(pt.y-22)+'px)';
     }
   }
@@ -128,8 +175,9 @@
       mapRef?.off('move',project);mapRef?.off('resize',project);
       mapRef=window.__liveMap;mapRef?.on('move',project);mapRef?.on('resize',project);
     }
-    const active=on()&&!!mapRef&&!app.classList.contains('pins-off');
-    pins.hidden=!active;if(!active)return;
+    toggleFallback();
+    const active=on()&&!app.classList.contains('pins-off');
+    pins.hidden=!active;if(!active){if(fallback())project();return}
     const ids=nearby().map(p=>p.id);if(visible())ids.push('self');
     if(pins.dataset.set!==ids.join()){
       pins.dataset.set=ids.join();pins.innerHTML=ids.map(id=>'<button type="button" data-id="'+id+'" aria-label="'+(id==='self'?'Your visibility':'View nearby profile, about '+byId(id).mi+' miles')+'"><i></i></button>').join('');
@@ -211,6 +259,7 @@
     launcher.hidden=!visible()||!on()||!['peek','hidden','browse'].includes(window.__stageName?.());
     if(!on()&&city.open)city.close();
     if(on()&&mapRef!==window.__liveMap)syncMap();
+    if(fallback()&&buttons[0].disabled)toggleFallback();
   }
   function begin(value){
     if(window.DemoFlows?.role()==='visitor')return window.DemoFlows.open('G01',{mode:'signin'});
@@ -308,6 +357,6 @@
     me.blocks=fresh().blocks;opened='';render();
   });
   document.addEventListener('demo:map-pins',syncMap);
-  new MutationObserver(()=>{if(on()){view='map';target=opened=message='';setup('');snap('browse')}else{pins.hidden=launcher.hidden=true;city.close()}}).observe(world,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{if(on()){view='map';target=opened=message='';setup('');snap('browse')}else{pins.hidden=launcher.hidden=true;toggleFallback();city.close()}}).observe(world,{attributes:true,attributeFilter:['class']});
   setInterval(tick,500);render();
 })();
