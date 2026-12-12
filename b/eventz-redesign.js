@@ -301,10 +301,13 @@
   strip.addEventListener('scroll', () => requestAnimationFrame(syncMonth), {passive:true});
 
   /* ---------- rows ---------- */
+  function scheduleHeart(e) {
+    const heartOn = !!drawer.interested(e.id);
+    return '<button type="button" class="ezr-heart" data-ezr-heart="' + esc(e.id) + '" aria-pressed="' + heartOn + '" aria-label="' + (heartOn ? 'Remove ' : 'Add ') + esc(e.title) + (heartOn ? ' from' : ' to') + ' My schedule">' + svg('heart', 20) + '</button>';
+  }
   function row(e, t) {
     const c = countdown(e, t);
     const mine = isMine(e.id);
-    const heartOn = !!drawer.interested(e.id);
     return '<article class="ezr-row' + (mine ? ' is-mine' : '') + '" data-ezr-open="' + esc(e.id) + '" style="--day:' + dayColor(e.start) + '" tabindex="0" aria-label="' + esc(e.title) + ', ' + dayLabel(e.start) + ' ' + time12(e.start) + ' at ' + esc(e.venue) + '. Open details.">' +
       '<div class="ezr-thumb">' + (e.poster ? '<img alt="" loading="lazy" src="' + esc(e.poster) + '">' : '') + '</div>' +
       '<div class="ezr-body">' +
@@ -314,7 +317,7 @@
         '<p class="ezr-where">' + esc(e.venue) + ' &middot; ' + esc(e.area) + '</p>' +
         '<p class="ezr-meta">' + esc(price(e).toUpperCase()) + ' &middot; ' + age(e).toUpperCase() + '</p>' +
       '</div>' +
-      '<button type="button" class="ezr-heart" data-ezr-heart="' + esc(e.id) + '" aria-pressed="' + heartOn + '" aria-label="' + (heartOn ? 'Remove ' : 'Add ') + esc(e.title) + (heartOn ? ' from' : ' to') + ' My schedule">' + svg('heart', 20) + '</button>' +
+      scheduleHeart(e) +
     '</article>';
   }
 
@@ -448,13 +451,14 @@
   function fillSheet(id) {
     const e = events().find(x => x.id === String(id));
     if (!e) { closeSheet(); return; }
-    const t = now(), c = countdown(e, t), heartOn = !!drawer.interested(e.id);
+    const t = now(), c = countdown(e, t);
     const saved = drawer.saved(e.id);
     panel.style.setProperty('--day', dayColor(e.start));
     panel.innerHTML =
       '<div class="ezr-grab" aria-hidden="true"></div>' +
       '<button type="button" class="ezr-x" data-ezr-close aria-label="Close">' + svg('close', 22) + '</button>' +
       '<div class="ezr-hero">' + (e.poster ? '<img alt="" src="' + esc(e.poster) + '">' : '') + '<div class="ezr-hero-shade"></div>' +
+        scheduleHeart(e) +
         '<p class="ezr-hero-day"><span>' + dayLabel(e.start) + '</span></p></div>' +
       '<p class="ezr-kicker">' + esc(e.kinds.map(k => (KIND_TABS.find(x => x[0] === k) || [k, k])[1]).join(' / ').toUpperCase() || 'EVENT') + '</p>' +
       '<h2 class="ezr-dtitle" id="ezrDTitle">' + esc(e.title) + '</h2>' +
@@ -469,7 +473,7 @@
       '</dl>' +
       (e.about ? '<p class="ezr-about">' + esc(e.about.replace(/\s*\u2014\s*/g, ': ')) + '</p>' : '') +
       '<div class="ezr-actions">' +
-        '<button type="button" class="ezr-btn primary" data-ezr-heart="' + esc(e.id) + '" aria-pressed="' + heartOn + '">' + svg('heart', 18) + (heartOn ? 'On My schedule' : 'Add to My schedule') + '</button>' +
+
         '<div class="ezr-actions-2">' +
           '<button type="button" class="ezr-btn ghost" data-ezr-share="' + esc(e.id) + '">' + svg('share', 18) + 'Share</button>' +
           '<button type="button" class="ezr-btn ghost" data-open-inbox data-ezr-ask>' + svg('chat', 18) + 'Ask the host</button>' +

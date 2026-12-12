@@ -1116,7 +1116,7 @@
         "[data-seg-pane=giftz] .db-card:nth-of-type(2)",
         "gift-room-tent",
         "Giving",
-        "Reserved",
+        "Available",
       ],
       [
         "[data-seg-pane=giftz] .pf-card",
@@ -1267,24 +1267,7 @@
       if (!s.posts.some((existing) => existing.id === p.id)) {
         s.posts.push({ ...p });
         seeded = true;
-        if (p.id === "gift-room-tent")
-          s.offers[p.id] = [
-            {
-              by: "talent",
-              offer: "Reserved demo claim",
-              status: "Accepted",
-              expires: date(1),
-            },
-          ];
-        if (p.id === "gift-room-plants")
-          s.offers[p.id] = [
-            {
-              by: "user",
-              offer: "Next in line",
-              status: "Pending",
-              expires: date(4),
-            },
-          ];
+
       }
     if (seeded) c.save();
   }
@@ -1319,9 +1302,7 @@
         );
         if (legacy && legacy.textContent.trim() === "Unclaimed")
           legacy.hidden = state !== "Available";
-        const hold = node.querySelector("[data-hold-timer]");
-        if (hold && hold.parentElement)
-          hold.parentElement.hidden = state !== "Reserved";
+
       }
     }
   }
@@ -1474,7 +1455,7 @@
   const statusOf = (p) =>
     expired(p) && !["Closed", "Given", "Sold", "Withdrawn"].includes(p.status)
       ? "Expired"
-      : p.status;
+      : p.flow === "G18" && p.kind === "Giving" && p.status === "Reserved" ? "Available" : p.status;
   const closed = (p) =>
     ["Closed", "Given", "Sold", "Withdrawn", "Expired"].includes(statusOf(p));
   function syncNative() {
@@ -2033,6 +2014,53 @@
         if (p.assigned && (own || p.assigned === user))
           host.append(tag("Assigned · " + who(p.assigned)));
       }
+      return;
+    }
+    if (p.flow === "G18" && p.kind === "Giving") {
+      const queue = window.GiftRequests;
+      const list = queue.read(p.id);
+      const index = list.indexOf(user);
+      host.append(note(list.length + " of 3 requests · " + Math.max(0, list.length - 1) + " of 2 waiting-list spots taken"));
+      // Pickup details belong to the first requester and the giver.
+      const first = list[0];
+      if (first && (own || first === user)) {
+        const entry = offers.find((o) => o.by === first);
+        for (const [sender, spot] of Object.entries(entry?.pickup || {}))
+          host.append(note("Pickup shared by " + who(sender) + " · " + spot));
+        host.append(form([field("Optional private pickup location", "location", "text", null, entry?.pickup?.[user] || "")],
+          "Share with other participant", (v) => {
+            if (queue.read(p.id)[0] !== first) { c.refresh(); return; }
+            const record = entry || { by: first, status: "Requested" };
+            if (!entry) offers.push(record);
+            (record.pickup ||= {})[user] = v.location;
+            write(c);
+          }));
+      }
+      if (own) {
+        list.forEach((person, i) => {
+          host.append(article(tag(queue.position(i)), title(who(person)),
+            btn("Private conversation", () => thread(c, "offer:" + p.id + ":" + person, p.title, [p.owner, person]))));
+        });
+        if (list.length) host.append(btn("Mark given", async () => {
+          p.status = "Given";
+          c.save();
+          await queue.change(p.id, null, "clear");
+          write(c, "Marked given.");
+        }));
+      } else if (index >= 0) {
+        add(host, tag(queue.position(index)), btn("Withdraw request", async () => {
+          const entry = offers.find((o) => o.by === user);
+          if (entry) { entry.status = "Withdrawn"; delete entry.pickup; c.save(); }
+          await queue.change(p.id, user, "withdraw");
+          c.refresh();
+        }), btn("Private conversation", () => thread(c, "offer:" + p.id + ":" + user, p.title, [user, p.owner])));
+      } else if (list.length < queue.limit) {
+        host.append(btn(list.length ? "Join waiting list" : "Request item", async () => {
+          if (!requireMember(c)) return;
+          await queue.change(p.id, user, "request");
+          c.refresh();
+        }, true));
+      } else host.append(note("Request list full"));
       return;
     }
     const isGift = p.flow === "G18",

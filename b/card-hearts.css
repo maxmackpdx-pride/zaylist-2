@@ -1,0 +1,41 @@
+/* Save controls share one corner. Each room draws its own icon and saved state. */
+:root {
+  --card-heart-inset: 12px;
+  --card-heart-size: 44px;
+}
+#app :is(.evc-heart, .pzr-heart, .ezr-heart, .sz-heart, .oz-heart-ic),
+.ezr-panel .ezr-heart,
+#flyerwall .fx-heart,
+#app .world[data-world="eventz"] .wide .heart {
+  position: absolute;
+  inset: var(--card-heart-inset) var(--card-heart-inset) auto auto;
+  width: var(--card-heart-size);
+  height: var(--card-heart-size);
+  min-height: var(--card-heart-size);
+  box-sizing: border-box;
+  z-index: 5;
+}
+#app .sz-row,
+#app .sz-page-top {
+  position: relative;
+  padding-right: calc(var(--card-heart-size) + 2 * var(--card-heart-inset));
+}
+#app .sz-page-top { min-height: calc(var(--card-heart-size) + 2 * var(--card-heart-inset)); }
+#app .sz-row .sz-chev { display: none; }
+#app .ezr-row { padding-right: var(--card-heart-inset); }
+.ezr-hero .ezr-heart {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ezr-line);
+  border-radius: 50%;
+  color: var(--ezr-hi);
+  background: var(--z-oled);
+}
+.ezr-hero .ezr-heart[aria-pressed="true"] { color: var(--ezr-cyan); }
+.ezr-panel .ezr-x, #app .pzr-layer .pzr-d-close { right: auto; left: var(--card-heart-inset); }
+
+/* The trip text and the saved counter have separate space below the carabiner. */
+#app .world[data-world="outzide"] .oze-card .oze-act { position: static; padding: 0; }
+#app .world[data-world="outzide"] .oze-card-lg .oze-act .oz-count { position: absolute; bottom: 12px; right: 12px; }
+#app .world[data-world="outzide"] .ozt-card .ozt-top { padding-right: calc(var(--card-heart-size) + var(--card-heart-inset)); }
+#flyerwall .fx-adm { top: auto; bottom: 8px; }

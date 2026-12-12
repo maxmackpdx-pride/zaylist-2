@@ -8,7 +8,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   type Paper = {
     fabric: FlyerFabric; layer: HTMLElement; strips: HTMLElement[]; creases: HTMLElement[]; heart: HTMLElement | null;
-    w: number; h: number; brush: number; contact: number;
+    heartX: number; heartY: number; w: number; h: number; brush: number; contact: number;
   };
   const papers = new Map<HTMLElement, Paper>();
   const visible = new Set<HTMLElement>();
@@ -76,7 +76,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
         p.creases[j].style.opacity = Math.min(1, 3.5 * Math.abs(curvature) + 0.55 * twist).toFixed(2);
       }
       if (p.heart) {
-        const u = clamp(1 - 23 / p.w, 0, 1), row = clamp((1 - 23 / p.h)*bands,0,bands-0.001);
+        const u = clamp(p.heartX / p.w, 0, 1), row = clamp(p.heartY / p.h * bands, 0, bands - 0.001);
         const i = 2*Math.floor(row), f = row%1;
         const sample = (a: Float64Array) => (1-f)*(a[i]*(1-u)+a[i+1]*u)+f*(a[i+2]*(1-u)+a[i+3]*u);
         p.heart.style.translate = (sample(x)-u*p.w).toFixed(2)+'px '+(sample(y)-row*bandHeight).toFixed(2)+'px';
@@ -135,6 +135,10 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
       const el = entry.target as HTMLElement, p = papers.get(el);
       if (!p) continue;
       p.w = el.clientWidth; p.h = el.clientHeight;
+      if (p.heart) {
+        p.heartX = p.heart.offsetLeft + p.heart.offsetWidth / 2;
+        p.heartY = p.heart.offsetTop + p.heart.offsetHeight / 2;
+      }
       const photo = el.querySelector<HTMLImageElement>('.outing-photo');
       for (const [j, strip] of p.strips.entries()) {
         const h = p.h/bands;
@@ -172,7 +176,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
         return strip;
       });
       el.append(layer);
-      papers.set(el, {fabric:new FlyerFabric(papers.size*1.71), layer, strips, creases, heart:el.querySelector(".fx-heart"), w:0,h:0,brush:0,contact:1});
+      papers.set(el, {fabric:new FlyerFabric(papers.size*1.71), layer, strips, creases, heart:el.querySelector(".fx-heart"), heartX:0,heartY:0,w:0,h:0,brush:0,contact:1});
       size.observe(el); view.observe(el);
     });
   }

@@ -13,7 +13,7 @@ flip-gallery (GSAP + Flip) to vanilla JS.
 - Each section has: category chips with counts, a flip gallery (one persistent layer of frames that fly between the viewer and thumbs), a deal block under the gallery, and an "Everything in ..." grid.
 - The deal block changes per section:
   - Sellz: offer chips (Asking / -10% / -20%).
-  - Giftz: claim with a 24h hold.
+  - Giftz supports one first requester and two waiting-list spots. Withdrawing moves the next person up.
   - Artitz: message the maker, request a commission.
   - Your listings: stats, renew, mark sold.
 - Metals per section: Artitz rose gold, Giftz gold (#d4af37 centre), Sellz platinum, Your listings gold.

@@ -143,41 +143,30 @@
 /* ZayDark: a little more room either side of each word (LOOKING sat tight) */
 #app .world[data-world="zaydark"] .zd-views > button{padding-inline:12px!important}
 
-/* Glitz (Dec 9, 14:10): tabs run Artitz, Giftz, Sellz. Each section carries its
-   own gold gradient on the selected ring and on that section's buttons:
-   Artitz gold to white, Giftz gold to violet, Sellz gold to Needz green. */
-#app .world[data-world="glitz"]{--gz-a:#d4af37;--gz-b:#ffffff}
-#app .world[data-world="glitz"]:has([data-seg="giftz"].on){--gz-b:#7b00ff}
-#app .world[data-world="glitz"]:has([data-seg="sellz"].on){--gz-b:#2bff00}
-#app .world.world.world.world.world[data-world="glitz"]{--tab-g:linear-gradient(120deg in oklab,var(--gz-a) 0%,var(--gz-a) 30%,color-mix(in oklab,var(--gz-a) 75%,var(--gz-b)) 50%,color-mix(in oklab,var(--gz-a) 35%,var(--gz-b)) 72%,var(--gz-b) 100%);--tab-gl:var(--gz-a);--tab-gr:var(--gz-b)}
-/* Your listings: solid gold, no second colour */
-#app .world[data-world="glitz"]:has([data-seg="mine"].on){--gz-b:#d4af37}
-#app .world.world[data-world="glitz"][data-world] .segtabs.segtabs > button.on.on{border-width:3px!important;margin:0!important;
-  background:linear-gradient(#000,#000) padding-box,var(--tab-g) border-box!important;
-  box-shadow:-6px 0 16px -2px color-mix(in srgb,var(--gz-a) 60%,transparent),6px 0 16px -2px color-mix(in srgb,var(--gz-b) 55%,transparent)!important}
 /* section buttons stay flat token gold (gradients live on the tabs only) */
 #app .world[data-world="glitz"] [data-seg-pane] .mini-btn2{border:1.5px solid #d4af37!important;background:#000!important;color:#d4af37!important;box-shadow:none!important}
 #app .world[data-world="glitz"] [data-seg-pane] .mini-btn2.go{border-color:#d4af37!important;background:#d4af37!important;color:#000!important}
 
-/* Glitz (Dec 11, 00:13, Tucker): the switcher row joins the family standard —
-   same geometry and type as the other worlds' rails, the active tab FILLED
-   (no ring, no black centre), the fill in the section's own Glitz metal
-   (the governed --m-* tokens from glitz-market.css, restated here because
-   this file loads outside the .gm scope). Inactive words are quiet metal
-   lettering, each in its own section's metal mid. The glow's character
-   carries into the fill: the outer bloom in the section's glow colour plus
-   the metal's own refraction insets (the .gm selected-chip recipe). */
+/* Glitz uses the selected section’s metal on the ring and its bloom. */
 #app .world[data-world="glitz"]{--tm-hi:#fff3c4;--tm-mid:#ffd75e;--tm-base:#d4af37;--tm-lo:#8a6a16;--tm-glow:#ffc93d;--tm-ink:#1d1500}
 #app .world[data-world="glitz"]:has([data-seg="artitz"].on){--tm-hi:#ffe6df;--tm-mid:#ffb3a7;--tm-base:#f08a8a;--tm-lo:#9b4650;--tm-glow:#ff7f96;--tm-ink:#2a0d10}
 #app .world[data-world="glitz"]:has([data-seg="sellz"].on){--tm-hi:#ffffff;--tm-mid:#e6eef7;--tm-base:#b9c6d4;--tm-lo:#5f6d7c;--tm-glow:#bfe3ff;--tm-ink:#0d141b}
 #app .world.world.world[data-world="glitz"] .segtabs.segtabs.segtabs > button.on.on{
   border-width:1.5px!important;margin:1.5px!important;
-  background:linear-gradient(160deg,var(--tm-hi) 0%,var(--tm-mid) 20%,var(--tm-base) 44%,var(--tm-lo) 68%,var(--tm-base) 86%,var(--tm-hi) 100%)!important;
-  color:var(--tm-ink)!important;
-  text-shadow:0 1px 0 color-mix(in srgb,var(--tm-hi) 55%,transparent)!important;
-  box-shadow:0 0 5px color-mix(in srgb,var(--tm-glow) 90%,transparent),0 0 20px 2px color-mix(in srgb,var(--tm-glow) 55%,transparent),inset 0 1px 0 color-mix(in srgb,var(--tm-hi) 60%,transparent),inset 0 -1px 1px color-mix(in srgb,var(--tm-lo) 60%,transparent)!important}
-#app .world.world.world[data-world="glitz"] .segtabs.segtabs.segtabs > button.on.on :is(b,span,small){color:var(--tm-ink)!important}
+  border-color:transparent!important;
+  background:linear-gradient(#000,#000) padding-box,linear-gradient(145deg,var(--tm-lo),var(--tm-hi) 35%,var(--tm-base) 65%,var(--tm-hi)) border-box!important;
+  color:var(--tm-hi)!important;
+  text-shadow:none!important;
+  box-shadow:0 0 2px color-mix(in srgb,var(--tm-glow) 90%,transparent),0 0 8px .8px color-mix(in srgb,var(--tm-glow) 55%,transparent),inset 0 1px 0 color-mix(in srgb,var(--tm-hi) 60%,transparent),inset 0 -1px 1px color-mix(in srgb,var(--tm-lo) 60%,transparent)!important}
+#app .world.world.world[data-world="glitz"] .segtabs.segtabs.segtabs > button.on.on :is(b,span,small){color:var(--tm-hi)!important}
 #app .world.world[data-world="glitz"] .segtabs.segtabs > button[data-seg="artitz"]:not(.on):not([aria-selected="true"]){color:#ffb3a7!important}
 #app .world.world[data-world="glitz"] .segtabs.segtabs > button[data-seg="giftz"]:not(.on):not([aria-selected="true"]){color:#ffd75e!important}
 #app .world.world[data-world="glitz"] .segtabs.segtabs > button[data-seg="sellz"]:not(.on):not([aria-selected="true"]){color:#e6eef7!important}
 #app .world.world[data-world="glitz"] .segtabs.segtabs > button[data-seg="mine"]:not(.on):not([aria-selected="true"]){color:#ffd75e!important}
+
+/* Start world switchers on the same gutter and align their button tops. */
+#app .world[data-world] :is(.hb-tabs,.sz-tabs,.oz-tabs,.segtabs,.zd-views,.az-seg,.evz-tabs,.rz-when,.et-actions) {
+  align-items: flex-start;
+  margin-block-start: 0;
+  padding-block-start: 5px !important;
+}

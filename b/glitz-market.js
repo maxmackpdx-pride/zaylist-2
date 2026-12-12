@@ -1,16 +1,8 @@
-/* Glitz Market (Tucker, Dec 9 2026): every Glitz page runs on the Flip
-   Gallery from the 21st.dev flip-gallery component, adapted to a market.
-   One big viewer and a row of thumbnails, no slot ever empty. Picking a
-   thumbnail, Prev, Next or the autoplay swaps the two with GSAP Flip: the
-   picture in the viewer shrinks into the slot the chosen one leaves while
-   the chosen one grows into the viewer. Every picture lives in one layer
-   for good and Flip.fit flies it onto its place, so nothing reloads.
-
-   Market additions: category chips refill the gallery, the featured
-   listing's deal sits under it (offer, claim, commission, renew), and
-   "Everything in ..." lists the whole section. The old pane cards stay in
-   the page, hidden, so nothing that reads them breaks. Autoplay stops for
-   good on a pane once you touch it, so the deal never changes under you. */
+/* Glitz marketplace: art discovery, artist studios and local listings.
+   The featured viewer adapts ReactHive's 21st.dev Flip Gallery; listing,
+   studio, enquiry and compose views share drawer-local navigation.
+   Demo state is explicit: saves and enquiry drafts persist on this device;
+   new listings last for the visit. No messages or payments are sent. */
 (() => {
   "use strict";
   const world = document.querySelector('.world[data-world="glitz"]');
@@ -38,7 +30,6 @@
       sub: { head: "Pet Play", cats: ["Hoods", "Tails", "Collars & Leashes", "Mitts & Paws"] } },
   ];
   const flatCats = (groups) => groups.flatMap((g) => g.cats.concat(g.sub ? g.sub.cats : []));
-  const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15.6" rx="4.3" ry="3.4"/><ellipse cx="4.5" cy="10.6" rx="1.7" ry="2.2" transform="rotate(-18 4.5 10.6)"/><ellipse cx="8.5" cy="7.5" rx="1.8" ry="2.4" transform="rotate(-6 8.5 7.5)"/><ellipse cx="15.5" cy="7.5" rx="1.8" ry="2.4" transform="rotate(6 15.5 7.5)"/><ellipse cx="19.5" cy="10.6" rx="1.7" ry="2.2" transform="rotate(18 19.5 10.6)"/></svg>';
 
   /* ---------------- the listings ---------------- */
   const SECTIONS = {
@@ -62,7 +53,7 @@
       ],
     },
     giftz: {
-      intro: "Free stuff, passed hand to hand. Claim it and it's held 24 hours for you.",
+      intro: "Free stuff, passed hand to hand. One first requester and two waiting-list spots per item.",
       groups: MARKET_GROUPS,
       cats: flatCats(MARKET_GROUPS),
       all: ["g1", "g3", "g5", "g2", "g4"],
@@ -71,8 +62,8 @@
       items: [
         { id: "g1", title: "Moving boxes", cat: "Home Goods", src: P("moving-boxes"), alt: "A stack of flattened cardboard moving boxes", note: "Twenty, broken down, clean", seller: "Wren", area: "Sunnyside", state: "open" },
         { id: "g2", title: "Reading lamp", cat: "Home Goods", src: P("reading-lamp"), alt: "A small warm reading lamp on a side table", note: "Warm bulb included · works great", seller: "Dee", area: "Hawthorne", state: "open" },
-        { id: "g3", title: "Camping tent", cat: "Sporting Goods", also: ["Garden & Outdoor"], src: P("camping-tent"), alt: "A green two-person tent on a lawn", note: "Two person · all poles and stakes", seller: "Mo", area: "Woodlawn", state: "held", holdMins: 1140 },
-        { id: "g4", title: "Plant cuttings", cat: "Garden & Outdoor", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "You", area: "Sunnyside porch", state: "mine", queue: 2 },
+        { id: "g3", title: "Camping tent", cat: "Sporting Goods", also: ["Garden & Outdoor"], src: P("camping-tent"), alt: "A green two-person tent on a lawn", note: "Two person · all poles and stakes", seller: "Mo", area: "Woodlawn" },
+        { id: "g4", title: "Plant cuttings", cat: "Garden & Outdoor", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "You", area: "Sunnyside porch", state: "mine" },
         { id: "g5", title: "Cycling jacket", cat: "Clothing & Accessories", also: ["Sporting Goods"], src: P("cycling-jacket"), alt: "A silver reflective cycling jacket on a hanger", note: "Reflective · size M", seller: "Ari", area: "Alberta", state: "open" },
         { id: "g6", title: "Pup hood", cat: "Hoods", src: P("leather-harness"), alt: "A black pup hood laid flat", note: "Neoprene · runs small, needs a bigger pup", seller: "Mo", area: "Woodlawn", state: "open" },
       ],
@@ -102,7 +93,7 @@
       post: ["New listing", "G19"],
       items: [
         { id: "m1", title: "Denim jacket", cat: "Sellz", src: P("denim-jacket"), alt: "A blue denim jacket on a wood table", price: 40, note: "Vintage · size L", seller: "Live", area: "Sellz", views: 34, saves: 6, days: 12 },
-        { id: "m2", title: "Plant cuttings", cat: "Giftz", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Free · two in the claim queue", seller: "Live", area: "Giftz", views: 12, saves: 3, days: 20 },
+        { id: "m2", title: "Plant cuttings", cat: "Giftz", src: P("porch-plants"), alt: "Potted plant cuttings on a porch", note: "Cuttings and pots · take a few", seller: "Live", area: "Giftz", views: 12, saves: 3, days: 20 },
       ],
     },
   };
@@ -138,20 +129,24 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const pad = (v) => String(v).padStart(2, "0");
   const hearted = new Set();
-  const holds = {}; // item id -> end time (ms)
   function priceLine(sec, it) {
     if (sec === "giftz" || (sec === "mine" && it.cat === "Giftz")) return '<b class="gm-price">Free</b>';
     if (it.price == null) return "";
     return (it.was ? '<s class="gm-was">' + money(it.was) + "</s>" : "") + '<b class="gm-price">' + money(it.price) + "</b>";
   }
-  function hms(ms) {
-    const s = Math.max(0, Math.round(ms / 1000));
-    return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
-  }
   function heartSvg() {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.9-1.8 4.5-9.3 9.1-9.3 9.1z"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
   }
 
+  function giftMeter(sec, item) {
+    if ((sec !== "giftz" && item.cat !== "Giftz") || stateOf(item).closed) return "";
+    const count = window.GiftRequests.read(item.id).length;
+    const left = window.GiftRequests.limit - count;
+    const glyphs = Array.from({length: window.GiftRequests.limit}, (_, index) =>
+      '<i' + (index < count ? ' class="filled"' : '') + '>' + heartSvg() + '</i>').join("");
+    return '<span class="gm-meter"><span aria-hidden="true">' + glyphs + '</span>' +
+      '<span>' + (left ? left + (left === 1 ? " spot left" : " spots left") : "List full") + '</span></span>';
+  }
   /* ---------------- one gallery ---------------- */
   function Gallery(host, sec, onFeature, onTouch, opts) {
     opts = opts || {};
@@ -159,14 +154,15 @@
     root.setAttribute("aria-roledescription", "carousel");
     root.setAttribute("aria-label", sec + " gallery");
     root.innerHTML =
+      '<div class="gm-gallery-head"><p class="gm-eyebrow">' + (sec === "artitz" ? "In the spotlight" : "A few good finds") + '</p>' +
+      '<div class="gm-ctrl" role="group" aria-label="Featured listings"><button type="button" class="gm-prev" aria-label="Previous listing">' + icons.back + '</button>' +
+      '<div class="gm-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="gm-ring-bg"/><circle cx="18" cy="18" r="15" class="gm-ring-fg" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '"/></svg><span class="gm-n" aria-hidden="true">01</span></div>' +
+      '<button type="button" class="gm-next" aria-label="Next listing">' + icons.back + '</button></div></div>' +
       '<div class="gm-viewer" data-viewer>' +
       '<div class="gm-over">' +
       (opts.onOpen ? '<button type="button" class="gm-openbtn">Open</button>' : "") +
-      '<button type="button" class="gm-heart" aria-pressed="false" aria-label="Save">' + heartSvg() + "</button>" +
-      '<div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p></div>' +
-      '<div class="gm-ctrl"><button type="button" class="gm-prev">Prev</button>' +
-      '<div class="gm-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="gm-ring-bg"/><circle cx="18" cy="18" r="15" class="gm-ring-fg" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '"/></svg><span class="gm-n" aria-hidden="true">01</span></div>' +
-      '<button type="button" class="gm-next">Next</button></div></div></div></div>' +
+      '<button type="button" class="gm-heart evc-heart" aria-pressed="false" aria-label="Save"><span class="evc-heart-disc">' + heartSvg() + "</span></button>" +
+      '<div class="gm-foot"><div class="gm-cap"><p class="gm-kick"></p><p class="gm-title"></p><p class="gm-line"></p><div class="gm-feature-count"></div></div></div></div></div>' +
       '<ul class="gm-thumbs"></ul>' +
       '<div class="gm-layer" aria-hidden="true"></div>' +
       '<p class="gm-sr" aria-live="polite"></p>';
@@ -192,6 +188,7 @@
       const it = items[i];
       if (!it) return;
       $(".gm-kick").textContent = it.kick || it.cat;
+      $(".gm-feature-count").innerHTML = giftMeter(sec, it);
       $(".gm-title").textContent = it.title;
       $(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
       heart.setAttribute("aria-pressed", hearted.has(it.id) ? "true" : "false");
@@ -201,6 +198,8 @@
     function load(list, startId) {
       if (timer) timer.kill();
       if (words) words.kill();
+      if (driftTw) driftTw.kill();
+      gsap.killTweensOf(frames());
       busy = false;
       items = list;
       const start = Math.max(0, items.findIndex((x) => x.id === startId));
@@ -232,12 +231,12 @@
       relabelThumbs();
       settle();
       label(view.active);
-      $(".gm-sr").textContent = "";
+      $(".gm-sr").textContent = items[view.active] ? items[view.active].title + ". " + items[view.active].alt : "";
       root.classList.toggle("gm-single", items.length < 2);
       drift(view.active);
       if (!REDUCED) {
         gsap.fromTo(frames(), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out", stagger: 0.04 });
-        gsap.fromTo(cap.children, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.05 });
+        gsap.fromTo(cap.children, { yPercent: 20, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.05 });
       }
       arm();
     }
@@ -247,7 +246,7 @@
       if (REDUCED) return;
       if (driftTw) driftTw.kill();
       const img = frames()[i]?.firstElementChild;
-      if (img) driftTw = gsap.fromTo(img, { scale: 1 }, { scale: 1.045, duration: 9, ease: "sine.out" });
+      if (img) driftTw = gsap.fromTo(img, { scale: 1 }, { scale: 1.0225, duration: 9, ease: "sine.out" });
     }
     function undrift(i) {
       const img = frames()[i]?.firstElementChild;
@@ -285,9 +284,9 @@
       if (words) words.kill();
       const lines = Array.from(cap.children);
       words = gsap.timeline()
-        .to(lines, { yPercent: -50, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 })
+        .to(lines, { yPercent: -25, opacity: 0, duration: 0.25, ease: "power2.in", stagger: 0.03 })
         .add(() => label(to))
-        .fromTo(lines, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.06, immediateRender: false }, "+=0.15");
+        .fromTo(lines, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.06, immediateRender: false }, "+=0.15");
       arm(true);
     }
     // Autoplay: the ring fills over 4.5 s, then the next picture comes in.
@@ -353,711 +352,442 @@
       on ? hearted.add(it.id) : hearted.delete(it.id);
       heart.setAttribute("aria-pressed", String(on));
       if (on && !REDUCED) gsap.fromTo(heart, { scale: 0.8 }, { scale: 1, duration: 0.5, ease: "back.out(3)" });
-      onFeature(items[view.active], on ? "<b>Saved.</b> It's in your Hub with your other hearts." : "<b>Removed</b> from your hearts.");
+      persist();
+      world.dispatchEvent(new CustomEvent("glitz:change"));
     });
     if (opts.onOpen) {
       const ob = root.querySelector(".gm-openbtn");
-      ob && ob.addEventListener("click", (e) => { e.stopPropagation(); opts.onOpen(); });
+      ob && ob.addEventListener("click", (e) => { e.stopPropagation(); opts.onOpen(items[view.active]); });
       root.querySelector("[data-viewer]").addEventListener("click", (e) => {
         if (e.target.closest(".gm-heart,.gm-prev,.gm-next,.gm-openbtn,.gm-emptyview")) return;
-        opts.onOpen();
+        opts.onOpen(items[view.active]);
       });
     }
     return { root, load, show: (id) => show(items.findIndex((x) => x.id === id), true), settle, touch, setHold, fit, current: () => items[view.active] };
   }
 
-  /* ---------------- one market pane ---------------- */
+  /* Glitz workspace. 21st Flip Gallery remains the featured interaction;
+     the marketplace, artist pages and detail history share one drawer seat. */
+  const STORE = "zaylist-demo-b-glitz-v2";
+  let savedState = {};
+  try { savedState = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (_) {}
+  if (!savedState || typeof savedState !== "object") savedState = {};
+  const followed = new Set(Array.isArray(savedState.followed) ? savedState.followed : []);
+  (Array.isArray(savedState.hearts) ? savedState.hearts : []).forEach((id) => hearted.add(id));
+  const states = savedState.states && typeof savedState.states === "object" ? savedState.states : {};
+  const drafts = savedState.drafts && typeof savedState.drafts === "object" ? savedState.drafts : {};
+  function persist() {
+    try { localStorage.setItem(STORE, JSON.stringify({ hearts: [...hearted], followed: [...followed], states, drafts })); return true; }
+    catch (_) { return false; }
+  }
+  const keyOf = (it) => ({ m1: "s4", m2: "g4" })[it.id] || it.id;
+  const stateOf = (it) => states[keyOf(it)] || {};
+  const isMine = (it, sec) => sec === "mine" || it.mine || it.state === "mine";
+  const svg = (path) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  const icons = {
+    arrow: svg('<path d="M5 12h14m-6-6 6 6-6 6"/>'), back: svg('<path d="m14 6-6 6 6 6"/>'),
+    search: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'), star: svg('<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>'),
+    pin: svg('<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>'),
+  };
+  const demoFaces = new Map(Object.entries({
+    "Studio Marrow": "👩🏽‍🎨", "Hollow Glass": "🧑🏻‍🎨", "Neon Ward": "👨🏾‍🎨",
+    "Line Cook": "🧑🏽‍🎨", "Riso Room": "👩🏻‍🎨", Ari: "🧑🏾", Bea: "👩🏼",
+    Dee: "👨🏽", Jules: "🧑🏼", Kit: "👩🏾", Mo: "👨🏻", Sol: "👩🏽", Wren: "🧑🏻",
+  }));
+  const sellerAvatar = (name) => {
+    const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("");
+    return '<span class="gm-person-avatar" aria-hidden="true">' + esc(demoFaces.get(name) || initials.toUpperCase()) + '</span>';
+  };
+  const names = { artitz: "Artitz", giftz: "Giftz", sellz: "Sellz", mine: "Your listings" };
+  const info = {
+    artitz: ["THE LOCAL ART SCENE", "A little out of the ordinary.", "Local art. Meet the makers. Your walls say thanks.", "Post your art"],
+    giftz: ["GOOD THINGS, NEXT CHAPTER", "Yours for the taking.", "Good things going spare. The price is always free.", "Give something"],
+    sellz: ["SECONDHAND, FIRST CHOICE", "Good finds. Great people.", "Secondhand finds from nearby people. Some come with a story.", "Sell something"],
+    mine: ["YOUR CORNER OF GLITZ", "Make room for what’s next.", "Your listings, from just posted to out the door.", "New listing"],
+  };
+  const picture = (it, cls = "") => '<span class="gm-picture ' + cls + '"><img src="' + esc(it.src) + '" alt="' + esc(it.alt || it.title) + '" loading="lazy" decoding="async"><span class="gm-image-fallback">' + icons.star + '<span>' + esc(it.title) + '</span></span></span>';
+  const button = (label, action, cls = "", value = "") => '<button type="button" class="gm-button ' + cls + '" data-action="' + action + '"' + (value ? ' data-value="' + esc(value) + '"' : '') + '>' + label + '</button>';
+  function categoryOptions(config) {
+    const options = (cats) => cats.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+    return config.groups ? config.groups.map((g) => '<optgroup label="' + esc(g.head) + '">' + options(g.cats) + '</optgroup>' + (g.sub ? '<optgroup label="' + esc(g.sub.head) + '">' + options(g.sub.cats) + '</optgroup>' : '')).join('') : options(config.cats);
+  }
   function buildPane(sec) {
     const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
-    const cfg = SECTIONS[sec];
-    if (!pane || !cfg || pane.querySelector(".gm")) return null;
-    Array.from(pane.children).forEach((c) => c.classList.add("gm-legacy"));
-    const wrap = h("div", "gm");
+    if (!pane || pane.querySelector(".gm")) return null;
+    const cfg = SECTIONS[sec], art = sec === "artitz", copy = info[sec];
+    [...pane.children].forEach((c) => c.classList.add("gm-legacy"));
+    const wrap = h("section", "gm gm-workspace");
     wrap.dataset.gm = sec;
+    wrap.setAttribute("aria-label", names[sec] + " marketplace");
     pane.prepend(wrap);
-
-    const items = cfg.items.map((it) => ({
-      ...it,
-      priceHtml: priceLine(sec, it),
-      kick: [it.cat].concat(it.also || [], it.flag || []).join(" · "),
-    }));
-    const byId = (id) => items.find((x) => x.id === id);
-    const inCat = (cat) => (cat === "All" ? cfg.all.map(byId) : items.filter((x) => x.cat === cat || (x.also && x.also.includes(cat))));
-    let cat = "All";
-    let maker = null; // steering by maker (Artitz layer) instead of by category
-
-    /* The gallery IS the surface (Dec 11, Tucker): it fills the pane, the
-       categories steer it from a bar riding on the gallery itself, the
-       full category set lives in a layer inside the gallery's own box,
-       and a listing's card comes out from the right over the gallery.
-       Nothing is a separate area stacked in the pane any more. */
-    let cardOpen = false;
-    const gal = Gallery(wrap, sec, (it, msg) => { renderDeal(it, msg); if (msg && !cardOpen) flash(msg); }, null,
-      { main: true, onOpen: () => openCard() });
-    addEventListener("resize", () => gal.fit());
-
-    /* the steering bar: current category + count, steppers either side */
-    const topbar = h("div", "gm-topbar");
-    topbar.innerHTML =
-      '<button type="button" class="gm-catbtn" aria-haspopup="true" aria-expanded="false"><span class="gm-catname">Everything</span><span class="gm-catcount"></span><span class="gm-catcar" aria-hidden="true">▾</span></button>' +
-      '<div class="gm-catnav"><button type="button" class="gm-catprev" aria-label="Previous category">‹</button><button type="button" class="gm-catnext" aria-label="Next category">›</button></div>';
-    gal.root.prepend(topbar);
-    const catBtn = topbar.querySelector(".gm-catbtn");
-
-    /* the section's post action rides on the gallery itself (Dec 11,
-       Tucker: the stack under the gallery goes): a pill floating on the
-       viewer, top centre, between the Open pill and the heart. It is the
-       pane's primary action, so it may carry the metal fill. The flow it
-       opens is unchanged: the Artitz compose view, or the section's
-       board compose (G18/G19). */
-    const postCfg = sec === "artitz" ? ["Post your art"] : cfg.post;
-    if (postCfg) {
-      const pb = h("button", "gm-gpost", esc(postCfg[0]));
-      pb.type = "button";
-      pb.addEventListener("click", () => {
-        if (sec === "artitz") openCompose();
-        else window.DemoFlows?.open(postCfg[1], { view: "compose" });
-      });
-      gal.root.appendChild(pb);
+    const home = h("div", "gm-home");
+    const stage = h("div", "gm-stage");
+    wrap.append(home, stage);
+    stage.hidden = true;
+    home.innerHTML = '<header class="gm-heading"><div><p class="gm-eyebrow">' + icons.star + esc(copy[0]) + '</p><h2>' + esc(copy[1]) + '</h2><p class="gm-description">' + esc(copy[2]) + '</p></div>' + button(icons.plus + esc(copy[3]), "post", "gm-primary gm-post") + '</header>' +
+      '<div class="gm-browse-section"><div class="gm-discover"><div class="gm-modes" role="group" aria-label="' + names[sec] + ' view">' +
+      button(art ? "Discover" : "Browse", "mode", "is-active", "browse") + (art ? button("Artists", "mode", "", "artists") : "") + button('Saved <span class="gm-saved-count">0</span>', "mode", "", "saved") + '</div><span class="gm-local">' + icons.pin + 'Portland</span></div>' +
+      '<div class="gm-tools"><label class="gm-search">' + icons.search + '<input type="search" aria-label="Search ' + names[sec] + '" placeholder="' + (art ? "Art, artists, a little inspiration…" : "What are you looking for?") + '"></label><select class="gm-category" aria-label="' + names[sec] + ' category"><option value="All">All categories</option>' + categoryOptions(cfg) + '</select></div>' +
+      '<div class="gm-feature"><div class="gm-feature-gallery"></div></div></div>' +
+      '<div class="gm-results-head"><h3 class="gm-results-title">' + (art ? "Find your next obsession" : "Explore the market") + '</h3><label class="gm-sort-label">Sort <select class="gm-sort" aria-label="Sort ' + names[sec] + '"><option value="curated">Curated</option><option value="low">Price: low first</option><option value="high">Price: high first</option><option value="az">A–Z</option></select></label></div>' +
+      '<p class="gm-result-count" role="status"></p><div class="gm-results"></div><p class="gm-preview-note">Demo marketplace · local previews. Meet in person; payments stay between you.</p>';
+    const $ = (s) => home.querySelector(s);
+    let mode = "browse", category = "All", query = "", sort = "curated", featured = null;
+    let route = null, history = [], originalFocus = null, originalFocusKey = null, originalScroll = 0;
+    const scrollParent = wrap.closest(".sheet-scroll");
+    const gal = Gallery($(".gm-feature-gallery"), sec, (it) => { featured = it; }, null, { onOpen: (it) => it && navigate({ type: "listing", id: it.id }) });
+    gal.root.querySelector(".gm-openbtn").innerHTML = (art ? "Meet the piece" : "Take a look") + icons.arrow;
+    // An intentional gallery pause control, available to mouse, touch and keyboard.
+    const pause = h("button", "gm-pause", "Pause gallery");
+    pause.type = "button";
+    pause.setAttribute("aria-pressed", "false");
+    pause.addEventListener("click", () => { gal.touch(); pause.textContent = "Gallery paused"; pause.setAttribute("aria-pressed", "true"); });
+    gal.root.append(pause);
+    const notify = h("p", "gm-toast");
+    notify.setAttribute("role", "status");
+    wrap.append(notify);
+    let toastTimer;
+    function toast(message) { notify.textContent = message; notify.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => notify.classList.remove("show"), 3200); }
+    function allItems() { return cfg.items.map((it) => ({ ...it, priceHtml: priceLine(sec, it), kick: it.cat })); }
+    const find = (id) => allItems().find((it) => it.id === id);
+    const changed = () => world.dispatchEvent(new CustomEvent("glitz:change"));
+    function save(it) { hearted.has(it.id) ? hearted.delete(it.id) : hearted.add(it.id); persist(); changed(); toast(hearted.has(it.id) ? "Saved to your Glitz collection." : "Removed from your collection."); }
+    function heart(it) { return '<button type="button" class="gm-save evc-heart" data-action="save" data-value="' + esc(it.id) + '" aria-pressed="' + hearted.has(it.id) + '" aria-label="' + (hearted.has(it.id) ? "Unsave " : "Save ") + esc(it.title) + '"><span class="evc-heart-disc">' + heartSvg() + '</span></button>'; }
+    function listingCard(it, index) {
+      const st = stateOf(it), ended = !!st.closed;
+      const kind = ended ? (it.cat === "Giftz" || sec === "giftz" ? "Given" : "Sold") : it.cat;
+      const seller = sec === "mine" ? (it.views || 0) + " views · " + (it.saves || 0) + " saves" : it.seller;
+      const area = sec === "mine" || it.area === "Your listing" ? MEMBER.area : it.area;
+      return `<article class="gm-product" style="--card-i:${Math.min(index, 8)}">
+        <button type="button" class="gm-product-open" data-action="listing" data-value="${esc(it.id)}" aria-label="Open ${esc(it.title)}">
+          ${picture(it)}
+          <span class="gm-product-meta">
+            <span class="gm-product-identity"><span class="gm-product-kind">${esc(kind)}</span>
+              <span class="gm-product-title">${esc(it.title)}</span><span class="gm-product-seller">${sec === "mine" ? "" : sellerAvatar(seller)}${esc(seller)}</span></span>
+            <span class="gm-product-bottom"><span class="gm-product-price">${it.priceHtml}</span>
+              <span class="gm-product-location">${icons.pin}${esc(area)}</span>${giftMeter(sec, it)}</span>
+          </span>
+        </button>${heart(it)}${it.flag && !ended ? '<span class="gm-product-flag">' + esc(it.flag) + '</span>' : ''}
+      </article>`;
     }
-
-    /* the category layer: the whole set, inside the gallery's box. The
-       nav itself is unchanged — seven or fewer is a chip row; more is a
-       browse index of headed groups (the count rule). Giftz and Sellz
-       carry groups; Artitz's art types are a flat index. */
-    const catLayer = h("div", "gm-catlayer");
-    catLayer.hidden = true;
-    catLayer.innerHTML = '<div class="gm-cathead"><div><p class="gm-catlab">Categories</p><p class="gm-catintro">' + esc(cfg.intro) + '</p></div><button type="button" class="gm-catclose" aria-label="Close categories">✕</button></div>';
-    gal.root.appendChild(catLayer);
-    const useIndex = !!cfg.groups || cfg.cats.length > 7;
-    const chips = h("div", useIndex ? "gm-index" : "gm-cats");
-    if (!useIndex) chips.setAttribute("role", "tablist");
-    chips.setAttribute("aria-label", sec + " categories");
-    function makeChip(c) {
-      const b = h("button", c === cat ? "on" : "", esc(c) + ' <span class="gm-c"></span>');
-      b.type = "button";
-      if (!useIndex) b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(c === cat));
-      b.dataset.cat = c;
-      chips.appendChild(b);
+    function makerCard(name, index) {
+      const a = ARTISTS[name], pieces = allItems().filter((it) => it.seller === name), first = pieces[0];
+      if (!first) return "";
+      return '<button type="button" class="gm-maker-card" data-action="artist" aria-label="Open studio: ' + esc(name) + '" data-value="' + esc(name) + '" style="--card-i:' + index + '"><span class="gm-maker-stack">' + pieces.slice(0, 3).reverse().map((it) => picture(it)).join("") + '</span><span class="gm-eyebrow">' + esc(a.area) + ' · ' + pieces.length + (pieces.length === 1 ? ' work' : ' works') + '</span><strong>' + esc(name) + '</strong><span class="gm-maker-medium">' + esc(a.works) + '</span><span class="gm-maker-footer">' + (a.commissions ? '<i class="gm-dot"></i> Commissions open' : "Explore the studio") + icons.arrow + '</span></button>';
     }
-    function refreshChips() {
-      chips.querySelectorAll("[data-cat]").forEach((b) => {
-        b.querySelector(".gm-c").textContent = b.dataset.cat === "All" ? items.length : inCat(b.dataset.cat).length;
-      });
+    function wireImages(root) {
+      root.querySelectorAll(".gm-picture img").forEach((img) => { const broken = () => img.parentElement.classList.add("gm-miss"); img.addEventListener("error", broken, { once: true }); if (img.complete && !img.naturalWidth) broken(); });
     }
-    if (cfg.groups) {
-      makeChip("All");
-      cfg.groups.forEach((g) => {
-        chips.appendChild(h("h3", "gm-idx-head", esc(g.head)));
-        g.cats.forEach(makeChip);
-        if (g.sub) {
-          chips.appendChild(h("h3", "gm-idx-head gm-idx-pet", PAW + "<span>" + esc(g.sub.head) + "</span>"));
-          g.sub.cats.forEach(makeChip);
-        }
-      });
-    } else {
-      ["All"].concat(cfg.cats).forEach(makeChip);
-    }
-    refreshChips();
-    catLayer.appendChild(chips);
-
-    /* the listing card: the bare object, in from the right over the
-       gallery, with the deal living on it. Back is a real button, a
-       swipe right backs out too, and closing hands the rotation back
-       at the piece it left. */
-    const lcard = h("div", "gm-lcard");
-    lcard.hidden = true;
-    lcard.setAttribute("role", "dialog");
-    lcard.setAttribute("aria-label", "Listing");
-    lcard.innerHTML =
-      '<div class="gm-lscroll"><div class="gm-lph"><img alt=""><button type="button" class="gm-lback">‹ Back</button></div>' +
-      '<div class="gm-lbody"><p class="gm-kick"></p><h3 class="gm-ltitle"></h3><p class="gm-line"></p></div></div>';
-    gal.root.appendChild(lcard);
-    const deal = h("div", "gm-deal");
-    deal.setAttribute("aria-live", "polite");
-    lcard.querySelector(".gm-lbody").appendChild(deal);
-
-    let lastFocus = null, closeT = null;
-    function openCard() {
-      const it = gal.current();
-      if (!it || cardOpen) return;
-      cardOpen = true;
-      lastFocus = document.activeElement;
-      const ph = lcard.querySelector(".gm-lph img");
-      ph.src = it.src;
-      ph.alt = it.alt || "";
-      ph.onerror = () => lcard.querySelector(".gm-lph").classList.add("gm-miss");
-      lcard.querySelector(".gm-lph").classList.toggle("gm-miss", false);
-      lcard.querySelector(".gm-kick").textContent = it.kick || it.cat;
-      lcard.querySelector(".gm-ltitle").textContent = it.title;
-      lcard.querySelector(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
-      renderDeal(it);
-      gal.setHold(true);
-      clearTimeout(closeT);
-      lcard.hidden = false;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        lcard.classList.add("on");
-        // Focus once the card is on its way in: focusing it while it is
-        // still off-canvas can make the browser scroll the gallery away.
-        lcard.querySelector(".gm-lback").focus({ preventScroll: true });
-      }));
-    }
-    function closeCard() {
-      if (!cardOpen) return;
-      cardOpen = false;
-      lcard.classList.remove("on");
-      gal.setHold(false);
-      clearTimeout(closeT);
-      closeT = setTimeout(() => { lcard.hidden = true; lcard.style.transform = ""; }, REDUCED ? 0 : 480);
-      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
-    }
-    lcard.querySelector(".gm-lback").addEventListener("click", closeCard);
-    /* swipe right to back out: the card follows the finger; a decisive
-       push closes it, a short one settles it back */
-    let drag = null;
-    lcard.addEventListener("pointerdown", (e) => {
-      if (!cardOpen || e.pointerType === "mouse") return;
-      drag = { x: e.clientX, y: e.clientY, on: false, t: Date.now() };
-    });
-    lcard.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.on) {
-        if (dx > 12 && dx > Math.abs(dy) * 1.3) { drag.on = true; lcard.classList.add("gm-drag"); }
-        else if (Math.abs(dy) > 12) { drag = null; return; }
-        else return;
-      }
-      lcard.style.transform = "translateX(" + Math.max(0, dx) + "px)";
-    });
-    const endDrag = (e) => {
-      if (!drag) return;
-      const was = drag.on, dx = Math.max(0, e.clientX - drag.x), fast = Date.now() - drag.t < 350;
-      drag = null;
-      lcard.classList.remove("gm-drag");
-      lcard.style.transform = "";
-      if (was && (dx > 90 || (fast && dx > 44))) closeCard();
-    };
-    lcard.addEventListener("pointerup", endDrag);
-    lcard.addEventListener("pointercancel", endDrag);
-
-    /* an empty category reads honestly on the gallery itself */
-    const emptyView = h("div", "gm-emptyview");
-    emptyView.hidden = true;
-    emptyView.innerHTML = '<p class="gm-note"></p><button type="button" class="gm-emptyall">See everything</button>';
-    gal.root.querySelector("[data-viewer]").appendChild(emptyView);
-    emptyView.querySelector(".gm-emptyall").addEventListener("click", (e) => { e.stopPropagation(); pickCat("All"); });
-
-    /* status notes (saved, claimed…) flash over the gallery; when the
-       card is open they land on the card's own status line instead */
-    const flashEl = h("p", "gm-flash");
-    flashEl.setAttribute("role", "status");
-    gal.root.appendChild(flashEl);
-    let flashT = null;
-    function flash(html) {
-      flashEl.innerHTML = html;
-      flashEl.classList.add("show");
-      clearTimeout(flashT);
-      flashT = setTimeout(() => flashEl.classList.remove("show"), 2800);
-    }
-
-    /* steering: the bar, the steppers, the layer */
-    const flatList = ["All"].concat(cfg.groups ? flatCats(cfg.groups) : cfg.cats);
-    function syncCatBtn(list) {
-      catBtn.querySelector(".gm-catname").textContent = cat === "All" ? "Everything" : cat;
-      catBtn.querySelector(".gm-catcount").textContent = list ? list.length + (list.length === 1 ? " piece" : " pieces") : "";
-    }
-    function stepCat(d) {
-      const i = flatList.indexOf(cat);
-      pickCat(flatList[(i + d + flatList.length) % flatList.length]);
-    }
-    topbar.querySelector(".gm-catprev").addEventListener("click", () => stepCat(-1));
-    topbar.querySelector(".gm-catnext").addEventListener("click", () => stepCat(1));
-    function openCat() {
-      catLayer.hidden = false;
-      gal.setHold(true);
-      catBtn.setAttribute("aria-expanded", "true");
-      const on = catLayer.querySelector("[data-cat].on");
-      if (on) on.scrollIntoView({ block: "center" });
-    }
-    function closeCat() {
-      if (catLayer.hidden) return;
-      catLayer.hidden = true;
-      if (!cardOpen) gal.setHold(false);
-      catBtn.setAttribute("aria-expanded", "false");
-    }
-    catBtn.addEventListener("click", () => (catLayer.hidden ? openCat() : closeCat()));
-    catLayer.querySelector(".gm-catclose").addEventListener("click", closeCat);
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (cardOpen) closeCard();
-      else closeCat();
-    });
-
-    function pickCat(c, startId) {
-      if (c === cat && !maker && !startId) { closeCat(); return; }
-      cat = c;
-      maker = null;
-      chips.querySelectorAll("button").forEach((b) => {
-        const on = b.dataset.cat === c;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-      const list = inCat(c);
-      syncCatBtn(list);
-      gal.load(list, startId);
-      const empty = !list.length;
-      gal.root.classList.toggle("gm-empty", empty);
-      emptyView.hidden = !empty;
-      if (empty) emptyView.querySelector(".gm-note").innerHTML = "<b>Nothing in " + esc(c) + " yet.</b> When the first one posts, it rotates through here.";
-      closeCat();
-    }
-    chips.addEventListener("click", (e) => {
-      const m = e.target.closest("[data-maker]");
-      if (m) { pickMaker(m.dataset.maker); return; }
-      const b = e.target.closest("[data-cat]");
-      if (!b) return;
-      pickCat(b.dataset.cat);
-    });
-
-    /* makers steer too: a maker picked in the layer's Makers group
-       reloads the gallery through only their pieces, and the steering
-       bar carries their name until a category is picked again. */
-    function pickMaker(name) {
-      if (maker === name) { closeCat(); return; }
-      maker = name;
-      chips.querySelectorAll("button").forEach((b) => {
-        const on = b.dataset.maker === name;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-selected", String(on));
-      });
-      const list = piecesOf(name);
-      catBtn.querySelector(".gm-catname").textContent = name;
-      catBtn.querySelector(".gm-catcount").textContent = list.length + (list.length === 1 ? " piece" : " pieces");
-      gal.load(list);
-      gal.root.classList.remove("gm-empty");
-      emptyView.hidden = true;
-      closeCat();
-    }
-
-    /* the deal under the gallery, per section */
-    let offer = 0;
-    function status(html) {
-      const s = deal.querySelector(".gm-status");
-      if (!s) return;
-      s.innerHTML = html;
-      s.classList.add("show");
-      if (!REDUCED) gsap.fromTo(s, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
-    }
-    function btn(label, cls, attrs) {
-      return '<button type="button" class="mini-btn2' + (cls ? " " + cls : "") + '"' + (attrs || "") + ">" + label + "</button>";
-    }
-    function renderDeal(it, msg) {
-      if (!it) return;
-      offer = 0;
-      let body = "";
-      const who = '<p class="gm-meta"><b>' + esc(it.seller) + "</b>" + (it.area ? " · " + esc(it.area) : "") + "</p>";
-      if (sec === "sellz" && it.mine) {
-        body = who + '<p class="gm-note">' + esc(it.note) + '. This one is yours: 34 views, 6 saves.</p><div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn("Mark sold", "", ' data-gm="sold"') + "</div>";
-      } else if (sec === "sellz") {
-        const p = it.price;
-        body = who + '<p class="gm-note">' + esc(it.note) + ".</p>" +
-          '<p class="gm-lab">Make an offer</p><div class="offer-chips gm-offer">' +
-          [["Asking", p], ["−10%", Math.round(p * 0.9)], ["−20%", Math.round(p * 0.8)]]
-            .map((o, i) => '<button type="button" data-off="' + i + '" data-v="' + o[1] + '"' + (i ? "" : ' class="on"') + ">" + o[0] + " · " + money(o[1]) + "</button>").join("") +
-          '</div><div class="btnrow">' + btn("Send offer · " + money(p), "go", ' data-gm="offer"') + btn("Pickup directions", "", ' data-gm="dir"') + "</div>" +
-          '<p class="gm-steps"><b>Pickup:</b> the seller suggests a public meetup spot near ' + esc(it.area) + ". You share your location only if you want the halfway point.</p>" +
-          '<p class="gm-fine">Payment is in person. Nothing is paid through Zaylist.</p>';
-      } else if (sec === "giftz") {
-        const end = holds[it.id];
-        let line, acts;
-        if (it.state === "mine") {
-          line = "Your gift. " + it.queue + " people are in the claim queue.";
-          acts = btn("Pass to the next in line", "go", ' data-gm="pass"');
-        } else if (end) {
-          line = 'Held for you: <b class="gm-timer" data-end="' + end + '">' + hms(end - Date.now()) + "</b> left. Pickup details are open.";
-          acts = btn("Pickup directions", "go", ' data-gm="dir"') + btn("Release it", "", ' data-gm="release"');
-        } else if (it.state === "held") {
-          line = 'Claimed by someone else: <b class="gm-timer" data-end="' + (Date.now() + it.holdMins * 60000) + '"></b> left on their hold. When it lapses, it passes to the next hand.';
-          acts = btn(it.queued ? "You're next ✓" : "Join the queue", "go", ' data-gm="queue"');
-        } else {
-          line = "Unclaimed. Claim it and it's held 24 hours for you.";
-          acts = btn("Claim it", "go", ' data-gm="claim"') + btn("Pickup directions", "", ' data-gm="dir"');
-        }
-        body = who + '<p class="gm-note">' + esc(it.note) + ".</p><p class=\"gm-hold\">" + line + '</p><div class="btnrow">' + acts + "</div>" +
-          '<p class="gm-steps"><b>Pickup:</b> the giver shares the porch location once your hold starts.</p>';
-      } else if (sec === "artitz" && it.mine) {
-        body = '<button type="button" class="gm-by" data-gm="artist"><b>' + esc(it.seller) + "</b> · " + esc(it.area) + "<span>Your maker profile ›</span></button>" +
-          '<p class="gm-note">' + esc(it.note) + '.</p><p class="gm-hold">Your piece. <b>0</b> views, <b>0</b> saves so far.</p>' +
-          '<div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn("Mark sold", "", ' data-gm="sold"') + "</div>";
-      } else if (sec === "artitz") {
-        body = '<button type="button" class="gm-by" data-gm="artist"><b>' + esc(it.seller) + "</b> · " + esc(it.area) + "<span>About the maker ›</span></button>" +
-          '<p class="gm-note">' + esc(it.note) + ".</p>" +
-          (it.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") +
-          '<div class="btnrow">' + btn("Message the maker", "go", ' data-gm="msg"') +
-          (it.commissions ? btn("Request a commission", "", ' data-form="commission"') : btn("More from " + esc(it.seller), "", ' data-gm="more"')) + "</div>" +
-          '<p class="gm-fine">Meet the maker to see it in person. Payment is in person, never through Zaylist.</p>';
-      } else if (sec === "mine") {
-        body = '<div class="gm-stats"><span><b>' + it.views + "</b>views</span><span><b>" + it.saves + "</b>saves</span><span><b>" + it.days + "</b>days left</span></div>" +
-          '<div class="btnrow">' + btn("Renew", "go", ' data-gm="renew"') + btn(it.cat === "Giftz" ? "Mark given" : "Mark sold", "", ' data-gm="sold"') + "</div>";
-      }
-      deal.innerHTML = body + '<p class="gm-status"></p>';
-      deal.dataset.item = it.id;
-      tick();
-      if (msg) status(msg);
-    }
-    deal.addEventListener("click", (e) => {
-      const it = byId(deal.dataset.item);
-      if (!it) return;
-      const o = e.target.closest("[data-off]");
-      if (o) {
-        offer = +o.dataset.off;
-        deal.querySelectorAll("[data-off]").forEach((x) => x.classList.toggle("on", x === o));
-        const go = deal.querySelector('[data-gm="offer"]');
-        if (go) go.textContent = "Send offer · " + money(o.dataset.v);
-        return;
-      }
-      const a = e.target.closest("[data-gm]");
-      if (!a) return;
-      const act = a.dataset.gm;
-      if (act === "dir") { deal.querySelector(".gm-steps")?.classList.toggle("show"); return; }
-      if (act === "offer") {
-        const v = deal.querySelector("[data-off].on")?.dataset.v || it.price;
-        a.textContent = "Offer sent ✓";
-        a.disabled = true;
-        status("<b>Offer sent: " + money(v) + ".</b> " + esc(it.seller) + " answers in your Inbox. Pickup is a public meetup.");
-        return;
-      }
-      if (act === "claim") { holds[it.id] = Date.now() + 24 * 3600000; renderDeal(it, "<b>Claimed.</b> Your 24-hour hold is running, then it passes to the next hand."); return; }
-      if (act === "release") { delete holds[it.id]; renderDeal(it, "<b>Released.</b> It's back for the next person."); return; }
-      if (act === "queue") { it.queued = true; renderDeal(it, "<b>You're next.</b> If the hold lapses, it passes to you, and you'll hear in your Inbox."); return; }
-      if (act === "pass") { status("<b>Passed on.</b> The next person in the queue has 24 hours to pick it up."); return; }
-      if (act === "artist") { closeCard(); openArtist(it.seller); return; }
-      if (act === "msg") { status("<b>Thread open</b> with " + esc(it.seller) + " in your Inbox."); return; }
-      if (act === "more") { closeCard(); pickCat(it.cat); return; }
-      if (act === "renew") { status("<b>Renewed.</b> Back at the top for another 30 days."); return; }
-      if (act === "sold") { status(it.cat === "Giftz" ? "<b>Marked given.</b> It leaves Giftz and the queue is told." : "<b>Marked sold.</b> It leaves " + (sec === "artitz" ? "Artitz" : "Sellz") + ", and the buyer gets the pickup thread."); return; }
-    });
-    function tick() {
-      deal.querySelectorAll(".gm-timer").forEach((t) => { t.textContent = hms(+t.dataset.end - Date.now()); });
-    }
-    setInterval(() => { if (pane.offsetParent) tick(); }, 1000);
-
-    /* makers: a row to meet them, and a profile for each */
-    const views = {};
-    const artistPane = h("div", "gm-artist");
-    const monogram = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-    function avatar(name) {
-      const a = ARTISTS[name], src = a && byId(a.av) ? byId(a.av).src : "";
-      return '<span class="gm-av"><b>' + esc(monogram(name)) + "</b>" + (src ? '<img alt="" loading="lazy" decoding="async" src="' + src + '">' : "") + "</span>";
-    }
-    const dropBroken = (root) => root.querySelectorAll(".gm-av img").forEach((i) => i.addEventListener("error", () => i.remove(), { once: true }));
-    const piecesOf = (name) => items.filter((x) => x.seller === name);
-    const placeLine = (a) => (a.area === "Portland" ? "Portland" : a.area + ", Portland");
-    const aboutHtml = (a) => (a.about ? esc(a.about) : '<span class="gm-empty">Add a line about your work. It shows here and on your Zaylist profile.</span>');
-    function showView(v) {
-      wrap.classList.add("gm-in-artist");
-      Object.values(views).forEach((x) => x.classList.remove("on"));
-      v.classList.add("on");
-      requestAnimationFrame(() => artistPane.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }));
-    }
-    function banner(v, html) {
-      v.querySelector(".gm-banner")?.remove();
-      if (html) v.querySelector(".gm-back").insertAdjacentHTML("afterend", '<p class="gm-banner" role="status">' + html + "</p>");
-    }
-    function openArtist(name, msg) {
-      const a = ARTISTS[name];
-      if (!a) return;
-      gal.touch();
-      let v = views[name];
-      const first = !v;
-      if (first) {
-        const list = piecesOf(name), mine = !!a.mine;
-        v = h("div", "gm-aview");
-        v.innerHTML =
-          '<button type="button" class="gm-back" data-ag="back">‹ All makers</button>' +
-          '<header class="gm-ahead">' + avatar(name) + '<div><h3 class="gm-aname">' + esc(name) + '</h3><p class="gm-aarea">' + esc(placeLine(a)) + "</p>" +
-          (a.commissions ? '<p class="gm-badge">Commissions open · 2-week lead</p>' : "") + "</div></header>" +
-          '<p class="gm-lab">About</p><p class="gm-about">' + aboutHtml(a) + "</p>" +
-          (mine ? '<button type="button" class="gm-edit" data-ag="about-edit">' + (a.about ? "Edit About" : "Add About") + '</button><div class="gm-aedit" hidden><textarea class="gm-in" rows="3" maxlength="280" aria-label="About you and your work"></textarea><button type="button" class="mini-btn2 go" data-ag="about-save">Save</button></div>' : "") +
-          '<div class="gm-stats"><span><b>' + list.length + "</b>" + (list.length === 1 ? "piece" : "pieces") + "</span><span><b>" + a.since + "</b>making since</span><span><b>" + (a.commissions ? "2 wk" : "Now") + "</b>" + (a.commissions ? "lead time" : "ready to ship") + "</span></div>" +
-          '<div class="gm-rows"><div class="gm-row"><span>Works in</span><i>' + esc(a.works) + '</i></div><div class="gm-row"><span>Studio visits</span><i>' + esc(a.visits) + "</i></div>" +
-          (mine ? '<div class="gm-row"><span>Zaylist profile</span><button type="button" class="gm-zl" data-ag="zaylist">' + esc(MEMBER.name) + " · Linked ›</button></div>" : "") + "</div>" +
-          '<p class="gm-lab gm-lab-gap">Work</p><div class="gm-agal"></div><div class="gm-adeal" aria-live="polite"></div>' +
-          '<div class="btnrow">' + (mine
-            ? '<button type="button" class="mini-btn2 go" data-ag="post">Post another piece</button>'
-            : '<button type="button" class="mini-btn2 go" data-ag="msg">Message ' + esc(name.split(" ")[0]) + "</button>" +
-              (a.commissions ? '<button type="button" class="mini-btn2" data-form="commission">Request a commission</button>' : "")) + "</div>" +
-          '<p class="gm-fine">' + (mine ? "Listings only. Payment is in person, never through Zaylist." : "Meet the maker to see the work in person. Payment is in person, never through Zaylist.") + "</p>";
-        artistPane.appendChild(v);
-        views[name] = v;
-        dropBroken(v);
-      }
-      showView(v);
-      if (first) {
-        const deal2 = v.querySelector(".gm-adeal");
-        v._gal = Gallery(v.querySelector(".gm-agal"), "artitz", (it, m) => {
-          deal2.innerHTML = '<p class="gm-meta"><b>' + esc(it.title) + "</b> · " + it.priceHtml + '</p><p class="gm-note">' + esc(it.note) + ".</p>" + '<p class="gm-status"></p>';
-          if (m) { const st = deal2.querySelector(".gm-status"); st.innerHTML = m; st.classList.add("show"); }
-        }, null);
-        v._gal.load(piecesOf(name));
+    function renderHome(reloadGallery = false) {
+      const all = allItems();
+      $(".gm-saved-count").textContent = all.filter((it) => hearted.has(it.id)).length;
+      home.querySelectorAll('[data-action="mode"]').forEach((b) => { b.classList.toggle("is-active", mode === b.dataset.value); b.setAttribute("aria-pressed", String(mode === b.dataset.value)); });
+      const filtered = all.filter((it) => (sec === "mine" || !stateOf(it).closed) && (category === "All" || it.cat === category || (it.also || []).includes(category)) &&
+        (mode !== "saved" || hearted.has(it.id)) && [it.title, it.seller, it.area, it.cat, it.note, ...(it.also || [])].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+      if (sort === "low") filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+      if (sort === "high") filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+      if (sort === "az") filtered.sort((a, b) => a.title.localeCompare(b.title));
+      const showFeature = mode === "browse" && category === "All" && !query && all.some((it) => !stateOf(it).closed);
+      $(".gm-feature").hidden = !showFeature;
+      $(".gm-sort-label").hidden = mode === "artists";
+      $(".gm-results-title").textContent = mode === "artists" ? "The minds behind the work" : mode === "saved" ? "Your collection" : art ? "Find your next obsession" : sec === "mine" ? "Your work, at a glance" : "Explore the market";
+      const result = $(".gm-results");
+      result.className = "gm-results " + (mode === "artists" ? "gm-makers-grid" : "gm-product-grid");
+      if (mode === "artists") {
+        const artistNames = Object.keys(ARTISTS).filter((name) => all.some((it) => it.seller === name && (category === "All" || it.cat === category || (it.also || []).includes(category))) && [name, ARTISTS[name].works, ARTISTS[name].area, ARTISTS[name].about].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+        result.innerHTML = artistNames.map(makerCard).join("");
+        $(".gm-result-count").textContent = artistNames.length + (artistNames.length === 1 ? " independent artist" : " independent artists");
       } else {
-        requestAnimationFrame(() => v._gal.settle());
+        result.innerHTML = filtered.map(listingCard).join("");
+        $(".gm-result-count").textContent = filtered.length + (filtered.length === 1 ? " piece" : " pieces") + (category !== "All" ? " · " + category : " · Portland & around");
       }
-      banner(v, msg);
+      if (!result.children.length) result.innerHTML = '<div class="gm-zero">' + icons.star + '<h4>' + (mode === "saved" ? "Make room for a favourite." : "Nothing here just yet.") + '</h4><p>' + (mode === "saved" ? "Tap a heart on any piece to start your collection." : "Try another category or a different search.") + '</p>' + button("Explore everything", "reset") + '</div>';
+      wireImages(result);
+      if (reloadGallery) {
+        const picks = cfg.all.map((id) => all.find((it) => it.id === id)).filter((it) => it && !stateOf(it).closed).slice(0, 5);
+        if (picks.length) gal.load(picks, featured?.id);
+      }
+      if (showFeature) requestAnimationFrame(gal.settle);
     }
-    function closeArtist() {
-      wrap.classList.remove("gm-in-artist");
-      Object.values(views).forEach((x) => x.classList.remove("on"));
-      requestAnimationFrame(() => { gal.settle(); gal.root.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" }); });
+    function panelHead(label, actions = "") { return '<div class="gm-panel-head">' + button(icons.back + 'Back', "back", "gm-back") + '<span>' + esc(label) + '</span>' + actions + '</div>'; }
+    function navigate(next, replace = false) {
+      if (!route) {
+        originalFocus = document.activeElement;
+        originalFocusKey = originalFocus?.dataset?.action ? { action: originalFocus.dataset.action, value: originalFocus.dataset.value } : null;
+        originalScroll = scrollParent?.scrollTop || 0;
+      }
+      if (route && !replace) history.push({ route, scroll: scrollParent.scrollTop, action: document.activeElement?.dataset.action, value: document.activeElement?.dataset.value });
+      route = next;
+      home.hidden = true;
+      stage.hidden = false;
+      gal.setHold(true);
+      renderRoute();
+      if (scrollParent) scrollParent.scrollTop = Math.max(0, scrollParent.scrollTop + wrap.getBoundingClientRect().top - scrollParent.getBoundingClientRect().top);
+      stage.querySelector(".gm-back")?.focus({ preventScroll: true });
     }
-
-    /* posting to Artitz: the post makes (or grows) the member's maker profile */
-    function openCompose() {
-      gal.touch();
-      let v = views.__compose;
-      if (!v) {
-        v = h("div", "gm-aview gm-compose");
-        v.innerHTML =
-          '<button type="button" class="gm-back" data-ag="back">‹ Back</button>' +
-          '<h3 class="gm-aname">Post your art</h3>' +
-          '<p class="gm-about">Posting here puts you on Artitz as a maker. Your name and area come from your Zaylist profile, so you only post the work.</p>' +
-          '<div class="gm-linked">' + avatar(MEMBER.name) + "<div><b>" + esc(MEMBER.name) + "</b><span>Zaylist profile · " + esc(MEMBER.area) + "</span></div><i>Linked</i></div>" +
-          '<label class="gm-fl"><span class="gm-lab">Title</span><input class="gm-in" data-pf="title" type="text" maxlength="60" autocomplete="off" placeholder="Low Sun"></label>' +
-          '<p class="gm-lab gm-lab-gap2">Category <span class="gm-hint">pick one or more</span></p><div class="gm-cats gm-pcs">' + cfg.cats.map((c, i) => '<button type="button" data-pc="' + esc(c) + '"' + (i ? "" : ' class="on"') + ">" + esc(c) + "</button>").join("") + "</div>" +
-          '<label class="gm-fl"><span class="gm-lab">Price, in dollars</span><input class="gm-in" data-pf="price" type="text" inputmode="numeric" autocomplete="off" placeholder="45"></label>' +
-          '<label class="gm-fl"><span class="gm-lab">One line about it</span><input class="gm-in" data-pf="note" type="text" maxlength="90" autocomplete="off" placeholder="Serigraph, edition of 30"></label>' +
-          '<p class="gm-lab gm-lab-gap2">Photo</p><label class="gm-photo"><input type="file" accept="image/*" data-pf="photo"><span class="gm-ph2"><img alt="" hidden><b>Add a photo</b></span></label>' +
-          '<label class="gm-check"><input type="checkbox" data-pf="comm"><span>Open to commissions</span></label>' +
-          '<p class="gm-err" role="alert" hidden></p>' +
-          '<button type="button" class="mini-btn2 go gm-submit" data-ag="submit">Post to Artitz</button>' +
-          '<p class="gm-fine">Listings only. Payment is in person, never through Zaylist.</p>';
-        artistPane.appendChild(v);
-        views.__compose = v;
-        dropBroken(v);
-        v.addEventListener("input", () => { const e = v.querySelector(".gm-err"); e.hidden = true; });
-        v.querySelector('[data-pf="photo"]').addEventListener("change", (e) => {
-          const f = e.target.files[0], img = v.querySelector(".gm-ph2 img"), lab = v.querySelector(".gm-photo");
-          if (!f) { img.hidden = true; lab.classList.remove("has-img"); return; }
-          img.src = URL.createObjectURL(f);
-          img.hidden = false;
-          lab.classList.add("has-img");
-          v.querySelector(".gm-err").hidden = true;
+    function back() {
+      // Preserve a contact draft even when leaving with Back or Escape.
+      const draftForm = stage.querySelector(".gm-contact-form");
+      if (draftForm) recordDraft(draftForm);
+      const previous = history.pop();
+      if (previous) {
+        route = previous.route;
+        renderRoute();
+        scrollParent.scrollTop = previous.scroll;
+        const trigger = [...stage.querySelectorAll("[data-action]")].find((el) =>
+          el.dataset.action === previous.action && el.dataset.value === previous.value);
+        (trigger || stage.querySelector(".gm-back"))?.focus({ preventScroll: true });
+        return;
+      }
+      route = null;
+      stage.hidden = true;
+      home.hidden = false;
+      gal.setHold(false);
+      renderHome();
+      requestAnimationFrame(() => { gal.settle(); if (scrollParent) scrollParent.scrollTop = originalScroll;
+        const restored = originalFocus?.isConnected ? originalFocus : originalFocusKey ? home.querySelector('[data-action="' + CSS.escape(originalFocusKey.action) + '"]' + (originalFocusKey.value ? '[data-value="' + CSS.escape(originalFocusKey.value) + '"]' : '')) : null;
+        (restored || home.querySelector('[data-action="mode"]'))?.focus({ preventScroll: true }); });
+    }
+    function renderRoute() {
+      if (route.type === "artist") renderArtist(route.name);
+      else if (route.type === "contact") renderContact(route.id, route.commission, route.offer);
+      else if (route.type === "compose") renderCompose();
+      else renderListing(find(route.id));
+      wireImages(stage);
+    }
+    function renderListing(it) {
+      if (!it) { back(); return; }
+      const own = isMine(it, sec), st = stateOf(it), gift = sec === "giftz" || it.cat === "Giftz", artist = art && ARTISTS[it.seller];
+      const closed = st.closed;
+      const requests = window.GiftRequests;
+      const people = gift && !closed ? requests.read(it.id) : [];
+      const position = people.indexOf(window.DemoFlows.user());
+      const full = people.length === requests.limit;
+      let actions;
+      if (own) actions = button(icons.plus + "Renew listing", "renew", "gm-primary", it.id) + button(closed ? "Relist" : gift ? "Mark given" : "Mark sold", "close-listing", "", it.id);
+      else if (closed) actions = '<p class="gm-muted">This listing is no longer available.</p>';
+      else if (gift) {
+        const canRequest = window.DemoFlows.role() !== "visitor";
+        actions = (position >= 0 ? button("Withdraw request", "withdraw", "", it.id) :
+          full ? "" : canRequest ? button(people.length ? "Join waiting list" : "Request item", "request", "gm-primary", it.id) :
+          button("Sign in to request", "request-signin", "gm-primary")) + button("Ask about pickup", "contact", "", it.id);
+      }
+      else actions = button(art ? "Enquire about this piece" : "Message the seller", "contact", "gm-primary", it.id) + (art && artist?.commissions ? button("Request a commission", "commission", "", it.id) : !art ? button("Make an offer", "offer", "", it.id) : "");
+      const original = sec === "mine" && SECTIONS[it.cat.toLowerCase()]?.items.find((item) => item.id === keyOf(it));
+      const item = original || it;
+      const status = closed ? (gift ? "Given" : "Sold") : gift && full ? "Request list full" : "Available";
+      const category = [item.cat, ...(item.also || [])].map(esc).join(" · ");
+      const related = allItems().filter((x) => x.id !== it.id && !stateOf(x).closed && (!art || x.seller === it.seller)).slice(0, 4);
+      const identity = artist
+        ? `<button type="button" class="gm-artist-link" data-action="artist" data-value="${esc(it.seller)}">
+             ${sellerAvatar(it.seller)}
+             <span><small>Artist studio &amp; gallery</small><b>${esc(it.seller)}</b></span>${icons.arrow}
+           </button>`
+        : `<p class="gm-seller-line">${sellerAvatar(own ? MEMBER.name : item.seller)}<span>${esc(own ? MEMBER.name : item.seller)} · ${esc(item.area === "Your listing" ? MEMBER.area : item.area)}</span></p>`;
+      let facts = "";
+      if (own) {
+        const activity = SECTIONS.mine.items.find((entry) => keyOf(entry) === keyOf(it)) || it;
+        const days = st.renewedAt ? Math.max(0, Math.ceil((st.renewedAt + 30 * 86400000 - Date.now()) / 86400000)) : activity.days;
+        facts = `<div><dt>Listing activity</dt><dd>${activity.views || 0} views · ${activity.saves || 0} saves</dd></div>` +
+          (days != null ? `<div><dt>Listing term</dt><dd>${days} days left</dd></div>` : "");
+      } else if (artist) {
+        facts = `<div><dt>Studio</dt><dd>${esc(artist.area)}</dd></div><div><dt>Commissions</dt><dd>${artist.commissions ? "Open · " + esc(artist.lead) : "Ask the artist"}</dd></div>`;
+      }
+      const requestInfo = gift && !closed ? `<div class="gm-requests">
+        ${giftMeter(sec, it)}
+        <b>${position >= 0 ? requests.position(position) + " · you" : people.length + " of 3 requests"}</b>
+        <span>${people.length ? Math.max(0, people.length - 1) + " of 2 waiting-list spots taken" : "One first requester · two waiting-list spots"}</span>
+      </div>` : "";
+      stage.innerHTML = panelHead(names[sec]) + `
+        <article class="gm-detail" aria-labelledby="gm-title-${sec}">
+          <div class="gm-detail-art">
+            ${picture(item)}
+            ${heart(it)}
+            <button type="button" class="gm-inspect" data-action="inspect" aria-pressed="false">${icons.search} Inspect photo</button>
+          </div>
+          <div class="gm-detail-copy">
+            <div class="gm-detail-kicker"><span class="gm-eyebrow">${category}</span><span class="gm-availability"><i class="gm-dot"></i>${status}</span></div>
+            <div class="gm-detail-heading"><h2 id="gm-title-${sec}">${esc(it.title)}</h2><div class="gm-detail-price">${it.priceHtml}</div></div>
+            <p class="gm-description">${esc(item.note)}</p>
+            ${identity}
+            ${requestInfo}
+            <div class="gm-detail-actions">${actions}</div>
+            <footer class="gm-detail-footer"><dl class="gm-facts">${facts}<div><dt>${gift ? "Pickup" : "Handoff"}</dt><dd>Arrange in person</dd></div></dl>
+            <p class="gm-fine">${own ? "Listing changes apply to this demo." : "Demo enquiries stay on this device."}</p></footer>
+          </div>
+        </article>` +
+        (related.length ? `<section class="gm-related"><div class="gm-sectionline"><h3>${art ? "More from " + esc(it.seller) : sec === "mine" ? "Your other listings" : "More in " + names[sec]}</h3></div><div class="gm-product-grid">${related.map(listingCard).join("")}</div></section>` : "");
+    }
+    function renderArtist(name) {
+      const a = ARTISTS[name], pieces = allItems().filter((it) => it.seller === name);
+      if (!a || !pieces.length) { back(); return; }
+      stage.innerHTML = panelHead("THE ARTIST") + '<div class="gm-studio"><div class="gm-studio-mast"><div class="gm-studio-images">' + pieces.slice(0, 3).map((it) => picture(it)).join("") + '</div><div class="gm-studio-intro"><p class="gm-eyebrow">INDEPENDENT ARTIST · ' + esc(a.area) + '</p><h2>' + esc(name) + '</h2><p>' + esc(a.works) + '</p><div class="gm-studio-actions">' + button((followed.has(name) ? 'Following ✓' : '+ Follow artist'), "follow", "gm-primary", name) + button("Get in touch", "contact", "", pieces[0].id) + '</div></div></div>' +
+        '<div class="gm-studio-about"><span class="gm-eyebrow">BEHIND THE WORK</span><p>' + esc(a.about || "A new voice in the local art scene.") + '</p></div><div class="gm-studio-details"><div><span>BASED IN</span><b>' + esc(a.area) + '</b></div><div><span>STUDIO VISITS</span><b>' + esc(a.visits) + '</b></div><div><span>COMMISSIONS</span><b>' + (a.commissions ? 'Open · ' + esc(a.lead) : 'Ask the artist') + '</b></div></div>' +
+        (a.commissions ? '<div class="gm-commission-callout">' + icons.star + '<div><h3>Something that’s only yours.</h3><p>Start a conversation about a custom piece.</p></div>' + button('Let’s talk ' + icons.arrow, "commission", "", pieces[0].id) + '</div>' : '') +
+        '<div class="gm-sectionline"><h3>The gallery</h3><span>' + pieces.length + (pieces.length === 1 ? ' work · ' : ' works · ') + pieces.filter((it) => !stateOf(it).closed).length + ' available</span></div><div class="gm-product-grid">' + pieces.map(listingCard).join("") + '</div></div>';
+      stage.querySelector('[data-action="follow"]').setAttribute("aria-pressed", String(followed.has(name)));
+    }
+    function renderContact(id, commission, offer) {
+      const it = find(id); if (!it) { back(); return; }
+      const key = id + (commission ? ":commission" : ":message"), draft = drafts[key] || {};
+      stage.innerHTML = panelHead(commission ? "A PIECE OF YOUR OWN" : "START A CONVERSATION") + '<div class="gm-contact"><p class="gm-eyebrow">' + esc(it.seller) + '</p><h2>' + (commission ? 'Bring your idea.' : offer ? 'Make it an offer.' : 'Say hello.') + '</h2><div class="gm-contact-context">' + picture(it) + '<span><b>' + esc(it.title) + '</b><small>' + esc(it.note) + '</small></span>' + priceLine(sec, it) + '</div><form class="gm-contact-form" data-draft="' + esc(key) + '">' +
+        (commission || offer ? '<label class="gm-field">' + (commission ? 'Your budget ($)' : 'Your offer ($)') + '<input name="budget" type="number" min="1" max="99999" step="1" value="' + esc(draft.budget || (offer ? it.price : '')) + '" required></label>' : '') +
+        '<label class="gm-field">' + (commission ? 'What do you have in mind?' : 'Your message') + '<textarea name="message" rows="5" maxlength="2000" placeholder="' + (commission ? 'Tell the artist about the piece, size, colours and timing…' : 'Hi! Is this still available? I’d love to take a look.') + '" required>' + esc(draft.message || '') + '</textarea></label><p class="gm-fine">This is a preview. Your draft stays on this device; nothing is sent to the ' + (art ? 'artist' : 'seller') + '.</p><button type="submit" class="gm-button gm-primary">Save enquiry draft ' + icons.arrow + '</button><p class="gm-form-status" role="status"></p></form></div>';
+      stage.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); const ok = recordDraft(e.currentTarget); stage.querySelector(".gm-form-status").textContent = ok ? 'Draft saved on this device. No message sent.' : 'Draft kept for this visit. Device storage is unavailable.'; });
+      stage.querySelector("form").addEventListener("input", (e) => recordDraft(e.currentTarget));
+    }
+    function recordDraft(form) { const data = new FormData(form); drafts[form.dataset.draft] = { budget: data.get("budget") || '', message: data.get("message") || '' }; return persist(); }
+    function renderCompose() {
+      stage.innerHTML = panelHead("MAKE A LITTLE SPACE") + '<div class="gm-compose"><p class="gm-eyebrow">YOUR NEXT GOOD THING</p><h2>' + esc(copy[3]) + '</h2><p class="gm-description">' + (art ? 'Let the work introduce you. Your first piece creates your artist profile.' : 'A good photo and a little detail go a long way.') + '</p><form class="gm-compose-form"><label class="gm-upload"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><span class="gm-upload-preview"></span><span>' + icons.plus + '<b>Add a photo</b><small>JPG, PNG or WebP · up to 5 MB</small></span></label>' +
+        (sec === "mine" ? '<label class="gm-field">List in<select name="section"><option value="sellz">Sellz</option><option value="artitz">Artitz</option><option value="giftz">Giftz</option></select></label>' : '') +
+        '<label class="gm-field">Title<input name="title" maxlength="60" required placeholder="Give it a name"></label><div class="gm-form-row"><label class="gm-field">Category<select name="category">' + categoryOptions(cfg) + '</select></label>' + (sec !== "giftz" ? '<label class="gm-field">Price ($)<input name="price" type="number" min="0" max="99999" step="1" required placeholder="45"></label>' : '') + '</div>' + (art ? '<details class="gm-extra-categories"><summary>Add more categories</summary><div>' + cfg.cats.map((c) => '<label><input type="checkbox" name="also" value="' + esc(c) + '">' + esc(c) + '</label>').join('') + '</div></details>' : '') + '<label class="gm-field">A little about it<textarea name="note" rows="3" maxlength="300" required placeholder="Medium, dimensions, condition, the story…"></textarea></label>' +
+        (art ? '<label class="gm-field">Your artist bio<textarea name="bio" rows="3" maxlength="280" placeholder="Tell us a little about your practice">' + esc(ARTISTS[MEMBER.name]?.about || MEMBER.bio) + '</textarea></label><label class="gm-checkbox"><input type="checkbox" name="commissions"> I’m open to commissions</label>' : '') +
+        '<p class="gm-fine">Posting as ' + esc(MEMBER.name) + ' · ' + esc(MEMBER.area) + '. Demo listings last for this visit.</p><p class="gm-form-status" role="status"></p><button type="submit" class="gm-button gm-primary">Add demo listing ' + icons.arrow + '</button></form></div>';
+      const form = stage.querySelector("form");
+      let photoURL = null;
+      const sectionSelect = form.elements.section;
+      function syncCategories() {
+        const target = sectionSelect?.value || sec;
+        form.elements.category.innerHTML = categoryOptions(SECTIONS[target]);
+        if (form.elements.price) { const free = target === "giftz"; form.elements.price.closest("label").hidden = free; form.elements.price.required = !free; }
+      }
+      if (sectionSelect) { sectionSelect.addEventListener("change", syncCategories); syncCategories(); }
+      form.elements.photo.addEventListener("change", () => {
+        const file = form.elements.photo.files[0];
+        if (photoURL) { URL.revokeObjectURL(photoURL); photoURL = null; }
+        const preview = form.querySelector(".gm-upload-preview");
+        preview.innerHTML = '';
+        form.querySelector(".gm-upload").classList.remove("has-photo");
+        form.elements.photo.setCustomValidity('');
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+          form.elements.photo.setCustomValidity('Choose a JPG, PNG or WebP image under 5 MB.');
+          form.elements.photo.reportValidity(); return;
+        }
+        photoURL = URL.createObjectURL(file);
+        const img = h("img"); img.src = photoURL; img.alt = 'Your listing photo'; preview.append(img);
+        form.querySelector(".gm-upload").classList.add("has-photo");
+      });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = form.elements.title.value.trim(), note = form.elements.note.value.trim();
+        const error = form.querySelector(".gm-form-status");
+        if (!title || !note || !photoURL) { error.textContent = 'Add a title, photo and description.'; return; }
+        const target = sectionSelect?.value || sec;
+        const file = form.elements.photo.files[0];
+        const src = URL.createObjectURL(file), id = 'glitz-' + Date.now();
+        const it = { id, title, note, src, alt: title + ', by ' + MEMBER.name, cat: form.elements.category.value, also: [...form.querySelectorAll('[name="also"]:checked')].map((x) => x.value).filter((c) => c !== form.elements.category.value), price: target === 'giftz' ? undefined : Number(form.elements.price.value), seller: MEMBER.name, area: MEMBER.area, mine: true, flag: 'Just added', commissions: !!form.elements.commissions?.checked };
+        SECTIONS[target].items.unshift(it); SECTIONS[target].all.unshift(id);
+        SECTIONS.mine.items.unshift({ ...it, cat: names[target], area: names[target], views: 0, saves: 0, days: 30 });
+        if (target === 'artitz') ARTISTS[MEMBER.name] = { ...(ARTISTS[MEMBER.name] || {}), area: MEMBER.area, av: id, since: new Date().getFullYear(), lead: 'Ask the artist', commissions: it.commissions || ARTISTS[MEMBER.name]?.commissions, works: it.cat, visits: 'By message', about: form.elements.bio?.value.trim() || ARTISTS[MEMBER.name]?.about || '', mine: true };
+        URL.revokeObjectURL(photoURL); photoURL = null;
+        changed(); history = []; route = null; stage.hidden = true; home.hidden = false; mode = 'browse'; category = 'All'; query = ''; $(".gm-search input").value = ''; $(".gm-category").value = 'All';
+        world.querySelector('.segtabs [data-seg="' + target + '"]')?.click();
+        panes[target]?.openListing(id);
+        toast('Added to this demo. Your listing is ready to explore.');
+      });
+    }
+    home.addEventListener("input", (e) => { if (e.target.matches('.gm-search input')) { query = e.target.value.trim(); renderHome(); } });
+    home.addEventListener("change", (e) => {
+      if (e.target.matches('.gm-category')) { category = e.target.value; renderHome(); }
+      if (e.target.matches('.gm-sort')) { sort = e.target.value; renderHome(); }
+    });
+    wrap.addEventListener("click", (e) => {
+      const b = e.target.closest('[data-action]'); if (!b || !wrap.contains(b)) return;
+      const action = b.dataset.action, value = b.dataset.value, it = value ? find(value) : null;
+      if (action === 'mode') { mode = value; renderHome(); }
+      if (action === 'reset') { mode = 'browse'; category = 'All'; query = ''; $(".gm-category").value = 'All'; $(".gm-search input").value = ''; renderHome(); }
+      if (action === 'listing') navigate({ type: 'listing', id: value });
+      if (action === 'artist') navigate({ type: 'artist', name: value });
+      if (action === 'post') navigate({ type: 'compose' });
+      if (action === 'back') back();
+      if (action === 'save' && it) save(it);
+      if (action === 'follow') { followed.has(value) ? followed.delete(value) : followed.add(value); persist(); renderRoute(); stage.querySelector('[data-action="follow"]')?.focus({preventScroll:true}); toast(followed.has(value) ? 'Artist added to your followed studios.' : 'Artist unfollowed.'); }
+      if (['contact', 'commission', 'offer'].includes(action) && it) navigate({ type: 'contact', id: it.id, commission: action === 'commission', offer: action === 'offer' });
+      if (action === 'inspect') { const on = b.closest('.gm-detail-art').classList.toggle('gm-inspecting'); b.setAttribute('aria-pressed', String(on)); b.innerHTML = icons.search + (on ? ' Show full photo' : ' Inspect photo'); }
+      if (action === "request-signin") window.DemoFlows.open("G01");
+      if (it && ["request", "withdraw"].includes(action) && sec === "giftz" &&
+          !isMine(it, sec) && !stateOf(it).closed && window.DemoFlows.role() !== "visitor") {
+        const actor = window.DemoFlows.user();
+        window.GiftRequests.change(it.id, actor, action).then((list) => {
+          const index = list.indexOf(actor);
+          toast(action === "withdraw" ? "Request withdrawn." : index < 0 ? "Request list full." : window.GiftRequests.position(index) + " · you");
         });
       }
-      showView(v);
-    }
-    function submitPost(v) {
-      const q = (k) => v.querySelector('[data-pf="' + k + '"]');
-      const err = v.querySelector(".gm-err");
-      const fail = (m) => { err.textContent = m; err.hidden = false; };
-      const title = q("title").value.trim();
-      const price = q("price").value.replace(/[$,\s]/g, "");
-      const file = q("photo").files[0];
-      if (!title) return fail("Add a title.");
-      if (!/^\d{1,5}$/.test(price)) return fail("Enter a price in whole dollars.");
-      if (!file) return fail("Add a photo.");
-      err.hidden = true;
-      const picked = [...v.querySelectorAll("[data-pc].on")].map((x) => x.dataset.pc);
-      const category = picked[0], also = picked.slice(1);
-      const comm = q("comm").checked;
-      const note = q("note").value.trim() || category;
-      const src = URL.createObjectURL(file);
-      const id = "u" + Date.now();
-      const firstPost = !ARTISTS[MEMBER.name];
-      if (firstPost) {
-        ARTISTS[MEMBER.name] = { area: MEMBER.area, av: id, since: new Date().getFullYear(), lead: comm ? "2 weeks" : "Ready to ship", commissions: comm,
-          works: picked.join(", "), visits: "By message", about: MEMBER.bio, mine: true };
-      } else {
-        const a = ARTISTS[MEMBER.name];
-        a.commissions = a.commissions || comm;
-        picked.forEach((c) => { if (!a.works.includes(c)) a.works += ", " + c; });
-      }
-      const alt = title + ", by " + MEMBER.name;
-      addItem({ id, title, cat: category, also, src, alt, price: +price, note, seller: MEMBER.name, area: MEMBER.area, commissions: comm, mine: true, flag: "New" });
-      panes.mine && panes.mine.addItem({ id: "m" + id, title, cat: "Artitz", src, alt, price: +price, note, seller: MEMBER.name, area: "Artitz", views: 0, saves: 0, days: 30 });
-      views[MEMBER.name]?.remove();
-      delete views[MEMBER.name];
-      linkZaylist();
-      pickCat("All", id);
-      openArtist(MEMBER.name, firstPost
-        ? "<b>Posted.</b> You're on Artitz as a maker. This profile is linked to your Zaylist profile."
-        : "<b>Posted.</b> It's on your maker profile.");
-      q("title").value = ""; q("price").value = ""; q("note").value = ""; q("comm").checked = false; q("photo").value = "";
-      v.querySelectorAll("[data-pc]").forEach((x, i) => x.classList.toggle("on", i === 0));
-      v.querySelector(".gm-ph2 img").hidden = true;
-      v.querySelector(".gm-photo").classList.remove("has-img");
-    }
-    // Zaylist's "You" tab gets a way back to the maker profile once there is one.
-    function linkZaylist() {
-      const list = document.querySelector('#inbox [data-ib-pane="you"] .dm-items');
-      if (!list || list.querySelector("[data-maker-link]")) return;
-      const b = h("button", "dm-item", '<span class="dt">Maker profile · Artitz</span>');
-      b.type = "button";
-      b.dataset.makerLink = "";
-      b.style.setProperty("--i", "1");
-      b.addEventListener("click", () => {
-        document.querySelector('#inbox [data-close="inbox"]')?.click();
-        setTimeout(() => window.GlitzMarket?.openMaker(MEMBER.name), 250);
-      });
-      list.insertBefore(b, list.children[1] || null);
-    }
-    artistPane.addEventListener("click", (e) => {
-      const pc = e.target.closest("[data-pc]");
-      if (pc) {
-        const on = pc.parentNode.querySelectorAll("[data-pc].on");
-        if (pc.classList.contains("on") && on.length === 1) return; // keep at least one
-        pc.classList.toggle("on");
-        return;
-      }
-      const b = e.target.closest("[data-ag]");
-      if (!b) return;
-      const v = b.closest(".gm-aview");
-      const name = Object.keys(views).find((k) => views[k] === v);
-      const act = b.dataset.ag;
-      if (act === "back") { closeArtist(); return; }
-      if (act === "post") { openCompose(); return; }
-      if (act === "zaylist") { document.getElementById("avatarBtn")?.click(); return; }
-      if (act === "submit") { submitPost(v); return; }
-      if (act === "msg") {
-        const st = v.querySelector(".gm-adeal .gm-status");
-        if (st) { st.innerHTML = "<b>Thread open</b> with " + esc(name) + " in your Inbox."; st.classList.add("show"); }
-        return;
-      }
-      if (act === "about-edit") {
-        const ed = v.querySelector(".gm-aedit");
-        ed.hidden = !ed.hidden;
-        if (!ed.hidden) { const t = ed.querySelector("textarea"); t.value = ARTISTS[name].about || ""; t.focus(); }
-        return;
-      }
-      if (act === "about-save") {
-        const ed = v.querySelector(".gm-aedit"), a = ARTISTS[name];
-        a.about = ed.querySelector("textarea").value.trim();
-        v.querySelector(".gm-about").innerHTML = aboutHtml(a);
-        v.querySelector(".gm-edit").textContent = a.about ? "Edit About" : "Add About";
-        ed.hidden = true;
-        banner(v, "<b>Saved.</b> Your About shows on your maker profile and your Zaylist profile.");
+      if (it && ["renew", "close-listing"].includes(action) && isMine(it, sec)) {
+        const st = states[keyOf(it)] ||= {};
+        if (action === "renew") { st.renewedAt = Date.now(); st.closed = false; }
+        else {
+          st.closed = !st.closed;
+          if (st.closed && (sec === "giftz" || it.cat === "Giftz")) window.GiftRequests.change(it.id, null, "clear");
+        }
+        persist(); changed(); renderRoute();
+        toast(action === "renew" ? "Demo listing renewed for 30 days." : st.closed ? "Demo listing closed." : "Demo listing is available again.");
       }
     });
-
-    /* The makers row under the gallery is gone (Dec 11, Tucker): the
-       makers live in the steering layer now, as a Makers group under
-       the categories — pick one and the gallery rotates only their
-       pieces (see pickMaker). A maker's profile still opens from a
-       listing's card, and the compose view from the gallery's post
-       button; neither is a row parked under the gallery any more. */
-    let makersBox = null;
-    function renderMakers() {
-      if (!makersBox) return;
-      const names = Object.keys(ARTISTS).sort((x, y) => (ARTISTS[y].mine ? 1 : 0) - (ARTISTS[x].mine ? 1 : 0));
-      makersBox.innerHTML = names.map((n) => {
-        const c = piecesOf(n).length;
-        return '<button type="button" class="gm-mkrow' + (maker === n ? " on" : "") + '" data-maker="' + esc(n) + '" aria-selected="' + String(maker === n) + '">' +
-          '<span class="gm-mkwho">' + avatar(n) + "<span>" + esc(n) + (ARTISTS[n].mine ? '<i class="gm-you">You</i>' : "") + "</span></span>" +
-          '<span class="gm-c">' + c + " " + (c === 1 ? "piece" : "pieces") + "</span></button>";
-      }).join("");
-      dropBroken(makersBox);
+    // Local Escape unwinds a single view; the global drawer stays put.
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && route) { e.preventDefault(); e.stopPropagation(); back(); } });
+    let hoverCard = null, tiltFrame = 0;
+    if (!REDUCED && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      wrap.addEventListener('pointermove', (e) => {
+        const card = e.target.closest('.gm-product,.gm-maker-card');
+        if (hoverCard && hoverCard !== card) hoverCard.removeAttribute('data-tilting');
+        hoverCard = card;
+        if (!card || tiltFrame) return;
+        const { clientX: x, clientY: y } = e;
+        tiltFrame = requestAnimationFrame(() => {
+          tiltFrame = 0;
+          if (!card.isConnected || hoverCard !== card) return;
+          const r = card.getBoundingClientRect(), px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+          card.style.setProperty('--tilt-x', ((.5 - py) * 2.5).toFixed(2) + 'deg'); card.style.setProperty('--tilt-y', ((px - .5) * 2.5).toFixed(2) + 'deg');
+          card.setAttribute('data-tilting', '');
+        });
+      });
+      wrap.addEventListener('pointerleave', () => { hoverCard?.removeAttribute('data-tilting'); hoverCard = null; });
     }
-    if (sec === "artitz") {
-      chips.appendChild(h("h3", "gm-idx-head", "Makers"));
-      makersBox = h("div", "gm-mkbox");
-      chips.appendChild(makersBox);
-      wrap.appendChild(artistPane);
-      renderMakers();
+    world.addEventListener('glitz:change', () => {
+      renderHome(true);
+      wrap.querySelectorAll('[data-action="save"]').forEach((b) => { const it = find(b.dataset.value); if (it) { b.setAttribute('aria-pressed', String(hearted.has(it.id))); b.setAttribute('aria-label', (hearted.has(it.id) ? 'Unsave ' : 'Save ') + it.title); } });
+    });
+    if (sec === "giftz" || sec === "mine") {
+      const refreshRequests = () => {
+        if (route?.type === "listing") renderRoute();
+        renderHome();
+        if (featured) gal.root.querySelector(".gm-feature-count").innerHTML = giftMeter(sec, featured);
+      };
+      window.addEventListener("gift-requests-change", refreshRequests);
+      document.addEventListener("demo:afterz-pov", refreshRequests);
     }
-
-    /* a new post lands in the pane: chips, makers and gallery follow.
-       There is no everything grid any more — with Everything picked,
-       the gallery and its thumb strip ARE everything in the section. */
-    function addItem(it0) {
-      const it = { ...it0, priceHtml: priceLine(sec, it0), kick: [it0.cat, it0.flag].filter(Boolean).join(" · ") };
-      items.push(it);
-      cfg.all.unshift(it.id);
-      if (!chips.querySelector('[data-cat="' + CSS.escape(it.cat) + '"]')) makeChip(it.cat);
-      refreshChips();
-      renderMakers();
-      return it;
-    }
-    panes[sec] = { addItem, openArtist };
-
-    /* Nothing is parked under the gallery any more (Dec 11, Tucker):
-       the Saved searches block that sat under Your Listings is gone with
-       the rest of the stack, and the post buttons that sat under the
-       Giftz / Sellz / Your Listings / Artitz galleries moved up onto
-       the gallery's own bar (see the topbar, above). A pane is its
-       gallery, full stop. */
-
-    gal.load(inCat("All"));
-    syncCatBtn(inCat("All"));
-    requestAnimationFrame(() => gal.fit());
+    panes[sec] = { openArtist: (name) => navigate({ type: 'artist', name }), openListing: (id) => navigate({ type: 'listing', id }) };
+    renderHome(true);
     return gal;
   }
-
-  // The light on the metal slides a little as the page scrolls.
-  if (!REDUCED) {
-    let raf = 0, last = null;
-    document.addEventListener("scroll", (e) => {
-      const t = e.target;
-      if (!t || !t.contains || !t.contains(world) || raf) return;
-      last = t;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = last.scrollTop || 0;
-        world.style.setProperty("--gm-sh", (Math.sin(y / 260) * 12).toFixed(2) + "%");
-      });
-    }, { capture: true, passive: true });
+  const gals = ['artitz', 'giftz', 'sellz', 'mine'].map(buildPane).filter(Boolean);
+  const marketSwitcher = world.querySelector(':scope > .segtabs');
+  if (marketSwitcher) {
+    new ResizeObserver(([entry]) => {
+      const height = entry.target.offsetHeight;
+      if (height) world.style.setProperty("--gm-switcher-height", height + "px");
+    }).observe(marketSwitcher);
   }
-  // iPhone Safari only shows :active pressed states with a touch listener.
-  document.addEventListener("touchstart", () => {}, { passive: true });
-
-  const gals = ["artitz", "giftz", "sellz", "mine"].map(buildPane).filter(Boolean);
-  world.classList.add("gm-on");
+  world.classList.add('gm-on');
+  const drawerScroll = world.closest(".sheet-scroll");
+  const drawer = drawerScroll?.closest(".sheet");
+  if (drawer) {
+    const updateGlassEdge = () => {
+      const depth = Math.min(1, Math.max(0, drawerScroll.scrollTop / 48));
+      drawer.style.setProperty("--glitz-scroll-depth", depth);
+    };
+    drawerScroll.addEventListener("scroll", updateGlassEdge, { passive: true });
+    updateGlassEdge();
+  }
   window.GlitzMarket = {
     openMaker(name) {
-      window.__setWorld?.("glitz", true);
-      setTimeout(() => {
-        world.querySelector('.segtabs [data-seg="artitz"]')?.click();
-        panes.artitz && panes.artitz.openArtist(name);
-      }, 200);
+      window.__setWorld?.('glitz', true);
+      world.querySelector('.segtabs [data-seg="artitz"]')?.click();
+      panes.artitz?.openArtist(name);
     },
   };
-  // A pane that was hidden measures nothing; fit its pictures once it shows.
-  world.addEventListener("click", (e) => {
-    if (e.target.closest(".segtabs [data-seg]")) requestAnimationFrame(() => gals.forEach((g) => { g.settle(); g.fit(); }));
-  });
-})();
-
-/* Glitz boards live in their own sections (Dec 11, Tucker: "please again
-   remove this area" — the .flow-entries pill row under the switcher is
-   gone). Each board renders inline inside its own section's view, a mini
-   world in its world: the Sellz board (G19) in the Sellz pane and the
-   Giftz board (G18) in the Giftz pane. Same routes, same data, same
-   DemoFlows inline plumbing as every other world — only the render
-   target moved. The boards are permanent residents of their panes: if a
-   board's own close path ever fires, it simply reopens in place.
-   The Glitz Board (G16, My Boardz) is NOT mounted here any more: it sat
-   at the foot of the Artitz pane until Tucker removed the whole
-   under-gallery stack from Glitz (Dec 11, later). My Boardz is personal,
-   not Artitz's — it lives in the Mizzed world and opens from the You
-   pane, and the G16 route itself is untouched. */
-(() => {
-  "use strict";
-  const api = window.DemoFlows;
-  const world = document.querySelector('.world[data-world="glitz"]');
-  if (!api || !world || typeof api.openInline !== "function") return;
-  const boards = [
-    ["sellz", "G19"],
-    ["giftz", "G18"],
-  ];
-  for (const [sec, id] of boards) {
-    const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
-    if (!pane || pane.querySelector(":scope > .flow-inline")) continue;
-    const host = document.createElement("div");
-    host.className = "flow-inline";
-    host.hidden = true;
-    host.dataset.glitzBoard = id;
-    pane.appendChild(host);
-    const open = () => api.openInline(id, {}, host, open);
-    open();
-  }
+  world.addEventListener('click', (e) => { if (e.target.closest('.segtabs [data-seg]')) requestAnimationFrame(() => gals.forEach((g) => g.settle())); });
 })();

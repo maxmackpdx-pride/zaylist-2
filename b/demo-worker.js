@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-fabric-7";
+const edition = "zaylist-demo-b-20261211-fabric-7-glitz-46";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -7,6 +7,7 @@ const files = [
   "./drawer-motion.js",
   "./flyer-fabric.js",
   "./glitz-market.css",
+  "./card-hearts.css",
   "./treatments.css",
   "./hub-bento.css",
   "./houz-looking.css",
@@ -34,6 +35,7 @@ const files = [
   "./vendor/gsap.min.js",
   "./vendor/Flip.min.js",
   "./treatments.js",
+  "./gift-requests.js",
   "./glitz-market.js",
   "./hub-bento.js",
   "./lip-layout.js",

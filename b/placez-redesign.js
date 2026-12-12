@@ -357,6 +357,7 @@
     var fr = friendsN(p);
     return '<div class="pzr-d-art" style="--c:' + CAT[c].c + ';background:' + art(p) + '">'
       + '<span class="pzr-d-logo">' + logoImg(p) + "</span>"
+      + '<button type="button" class="pzr-heart' + (sv ? " on" : "") + '" data-pzr-dsave aria-pressed="' + sv + '" aria-label="Save ' + esc(p.name) + '">' + HEART + "</button>"
       + '<button type="button" class="pzr-d-close" data-pzr-close aria-label="Close ' + esc(p.name) + '"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
       + '<div class="pzr-d-main" style="--c:' + CAT[c].c + '">'
       + '<p class="pzr-d-kick">' + p.cats.map(function (k) { return esc(CAT[k].label); }).join(" · ") + "</p>"
@@ -364,7 +365,7 @@
       + '<p class="pzr-d-kind">' + esc(p.kind) + "</p>"
       + '<p class="pzr-status pzr-d-status ' + st.cls + '"><i aria-hidden="true"></i>' + esc(st.text) + "</p>"
       + '<div class="pzr-d-acts">'
-      + '<button type="button" class="pzr-act pzr-act-save' + (sv ? " on" : "") + '" data-pzr-dsave aria-pressed="' + sv + '">' + HEART + "<span>" + (sv ? "Saved" : "Save") + "</span></button>"
+
       + '<a class="pzr-act" href="' + maps + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 21 3l-8 18-2-8z"/></svg><span>Directions</span></a>'
       + '<button type="button" class="pzr-act" data-pzr-ask><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.7 7.1L3.5 20.5l1.4-5A8 8 0 1 1 20.5 12z"/></svg><span>Ask about it</span></button>'
       + '<button type="button" class="pzr-act" data-pzr-steward aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Follow or claim</span></button>'
@@ -427,7 +428,7 @@
     var b = dBody.querySelector("[data-pzr-dsave]"); if (!b) return;
     var sv = !!saved[current];
     b.classList.toggle("on", sv); b.setAttribute("aria-pressed", String(sv));
-    b.querySelector("span").textContent = sv ? "Saved" : "Save";
+    b.setAttribute("aria-label", (sv ? "Remove from saved: " : "Save ") + BY[current].name);
     var f = dBody.querySelector(".pzr-d-friends"), p = BY[current], fr = friendsN(p);
     if (f) f.textContent = fr ? (sv ? (fr === 1 ? "Saved by you" : "Saved by you and " + (fr - 1) + (fr === 2 ? " friend" : " friends")) : fr + (fr === 1 ? " friend saved it" : " friends saved it")) : "";
   }

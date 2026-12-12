@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="./mobility-ops.css">
     <link rel="stylesheet" href="./hauz-photo-pass.css?v=photos-1">
     <link rel="stylesheet" href="./glitz-photo-pass.css?v=photos-1">
-    <link rel="stylesheet" href="./glitz-market.css?v=gm-16">
+    <link rel="stylesheet" href="./glitz-market.css?v=gm-workspace-24">
     <link rel="stylesheet" href="./treatments.css?v=treatments-10">
     <link rel="stylesheet" href="./hub-bento.css?v=hub-4">
     <link rel="stylesheet" href="./houz-looking.css?v=look-4">
@@ -2800,7 +2800,8 @@ textarea.f-in{min-height:74px;resize:vertical}
     </style>
     <link rel="stylesheet" href="./home-stage.css?v=hs-1">
     <link rel="stylesheet" href="./gel.css?v=gel-1">
-    <link rel="stylesheet" href="./world-tabs.css?v=tabs-22">
+    <link rel="stylesheet" href="./world-tabs.css?v=tabs-23">
+    <link rel="stylesheet" href="./card-hearts.css">
   <style>
 /* Keep each sheet centred in its existing grid slot as it bends. */
 #flyerwall .fw-row3 > :is(.fx-poster,.fx-blank) { scale:.9; contain:size; min-height:0; place-self:center }
@@ -3363,11 +3364,11 @@ textarea.f-in{min-height:74px;resize:vertical}
 
           <!-- ============ GIGZ ============ -->
           <div class="world" data-world="gigz">
-            <p class="db-lede" style="text-align:center;margin-top:0">Shifts, crews, and paid gigs for our community.</p>
             <div class="segtabs" role="tablist" aria-label="Gigz sides">
               <button class="on" data-seg="work">Find work</button>
               <button data-seg="talent">Find talent</button>
             </div>
+            <p class="db-lede" style="text-align:center;margin-top:0">Shifts, crews, and paid gigs for our community.</p>
             <div data-seg-pane="work">
               <div class="chips"><button class="chip">Role ▾</button><button class="chip">When ▾</button><button class="chip">Pay ▾</button></div>
               <div class="sec-title" style="margin-top:6px">Open shifts</div>
@@ -3483,23 +3484,21 @@ textarea.f-in{min-height:74px;resize:vertical}
                 <span class="ck">Giftz · Free</span>
                 <span class="ct" style="display:block;margin-top:5px">Moving boxes · 20, broken down</span>
                 <span class="cm" style="display:block">Free · Sunnyside porch</span>
-                <span class="lfrow"><span class="lf ghost">Unclaimed</span><span class="mini-btn2 go" data-claim>Claim it</span></span>
+                <span class="lfrow"><span class="lf ghost">Available</span><span class="mini-btn2 go" data-claim>View requests</span></span>
                 <span class="xbody"><span class="db-status" data-status></span>
                   <span class="btnrow"><span class="mini-btn2" data-dir>Pickup directions</span></span>
-                  <span class="dir-steps" data-dir-steps><b>Pickup:</b> giver shares their porch location once your claim hold starts.</span></span>
+                  <span class="dir-steps" data-dir-steps><b>Pickup:</b> Arrange pickup with the giver privately.</span></span>
               </div>
               <div class="db-card">
-                <span class="ck">Giftz · Free · Claimed</span>
+                <span class="ck">Giftz · Free</span>
                 <span class="ct" style="display:block;margin-top:5px">Camping tent · 2 person</span>
-                <span class="bigfact"><span class="bf-v" style="display:block" data-hold-timer data-hold-big data-hold-mins="1140">19:00:00</span><span class="bf-l" style="display:block">Hold left</span></span>
-                <span class="cm" style="display:block;max-width:62%">Claimed, the hold runs on this card. When it lapses, the tent passes to the next hand.</span>
+                <span class="cm" style="display:block;max-width:62%">Two-person tent with poles and stakes.</span>
               </div>
               <div class="pf-card" data-expand role="button" tabindex="0">
                 <span class="pf-art" style="background:linear-gradient(150deg,#3d4d2b,#121708 75%)"></span>
-                <span class="pf-main" style="padding-right:112px"><span class="pk" style="color:var(--tok-glitz)">Claim queue · Giftz</span><span class="t">Porch plants · cuttings &amp; pots</span><span class="m">Free · Sunnyside porch · you're in the queue</span></span>
-                <span class="bigfact" style="top:auto;bottom:13px"><span class="bf-v" style="display:block;font-size:21px">YOU'RE NEXT</span><span class="bf-l" style="display:block">Claim queue</span></span>
-                <span class="xbody"><span class="btnrow" style="margin:0"><span class="mini-btn2 go" data-claim>Claim it</span><span class="mini-btn2" data-dir>Pickup directions</span></span>
-                  <span class="dir-steps" data-dir-steps><b>Pickup:</b> giver shares their porch location once your claim hold starts.</span>
+                <span class="pf-main" style="padding-right:112px"><span class="pk" style="color:var(--tok-glitz)">Giftz · Free</span><span class="t">Porch plants · cuttings &amp; pots</span><span class="m">Free · Sunnyside porch</span></span>
+                <span class="xbody"><span class="btnrow" style="margin:0"><span class="mini-btn2 go" data-claim>View requests</span><span class="mini-btn2" data-dir>Pickup directions</span></span>
+                  <span class="dir-steps" data-dir-steps><b>Pickup:</b> Arrange pickup with the giver privately.</span>
                   <span class="db-status" data-status></span></span>
               </div>
             </div>
@@ -5603,6 +5602,36 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(feelSound){ feelUnlock(); feelTone({f:1500+index*45, f2:700, type:'triangle', dur:0.035, vol:0.06}); } /* resume-at-cue: if iOS dropped the context back to suspended/interrupted, wake it now; a tone scheduled mid-resume still sounds when the resume lands — the old feelReady() gate dropped that cue entirely (the silence Tucker hit) */
           if(feelHaptics){ try{ navigator.vibrate && navigator.vibrate(6); }catch(e){} }
         }
+        // A short contact tick and an inharmonic ring share the wheel's tone envelope.
+        function feelMetalStrike(pitch, time, length, level){
+          feelTone({f:pitch, t:time, dur:length, vol:level, attack:.002});
+          feelTone({f:pitch*2.63, t:time, dur:length*.55, vol:level*.34, attack:.0015});
+          feelTone({f:pitch*1.45, f2:pitch*.65, type:'triangle', t:time, dur:.018, vol:level*.46, attack:.001});
+        }
+        var chainTugAt=890, chainDropAt=1050, lockSeatAt=545;
+        var glitzCueVersion=0;
+        function feelGlitz(section){
+          var version=++glitzCueVersion;
+          function impact(at,pitch,length,level,upper){
+            setTimeout(function(){
+              if(version!==glitzCueVersion || !document.querySelector('.world.active[data-world="glitz"]')) return;
+              feelMetalStrike(pitch,0,length,level);
+              if(upper) feelTone({f:upper,dur:.05,vol:.022,attack:.001});
+            },at);
+          }
+          if(section==='sellz'){
+            impact(gelReduced ? 0 : chainTugAt,1510,.095,.057,3430);
+            impact(gelReduced ? 128 : chainDropAt,1330,.12,.061,3190);
+          } else if(section==='giftz'){
+            impact(gelReduced ? 0 : lockSeatAt-64,960,.055,.042);
+            impact(gelReduced ? 64 : lockSeatAt,570,.13,.055);
+          } else if(section==='mine'){
+            feelMetalStrike(1320,0,.14,.044);
+          } else {
+            feelMetalStrike(1320,0,.11,.044);
+            feelMetalStrike(1760,.055,.16,.036);
+          }
+        }
         /* Arrivals: plain, short, one or two notes each, all in the same family. — his LAND table, verbatim.
            (His key for the housing world is houz; the display spelling stays Our Haüz per Tucker's ruling.) */
         var FEEL_LAND={
@@ -5616,12 +5645,13 @@ textarea.f-in{min-height:74px;resize:vertical}
           houz:    function(){ feelTone({f:880, f2:1100, type:'triangle', dur:0.16, vol:0.07}); },
           needz:   function(){ feelTone({f:70, f2:50, dur:0.14, vol:0.32}); feelTone({f:62, f2:45, t:0.2, dur:0.16, vol:0.26}); },
           gigz:    function(){ feelTone({f:1000, f2:1300, type:'triangle', dur:0.14, vol:0.07}); },
-          glitz:   function(){ feelTone({f:1400, f2:1800, dur:0.16, vol:0.06}); },
+          glitz:   function(){ feelGlitz(glitzSection); },
           scenez:  function(){ feelTone({f:440, f2:550, dur:0.2, vol:0.08}); },
           eventz:  function(){ feelTone({f:660, f2:880, dur:0.22, vol:0.09}); }
         };
         var FEEL_LAND_BUZZ={ zaydark:[30,40,30], needz:[22,120,18] };
         function feelLand(key){
+          if(key!=='glitz') glitzCueVersion++;
           if(feelSound){ feelUnlock(); if(FEEL_LAND[key]) FEEL_LAND[key](); } /* resume-at-cue, same as the tick */
           if(feelHaptics){ try{ navigator.vibrate && navigator.vibrate(FEEL_LAND_BUZZ[key]||12); }catch(e){} }
         }
@@ -6353,7 +6383,40 @@ textarea.f-in{min-height:74px;resize:vertical}
            too. Violet belongs only to Gigz's page chrome and to
            the $ cut-out in its dot. Every other world's wheel
            colour is its page accent, exactly as before. */
-        function gelWheelAccent(key){ return key==='gigz' ? '#d4ff00' : WORLDS[key].accent; }
+        var glitzMetals={artitz:'#ce9184', giftz:'#d4af37', sellz:'#d3d9df', mine:'#d4af37'};
+        var glitzMetal=glitzMetals.artitz, glitzMetalFrame;
+        var glitzSection='artitz', previousGlitzSection='artitz', glitzShapeAt=0;
+        function gelWheelAccent(key){
+          if(key==='glitz') return glitzMetal;
+          return key==='gigz' ? '#d4ff00' : WORLDS[key].accent;
+        }
+        document.addEventListener('glitz:metal', function(e){
+          var target=glitzMetals[e.detail];
+          if(!target) return;
+          if(glitzSection!==e.detail){
+            previousGlitzSection=glitzSection;
+            glitzSection=e.detail;
+            glitzShapeAt=performance.now();
+            if(feelSound){ feelUnlock(); feelGlitz(glitzSection); }
+          }
+          cancelAnimationFrame(glitzMetalFrame);
+          root.style.setProperty('--accent', target);
+          var from=gelHexRgb(glitzMetal), to=gelHexRgb(target);
+          var duration=matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 360;
+          var start=performance.now();
+          function blend(now){
+            var progress=duration ? Math.min(1,(now-start)/duration) : 1;
+            glitzMetal='#'+from.map(function(channel,i){
+              return Math.round(channel+(to[i]-channel)*progress).toString(16).padStart(2,'0');
+            }).join('');
+            delete gelRgbCache.glitz;
+            if(document.querySelector('.world.active[data-world="glitz"]')){
+              root.style.setProperty('--top-cur',glitzMetal);
+            }
+            if(progress<1) glitzMetalFrame=requestAnimationFrame(blend);
+          }
+          glitzMetalFrame=requestAnimationFrame(blend);
+        });
         function gelColorAt(p, alpha){
           p=wrapProg(p);
           var i=Math.floor(p); if(i>NW-1)i=NW-1;
@@ -7450,6 +7513,174 @@ textarea.f-in{min-height:74px;resize:vertical}
            so the burst is composed, never random noise. Entries:
            [angle, distance, size, phase, twinkle speed]. ---- */
         var gelSparks=[[-2.8,34,3.0,0.4,8],[-2.1,48,2.2,2.1,10],[-1.5,28,2.6,4.0,7],[-0.9,52,3.4,1.2,9],[-0.3,36,2.0,5.1,11],[0.4,46,2.8,2.8,8],[1.0,30,2.2,0.9,10],[1.6,50,3.1,3.6,7],[2.2,38,2.4,5.5,9],[2.8,44,2.0,1.9,11],[3.6,32,2.7,4.4,8],[4.3,49,2.3,0.2,10],[5.0,35,3.0,2.5,7],[5.7,43,2.1,3.9,9]];
+        function chainSpread(amount){
+          return .44+.56*gelSmooth(0,.85,amount);
+        }
+        function lockKeyhole(ctx){
+          ctx.moveTo(.9,2+Math.sqrt(8.19));
+          ctx.arc(0,2,3,Math.acos(.3),Math.acos(-.3),true);
+          ctx.lineTo(-1.7,9); ctx.lineTo(1.7,9); ctx.closePath();
+        }
+        function drawGlitzMetalShape(ctx,x,y,amount,section,age){
+          ctx.save();
+          ctx.translate(x,y);
+          if(section==='sellz'){
+            ctx.scale(chainSpread(amount),amount);
+          } else {
+            ctx.scale(1,.25+.75*amount);
+            ctx.globalAlpha=amount;
+          }
+          var finish=ctx.createLinearGradient(0,-22,0,13);
+          finish.addColorStop(0,section==='giftz' ? '#fff4c2' : '#fff3e9');
+          finish.addColorStop(.22,glitzMetal);
+          finish.addColorStop(.38,section==='giftz' ? '#ffe79a' : '#fff0e7');
+          finish.addColorStop(.54,glitzMetal);
+          finish.addColorStop(1,section==='giftz' ? '#956c19' : '#665051');
+          if(section==='sellz'){
+            finish=ctx.createLinearGradient(0,-10,0,10);
+            finish.addColorStop(0,'#929ca5');
+            finish.addColorStop(.28,'#eef3f7');
+            finish.addColorStop(.5,glitzMetals.sellz);
+            finish.addColorStop(.82,'#acb7c2');
+            finish.addColorStop(1,'#edf2f5');
+          }
+          if(section==='artitz'){
+            finish=ctx.createLinearGradient(-3,-13,3,12);
+            finish.addColorStop(0,'#a8524c');
+            finish.addColorStop(.23,'#f2ad98');
+            finish.addColorStop(.35,'#ffe0c9');
+            finish.addColorStop(.52,'#e79a84');
+            finish.addColorStop(.84,'#ba635e');
+            finish.addColorStop(1,'#934748');
+          }
+          ctx.strokeStyle=ctx.fillStyle=finish;
+          ctx.lineJoin=ctx.lineCap='round';
+          ctx.lineWidth=5;
+          if(section==='sellz'){
+            // A single weight check as the platinum finishes forming. The outer joins flex less.
+            var weightShift=gelReduced ? 0 :
+              -1.6*gelSmooth(670,chainTugAt,age)
+              +2.65*gelSmooth(chainTugAt,chainDropAt,age)
+              -1.5*gelSmooth(chainDropAt,1220,age)
+              +.45*gelSmooth(1220,1400,age);
+            var outerShift=weightShift*.4;
+            function linkAngle(link){
+              var t=Math.max(0,(age-90-link*55)/1000);
+              var swing=gelReduced ? 0 : .31*Math.exp(-4*t)*Math.sin((13+link)*t);
+              return link===1 ? -swing : swing;
+            }
+            function linkStretch(link){
+              var delay=link===1 ? 80 : link*20;
+              var elapsed=(age-880-delay)/1000;
+              if(gelReduced || elapsed<=0 || elapsed>=.7) return 1;
+              var ripple=Math.sin(elapsed*20)*Math.exp(-elapsed*6)*(1-gelSmooth(.5,.7,elapsed));
+              return 1+.035*ripple;
+            }
+            function drawLink(link){
+              var growth=gelSmooth(Math.abs(link-1)*.2,1,amount);
+              var angle=linkAngle(link);
+              ctx.save();
+              ctx.translate((link-1)*21,link===1 ? 3*growth+weightShift : outerShift);
+              var stretch=linkStretch(link);
+              ctx.scale(stretch,(.18+.82*growth)/stretch);
+              ctx.rotate(angle);
+              ctx.beginPath();
+              ctx.roundRect(-14,-8,28,16,8);
+              ctx.lineWidth=link===1 ? 7.5 : 6;
+              var underpass=ctx.createLinearGradient(-14,0,14,0);
+              underpass.addColorStop(0,link===2 ? '#525b65' : '#929ca5');
+              underpass.addColorStop(.42,'#929ca5');
+              underpass.addColorStop(.58,'#929ca5');
+              underpass.addColorStop(1,link===0 ? '#525b65' : '#929ca5');
+              ctx.strokeStyle=underpass;
+              ctx.stroke();
+              ctx.lineWidth=link===1 ? 5.5 : 4;
+              ctx.strokeStyle=finish;
+              ctx.stroke();
+              var pass=(age-735-link*85)/190;
+              if(!gelReduced && pass>0 && pass<1){
+                var at=-20+40*pass;
+                var flash=ctx.createLinearGradient(at-6,0,at+6,0);
+                flash.addColorStop(0,'transparent');
+                flash.addColorStop(.5,'rgba(255,255,255,.63)');
+                flash.addColorStop(1,'transparent');
+                ctx.strokeStyle=flash; ctx.stroke();
+              }
+              ctx.restore();
+            }
+            drawLink(1);
+            drawLink(0);
+            drawLink(2);
+            // The centre link passes in front at the upper crossings and behind below.
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(-20,-20,40,20);
+            ctx.clip();
+            drawLink(1);
+            ctx.restore();
+            // Join the track only to the outward-facing rim of each end link.
+            for(var side=-1;side<=1;side+=2){
+              var angle=linkAngle(side<0 ? 0 : 2);
+              var growth=gelSmooth(.2,1,amount);
+              var stretch=linkStretch(side<0 ? 0 : 2);
+              var edge=21+14*Math.cos(angle)*stretch;
+              var tipY=outerShift+side*14*Math.sin(angle)*(.18+.82*growth)/stretch;
+              ctx.save();
+              ctx.scale(side,1);
+              var join=ctx.createLinearGradient(edge-2,0,edge+19,0);
+              join.addColorStop(0,'rgba(211,217,223,0)');
+              join.addColorStop(.19,glitzMetals.sellz);
+              join.addColorStop(.52,'rgba(211,217,223,.84)');
+              join.addColorStop(1,'rgba(211,217,223,0)');
+              ctx.fillStyle=join;
+              ctx.beginPath();
+              ctx.moveTo(edge-2,tipY-5*growth);
+              ctx.bezierCurveTo(edge+3,tipY-5*growth,edge+6,-3,edge+19,-3);
+              ctx.lineTo(edge+19,3);
+              ctx.bezierCurveTo(edge+6,3,edge+3,tipY+5*growth,edge-2,tipY+5*growth);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          } else if(section==='giftz'){
+            var seat=gelReduced ? 0 : 3*(1-gelSmooth(lockSeatAt-64,lockSeatAt,age));
+            ctx.save(); ctx.translate(0,-seat);
+            ctx.beginPath();
+            ctx.moveTo(-9,-4); ctx.lineTo(-9,-13);
+            ctx.arc(0,-13,9,Math.PI,0); ctx.lineTo(9,-4);
+            ctx.stroke(); ctx.restore();
+            var pool=gelReduced ? 0 : gelSmooth(480,580,age)*(1-gelSmooth(580,850,age));
+            ctx.beginPath();
+            ctx.roundRect(-14-pool,-6,28+2*pool,20+1.4*pool,[4,4,4+pool,4+pool]);
+            lockKeyhole(ctx);
+            ctx.fill('evenodd');
+          } else {
+            ctx.beginPath();
+            ctx.roundRect(-32,-12,27,24,8);
+            ctx.roundRect(-27,-7,17,14,4);
+            ctx.fill('evenodd');
+            ctx.beginPath(); ctx.roundRect(-27.5,-7.5,18,15,4.5);
+            ctx.strokeStyle='#aa6758'; ctx.lineWidth=1; ctx.stroke();
+            var turn=gelReduced ? 0 : Math.sin(Math.PI*gelSmooth(270,780,age))*.085;
+            ctx.translate(-6,0); ctx.rotate(-turn); ctx.translate(6,0);
+            ctx.beginPath();
+            ctx.moveTo(-6,-3); ctx.lineTo(26,-3); ctx.lineTo(30,0);
+            ctx.lineTo(26,4); ctx.lineTo(23,4); ctx.lineTo(23,10);
+            ctx.lineTo(18,10); ctx.lineTo(18,4); ctx.lineTo(12,4);
+            ctx.lineTo(12,8); ctx.lineTo(7,8); ctx.lineTo(7,4);
+            ctx.lineTo(-6,4); ctx.closePath(); ctx.fill();
+            var sweep=gelSmooth(480,930,age);
+            if(!gelReduced && sweep>0 && sweep<1){
+              ctx.clip();
+              var glintX=-8+37*sweep;
+              var glint=ctx.createLinearGradient(glintX-3,0,glintX+3,0);
+              glint.addColorStop(0,'transparent'); glint.addColorStop(.5,'rgba(255,237,211,.76)');
+              glint.addColorStop(1,'transparent'); ctx.fillStyle=glint;
+              ctx.fillRect(glintX-3,-4,6,15);
+            }
+          }
+          ctx.restore();
+        }
         function gelSparkles(ctx,cx,cy,t){
           var fade=1-t/1.25; if(fade<=0) return;
           for(var si=0; si<gelSparks.length; si++){
@@ -8164,6 +8395,18 @@ textarea.f-in{min-height:74px;resize:vertical}
             return (0.45+2.9*p)*(1-gelSmooth(1.6,2.41,a))*(1-0.36*zdW); /* thinner on ZayDark */
           }
           function beamAlphaAt(a){ return 0.95*(1-gelSmooth(1.7,2.41,a)); }
+          var glitzOffset=circDelta(order.indexOf('glitz')-disp);
+          var metalStrength=1-gelSmooth(0.08,0.8,Math.abs(glitzOffset));
+          var shapeAge=performance.now()-Math.max(glitzShapeAt,gel.pulseAt||0);
+          var changingShape=!gelReduced && performance.now()-glitzShapeAt<180;
+          var shapeSection=changingShape ? previousGlitzSection : glitzSection;
+          var shapeAmount=metalStrength*(gelReduced ? 1 : changingShape
+            ? 1-gelSmooth(0,180,shapeAge) : gelSmooth(180,shapeSection==='sellz' ? 900 : 560,shapeAge));
+          var trackX=sx(wheelX(glitzOffset,W,F));
+          var shapeX=trackX, shapeY=arcY(trackX);
+          // Centre the actual silhouettes, including the lock's raised shackle.
+          if(shapeSection==='giftz') shapeY+=5.25*(.25+.75*shapeAmount);
+          else if(shapeSection!=='sellz') shapeX+=1;
           var topPts=[], botPts=[], ekgPts=[];
           for(var d=-2.6; d<=2.601; d+=0.06){
             var x=sx(wheelX(d,W,F)), y=arcY(x)+ekgOff(x);
@@ -8172,6 +8415,9 @@ textarea.f-in{min-height:74px;resize:vertical}
             var prof=Math.exp(-(d*d)/4.2);
             var taper=1-gelSmooth(1.6,2.41,ad);
             var half=beamHalfAt(ad);
+            // Glitz's centre sits in the same outline as the flowing track.
+            var metalOffset=d-glitzOffset;
+            half+=11*metalStrength*(1-shapeAmount)*Math.exp(-(metalOffset*metalOffset)/0.034);
             for(var i=0;i<order.length;i++){
               var od=circDelta(i-disp), dd=d-od;
               half+=gelRoundness(Math.abs(od))*1.5*Math.exp(-(dd*dd)/0.035)*taper;
@@ -8197,7 +8443,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               var et=(performance.now()-gel.pulseAt)/900;
               if(et>0 && et<1){
                 var eD=ad-(et*2.2);
-                half+=1.2*(1-et)*Math.exp(-(eD*eD)/0.015);
+                half+=1.2*(1-metalStrength)*(1-et)*Math.exp(-(eD*eD)/0.015);
               }
             }
             /* ---- a small liquid pump on the line: a little pulse of
@@ -8209,7 +8455,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             if(!gelReduced){
               var pumpP=((performance.now()/1500)%1)*1.45;
               var pumpD=Math.abs(d)-pumpP;
-              half+=0.85*(1-pumpP/1.45)*Math.exp(-(pumpD*pumpD)/0.02)*(1-nek); /* the pump stands down while the line is a heartbeat trace */
+              half+=0.85*(1-pumpP/1.45)*Math.exp(-(pumpD*pumpD)/0.02)*(1-nek)*(1-metalStrength); /* the pump stands down while the line is a heartbeat trace */
             }
             /* HUB: no crest on the beam anymore — the feed
                left the gradient behind (Tucker, Dec 1): the
@@ -8220,6 +8466,15 @@ textarea.f-in{min-height:74px;resize:vertical}
                a trace, not the thick fluid beam — easing back to
                full fluid as the beats end */
             half*= (1-0.42*nek);
+            if(shapeSection!=='sellz' && shapeSection!=='giftz'){
+              // Leave a narrow liquid neck through the shaft so the blade and teeth define the silhouette.
+              var keyDistance=x-shapeX;
+              var shaftWeight=gelSmooth(-15,-5,keyDistance)*(1-gelSmooth(31,56,keyDistance))*shapeAmount;
+              half+=(Math.min(half,1.15)-half)*shaftWeight;
+              var joinDistance=Math.min(Math.abs(keyDistance+32),Math.abs(keyDistance-30));
+              var joinWeight=(1-gelSmooth(2,24,joinDistance))*shapeAmount;
+              half+=(Math.min(half,.8)-half)*joinWeight;
+            }
             topPts.push([x,y-half]); botPts.push([x,y+half]);
           }
           var grad=ctx.createLinearGradient(0,0,W,0);
@@ -8239,11 +8494,79 @@ textarea.f-in{min-height:74px;resize:vertical}
                the feed it belonged to */
             grad.addColorStop(off, gelColorHot(disp+gd, ga));
           }
+          var cutLinkHoles=shapeSection==='sellz' && shapeAmount>.01;
+          var cutKeyHole=shapeSection!=='sellz' && shapeSection!=='giftz' && shapeAmount>.01;
+          var cutLockHole=shapeSection==='giftz' && shapeAmount>.01;
+          if(cutLinkHoles || cutKeyHole || cutLockHole){
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(-W,-1000,W*3,2000);
+            if(cutKeyHole){
+              var keyScale=.25+.75*shapeAmount;
+              ctx.roundRect(shapeX-27,shapeY-7*keyScale,17,14*keyScale,4*keyScale);
+            }
+            if(cutLockHole){
+              var lockScale=.25+.75*shapeAmount;
+              ctx.roundRect(shapeX-6.5,shapeY-19.5*lockScale,13,13.5*lockScale,[6.5*lockScale,6.5*lockScale,0,0]);
+              ctx.save(); ctx.translate(shapeX,shapeY); ctx.scale(1,lockScale);
+              lockKeyhole(ctx); ctx.restore();
+            }
+            if(cutLinkHoles){
+              // Keep the beam intact until the growing rims can carry it.
+              // Open the liquid from the centre outward as the links spread.
+              var opening=gelSmooth(.27,.96,shapeAmount);
+              if(opening>0){
+                var halfWidth=33*chainSpread(shapeAmount)*opening;
+                var halfHeight=20*opening;
+                ctx.roundRect(shapeX-halfWidth,shapeY-halfHeight,2*halfWidth,2*halfHeight,halfHeight*(1-opening));
+              }
+            }
+            ctx.clip('evenodd');
+          }
           ctx.beginPath();
           ctx.moveTo(topPts[0][0], topPts[0][1]);
           for(var tp=1; tp<topPts.length; tp++) ctx.lineTo(topPts[tp][0], topPts[tp][1]);
           for(var bp=botPts.length-1; bp>=0; bp--) ctx.lineTo(botPts[bp][0], botPts[bp][1]);
           ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+          // Follow the deformed beam edges so the reflection bends with the fluid.
+          if(metalStrength>0.01){
+            var metalTint=ctx.createLinearGradient(0,0,W,0);
+            var metalRGB=gelHexRgb(glitzMetal).join(',');
+            metalTint.addColorStop(0,'transparent');
+            metalTint.addColorStop(.12,'rgba('+metalRGB+','+(.35*metalStrength)+')');
+            metalTint.addColorStop(.32,'rgba('+metalRGB+','+(.84*metalStrength)+')');
+            metalTint.addColorStop(.68,'rgba('+metalRGB+','+(.84*metalStrength)+')');
+            metalTint.addColorStop(.88,'rgba('+metalRGB+','+(.35*metalStrength)+')');
+            metalTint.addColorStop(1,'transparent');
+            ctx.fillStyle=metalTint;
+            ctx.fill();
+            var metalCenterX=sx(wheelX(glitzOffset,W,F));
+            var metalCenterY=arcY(metalCenterX);
+            var liquidSheen=ctx.createRadialGradient(metalCenterX-3,metalCenterY-6,0,metalCenterX,metalCenterY,31);
+            liquidSheen.addColorStop(0,'rgba(255,246,239,'+(.65*metalStrength)+')');
+            liquidSheen.addColorStop(.34,'rgba(255,246,239,'+(.20*metalStrength)+')');
+            liquidSheen.addColorStop(.65,'rgba(40,12,8,'+(.19*metalStrength)+')');
+            liquidSheen.addColorStop(1,'transparent');
+            ctx.fillStyle=liquidSheen;
+            ctx.fill();
+            var metalBeam=ctx.createLinearGradient(0,0,W,0);
+            metalBeam.addColorStop(0,'transparent');
+            metalBeam.addColorStop(.12,'transparent');
+            metalBeam.addColorStop(.5,'rgba(255,248,240,'+(.72*metalStrength)+')');
+            metalBeam.addColorStop(.88,'transparent');
+            metalBeam.addColorStop(1,'transparent');
+            ctx.beginPath();
+            for(var mp=0;mp<topPts.length;mp++){
+              var upper=topPts[mp], lower=botPts[mp];
+              var reflectionY=upper[1]+(lower[1]-upper[1])*.26;
+              if(mp===0) ctx.moveTo(upper[0],reflectionY);
+              else ctx.lineTo(upper[0],reflectionY);
+            }
+            ctx.lineWidth=1.2;
+            ctx.strokeStyle=metalBeam;
+            ctx.stroke();
+          }
+          if(cutLinkHoles || cutKeyHole || cutLockHole) ctx.restore();
           /* NEEDZ ECG TRACE — the writing head, the phosphor
              fade and the monitor afterglow (Tucker, Dec 1,
              "all that"): the displaced centreline is re-stroked
@@ -8376,10 +8699,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             if(landedKey==='scenez'){
               /* hearts drawn above — three staggered ripples */
             } else if(landedKey==='glitz'){
-              ctx.beginPath();
-              ctx.ellipse(cxp, cyp, 15+19*pt, (15+19*pt)*0.62, 0, 0, Math.PI*2);
-              ctx.strokeStyle=gelColorAt(disp, 0.18*(1-pt));
-              ctx.lineWidth=1.2; ctx.stroke();
+              /* Glitz lands with light particles instead of a pulse. */
             } else {
               ctx.beginPath();
               ctx.ellipse(cxp, cyp, 20+30*pt, (20+30*pt)*0.62, 0, 0, Math.PI*2);
@@ -8391,7 +8711,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             var gst=(now-gel.pulseAt)/1000;
             if(gst>=0 && gst<1.25){
               var gcx=wheelX(0,W,F);
+              ctx.save();
+              ctx.globalAlpha=.38;
               gelSparkles(ctx, gcx, arcY(gcx), gst);
+              ctx.restore();
             }
           }
           /* ---- the landing capsule (the SELECTOR) the live droplet
@@ -8404,6 +8727,9 @@ textarea.f-in{min-height:74px;resize:vertical}
              (lineWidth 2 → 1.4) and carries 10% LESS bloom than
              the centre dot (centre bloom ×0.90). ---- */
           var ccx=wheelX(0,W,F), ccy=arcY(ccx);
+          if(shapeAmount>.01){
+            drawGlitzMetalShape(ctx,shapeX,shapeY,shapeAmount,shapeSection,shapeAge);
+          }
           /* SCENEZ SELECTOR MORPH: on arrival the capsule morphs
              into the same red tilted heart as Scenez's landing
              ripples — Scenez red #FF3355, tilted left (-0.30 rad),
@@ -8431,7 +8757,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           var azsel=gel.azSel||0;
           var psel=gel.placezSel||0;
           var hubsel=gel.hubSel||0;
-          var morph=Math.max(hs2,msel,osel,nsel,rsel,azsel,psel,hubsel,nek);
+          var morph=Math.max(hs2,msel,osel,nsel,rsel,azsel,psel,hubsel,nek,metalStrength);
           if(morph<0.995){
             ctx.beginPath();
             var cw=(68-20*morph)*(1+0.30*zdW), chh=15.2*(1-0.34*zdW), cr=chh/2;
@@ -8626,6 +8952,7 @@ textarea.f-in{min-height:74px;resize:vertical}
              near the centre, a perfect circle at full contrast.
              Velocity stretches each droplet along its travel. ---- */
           for(var di=order.length-1; di>=0; di--){
+            if(metalStrength>=0.995) continue;
             var od2=circDelta(di-gel.dotDisp[di]);
             var ad2=Math.abs(od2); if(ad2>2.9) continue;
             var dx=sx(wheelX(od2,W,F)), dy=arcY(dx);
@@ -8703,8 +9030,9 @@ textarea.f-in{min-height:74px;resize:vertical}
             /* as absorption completes, the droplet's contrast gives
                over to the beam's own fading alpha · it becomes line */
             alpha=alpha+(beamAlphaAt(ad2)-alpha)*absorb;
+            alpha*=1-metalStrength;
             alpha*= (1-0.5*nek*ekgRide); /* riding the heartbeat, a dot dissolves partway into the trace */
-            var col=WORLDS[order[di]].accent;
+            var col=order[di]==='glitz' ? glitzMetal : WORLDS[order[di]].accent;
             /* GIGZ: the droplet — the coin — is ACID #D4FF00, the
                world's wheel colour (its page primary is violet;
                violet never touches the wheel). Acid is just a
@@ -8828,14 +9156,7 @@ textarea.f-in{min-height:74px;resize:vertical}
                 if(Math.abs(gf.c)<0.999){ rx*=Math.max(0.10, Math.abs(gf.c)); ry*=1+0.05*(1-Math.abs(gf.c)); }
               }
             }
-            var bloomB=gelBloomBlur(pos, ad2<0.45, GEL_BLOOM_BOTTOM);
-            if(order[di]==='zaydark') bloomB*=1+0.15*(gel.zdOff||0); /* the red's bloom: previous taper math, +15% */
-            if(order[di]==='afterz') bloomB*=1+0.15*(gel.azOff||0); /* the yellow gets the same +15% increase as ZayDark's red */
-            bloomB*=1-zdDark;
-            bloomB*=1-azDark*0.70; /* near off, not off: ~30% of a dimmed dot's bloom stays breathing */
-            /* Hub's white-off keeps every dot's bloom in full — the white stays LIT, bloom and all */
-            bloomB*=1-(gel.hubGrey||0)*0.6; /* the grey wheel's bloom dies back with its colour while the comets feed */
-            if(bloomB>0.15){ ctx.shadowColor=col; ctx.shadowBlur=bloomB; } else { ctx.shadowBlur=0; }
+            ctx.shadowBlur=0;
             gelPinchPath(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt);
             ctx.globalAlpha=alpha;
             ctx.fillStyle=fillCol; ctx.fill();
@@ -8881,9 +9202,20 @@ textarea.f-in{min-height:74px;resize:vertical}
             var w2=WORLDS[order[di]];
             if(w2.accent2 && zdDark<0.5 && azDark<0.55){
               var rgb2=gelRgbCache[order[di]]||(gelRgbCache[order[di]]=gelHexRgb(col));
-              gelBlendHalo(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt, rgb2, alpha);
+              if(order[di]!=='glitz' && metalStrength<=0.01) gelBlendHalo(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt, rgb2, alpha);
               var sheenIn=1-gelSmooth(0.12,0.95,ad2);
-              if(sheenIn>0.02) gelShine(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt, alpha*sheenIn, sheenIn);
+              if(order[di]==='glitz' && sheenIn>0.02){
+                var metal=ctx.createLinearGradient(dx-rx*.5,dy-ry,dx+rx*.5,dy+ry);
+                metal.addColorStop(0,'rgba(0,0,0,'+(0.24*sheenIn)+')');
+                metal.addColorStop(.22,'rgba(255,246,239,'+(0.76*sheenIn)+')');
+                metal.addColorStop(.35,'rgba(255,246,239,'+(0.22*sheenIn)+')');
+                metal.addColorStop(.52,'rgba(255,255,255,0)');
+                metal.addColorStop(.8,'rgba(0,0,0,'+(0.28*sheenIn)+')');
+                metal.addColorStop(1,'rgba(255,255,255,'+(0.32*sheenIn)+')');
+                gelPinchPath(ctx,dx,dy,rx,ry,shapePinch,dirv,tailAmt);
+                ctx.fillStyle=metal; ctx.fill();
+              }
+              else if(sheenIn>0.02) gelShine(ctx, dx, dy, rx, ry, shapePinch, dirv, tailAmt, alpha*sheenIn, sheenIn);
             }
           }
           /* ---- ZayDark devil horns: grown out of the centre
@@ -9752,7 +10084,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           var gripLabel=document.querySelector('.grip-label');
           if(gripLabel) gripLabel.textContent='Drag';
           var w=WORLDS[name];
-          root.style.setProperty('--accent', w.accent);
+          root.style.setProperty('--accent', name==='glitz' ? glitzMetal : w.accent);
           root.style.setProperty('--accent-soft', w.soft);
           root.style.setProperty('--accent-ink', w.ink||'#ffffff');
           /* top colour bar at rest: centre is this world, and a
@@ -12902,12 +13234,6 @@ document.addEventListener("click", function (e) {
             }
             if((b = e.target.closest('[data-az-leave]'))){ window.DemoLandingActivity.leaveKitchen(); b.disabled = true; b.textContent = 'Left'; azNote(b, '.az-leave-note', 'You left, your spot freed and your access to the location and chat ended.'); return; }
           });
-          var giftzClaim = document.getElementById('giftzClaim');
-          if(giftzClaim) giftzClaim.addEventListener('click', function(){
-            giftzClaim.disabled = true; giftzClaim.textContent = 'Claimed · held for you';
-            var s = document.getElementById('giftzClaimStatus');
-            if(s) s.textContent = 'Claimed, it is held for you for 24 hours to arrange pickup. The exact spot stays between you and the giver.';
-          });
         })();
 
         /* ---------- outzide directory rows for the 3 carded spots open their card ---------- */
@@ -13273,13 +13599,6 @@ document.addEventListener('click', function(e){
             var s=leavesState[key], h=Math.floor(s/3600), m=Math.floor(s%3600/60);
             el.textContent='Leaves in '+(h>0?(h+' hr '+pad(m)+' min'):(m+' min'));
           });
-          /* Giftz hold timers — chip form, or the big-number form on the claim-queue card */
-          $$('[data-hold-timer]').forEach(function(el){
-            if(!el._holdEnd) el._holdEnd=Date.now()+parseInt(el.getAttribute('data-hold-mins')||'1440',10)*60000;
-            var left=el._holdEnd-Date.now();
-            if(el.hasAttribute('data-hold-big')){ el.textContent= left>0 ? fmtHMS(left) : 'LAPSED'; return; }
-            el.textContent= left>0 ? ('Hold · '+fmtHMS(left)+' left') : 'Hold lapsed · passed to the next hand';
-          });
           /* Needz closed cards — today's hours promoted into the chip slot */
           $$('[data-hours]').forEach(function(el){
             var days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
@@ -13439,6 +13758,7 @@ document.addEventListener('click', function(e){
           var world=b.closest('.world');
           $$('[data-seg]',world).forEach(function(x){ x.classList.toggle('on', x===b); });
           $$('[data-seg-pane]',world).forEach(function(p){ p.hidden=p.getAttribute('data-seg-pane')!==b.getAttribute('data-seg'); });
+          if(world.dataset.world==='glitz') document.dispatchEvent(new CustomEvent('glitz:metal',{detail:b.dataset.seg}));
         });
         document.addEventListener('click', function(e){
           var b=e.target.closest('[data-mine]'); if(!b) return;
@@ -13605,12 +13925,6 @@ document.addEventListener('click', function(e){
           if((b=e.target.closest('[data-more-seller]'))){
             var card2=cardOf(b); var more=card2.querySelector('[data-more]');
             if(more){ var open=more.style.display==='block'; more.style.display=open?'none':'block'; } return; }
-          if((b=e.target.closest('[data-claim]'))){
-            var card3=cardOf(b);
-            var lf=card3.querySelector('.lf');
-            if(lf){ lf.classList.remove('ghost'); lf.setAttribute('data-hold-mins','1440'); lf.setAttribute('data-hold-timer',''); lf.textContent='Hold · 24:00:00 left'; }
-            b.textContent='Claimed ✓';
-            statusIn(card3, '<b>Claimed.</b> Your 24-hour hold is running on this card, then it passes to the next hand. Pickup details are open.'); return; }
           if((b=e.target.closest('[data-listing-act]'))){ statusIn(cardOf(b), '<b>'+b.getAttribute('data-listing-act')+'</b>'); return; }
           if((b=e.target.closest('[data-gift]'))){
             var card4=cardOf(b); var nameIn=card4.querySelector('[data-gift-name]');
@@ -13881,7 +14195,8 @@ document.addEventListener('click', function(e){
     <script type="module" src="../needz-embed/needz.js"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
     <script src="./member-events.js?v=eventz-cats26-1"></script>
-    <script src="./community-flows.js?v=eventz-calendar-1"></script>
+    <script src="./gift-requests.js"></script>
+    <script src="./community-flows.js?v=gift-requests-1"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886"></script>
     <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=inline-boards-2"></script>
@@ -13893,13 +14208,13 @@ document.addEventListener('click', function(e){
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-13"></script>
-    <script src="./glitz-market.js?v=gm-11"></script>
+    <script src="./glitz-market.js?v=gm-workspace-13"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-9"></script>
-    <script src="./eventz-redesign.js?v=ezr-3"></script>
-    <script src="./placez-redesign.js?v=pzr-3"></script>
+    <script src="./eventz-redesign.js?v=ezr-heart-4"></script>
+    <script src="./placez-redesign.js?v=pzr-heart-4"></script>
     <script src="./gel.js?v=gel-1"></script>
-    <script src="./flyer-fabric.js"></script>
+    <script src="./flyer-fabric.js?v=heart-2"></script>
 </body>
 </html>

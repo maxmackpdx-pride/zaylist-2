@@ -103,13 +103,13 @@
 #app :is(.pzr,.pzr-layer) .pzr-status.is-appt i{border-style:dashed}
 
 /* heart: 44px target, 34px black disc */
-#app .pzr .pzr-heart{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:var(--pzr-ink);padding:0}
-#app .pzr .pzr-heart::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--z-oled);border:1px solid var(--pzr-hair)}
-#app .pzr .pzr-heart svg{position:relative;width:18px;height:18px}
-#app .pzr .pzr-heart.on{color:var(--tok-zaydark)}
-#app .pzr .pzr-heart.on svg path{fill:currentColor}
-#app .pzr .pzr-heart.on::before{border-color:var(--tok-zaydark);box-shadow:0 0 10px -2px var(--tok-zaydark)}
-#app .pzr .pzr-heart:focus-visible{outline:2px solid var(--text-hi);outline-offset:-2px;border-radius:50%}
+#app :is(.pzr,.pzr-layer) .pzr-heart{position:absolute;top:var(--card-heart-inset);right:var(--card-heart-inset);width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:var(--pzr-ink);padding:0}
+#app :is(.pzr,.pzr-layer) .pzr-heart::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--z-oled);border:1px solid var(--pzr-hair)}
+#app :is(.pzr,.pzr-layer) .pzr-heart svg{position:relative;width:18px;height:18px}
+#app :is(.pzr,.pzr-layer) .pzr-heart.on{color:var(--tok-zaydark)}
+#app :is(.pzr,.pzr-layer) .pzr-heart.on svg path{fill:currentColor}
+#app :is(.pzr,.pzr-layer) .pzr-heart.on::before{border-color:var(--tok-zaydark);box-shadow:0 0 10px -2px var(--tok-zaydark)}
+#app :is(.pzr,.pzr-layer) .pzr-heart:focus-visible{outline:2px solid var(--text-hi);outline-offset:-2px;border-radius:50%}
 
 /* empty state */
 #app .pzr .pzr-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 18px 26px;border:1px dashed var(--pzr-hair);border-radius:14px;color:var(--pzr-dim)}
