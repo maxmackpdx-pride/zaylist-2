@@ -7,7 +7,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   if (!body) return;
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   type Paper = {
-    fabric: FlyerFabric; layer: HTMLElement; strips: HTMLElement[]; heart: HTMLElement | null;
+    fabric: FlyerFabric; layer: HTMLElement; strips: HTMLElement[]; creases: HTMLElement[]; heart: HTMLElement | null;
     w: number; h: number; brush: number; contact: number;
   };
   const papers = new Map<HTMLElement, Paper>();
@@ -38,12 +38,12 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
     if (now - lastInput > 45) speed *= Math.exp(-dt * 16);
     phase += dt;
     let busy = Math.abs(speed) > 2;
+    const wind = clamp(speed / 740, -1, 1);
+    const steps = Math.max(1, Math.ceil(dt * 120));
     for (const el of visible) {
       const p = papers.get(el)!;
       if (!p.w || !p.h) continue;
       p.brush *= Math.exp(-dt * 12);
-      const wind = clamp(speed / 1100, -1, 1);
-      const steps = Math.ceil(dt * 120);
       let moving = false;
       for (let i = 0; i < steps; i++) moving = p.fabric.step(dt / steps, wind, phase, p.brush, p.contact);
       if (!moving && Math.abs(wind) < 0.002 && p.brush < 0.1) {
@@ -71,9 +71,9 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
         ].join(',') + ')';
         // A soft ridge catches light where adjacent strips change direction.
         const curvature = (angle[i+2] - angle[i] + angle[i+3] - angle[i+1]) / 2;
-        strip.style.setProperty('--silk', clamp(Math.abs(curvature) * 0.4, 0, 0.055).toFixed(3));
-        strip.style.setProperty('--fold-left', String(clamp(0.24*angle[i+2],0,0.2)));
-        strip.style.setProperty('--fold-right', String(clamp(0.24*angle[i+3],0,0.2)));
+        // Fade a prepainted ridge instead of repainting gradients at the display rate.
+        const twist = Math.abs(angle[i+2] - angle[i+3]);
+        p.creases[j].style.opacity = Math.min(1, 3.5 * Math.abs(curvature) + 0.55 * twist).toFixed(2);
       }
       if (p.heart) {
         const u = clamp(1 - 23 / p.w, 0, 1), row = clamp((1 - 23 / p.h)*bands,0,bands-0.001);
@@ -88,7 +88,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
   function drive(delta: number, elapsed: number) {
     if (!delta || !wall.classList.contains("open") || preference.matches || document.hidden) return;
     const now = performance.now();
-    speed = clamp(delta / clamp(elapsed / 1000, 0.012, 0.05), -2000, 2000);
+    speed = clamp(delta / clamp(elapsed / 1000, 1 / 240, 0.05), -2000, 2000);
     lastInput = now;
     if (!frame) {
       lastFrame = now;
@@ -154,6 +154,7 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
       const layer = document.createElement("span");
       layer.className = "fw-fold"; layer.setAttribute("aria-hidden", "true");
       const paint = getComputedStyle(el);
+      const creases: HTMLElement[] = [];
       const strips = Array.from({length: bands}, (_, j) => {
         const strip = document.createElement("i");
         strip.style.backgroundColor = paint.backgroundColor;
@@ -163,11 +164,15 @@ export function mountScrollFlyerWall(wall: HTMLElement) {
           if (!j) strip.style.borderTop = paint.borderTop;
           if (j === bands-1) strip.style.borderBottom = paint.borderBottom;
         }
+        const crease = document.createElement("span");
+        crease.className = "fw-crease";
+        strip.append(crease);
+        creases.push(crease);
         layer.append(strip);
         return strip;
       });
       el.append(layer);
-      papers.set(el, {fabric:new FlyerFabric(papers.size*1.71), layer, strips, heart:el.querySelector(".fx-heart"), w:0,h:0,brush:0,contact:1});
+      papers.set(el, {fabric:new FlyerFabric(papers.size*1.71), layer, strips, creases, heart:el.querySelector(".fx-heart"), w:0,h:0,brush:0,contact:1});
       size.observe(el); view.observe(el);
     });
   }

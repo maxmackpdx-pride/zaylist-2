@@ -1,11 +1,11 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-fabric-5";
+const edition = "zaylist-demo-b-20261211-fabric-7";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
   "./drawer-motion.js",
-  "./flyer-air.js",
+  "./flyer-fabric.js",
   "./glitz-market.css",
   "./treatments.css",
   "./hub-bento.css",

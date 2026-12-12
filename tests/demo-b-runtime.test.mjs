@@ -93,10 +93,10 @@ test('online navigation replaces a stale offline shell and keeps the new edition
   const cache = worker.stores.get(worker.edition);
   cache.set(shell, new Response('<html>old edition without cloth script</html>'));
   const current = await worker.request('./?flow=G07', 'GET', 'navigate');
-  assert.match(await current.text(), /flyer-air\.js/);
-  assert.match(await cache.get(shell).clone().text(), /flyer-air\.js/);
+  assert.match(await current.text(), /flyer-fabric\.js/);
+  assert.match(await cache.get(shell).clone().text(), /flyer-fabric\.js/);
   worker.offline();
-  assert.match(await (await worker.request('./index.html', 'GET', 'navigate')).text(), /flyer-air\.js/);
+  assert.match(await (await worker.request('./index.html', 'GET', 'navigate')).text(), /flyer-fabric\.js/);
 });
 
 test('offline cache retains opened artwork and never handles API, external, or write requests', async () => {

@@ -2,6 +2,7 @@
 // stores its bend angle and angular velocity. The pinned seam never moves.
 export const bands = 9;
 const points = (bands + 1) * 2;
+const freedomAt = Array.from({length: bands + 1}, (_, j) => 0.7 * (j / bands) ** 1.35);
 export class FlyerFabric {
   readonly angle = new Float64Array(points);
   readonly velocity = new Float64Array(points);
@@ -12,15 +13,15 @@ export class FlyerFabric {
   step(dt: number, wind: number, time: number, brush: number, contact: number) {
     let active = false;
     for (let j = 1; j <= bands; j++) {
-      const v = j / bands, freedom = 0.7 * v ** 1.35;
+      const v = j / bands, freedom = freedomAt[j];
+      const push = brush > 0.01 ? brush * Math.exp(-12 * (v - contact) ** 2) : 0;
       for (let edge = 0; edge < 2; edge++) {
         const i = j * 2 + edge, a = this.angle[i];
         const across = this.angle[j * 2 + 1 - edge];
         const above = this.angle[i - 2], below = this.angle[Math.min(bands, j + 1) * 2 + edge];
-        const gust = Math.sin(time * 8 - v * 5.2 + this.seed + edge * 1.6);
-        const lift = Math.max(0, wind) * (33 + 20 * gust);
-        const press = Math.max(0, -wind) * (-4 + 12 * gust);
-        const push = brush * Math.exp(-12 * (v - contact) ** 2);
+        const gust = Math.sin(time * 8.5 - v * 7.4 + this.seed + edge * 1.6);
+        const lift = Math.max(0, wind) * (42 + 30 * gust);
+        const press = Math.max(0, -wind) * (-5 + 21 * gust);
         const torque = freedom * (1.08 * (lift + press) + push)
           + 155 * (above + below - 2 * a) + 11 * (across - a)
           - (29 + 32 * (1 - v)) * a - 6.7 * this.velocity[i];
@@ -50,7 +51,7 @@ export class FlyerFabric {
         }
         const perspective = 560 / (560 - Math.min(220, z));
         this.x[i] = (x - w / 2) * perspective + w / 2;
-        this.y[i] = y - z * 0.12;
+        this.y[i] = y - z * 0.16;
       }
     }
   }

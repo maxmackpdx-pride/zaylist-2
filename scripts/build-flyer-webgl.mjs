@@ -13,6 +13,6 @@ await build({
   jsx: "automatic",
   target: ["es2022"],
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
-  outfile: root + "b/flyer-air.js",
+  outfile: root + "b/flyer-fabric.js",
   legalComments: "eof",
 });
