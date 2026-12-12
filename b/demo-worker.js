@@ -1,9 +1,10 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261211-hubwork-1";
+const edition = "zaylist-demo-b-20261212-forecast-rev4";
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
   "./app.webmanifest",
+  "./forecast.js",
   "./drawer-motion.js",
   "./flyer-fabric.js",
   "./glitz-market.css",

@@ -499,6 +499,7 @@
       kicker:dayLabel(e.start),status:'<span class="gm-availability" role="timer" data-ezr-cd>'+c.label+'</span>',
       meta:time12(e.start)+' to '+time12(e.end)+(sameDay(e.start,e.end)?'':' (+1 day)') ,
       body:'<div class="wd-venue"><b>'+esc(e.venue)+'</b><br>'+esc(e.addr || e.area)+'</div>'+
+        window.ForecastLine.event(e.start, id, e.addr, e.outing ? e.venue : '')+
         '<div class="flyer-facts"><span>'+esc(price(e))+'</span><span>'+esc(age(e))+'</span>'+(e.area?'<span>'+esc(e.area)+'</span>':'')+'</div>'+
         '<div class="gm-detail-actions">'+
         (e.outing ? button('more','Outing details',true) : ended ? button('mizzed','Find someone in Mizzed',true) :

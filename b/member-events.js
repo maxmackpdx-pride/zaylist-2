@@ -1863,7 +1863,8 @@
               btn("exports", "Tickets, directions and calendar"),
               btn("claim", "Claim this event"),
             )
-          : (native?.desc || e.desc ? note(native?.desc || e.desc) : "") +
+          : window.ForecastLine.event(e.start, e.id, e.address) +
+            (native?.desc || e.desc ? note(native?.desc || e.desc) : "") +
             (native?.update
               ? row(
                   "Host update",

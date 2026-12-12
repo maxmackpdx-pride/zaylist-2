@@ -32,6 +32,7 @@
     titles.append(element('h3','evc-bigtitle outing-title',outing.title), element('p','evc-poster-meta',outing.spotName));
     hero.append(titles);
     card.append(hero);
+    card.insertAdjacentHTML('beforeend', window.ForecastLine.event(outing.date, outing.id, '', outing.spotName));
 
     if (outing.host) card.append(element('p','evc-hostrow','Hosted by ' + outing.host));
     if (outing.description) card.append(element('p','evc-desc',outing.description));
