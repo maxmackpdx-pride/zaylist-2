@@ -5612,16 +5612,19 @@ textarea.f-in{min-height:74px;resize:vertical}
         var glitzCueVersion=0;
         function feelGlitz(section){
           var version=++glitzCueVersion;
-          function impact(at,pitch,length,level,upper){
+          function impact(at,pitch,length,level){
             setTimeout(function(){
               if(version!==glitzCueVersion || !document.querySelector('.world.active[data-world="glitz"]')) return;
               feelMetalStrike(pitch,0,length,level);
-              if(upper) feelTone({f:upper,dur:.05,vol:.022,attack:.001});
             },at);
           }
           if(section==='sellz'){
-            impact(gelReduced ? 0 : chainTugAt,1510,.095,.057,3430);
-            impact(gelReduced ? 128 : chainDropAt,1330,.12,.061,3190);
+            var tug=gelReduced ? 0 : chainTugAt, drop=gelReduced ? 128 : chainDropAt;
+            impact(tug,1580,.046,.036);
+            impact(tug+14,2130,.023,.012);
+            impact(drop,1210,.067,.042);
+            impact(drop+19,1740,.036,.017);
+            impact(drop+47,1460,.024,.008);
           } else if(section==='giftz'){
             impact(gelReduced ? 0 : lockSeatAt-64,960,.055,.042);
             impact(gelReduced ? 64 : lockSeatAt,570,.13,.055);
