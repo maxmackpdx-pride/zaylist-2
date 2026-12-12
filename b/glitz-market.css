@@ -400,7 +400,12 @@ body.peeking #sheet:has(.world.active.gm-on) > .handle::before {
   position: sticky;
   top: 0;
   z-index: 7;
+  background: transparent !important;
+  backdrop-filter: blur(14px);
   border-radius: 0 !important;
+}
+#app .world[data-world="glitz"].gm-on > .segtabs > button:not(.on):not([aria-selected="true"]) {
+  background: transparent !important;
 }
 .gm-workspace :is(.gm-discover,.gm-results-head) {
   position: sticky;
@@ -418,7 +423,6 @@ body.peeking #sheet:has(.world.active.gm-on) > .handle::before {
   font-size: clamp(16px, 5.1cqi, 20px);
   text-wrap: balance;
 }
-#app .world[data-world="glitz"].gm-on > .segtabs::after,
 .gm-workspace :is(.gm-discover,.gm-results-head)::after {
   content: "";
   position: absolute;

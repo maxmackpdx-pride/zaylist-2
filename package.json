@@ -28,6 +28,7 @@
     "dev": "vite --port 5173 --host 127.0.0.1",
     "server": "node server/index.js",
     "start": "npm run build && node server/index.js",
+    "build:glitz-listing": "esbuild src/components/ui/glitz-listing.jsx --bundle --minify --format=iife --global-name=GlitzListing --outfile=b/glitz-listing.js",
     "build:cloth": "node scripts/build-cloth.mjs",
     "build:flyer-webgl": "node scripts/build-flyer-webgl.mjs"
   },

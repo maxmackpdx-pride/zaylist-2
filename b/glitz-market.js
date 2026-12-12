@@ -435,8 +435,9 @@
     const $ = (s) => home.querySelector(s);
     let mode = "browse", category = "All", query = "", sort = "curated", featured = null;
     let route = null, history = [], originalFocus = null, originalFocusKey = null, originalScroll = 0;
+    let unmountListing;
     const scrollParent = wrap.closest(".sheet-scroll");
-    const gal = Gallery($(".gm-feature-gallery"), sec, (it) => { featured = it; }, null, { onOpen: (it) => it && navigate({ type: "listing", id: it.id }) });
+    const gal = Gallery($(".gm-feature-gallery"), sec, (it) => { featured = it; }, null, { onOpen: (it) => it && openCard(it.id, gal.root.querySelector(".gm-viewer")) });
     gal.root.querySelector(".gm-openbtn").innerHTML = (art ? "Meet the piece" : "Take a look") + icons.arrow;
     // An intentional gallery pause control, available to mouse, touch and keyboard.
     const pause = h("button", "gm-pause", "Pause gallery");
@@ -511,6 +512,11 @@
       if (showFeature) requestAnimationFrame(gal.settle);
     }
     function panelHead(label, actions = "") { return '<div class="gm-panel-head">' + button(icons.back + 'Back', "back", "gm-back") + '<span>' + esc(label) + '</span>' + actions + '</div>'; }
+    function openCard(id, source) {
+      const from = source?.getBoundingClientRect();
+      navigate({ type: "listing", id });
+      window.GlitzListing.expand(stage.querySelector(".gm-detail"), from);
+    }
     function navigate(next, replace = false) {
       if (!route) {
         originalFocus = document.activeElement;
@@ -540,6 +546,8 @@
         (trigger || stage.querySelector(".gm-back"))?.focus({ preventScroll: true });
         return;
       }
+      unmountListing?.();
+      unmountListing = null;
       route = null;
       stage.hidden = true;
       home.hidden = false;
@@ -550,6 +558,8 @@
         (restored || home.querySelector('[data-action="mode"]'))?.focus({ preventScroll: true }); });
     }
     function renderRoute() {
+      unmountListing?.();
+      unmountListing = null;
       if (route.type === "artist") renderArtist(route.name);
       else if (route.type === "contact") renderContact(route.id, route.commission, route.offer);
       else if (route.type === "compose") renderCompose();
@@ -599,8 +609,7 @@
         <b>${position >= 0 ? requests.position(position) + " · you" : people.length + " of 3 requests"}</b>
         <span>${people.length ? Math.max(0, people.length - 1) + " of 2 waiting-list spots taken" : "One first requester · two waiting-list spots"}</span>
       </div>` : "";
-      stage.innerHTML = panelHead(names[sec]) + `
-        <article class="gm-detail" aria-labelledby="gm-title-${sec}">
+      const contents = `
           <div class="gm-detail-art">
             ${picture(item)}
             ${heart(it)}
@@ -615,9 +624,10 @@
             <div class="gm-detail-actions">${actions}</div>
             <footer class="gm-detail-footer"><dl class="gm-facts">${facts}<div><dt>${gift ? "Pickup" : "Handoff"}</dt><dd>Arrange in person</dd></div></dl>
             <p class="gm-fine">${own ? "Listing changes apply to this demo." : "Demo enquiries stay on this device."}</p></footer>
-          </div>
-        </article>` +
+          </div>`;
+      stage.innerHTML = panelHead(names[sec]) + '<div class="gm-detail-host"></div>' +
         (related.length ? `<section class="gm-related"><div class="gm-sectionline"><h3>${art ? "More from " + esc(it.seller) : sec === "mine" ? "Your other listings" : "More in " + names[sec]}</h3></div><div class="gm-product-grid">${related.map(listingCard).join("")}</div></section>` : "");
+      unmountListing = window.GlitzListing.mount(stage.querySelector(".gm-detail-host"), "gm-title-" + sec, contents);
     }
     function renderArtist(name) {
       const a = ARTISTS[name], pieces = allItems().filter((it) => it.seller === name);
@@ -698,7 +708,7 @@
       const action = b.dataset.action, value = b.dataset.value, it = value ? find(value) : null;
       if (action === 'mode') { mode = value; renderHome(); }
       if (action === 'reset') { mode = 'browse'; category = 'All'; query = ''; $(".gm-category").value = 'All'; $(".gm-search input").value = ''; renderHome(); }
-      if (action === 'listing') navigate({ type: 'listing', id: value });
+      if (action === 'listing') openCard(value, b.closest('.gm-product') || b);
       if (action === 'artist') navigate({ type: 'artist', name: value });
       if (action === 'post') navigate({ type: 'compose' });
       if (action === 'back') back();
