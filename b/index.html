@@ -2379,7 +2379,7 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./outings.css">
     <link rel="stylesheet" href="./enhance.css">
     <script src="./enhance.js" defer></script>
-<script src="./outzide-explore.js?v=trail-1" defer></script>
+<script src="./outzide-explore.js?v=trail-2" defer></script>
 <script src="./hike-please.js?v=host-forms-20261208" defer></script>
 <script src="./afterz-tabs.js?v=host-first-20261208" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
@@ -2824,7 +2824,7 @@ textarea.f-in{min-height:74px;resize:vertical}
 #flyerwall .fw-bending > .outing-photo,#flyerwall .outing-poster.fw-bending::after { visibility:hidden }
 #flyerwall .fw-bending > .fw-fold { display:block }
 </style>
-    <link rel="stylesheet" href="./world-details.css?v=1">
+    <link rel="stylesheet" href="./world-details.css?v=2">
 </head>
   <body>
     <div class="app" id="app">
@@ -3226,6 +3226,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="world" data-world="outzide">
             <div class="oz-tabs" role="tablist">
               <button class="oz-tab on" role="tab" aria-selected="true" data-oz-tab="explore">Explore</button>
+              <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="outings">Outings</button>
               <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="trip">Trip Helper</button>
             </div>
             <div class="oz-pane" data-oz-pane="explore">
@@ -3332,6 +3333,7 @@ textarea.f-in{min-height:74px;resize:vertical}
             </button>
             <button class="big-action alt" data-form="hostouting">Host an outing</button>
             </div>
+            <div class="oz-pane" data-oz-pane="outings" hidden></div>
             <div class="oz-pane" data-oz-pane="trip" hidden>
               <!-- Outzide Trip Helper (Dec 8 build): results and saves are drawn by outzide-explore.js -->
               <section class="ozt" id="ozTrip" aria-label="Trip Helper">
@@ -6220,11 +6222,11 @@ textarea.f-in{min-height:74px;resize:vertical}
              ekgBeam eases 0..1 while the WHOLE wheel is a
              heartbeat line (the first few beats after landing),
              then eases back out as the line returns to normal;
-             ekgBeat is the per-beat amplitude pulse; needzBoxSel
+             needzBoxSel
              eases 0..1 and STAYS while Needz sits landed — the
              box keeps its heartbeat shape after the rest of the
              line has gone back to normal */
-          needzLandAt:-1e9, needzBoxSel:0, ekgBeam:0, ekgBeat:0,
+          needzLandAt:-1e9, needzBoxSel:0, ekgBeam:0,
           /* ECG enhancements (Tucker, Dec 1, "all that"): the
              trace is DRAWN by a bright writing head that sweeps
              the wheel once per beat (ekgPhase is the beat-cycle
@@ -6232,19 +6234,8 @@ textarea.f-in{min-height:74px;resize:vertical}
              beat count) with a phosphor fade behind it and a
              faint monitor afterglow; the cadence is beat-pause
              (the sweep takes the first ~45% of each cycle, the
-             line rests for the remainder); ekgBeat pulses as
-             the head crosses the centre R spike, so the centre
-             dot pulses on the spike; ekgSmall is the envelope
-             that holds the centre dot SMALL — UPDATED (Tucker,
-             Dec 1): the dot now shrinks MORE than the first
-             pass's 50% (down to ~30% of its size, with a jello
-             squash as it shrinks) and STAYS small for as long
-             as Needz sits landed, easing back only when the
-             wheel leaves Needz. The heartbeat that runs
-             THROUGH it runs 2x larger (see ekgOff); the shape
-             the box KEEPS on the final stop is just 1x (see
-             gelEkgSelector) */
-          ekgPhase:0, ekgCycle:0, ekgSmall:0,
+             line rests for the remainder). */
+          ekgPhase:0, ekgCycle:0,
           /* ridezSel: Ridez's selector morph, eased 0..1 in
              gelFrame exactly like the others — 1 while Ridez
              sits landed at centre (the box has fluid-shaped
@@ -8346,10 +8337,8 @@ textarea.f-in{min-height:74px;resize:vertical}
              waveform — complexes at both sides AND at the centre
              (the box is part of the line then) — so the ENTIRE
              wheel reads as one EKG trace. The amplitude breathes
-             with each beat (gel.ekgBeat). The centre DOT does not
-             ride this offset (see the droplet loop): it stays put
-             while the line beats around it. */
-          var nek=gel.ekgBeam||0, nbeat=gel.ekgBeat||0;
+             with each beat. */
+          var nek=gel.ekgBeam||0;
           function ekgOff(x){
             if(nek<=0.004) return 0;
             var u=(x-W/2)/(W/2);
@@ -8622,17 +8611,6 @@ textarea.f-in{min-height:74px;resize:vertical}
               ctx.strokeStyle='rgba(196,255,120,'+(0.75*eg2*nek)+')';
               ctx.lineWidth=1.8;
               ctx.stroke();
-            }
-            /* the writing head itself: a hot white-green point
-               riding the centreline while it sweeps */
-            if(eph<0.52){
-              var hx=sx(W/2+headU*(W/2)), hy=arcY(hx)+ekgOff(hx);
-              var hg2=ctx.createRadialGradient(hx,hy,0,hx,hy,10);
-              hg2.addColorStop(0,'rgba(240,255,225,'+(0.95*nek)+')');
-              hg2.addColorStop(0.35,'rgba(43,255,0,'+(0.55*nek)+')');
-              hg2.addColorStop(1,'rgba(43,255,0,0)');
-              ctx.beginPath(); ctx.arc(hx,hy,10,0,Math.PI*2);
-              ctx.fillStyle=hg2; ctx.fill();
             }
             ctx.restore();
           }
@@ -9018,19 +8996,8 @@ textarea.f-in{min-height:74px;resize:vertical}
             /* LANDING JELLO: decaying squash-and-rebound after a stop */
             var jel=gelJello(now,ad2);
             if(jel){ rx*=jel.sx; ry*=jel.sy; }
-            /* NEEDZ: the centre dot shrinks MORE and STAYS
-               small (Tucker, Dec 1): down to ~30% of its size
-               while Needz sits landed — the shrink itself is
-               JELLO, a decaying squash-and-stretch wobble in
-               the first ~1.3s as the dot pulls in — and on
-               every beat it still PULSES as the writing head
-               crosses the tall R spike (nbeat) */
-            if(order[di]==='needz' && ad2<0.45 && ((gel.ekgSmall||0)>0.004 || nek>0.004)){
-              var njt=(gel.needzLandAt>0) ? (now-gel.needzLandAt)/1000 : 99;
-              var njel=(njt>0 && njt<1.35) ? Math.sin(njt*23)*0.17*Math.exp(-njt*3.1) : 0;
-              var nsc=(1-0.70*(gel.ekgSmall||0))*(1+0.16*nbeat);
-              rx*=nsc*(1+njel); ry*=nsc*(1-njel*0.85);
-            }
+            // Leave the selected stop clear for each world's line art.
+            if(ad2<0.45) continue;
             var alpha=1-0.48*Math.pow(Math.min(1,ad2/2.6),2);
             /* as absorption completes, the droplet's contrast gives
                over to the beam's own fading alpha · it becomes line */
@@ -9801,12 +9768,11 @@ textarea.f-in{min-height:74px;resize:vertical}
              at the landing, holds through ~3 beats (one every
              ~0.9s), then eases back out so the rest of the line
              returns to normal — while the box, above, keeps its
-             heartbeat shape. ekgBeat is the per-beat pulse the
-             trace's amplitude breathes with. Under reduced
+             heartbeat shape. Under reduced
              motion the line never beats; the box shape is a
              static morph and still follows its target. */
           var nTgt=(order[idx]==='needz' && !moving) ? 1 : 0;
-          if(gelReduced){ gel.needzBoxSel=nTgt; gel.ekgBeam=0; gel.ekgBeat=0; gel.ekgSmall=0; }
+          if(gelReduced){ gel.needzBoxSel=nTgt; gel.ekgBeam=0; }
           else{
             gel.needzBoxSel+=(nTgt-gel.needzBoxSel)*Math.min(1, dt*(nTgt>gel.needzBoxSel?4.2:6.5));
             if(Math.abs(nTgt-gel.needzBoxSel)<0.004) gel.needzBoxSel=nTgt;
@@ -9820,18 +9786,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               nekTgt = nbt<3.05 ? 1 : 0; /* a few beats — then the line lets go */
               var nph=nbt-Math.floor(nbt);
               gel.ekgPhase=nph; gel.ekgCycle=Math.floor(nbt);
-              /* the spike pulse fires as the head crosses the
-                 centre complex's R peak (head at u=0 is phase
-                 ~0.225 of the cycle) */
-              gel.ekgBeat = nbt<3.2 ? Math.exp(-Math.pow((nph-0.225)*4.2,2)) : 0;
-              /* the dot shrinks MORE and STAYS small (Tucker,
-                 Dec 1): ekgSmall rises fast at the landing and
-                 HOLDS at 1 for as long as Needz sits landed —
-                 no return to full size after the second beat.
-                 The droplet loop turns it into a ~30% dot with
-                 a jello squash on the shrink itself */
-              gel.ekgSmall = gelSmooth(0,0.10,nbt);
-            } else { gel.ekgBeat=0; gel.ekgSmall+=(0-gel.ekgSmall)*Math.min(1,dt*7); if(gel.ekgSmall<0.004) gel.ekgSmall=0; }
+            }
             gel.ekgBeam+=(nekTgt-gel.ekgBeam)*Math.min(1, dt*(nekTgt>gel.ekgBeam?7.5:3.0));
             if(Math.abs(nekTgt-gel.ekgBeam)<0.004) gel.ekgBeam=nekTgt;
           }
@@ -14205,29 +14160,30 @@ document.addEventListener('click', function(e){
         });
       })();
     </script>
-    <script type="module" src="../needz-embed/needz.js"></script>
+    <script type="module" src="../needz-embed/needz.js?v=profile-1"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
     <script src="./member-events.js?v=eventz-cats26-1"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=gift-requests-1"></script>
-    <script type="module" src="./map-engine.js?v=production-80a3886-cards"></script>
+    <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
     <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=inline-boards-2"></script>
     <script src="./offline-drafts.js"></script>
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=needz-1"></script>
+    <script src="./drawer-entries.js?v=needz-2"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-14"></script>
     <script src="./glitz-listing.js"></script>
-    <script src="./world-details.js"></script>
-    <script src="./glitz-market.js?v=gm-workspace-14"></script>
+    <script src="./world-details.js?v=2"></script>
+    <script src="./glitz-market.js?v=gm-shared-15"></script>
+    <script src="./world-browse.js?v=1"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-9"></script>
-    <script src="./eventz-redesign.js?v=ezr-stage-5"></script>
+    <script src="./eventz-redesign.js?v=ezr-gallery-6"></script>
     <script src="./placez-redesign.js?v=pzr-heart-4"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>

@@ -114,7 +114,7 @@
     {key:'ahead', label:'Coming up', icon:'ahead', color:'#2BFF00'}
   ];
 
-  const state = {range:'week', day:null, kind:'all', mine:false};
+  const state = {range:'ahead', day:null, kind:'all', mine:false};
 
   /* ---------- helpers ---------- */
   const now = () => (window.demoCalendarNow ? window.demoCalendarNow() : new Date());
@@ -263,10 +263,38 @@
 
   const detail = WorldDetails.create('eventz','EVENTZ',describeEvent,eventAction);
   const closeSheet = detail.close;
-  const feature = document.createElement('div');
-  feature.className = 'wd-feature';
-  root.querySelector('.ezr-head').after(feature);
-
+  const directory=worldBrowse({
+    name:'Eventz',copy:['Portland · Eventz','What’s happening?','Find a show, a dance floor or a new crowd.','Post event'],
+    placeholder:'Search events or venues',location:'Portland',
+    modes:[['browse','Discover'],['calendar','Calendar'],['saved','Saved']],
+    filters:[['all','All categories'],...KIND_TABS.slice(1).filter(([key])=>events().some(e=>e.kinds.includes(key))||key==='outdoors')],
+    sorts:[['time','Soonest'],['reverse','Latest'],['az','A–Z']],
+    title:'Upcoming events',savedTitle:'My schedule',singular:'event',plural:'events',empty:'No saved events here',
+    spotlight:'In the spotlight',openLabel:'View event',save:toggleMine,isSaved:id=>drawer.interested(id),
+    open:openSheet,post:()=>window.DemoFlows.open('G10'),
+    onMode(mode){
+      root.hidden=mode!=='calendar' && mode!=='saved';
+      state.day=null;state.range='ahead';state.kind='all';
+      state.mine=mode==='saved';setMine(state.mine);
+      render();
+    }
+  });
+  world.classList.add('gm-on','wb-eventz');
+  world.insertBefore(directory.root,root);
+  directory.extra.append(root);
+  root.hidden=true;
+  const post=world.querySelector('[data-et-action="submit"]');
+  post.textContent='Flyer Wall';
+  post.addEventListener('click',e=>{e.stopPropagation();document.getElementById('ticketBtn').click()});
+  function refreshDirectory(items){
+    const mode=state.mine?'saved':directory.mode==='saved'?'browse':directory.mode;
+    root.hidden=mode==='browse';
+    directory.update(items.map(e=>({
+      id:e.id,title:e.title,src:e.poster||'../brand/sections/eventz.svg',tags:e.kinds,going:drawer.saved(e.id),
+      cat:dayLabel(e.start)+' · '+time12(e.start),seller:e.venue,area:e.area,
+      price:price(e)+' · '+age(e),note:e.about
+    })),mode);
+  }
   /* ---------- day strip ---------- */
   function buildStrip() {
     const t = now(), today = dayStart(t), all = events();
@@ -433,9 +461,7 @@
     }
     list.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), {once:true}));
     syncDetail();
-    const first = items.find(e => e.end > t);
-    feature.hidden = !first;
-    feature.innerHTML = first ? row(first,t) : '';
+    refreshDirectory(state.mine?all.filter(e=>e.end>t):items);
   }
 
   function scrollDayIntoView(day) {
@@ -528,8 +554,8 @@
     schedBtn.setAttribute('aria-controls', 'ezrList');
     schedBtn.addEventListener('click', ev => {
       ev.stopPropagation();
-      setMine(!state.mine);
-      root.scrollIntoView({block:'start', behavior:'smooth'});
+      directory.root.querySelector('[data-action="mode"][data-value="'+(state.mine?'browse':'saved')+'"]').click();
+      directory.root.scrollIntoView({block:'start'});
     });
   }
 

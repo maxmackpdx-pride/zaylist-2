@@ -72,7 +72,7 @@
       scroll.scrollTop = origin.scroll;
       origin.wall?.classList.add('open');
       const target = origin.trigger?.isConnected ? origin.trigger :
-        world.querySelector('[data-ezr-open="'+CSS.escape(old)+'"],[data-open-spot="'+CSS.escape(old)+'"]');
+        world.querySelector('.gm-product-open[data-value="'+CSS.escape(old)+'"],[data-open-spot="'+CSS.escape(old)+'"]');
       target?.focus({preventScroll:true});
     }
     stage.addEventListener('click', e => {

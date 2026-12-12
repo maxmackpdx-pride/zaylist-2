@@ -712,7 +712,90 @@
   OzSaves.onChange(function (id) { refreshHearts(id); renderSaved(); syncMate(); });
   function hookMatch() { if (window.OzMatch && !hookMatch.done) { hookMatch.done = true; window.OzMatch.onChange(renderSaved); window.OzMatch.onChange(syncMate); } }
 
+  function installExplore(){
+    const world=document.querySelector('.world[data-world="outzide"]');
+    const browse=worldBrowse({
+      name:'Outzide',copy:['Oregon & Washington','Get out there.','Find a trail, a ride or someone to go with.','Host outing'],
+      elastic:true,placeholder:'Search spots or trails',location:'PNW',
+      modes:[['browse','Discover'],['mates','Trail Mate'],['saved','Saved']],
+      filters:[['all','All activities'],...Object.entries(ACT)],
+      sorts:[['season','In season'],['drive','Drive time'],['popular','Most saved'],['az','A–Z']],
+      title:'Explore destinations',savedTitle:'Your trail list',singular:'destination',plural:'destinations',
+      empty:'No saved spots here',spotlight:'In season',openLabel:'View destination',
+      isSaved:id=>!!saves[id],
+      save(id,btn){
+        detail.show(id,btn);
+        openSheet(id,null,detail.stage.querySelector('.oz-heart'));
+      },
+      open:(id,el)=>detail.show(id,el),
+      post:()=>window.openForm('hostOuting',{}),
+      onMode(mode,extra){extra.hidden=mode!=='mates'}
+    });
+    const explore=document.querySelector('#ozExplore');
+    explore.before(browse.root);
+    world.classList.add('gm-on','wb-outzide');
+    browse.extra.append(explore.querySelector('.oze-how'));
+    browse.extra.hidden=true;
+    const matches=document.createElement('div');
+    matches.className='wb-matches';
+    browse.extra.append(matches);
+    function sync(){
+      const ordered=[...SPOTS].sort((a,b)=>Number(b.season.includes(season()))-Number(a.season.includes(season())));
+      const rank=['timberline','trillium','silverfalls','bagby','skibowl'];
+      const order=s=>rank.indexOf(s.id)<0?99:rank.indexOf(s.id);
+      const first=ordered.filter(s=>s.season.includes(season())).sort((a,b)=>order(a)-order(b));
+      browse.update([...first,...ordered.filter(s=>!first.includes(s))].map(s=>({
+        id:s.id,title:s.name,src:s.photo,cat:s.kind,tags:[s.activity],seller:s.area,area:dur(s.activityMin)+' visit',
+        price:s.flags.closed?'Seasonal closure':dur(s.driveMin)+' drive',drive:s.driveMin,popularity:savedCount(s),
+        note:s.note,closed:!!s.flags.closed
+      })));
+      matches.replaceChildren();
+      for(const s of SPOTS){
+        const match=window.OzMatch?.status(s.id);
+        if(!saves[s.id]&&(!match||match.status==='none'))continue;
+        const btn=document.createElement('button');
+        btn.className='gm-button';
+        btn.textContent=match?.status==='matched'?match.line+' · Chat':s.name+(match?.status==='waiting'?' · Waiting':' · Pick a match');
+        btn.onclick=()=>match?.status==='matched'?OzMatch.openChat(match.thread.key):detail.show(s.id,btn);
+        matches.append(btn);
+      }
+    }
+    sync();OzSaves.onChange(sync);window.OzMatch?.onChange(sync);
+    const outings=world.querySelector('[data-oz-pane="outings"]');
+    function listOutings(){
+      const items=window.DemoOutings.all().filter(o=>o.status!=='Cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      outings.innerHTML='<section class="gm-workspace world-browse"><header class="gm-heading"><div><p class="gm-eyebrow">Group outings</p><h2>Go together.</h2><p class="gm-description">Pick a destination and set the plan for your group.</p></div><button class="gm-button gm-post" data-form="hostouting">+ Host outing</button></header>'+
+        '<div class="gm-sectionline"><h3>Public outings</h3></div><div class="wb-outing-list"></div></section>';
+      const list=outings.querySelector('.wb-outing-list');
+      if(!items.length)list.innerHTML='<p class="gm-description">No public outings yet. Host one to share it here, in Eventz and on the Flyer Wall. Private plans stay off these lists.</p>';
+      if(!items.length){
+        const heading=document.createElement('h3');
+        heading.textContent='Choose a starting point';
+        list.append(heading);
+        for(const id of ['forestpark','silverfalls','trillium']){
+          const spot=byId[id];
+          if(!spot||spot.flags.closed)continue;
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.className='wb-outing';
+          btn.innerHTML='<img alt="" src="'+esc(spot.photo)+'"><span><small>'+esc(spot.kind)+'</small><b>'+esc(spot.name)+'</b>Host here →</span>';
+          btn.onclick=()=>window.openForm('hostOuting',{spot:id});
+          list.append(btn);
+        }
+      }
+      for(const o of items){
+        const btn=document.createElement('button');
+        btn.className='wb-outing';
+        btn.innerHTML='<img alt="" src="'+esc(window.DemoOutingArt(o.spot))+'"><span><small>'+esc(DemoOutingCard.when(o))+'</small><b>'+esc(o.title)+'</b>'+esc(o.spotName)+' · '+esc(o.difficulty)+' · Up to '+Number(o.capacity)+'</span>';
+        btn.onclick=()=>window.openDemoOuting(o.id,btn);
+        list.append(btn);
+      }
+    }
+    listOutings();
+    document.addEventListener('demo:outings-changed',listOutings);
+  }
   function init() {
+    installExplore();
     hookMatch();
     renderExplore();
     renderTrip();

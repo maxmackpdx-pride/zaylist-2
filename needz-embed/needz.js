@@ -9500,7 +9500,7 @@ var he = {
 function ve() {
 	let [e, t] = (0, _.useState)(""), [n, r] = (0, _.useState)("groceries"), [i, a] = (0, _.useState)(null), [o, s] = (0, _.useState)(null), [c, l] = (0, _.useState)(!1), [u, d] = (0, _.useState)(""), f = (0, _.useRef)(null);
 	(0, _.useEffect)(() => {
-		if (!i) return;
+		if (!i || location.hostname.endsWith(".github.io")) return;
 		let e = new AbortController();
 		l(!0), d(""), s(null);
 		let t = new URL("../api/food-resources", location.href);
@@ -9522,20 +9522,25 @@ function ve() {
 		}), () => e.abort();
 	}, [i]);
 	function p(t) {
-		t.preventDefault(), a({
-			zip: e,
+        t.preventDefault();
+        if(location.hostname.endsWith(".github.io")){
+          window.open(m,"_blank","noopener,noreferrer");
+          return;
+        }
+        a({
+            zip: e,
 			type: n,
 			page: 1,
 			retry: 0
 		});
 	}
-	let m = `https://foodfinder.oregonfoodbank.org/?q=${encodeURIComponent(i?.zip || e)}${n === "snap" ? "&campaign=1" : ""}`;
+	let m = `https://foodfinder.oregonfoodbank.org/?q=${encodeURIComponent(e)}${n === "snap" ? "&campaign=1" : ""}`;
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		className: "nz-food",
 		"aria-label": "Food and groceries",
 		children: [
 			/* @__PURE__ */ (0, b.jsx)("h3", { children: "Food & groceries" }),
-			/* @__PURE__ */ (0, b.jsx)("p", { children: "Find food near you, or get help with benefits." }),
+			/* @__PURE__ */ (0, b.jsx)("p", { children: location.hostname.endsWith(".github.io") ? "Enter a ZIP code to search Oregon Food Bank. Choose a food type on their site." : "Find food near you, or get help with benefits." }),
 			/* @__PURE__ */ (0, b.jsxs)("form", {
 				onSubmit: p,
 				children: [
@@ -9558,13 +9563,13 @@ function ve() {
 						}), /* @__PURE__ */ (0, b.jsx)("button", {
 							className: "nz-contact",
 							type: "submit",
-							children: "Find food"
+							children: location.hostname.endsWith(".github.io") ? "Open Food Finder" : "Find food"
 						})]
 					}),
 					/* @__PURE__ */ (0, b.jsx)("div", {
 						className: "nz-options",
 						role: "group",
-						"aria-label": "Food type",
+						"aria-label": "Food type", hidden:location.hostname.endsWith(".github.io"),
 						children: _e.map(([e, t]) => /* @__PURE__ */ (0, b.jsx)("button", {
 							type: "button",
 							"aria-pressed": n === e,
@@ -9646,7 +9651,7 @@ function ve() {
 											href: e.website || e.sourceUrl,
 											target: "_blank",
 											rel: "noreferrer",
-											children: [e.website ? "Resource website" : "Food Finder listing", " ↗"]
+											children: [e.website ? "Resource website" : "Food Finder listing"]
 										}),
 										e.onlineUrl && /* @__PURE__ */ (0, b.jsx)("a", {
 											href: e.onlineUrl,
@@ -9695,7 +9700,7 @@ function ve() {
 				href: m,
 				target: "_blank",
 				rel: "noreferrer",
-				children: "Search Oregon Food Bank ↗"
+				children: "Search Oregon Food Bank ↗", hidden: location.hostname.endsWith(".github.io")
 			}),
 			/* @__PURE__ */ (0, b.jsxs)("section", {
 				className: "nz-benefits",
@@ -9958,7 +9963,9 @@ function Ee() {
 		]
 	});
 }
-function De({ rows: e, show: t }) {
+function De({ rows, show: t }) {
+	const [sort, setSort] = _.useState("match");
+	const e = sort === "name" ? [...rows].sort((a,b)=>a.name.localeCompare(b.name)) : rows;
 	let [n, r] = (0, _.useState)(8);
 	return /* @__PURE__ */ (0, b.jsxs)("section", {
 		"aria-label": "Matching services",
@@ -9966,7 +9973,10 @@ function De({ rows: e, show: t }) {
 		children: [
 			/* @__PURE__ */ (0, b.jsxs)("div", {
 				className: "nz-results-head",
-				children: [/* @__PURE__ */ (0, b.jsx)("h3", { children: "Services" }), /* @__PURE__ */ (0, b.jsxs)("small", {
+				children: [_.createElement("select", {
+					"aria-label":"Sort services", value:sort,
+					onChange:event=>{setSort(event.target.value); r(8)}
+				},_.createElement("option",{value:"match"},"Best match"),_.createElement("option",{value:"name"},"Name A to Z")),/* @__PURE__ */ (0, b.jsx)("h3", { children: "Services" }), /* @__PURE__ */ (0, b.jsxs)("small", {
 					"aria-live": "polite",
 					children: [
 						e.length,
@@ -9985,7 +9995,7 @@ function De({ rows: e, show: t }) {
 						className: "nz-provider-open",
 						type: "button",
 						"aria-label": "Open " + e.name,
-						onClick: () => t(e),
+						onClick: event => t(e,event.currentTarget),
 						children: [/* @__PURE__ */ (0, b.jsxs)("span", {
 							className: "nz-id",
 							children: [/* @__PURE__ */ (0, b.jsx)(Se, { r: e }), /* @__PURE__ */ (0, b.jsx)("span", {
@@ -10020,7 +10030,7 @@ function De({ rows: e, show: t }) {
 		]
 	});
 }
-function Oe({ r: e, category: t }) {
+function Oe({ r: e, category: t, save }) {
 	let n = e.howToStart || e.desc;
 	return /* @__PURE__ */ (0, b.jsxs)("article", {
 		className: "nz-details",
@@ -10031,8 +10041,11 @@ function Oe({ r: e, category: t }) {
 				children: [/* @__PURE__ */ (0, b.jsx)("span", {
 					className: "nz-logo-field",
 					children: /* @__PURE__ */ (0, b.jsx)(Se, { r: e })
-				}), /* @__PURE__ */ (0, b.jsx)("p", { children: e.sub || e.scope })]
-			}),
+				}), save]
+            }),
+            _.createElement("div",{className:"nz-identity"},
+              _.createElement("small",null,t?.title || e.categories[0]?.replaceAll("-"," ")),
+              _.createElement("h3",null,e.name),_.createElement("p",null,e.sub || e.scope)),
 			n && /* @__PURE__ */ (0, b.jsxs)("section", {
 				className: "nz-first-step",
 				children: [/* @__PURE__ */ (0, b.jsx)("h4", { children: "How to start" }), /* @__PURE__ */ (0, b.jsx)("p", { children: n })]
@@ -10050,7 +10063,7 @@ function Oe({ r: e, category: t }) {
 						href: e.url,
 						target: "_blank",
 						rel: "noreferrer",
-						children: [e.cta || "Website", " ↗"]
+						children: [e.cta || "Website"]
 					}),
 					e.email && /* @__PURE__ */ (0, b.jsxs)("a", {
 						className: "nz-contact",
@@ -10076,7 +10089,7 @@ function Oe({ r: e, category: t }) {
 						href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.addr),
 						target: "_blank",
 						rel: "noreferrer",
-						children: [e.addr, " ↗"]
+						children: [e.addr]
 					}) })] }),
 					e.sub && e.scope && /* @__PURE__ */ (0, b.jsxs)("div", { children: [/* @__PURE__ */ (0, b.jsx)("dt", { children: "Coverage" }), /* @__PURE__ */ (0, b.jsx)("dd", { children: e.scope })] })
 				]
@@ -10101,7 +10114,7 @@ function Oe({ r: e, category: t }) {
 								href: e.url,
 								target: "_blank",
 								rel: "noreferrer",
-								children: [e.cta || "Program details", " ↗"]
+								children: [e.cta || "Program details"]
 							})
 						]
 					})
@@ -10115,7 +10128,7 @@ function Oe({ r: e, category: t }) {
 						href: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.address),
 						target: "_blank",
 						rel: "noreferrer",
-						children: [e.address, " ↗"]
+						children: [e.address]
 					}),
 					e.hours && /* @__PURE__ */ (0, b.jsx)("p", { children: e.hours }),
 					e.phone && /* @__PURE__ */ (0, b.jsx)(Te, { value: e.phone })
@@ -10180,7 +10193,7 @@ function ke({ start: e, records: t, nav: n, show: r }) {
 			}),
 			e.id === "unsure" && l.some((e) => e.id === "211info") && /* @__PURE__ */ (0, b.jsx)("button", {
 				className: "nz-more",
-				onClick: () => r(l.find((e) => e.id === "211info")),
+				onClick: event => r(l.find((e) => e.id === "211info"),event.currentTarget),
 				children: "Start with 211info ↗"
 			}),
 			ie(i) && /* @__PURE__ */ (0, b.jsx)(T, { urgent: !0 }),
@@ -10194,192 +10207,11 @@ function ke({ start: e, records: t, nav: n, show: r }) {
 		]
 	});
 }
-function Ae({ nav: e, embedded: t = !1 }) {
-	let [n, r] = (0, _.useState)(null), [i, a] = (0, _.useState)(null), [o, s] = (0, _.useState)(!1), c = (0, _.useRef)(null), [l, u] = (0, _.useState)(() => ye), [d, f] = (0, _.useState)(() => ye.id || ye.query ? "ALL" : "OR"), [p, m] = (0, _.useState)(null), [h, g] = (0, _.useState)(!1), [v, y] = (0, _.useState)(0), { open: ee } = ne();
-	(0, _.useEffect)(() => {
-		(n || i) && (c.current?.focus({ preventScroll: !0 }), c.current?.scrollIntoView({ block: "start" }));
-	}, [n, i]);
-	let x = (0, _.useCallback)((e, n) => t ? a(e) : ee({
-		id: "needz:" + e.id,
-		remember: !0,
-		title: e.name,
-		accent: E(e),
-		content: /* @__PURE__ */ (0, b.jsx)(Oe, {
-			r: e,
-			category: n
-		})
-	}), [ee, t]);
-	(0, _.useEffect)(() => {
-		let e = () => {
-			u(ye), f("ALL"), ye = {
-				query: "",
-				id: ""
-			};
-		};
-		return (ye.query || ye.id) && e(), window.addEventListener("needz-focus", e), () => window.removeEventListener("needz-focus", e);
-	}, []), (0, _.useEffect)(() => {
-		let e = !0;
-		return g(!1), se().then((t) => {
-			e && m(t);
-		}).catch(() => {
-			e && g(!0);
-		}), () => {
-			e = !1;
-		};
-	}, [v]), (0, _.useEffect)(() => {
-		if (!l.id || !p) return;
-		let e = p.resources.find((e) => e.id === l.id);
-		e && x(e), u((e) => ({
-			...e,
-			id: ""
-		}));
-	}, [
-		l.id,
-		p,
-		x
-	]);
-	let te = p?.resources.filter((e) => de(e, d)) || [], S = l.query.trim(), re = ie(S);
-	return /* @__PURE__ */ (0, b.jsxs)("section", {
-		className: "nz-directory",
-		"aria-label": "Needz resource directory",
-		children: [
-			/* @__PURE__ */ (0, b.jsxs)("header", {
-				className: "nz-heading",
-				children: [/* @__PURE__ */ (0, b.jsxs)("div", {
-					className: "nz-region",
-					children: [
-						/* @__PURE__ */ (0, b.jsx)(xe, { type: "area" }),
-						/* @__PURE__ */ (0, b.jsxs)("select", {
-							value: d,
-							"aria-label": "Service area",
-							onChange: (e) => f(e.target.value),
-							children: [
-								/* @__PURE__ */ (0, b.jsx)("option", {
-									value: "OR",
-									children: "Oregon + Vancouver"
-								}),
-								/* @__PURE__ */ (0, b.jsx)("option", {
-									value: "WA",
-									children: "Washington"
-								}),
-								/* @__PURE__ */ (0, b.jsx)("option", {
-									value: "ALL",
-									children: "All areas"
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, b.jsx)(xe, { type: "down" })
-					]
-				}), p && /* @__PURE__ */ (0, b.jsxs)("span", { children: [/* @__PURE__ */ (0, b.jsx)("b", { children: te.length }), " organizations"] })]
-			}),
-			/* @__PURE__ */ (0, b.jsxs)("h2", {
-				className: "display",
-				children: ["What do you ", /* @__PURE__ */ (0, b.jsx)("em", { children: "need?" })]
-			}),
-			/* @__PURE__ */ (0, b.jsx)("p", {
-				className: "nz-intro",
-				children: "Choose a starting point."
-			}),
-			/* @__PURE__ */ (0, b.jsx)(Ce, {
-				value: l.query,
-				set: (e) => u({
-					id: "",
-					query: e
-				})
-			}),
-			!S && /* @__PURE__ */ (0, b.jsx)("div", {
-				className: "nz-starts",
-				children: fe.map((e) => /* @__PURE__ */ (0, b.jsxs)("button", {
-					type: "button",
-					style: { "--nz": e.accent },
-					"aria-expanded": n?.id === e.id,
-					"aria-controls": "needz-selection",
-					onClick: () => {
-						a(null), s(!1), r(n?.id === e.id ? null : e);
-					},
-					disabled: !p && e.id !== "food",
-					children: [
-						/* @__PURE__ */ (0, b.jsx)("span", {
-							className: "nz-route-icon",
-							children: /* @__PURE__ */ (0, b.jsx)(xe, { type: e.id })
-						}),
-						/* @__PURE__ */ (0, b.jsxs)("span", { children: [/* @__PURE__ */ (0, b.jsx)("strong", { children: e.title }), /* @__PURE__ */ (0, b.jsx)("small", { children: e.hint })] }),
-						/* @__PURE__ */ (0, b.jsx)("span", {
-							className: "nz-start-chevron",
-							children: /* @__PURE__ */ (0, b.jsx)(xe, { type: "chevron" })
-						})
-					]
-				}, e.id))
-			}),
-			!n && /* @__PURE__ */ (0, b.jsx)(T, { urgent: re }),
-			!S && /* @__PURE__ */ (0, b.jsx)("button", {
-				type: "button",
-				className: "nz-browse",
-				onClick: () => {
-					r(null), a(null), s(!0);
-				},
-				children: "Browse all resources"
-			}),
-			(n || i || o) && /* @__PURE__ */ (0, b.jsxs)("section", {
-				id: "needz-selection",
-				tabIndex: -1,
-				ref: c,
-				className: "nz-selection",
-				style: { "--nz": n?.accent || "var(--red)" },
-				children: [
-					/* @__PURE__ */ (0, b.jsx)("button", {
-						type: "button",
-						className: "nz-back",
-						onClick: () => {
-							r(null), a(null), s(!1);
-						},
-						children: "Back to all needs"
-					}),
-					i ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [
-						/* @__PURE__ */ (0, b.jsx)("button", {
-							className: "nz-back",
-							onClick: () => a(null),
-							children: "Back to results"
-						}),
-						/* @__PURE__ */ (0, b.jsx)("h3", { children: i.name }),
-						/* @__PURE__ */ (0, b.jsx)(Oe, {
-							r: i,
-							category: n || void 0
-						})
-					] }) : n?.id === "food" ? /* @__PURE__ */ (0, b.jsx)(ve, {}) : n ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)("h3", { children: n.title }), /* @__PURE__ */ (0, b.jsx)(ke, {
-						start: n,
-						records: te,
-						nav: e,
-						show: (e) => x(e, n)
-					}, n.id + d)] }) : /* @__PURE__ */ (0, b.jsx)(De, {
-						rows: te,
-						show: x
-					}),
-					/* @__PURE__ */ (0, b.jsx)(Ee, {})
-				]
-			}),
-			h ? /* @__PURE__ */ (0, b.jsxs)("p", {
-				role: "alert",
-				children: [
-					"Directory unavailable.",
-					" ",
-					/* @__PURE__ */ (0, b.jsx)("button", {
-						type: "button",
-						className: "nz-back",
-						onClick: () => y((e) => e + 1),
-						children: "Retry"
-					})
-				]
-			}) : p ? S ? /* @__PURE__ */ (0, b.jsxs)(b.Fragment, { children: [/* @__PURE__ */ (0, b.jsx)(De, {
-				rows: ue(te, S),
-				show: x
-			}), /* @__PURE__ */ (0, b.jsx)(Ee, {})] }) : null : /* @__PURE__ */ (0, b.jsx)("p", {
-				role: "status",
-				children: "Loading services…"
-			})
-		]
-	});
-}
+import {directory} from './directory.js?v=1';
+const Ae=directory(_, {load:se,starts:fe,matches:ue,inArea:de,urgent:ie,accent:E,
+  Icon:xe,Search:Ce,Talk:T,Safety:Ee,Results:De,Category:ke,Food:ve,Details:Oe,
+  focus(){const request=ye; ye={query:"",id:""};return request.id||request.query?request:null;}
+});
 // src/tokens.css?inline
 var D = ":root{--blue:#06f;--cyan:#0ff;--magenta:#ff1fa0;--acid-yellow:#d4ff00;--violet:#7b00ff;--orange:#ff7b00;--red:red;--acid-green:#2bff00;--afterz-yellow:#fd0;--z-oled:#000;--z-black:#050506;--ink:#fff;--ink-dim:#b9b9c4;--ink-faint:#76767f;--line:#26262e;--surface:#0b0b0e;--surface-2:#121218;--day-mon:#7b00ff;--day-tue:#06f;--day-wed:#fd0;--day-thu:#0ff;--day-fri:#ff1fa0;--day-sat:#2bff00;--day-sun:#ff7b00;--spectrum-seam:linear-gradient(90deg, #06f, #0ff, #2bff00, #d4ff00, #fd0, #ff7b00, red, #ff1fa0, #7b00ff);--lens-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 36' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.012' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='.03' stop-color='%23fff' stop-opacity='.62'/%3E%3Cstop offset='.06' stop-color='%23fff' stop-opacity='.88'/%3E%3Cstop offset='.1' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.9' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.94' stop-color='%23fff' stop-opacity='.88'/%3E%3Cstop offset='.97' stop-color='%23fff' stop-opacity='.62'/%3E%3Cstop offset='.988' stop-color='%23fff' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 36L0 26A26 26 0 0 1 26 0L374 0A26 26 0 0 1 400 26L400 36L399.72 31L399.5 26A25.3 25.3 0 0 0 374 1.02C367 0.98 360 1.05 344 1.66C330 1.9 318 2.1 308 2.38C296 2.66 286 2.98 278 3.3C268 3.62 258 3.86 248 4.04C238 4.2 230 4.29 222 4.36C214 4.4 207 4.4 200 4.4C193 4.4 186 4.4 178 4.36C170 4.29 162 4.2 152 4.04C142 3.86 132 3.62 122 3.3C114 2.98 104 2.66 92 2.38C78 2.06 66 1.82 56 1.66C48 1.5 40 1.3 34 1.16C30 1.08 28 1.04 26 1.02A25.3 25.3 0 0 0 0.5 26L0.28 31Z'/%3E%3C/svg%3E\");--spectrum-ring:conic-gradient(from 210deg, #06f, #0ff, #2bff00, #d4ff00, #fd0, #ff7b00, red, #ff1fa0, #7b00ff, #06f);--panel-cyan:#19e3ff;--panel-orange:#ff8c00;--prod-chrome:#aeb7c4;--ink-border-strong:#333;--w-hub:#fff;--w-placez:#fff;--w-afterz:#fd0;--w-outzide:#ff7b00;--w-zaydark:red;--w-mizzed:#ff1fa0;--w-ridez:#ff7b00;--w-houz:#0ff;--w-needz:#2bff00;--w-gigz:#7b00ff;--w-gigz-acid:#d4ff00;--w-glitz:#d4af37;--w-scenez:#2e5bff;--w-heart:#f35;--w-tire-cyan:#0ff;--w-tire-white:#fff;--w-smoke-pink:#ffc7e3;--ease:cubic-bezier(.16, 1, .3, 1);--font-display:\"Barlow Condensed\", \"Arial Narrow\", sans-serif;--font-body:\"Barlow\", \"Helvetica Neue\", sans-serif;--font-mono:\"JetBrains Mono\", ui-monospace, monospace}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{background:#000;margin:0;padding:0}body{font-family:var(--font-body);color:var(--ink);overscroll-behavior:none}button{color:inherit;cursor:pointer;background:0 0;border:none;font-family:inherit}input,textarea,select{font-family:inherit}img{max-width:100%;display:block}a{color:var(--cyan)}#root{min-height:100dvh}.phone{background:var(--z-oled);flex-direction:column;width:100%;max-width:480px;height:100dvh;margin:0 auto;display:flex;position:relative;overflow:hidden}.glass{-webkit-backdrop-filter:blur(18px)saturate(1.3);border:1px solid var(--glass-edge,var(--cyan));background:#050506c7;border-radius:22px}.seam{background:var(--spectrum-seam);border:none;height:2px}.eyebrow{font-family:var(--font-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);font-size:10px}.display{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.01em}.mono{font-family:var(--font-mono)}.btn-word{border:1px solid var(--btn-edge,var(--cyan));background:var(--z-black);min-height:44px;font-family:var(--font-display);letter-spacing:.08em;text-transform:uppercase;border-radius:22px;justify-content:center;align-items:center;gap:8px;padding:0 18px;font-size:17px;font-weight:700;display:inline-flex}.btn-word:active{transform:scale(.98)}.chip{border:1px solid var(--chip-edge,var(--line));min-height:30px;font-family:var(--font-mono);letter-spacing:.06em;white-space:nowrap;background:#050506b8;border-radius:999px;align-items:center;gap:6px;padding:3px 10px;font-size:11px;display:inline-flex}.heart-btn{border:1px solid var(--orange);background:#050506b8;border-radius:50%;flex:none;justify-content:center;align-items:center;width:44px;height:44px;display:inline-flex}.heart-btn svg{width:20px;height:20px}.heart-btn .heart-fill{fill:none;stroke:var(--drawer-accent,var(--orange));stroke-width:2px;transition:stroke .5s var(--ease), fill .5s var(--ease)}.heart-btn.on .heart-fill{fill:var(--drawer-accent,var(--red));stroke:var(--drawer-accent,var(--red))}.stub-note{border:1px dashed var(--ink-faint);color:var(--ink-dim);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45}.stub-note b{color:var(--ink);font-family:var(--font-mono);letter-spacing:.18em;margin-bottom:4px;font-size:10px;display:block}@media (prefers-reduced-motion:reduce){*,:before,:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}.maplibregl-ctrl-attrib{color:#9a9aa2!important;background:#050506c7!important;font-size:9.5px!important}.maplibregl-ctrl-attrib a{color:#c9c9cf!important}.maplibregl-ctrl-attrib-button{filter:invert(.8)}.boardz-punk-scope{--text-hi:#fff;--text-mid:#ababab;--ab-accent:var(--magenta)}.section-title{align-items:center;gap:8px;min-width:0;display:inline-flex}.section-mark{object-fit:contain;width:24px;height:24px;display:block}.project-links{flex-wrap:wrap;align-items:center;gap:.5rem;padding:1rem;display:flex}.project-links a{align-items:center;min-height:44px;display:inline-flex}", je = ".nz-directory,.nz-category,.nz-details{--nz:var(--card-edge,var(--w-needz));--nz-label:var(--nz);--nz-on-fill:var(--z-black);--nz-edge:color-mix(in srgb, var(--nz) 28%, var(--line));--nz-wash:color-mix(in srgb, var(--nz) 7%, var(--surface));min-width:0;color:var(--ink);font-family:var(--font-body);overflow-wrap:anywhere}:is(.nz-category,.nz-details):is([data-category=work],[data-category=people]){--nz-label:var(--ink);--nz-on-fill:var(--ink)}.nz-directory{--nz:var(--w-needz);gap:8px;padding:0 16px 16px;display:grid}.nz-heading,.nz-region,.nz-results-head,.nz-search,.nz-quick-call,.nz-row-hours,.nz-provider-head,.nz-talk-trigger{align-items:center;display:flex}.nz-directory svg,.nz-category svg,.nz-details svg{flex:none;width:20px;height:20px}.nz-directory :is(button,a,select):focus-visible,.nz-category :is(a,summary):focus-visible,.nz-details :is(a,summary):focus-visible{outline:2px solid var(--nz);outline-offset:-2px}.nz-heading{justify-content:space-between;gap:8px;min-width:0}.nz-heading>span,.nz-results-head small{color:var(--ink-dim);font:400 13px/1.25 var(--font-body)}.nz-heading>span b{font:400 12px var(--font-mono);color:var(--ink)}.nz-region{min-height:44px;color:var(--nz);flex:none;position:relative}.nz-region>svg{pointer-events:none;width:15px;height:15px;position:absolute;left:0}.nz-region>svg:last-child{width:12px;height:12px;color:var(--ink-dim);left:auto;right:2px}.nz-region select{appearance:none;min-height:44px;color:var(--ink);font:600 14px var(--font-body);cursor:pointer;background:0 0;border:0;border-radius:0;padding:0 19px 0 21px}.nz-region option{color:var(--ink);background:var(--z-black)}.nz-directory>h2{font:800 clamp(28px, 8vw, 38px)/1 var(--font-display);letter-spacing:-.01em;margin:-3px 0 2px}.nz-directory>h2 em{color:var(--nz);font-style:normal}.nz-search{border:1px solid var(--line);background:var(--surface-2);border-radius:22px;gap:9px;min-height:44px;padding:0 5px 0 14px;box-shadow:inset 0 1px #ffffff0d}.nz-search:focus-within{border-color:var(--nz)}.nz-search>svg{width:18px;height:18px;color:var(--ink-dim)}.nz-search input{min-width:0;height:42px;color:var(--ink);font:400 16px/1.2 var(--font-body);background:0 0;border:0;outline:none;flex:1;padding:0}.nz-search input::placeholder{opacity:1;color:var(--ink-dim)}.nz-search input::-webkit-search-cancel-button{display:none}.nz-search button{min-width:44px;min-height:44px;color:var(--ink);font-size:23px}.nz-starts{isolation:isolate;border:1px solid var(--line);background:var(--line);border-radius:16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;display:grid;overflow:hidden;box-shadow:0 3px 10px #0000003d}.nz-starts>button{text-align:left;background:color-mix(in srgb, var(--nz) 6%, var(--surface));min-width:0;min-height:58px;box-shadow:inset 2px 0 var(--nz);grid-template-columns:23px minmax(0,1fr);align-items:center;gap:8px;padding:6px 9px;display:grid}.nz-starts>button:is(:hover,:focus-visible){background:color-mix(in srgb, var(--nz) 15%, var(--surface))}.nz-provider:focus-within{background:var(--nz-wash)}.nz-route-icon{color:var(--nz);place-items:center;display:grid}.nz-starts strong,.nz-starts small{display:block}.nz-starts strong{font:600 clamp(13px, 3.7vw, 16px)/1.13 var(--font-body);color:var(--ink)}.nz-starts small{font:400 12px/1.15 var(--font-body);color:var(--ink-dim);margin-top:3px}.nz-talk{border:1px solid var(--nz-edge);background:linear-gradient(105deg, var(--nz-wash), var(--surface) 75%);border-radius:22px;align-self:start;min-width:0;overflow:hidden}.nz-talk-trigger{text-align:left;width:100%;min-height:44px;color:var(--ink);font:600 15px/1.2 var(--font-body);gap:9px;padding:5px 13px}.nz-talk-trigger>svg{color:var(--nz)}.nz-disclosure{color:var(--nz);place-items:center;margin-left:auto;display:grid}.nz-disclosure svg{width:16px;height:16px}.nz-talk.is-open .nz-disclosure{transform:rotate(180deg)}.nz-talk-body{border-top:1px solid var(--nz-edge);padding:10px 14px 8px}.nz-talk-body h3,.nz-results-head h3,.nz-first-step h4{font:700 22px/1.06 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin:0}.nz-talk-body p,.nz-category p,.nz-details p{color:var(--ink-dim);font:400 15px/1.42 var(--font-body);margin:.3em 0 .55em}.nz-talk-body .nz-line{border-top:1px solid var(--line);padding:9px 0}.nz-line>strong,.nz-fold h4{font:600 16px/1.2 var(--font-body);color:var(--ink)}.nz-talk-body .nz-emergency{margin-bottom:0}.nz-actions,.nz-links{flex-wrap:wrap;align-items:center;gap:6px;display:flex}.nz-contact,.nz-more,.nz-links button{border:1px solid var(--nz-edge);min-width:44px;min-height:44px;font:700 16px/1.1 var(--font-display);letter-spacing:.025em;text-align:center;color:var(--ink);background:var(--z-black);border-radius:22px;justify-content:center;align-items:center;gap:6px;padding:5px 13px;text-decoration:none;display:inline-flex}.nz-contact svg{width:15px;height:15px}.nz-actions>.nz-call:first-child{background:var(--nz);color:var(--nz-on-fill);border-color:var(--nz)}.nz-back,.nz-more{color:var(--nz-label);min-height:44px}.nz-actions>a:not(.nz-contact),.nz-emergency>a,.nz-source a,.nz-fold section>a{min-height:44px;color:var(--nz-label);text-underline-offset:.15em;align-items:center;text-decoration-thickness:1px;display:inline-flex}.nz-category,.nz-details{gap:14px;display:grid}.nz-first-step{padding:0 0 2px}.nz-first-step h4{margin-bottom:5px;font-size:20px}.nz-first-step p{color:var(--ink-dim);margin:0}.nz-options{flex-wrap:wrap;align-items:center;gap:4px;display:flex}.nz-options button{border:1px solid var(--line);background:var(--surface);min-width:44px;min-height:44px;color:var(--ink-dim);font:400 12px/1.15 var(--font-mono);border-radius:999px;justify-content:center;align-items:center;padding:0 10px;display:inline-flex}.nz-options button[aria-pressed=true]{color:var(--nz-label);border-color:var(--nz);background:var(--nz-wash)}.nz-links button{flex:1}.nz-results-head{justify-content:space-between;gap:7px;padding-bottom:9px}.nz-organizations{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;display:grid}.nz-provider{aspect-ratio:4/5;border:1px solid var(--line);background:var(--surface);border-radius:16px;flex-direction:column;min-width:0;display:flex;position:relative;overflow:hidden}.nz-provider-open{text-align:left;width:100%;min-width:0;min-height:0;color:var(--ink);flex-direction:column;flex:1;align-items:stretch;padding:0;display:flex}.nz-id,.nz-logo-field{isolation:isolate;background:radial-gradient(ellipse at 44% 0%, #ffffff21, transparent 73%), var(--surface-2);place-items:center;display:grid;position:relative;overflow:hidden}.nz-id{aspect-ratio:3;border-bottom:1px solid var(--line);flex:none;grid-template:minmax(0,1fr)/minmax(0,1fr);width:100%;padding:2px 16px}.nz-profile-arrow{color:var(--ink-dim);position:absolute;top:7px;right:7px}.nz-profile-arrow svg{width:13px;height:13px}.nz-mark,.nz-monogram{aspect-ratio:128/80;width:88px;max-width:100%;display:block}.nz-id>.nz-mark{width:auto;height:100%}.nz-mark{background-repeat:no-repeat;background-size:1000% 1000%}.nz-monogram{color:var(--nz);font:800 23px var(--font-display);place-items:center;display:grid}.nz-provider-copy{grid-auto-rows:max-content;align-content:start;gap:4px;min-height:0;padding:9px 10px;display:grid;overflow:hidden}.nz-provider-copy strong,.nz-provider-copy small,.nz-row-hours>span{-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}.nz-provider-copy strong{color:var(--ink);font:600 16px/1.13 var(--font-body)}.nz-provider-copy small{color:var(--ink-dim);font:400 12px/1.2 var(--font-body)}.nz-row-hours{color:var(--ink-dim);font:400 11px/1.2 var(--font-body);gap:4px}.nz-row-hours svg{width:12px;height:12px}.nz-row-hours>span{-webkit-line-clamp:1}.nz-quick-call{border-top:1px solid var(--line);min-height:44px;color:var(--nz-label);font:400 12px/1.15 var(--font-mono);flex:none;gap:6px;padding:4px 10px;text-decoration:none}.nz-quick-call svg{color:var(--nz);width:14px;height:14px}.nz-more{margin:10px 0 0}.nz-provider-head{gap:13px}.nz-provider-head .nz-logo-field{aspect-ratio:5/3;border:1px solid var(--line);border-radius:12px;flex:none;width:76px;padding:3px 8px}.nz-provider-head p{color:var(--ink);margin:0;font-weight:600}.nz-facts{background:var(--surface);border-radius:16px;margin:0;padding:0 12px}.nz-facts>div{grid-template-columns:minmax(56px,22%) minmax(0,1fr);align-items:baseline;gap:9px;padding:10px 0;display:grid}.nz-facts>div+div{border-top:1px solid var(--line)}.nz-facts dt,.nz-facts dd{font:400 14px/1.36 var(--font-body);margin:0}.nz-facts dt{color:var(--ink-dim)}.nz-facts dd a{min-height:44px;color:var(--ink);-webkit-text-decoration-color:var(--nz-edge);text-decoration-color:var(--nz-edge);text-underline-offset:.2em;align-items:center;display:flex}.nz-fold{border-top:1px solid var(--line)}.nz-fold summary,.nz-talk-body details summary{cursor:pointer;min-height:44px;color:var(--ink);font:600 16px/1.2 var(--font-body);padding:12px 0}.nz-fold summary small{font:400 12px var(--font-mono);color:var(--ink-dim);margin-left:5px}.nz-fold section{border-top:1px solid var(--line);padding:12px 0}.nz-fold h4{margin:0 0 4px}.nz-fold .nz-actions{margin-top:4px}.nz-source{border-top:1px solid var(--line);font:400 12px/1.3 var(--font-body);color:var(--ink-dim);padding-top:3px}.nz-source a{color:var(--ink-dim)}@media (width<=385px){.nz-provider-copy:has(.nz-row-hours) small{-webkit-line-clamp:1}}@media (width<=355px){.nz-directory{padding-inline:12px}.nz-starts>button{grid-template-columns:17px minmax(0,1fr);gap:5px;padding-inline:6px}.nz-route-icon svg{width:17px;height:17px}.nz-starts small{font-size:11px}.nz-provider-copy{gap:3px;min-height:0;padding:7px;overflow:hidden}.nz-provider-copy strong{font-size:14px}.nz-quick-call{padding-inline:7px;font-size:11px}}@media (height<=740px){.mdock.drawer[data-detent=tall] .wheel-hero-header .wheel-hero[data-world=needz]{height:46px}.nz-directory{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 7px}.nz-heading{display:contents}.nz-heading>span{display:none}.nz-directory>h2{justify-self:end;margin:0;font-size:clamp(20px,6.4vw,29px)}.nz-directory>:not(.nz-heading,h2){grid-column:1/-1}.nz-starts>button{min-height:44px;padding-block:2px}}.nz-directory{--nz:var(--red);gap:12px;padding-top:12px}.nz-intro{color:var(--ink-dim);font:400 17px/1.4 var(--font-body);margin:0 0 3px}.nz-starts{box-shadow:none;background:0 0;border:0;border-radius:0;flex-direction:column;gap:0;display:flex}.nz-starts>button{border-bottom:1px solid var(--line);min-height:76px;box-shadow:none;background:0 0;grid-template-columns:30px minmax(0,1fr);gap:16px;padding:13px 4px}.nz-starts>button[aria-expanded=true]{background:color-mix(in srgb,var(--nz) 8%,transparent)}.nz-route-icon svg{width:27px;height:27px}.nz-starts strong{font:700 23px/1.1 var(--font-display);text-transform:uppercase}.nz-starts small{font:400 15px/1.35 var(--font-body)}.nz-talk{--nz:var(--red);border-color:var(--red);background:var(--z-black);border-radius:16px}.nz-talk-trigger{min-height:56px;font:700 20px/1.2 var(--font-display)}.nz-browse{min-height:44px;color:var(--ink-dim);font:400 16px var(--font-body);justify-self:start;text-decoration:underline}.nz-selection{gap:14px;scroll-margin-top:12px;display:grid}.nz-selection h3{font:700 29px/1.1 var(--font-display);margin:0}.nz-organizations{grid-template-columns:minmax(0,1fr)}.nz-provider{--nz-edge:color-mix(in srgb,var(--nz) 50%,var(--line));aspect-ratio:auto;border-color:var(--nz-edge)}.nz-id{aspect-ratio:2.6;border-color:var(--nz-edge);background:linear-gradient(135deg,color-mix(in srgb,var(--nz) 12%,var(--surface)),var(--surface))}.nz-id>.nz-mark{width:150px}.nz-provider-copy{padding:14px}.nz-provider-copy strong{font:700 25px/1.1 var(--font-display)}.nz-provider-copy small{font-size:15px}.nz-quick-call{border-color:var(--nz-edge)}.nz-safety{border:1px solid var(--line);color:var(--ink-dim);border-radius:12px;margin:8px 0;padding:14px}.nz-safety summary{cursor:pointer;min-height:44px;color:var(--ink);font:600 18px var(--font-body);align-items:center;display:flex}.nz-food{--nz:var(--orange);gap:14px;display:grid}.nz-food h4{font:700 24px/1.15 var(--font-display);margin:0}.nz-food p{font:400 16px/1.45 var(--font-body);margin:0}.nz-food form{gap:10px;display:grid}.nz-food label{font:600 14px var(--font-body)}.nz-zip{gap:8px;display:flex}.nz-zip input{border:1px solid var(--line);width:0;min-width:0;min-height:48px;color:var(--ink);background:var(--surface);font:400 18px var(--font-body);border-radius:12px;flex:1;padding:10px 14px}.nz-food .nz-options{gap:8px}.nz-food-row{border-bottom:1px solid var(--line);gap:8px;padding:18px 0;display:grid}.nz-food-row small{color:var(--orange);font:400 12px var(--font-mono)}.nz-food .nz-actions a{min-height:44px;color:var(--ink);text-underline-offset:4px;align-items:center;display:inline-flex}.nz-food-notes{white-space:pre-line;color:var(--ink-dim)}.nz-food .nz-food-source{color:var(--ink-dim);font-size:12px}.nz-benefits{border-top:1px solid var(--line);gap:10px;padding-top:14px;display:grid}@media (width<=355px){.nz-starts>button{grid-template-columns:27px minmax(0,1fr);gap:12px;padding:12px 4px}.nz-starts small{font-size:14px}.nz-starts strong{font-size:23px}}@media (height<=740px){.nz-directory{grid-template-columns:minmax(0,1fr);display:grid}.nz-heading{display:flex}.nz-heading>span{display:block}.nz-directory>h2{justify-self:start;font-size:32px}.nz-starts>button{min-height:76px;padding-block:13px}}.nz-starts>button{grid-template-columns:30px minmax(0,1fr) 20px}.nz-start-chevron{color:var(--ink-dim)}.nz-selection{outline:none;min-height:calc(100dvh - 240px)}", Me = class extends HTMLElement {
 	root = null;
@@ -10388,7 +10220,10 @@ var D = ":root{--blue:#06f;--cyan:#0ff;--magenta:#ff1fa0;--acid-yellow:#d4ff00;-
 		let e = this.shadowRoot || this.attachShadow({ mode: "open" }), t = document.createElement("style");
 		t.textContent = D.replaceAll(":root", ":host") + "\n" + je + "\n:host{display:block;color:var(--ink);background:var(--z-black);font-family:var(--font-body)} button:disabled{opacity:.45;cursor:wait}";
 		let n = document.createElement("div");
-		e.replaceChildren(t, n), this.root = (0, v.createRoot)(n), this.root.render(/* @__PURE__ */ (0, b.jsx)(S, { children: /* @__PURE__ */ (0, b.jsx)(Ae, { embedded: !0 }) }));
+		const style=document.createElement("link");
+        style.rel="stylesheet";
+        style.href=new URL("./directory.css?v=1",import.meta.url).href;
+        e.replaceChildren(t,style,n), this.root = (0, v.createRoot)(n), this.root.render(/* @__PURE__ */ (0, b.jsx)(S, { children: /* @__PURE__ */ (0, b.jsx)(Ae, { embedded: !0 }) }));
 	}
 	disconnectedCallback() {
 		queueMicrotask(() => {

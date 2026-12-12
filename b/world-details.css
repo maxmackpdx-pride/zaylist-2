@@ -81,3 +81,44 @@
 .wd-stage .wd-route dd{white-space:nowrap;font-size:clamp(14px,5.2cqi,20px)}
 .wd-stage .gm-detail-heading h2{max-width:100%}
 .wd-stage .gm-panel-head{padding-top:12px}
+
+/* Glitz browsing layout. Keep the room-specific header and actions. */
+.wb-eventz .world-browse{--g:#61faff;--gm-metal:linear-gradient(100deg,#00c5ce,#c5ffff,#20f8ff)}
+.wb-outzide .world-browse{--g:#ff942d;--gm-metal:linear-gradient(100deg,#ff7900,#ffcd8d,#ff8212)}
+#app .world.gm-on:is(.wb-eventz,.wb-outzide)>:is(.et-actions,.oz-tabs){position:sticky;top:0;z-index:20;background:#000d;backdrop-filter:blur(15px)}
+#app .world.wb-eventz :is(#etLineup,#etMore,#etHearted,#etSchedule,.ezr-head,.ezr-kinds,.ezr-countrow){display:none!important}
+#app .world.wb-outzide #ozExplore :is(.oze-rail,.oze-h:nth-of-type(-n+2)){display:none!important}
+#app .wb-outzide #ozExplore>.oze-h:not(:has(+.oze-ridez)){display:none!important}
+#app .wb-outzide .wb-options>.oze-how{display:block!important;margin:0 -10px 20px}
+.world-browse .gm-results .gm-product-title{line-height:1.08}
+.world-browse .wb-more{width:100%;margin:20px 0}
+.world-browse .gm-results .gm-price{font:700 15px/1.25 'Barlow Condensed',sans-serif;white-space:normal}
+.world-browse .gm-results .gm-product-location{white-space:normal;text-align:left}
+.world-browse .gm-product-seller{overflow-wrap:anywhere}
+.world-browse .wb-options .ezr{padding:0;margin:0}
+.world-browse .wb-options .ezr.is-mine>:not(.ezr-list){display:none}
+.world-browse .wb-options .ezr.is-mine .ezr-list{margin:0 0 12px}
+.world-browse .gm-saved-count{font-variant-numeric:tabular-nums}
+.wb-outzide .gm-product .gm-picture:after{position:absolute;content:'';bottom:0;left:0;right:0;height:7px;background:#ff810f;clip-path:polygon(0 51%,10% 10%,16% 60%,25% 18%,30% 38%,42% 7%,48% 51%,59% 25%,68% 70%,77% 3%,89% 55%,100% 20%,100% 100%,0 100%)}
+.wb-outzide .oz-elastic .gm-eyebrow{margin:22px 0 12px}
+.oz-strips{display:flex;flex-direction:column;gap:8px}
+.oz-strips button{display:block;position:relative;overflow:hidden;height:clamp(44px,15cqi,64px);width:100%;padding:0;border-radius:15px;border:1px solid #fff2;background:#111;color:white;text-align:left;transition:height .52s cubic-bezier(.2,.8,.2,1.06)}
+.oz-strips button[aria-expanded=true]{height:clamp(192px,64cqi,295px)}
+.oz-strips img,.oz-strips button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s,transform .65s}
+.oz-strips button:after{content:'';background:linear-gradient(transparent 26%,#020407df);opacity:0}
+.oz-strips button[aria-expanded=true]:after{opacity:1}
+.oz-strips button[aria-expanded=false] img{opacity:.47;transform:scale(1.07)}
+.oz-num{position:absolute;inset:0;display:grid;place-items:center;font:600 12px 'JetBrains Mono',monospace;color:#fff}
+.oz-strips button[aria-expanded=true] .oz-num{opacity:0}
+.oz-caption{position:absolute;inset:auto 16px 16px;display:grid;justify-items:start;gap:7px;z-index:1;text-transform:uppercase;transition:opacity .24s .12s,transform .45s}
+.oz-caption small{font:500 10px 'JetBrains Mono',monospace;border:1px solid #fff7;padding:5px 9px;border-radius:20px;background:#08080a70}
+.oz-caption b{font:800 32px/1 'Barlow Condensed',sans-serif}
+.oz-caption span{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.09em}
+.oz-strips button[aria-expanded=false] .oz-caption{opacity:0;transform:translateY(32px);transition-delay:0s}
+.wb-matches{display:grid;gap:10px;margin:12px 0}
+.wb-outing{display:flex;gap:12px;align-items:center;width:100%;color:#ccc;background:#121214;text-align:left;border:1px solid #fff2;border-radius:15px;padding:10px;margin-bottom:12px}
+.wb-outing img{width:28%;height:112px;object-fit:cover;border-radius:10px}
+.wb-outing b{display:block;color:white;font:700 24px/1.1 'Barlow Condensed',sans-serif;margin:6px 0;overflow-wrap:anywhere}
+.wb-outing small{color:var(--g)}
+@media(prefers-reduced-motion:reduce){.oz-strips *{transition:none!important}}
+.wb-outing-list h3{margin:24px 0 12px;color:white;text-transform:uppercase;font:700 21px/1.1 'Barlow Condensed',sans-serif}

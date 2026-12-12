@@ -205,7 +205,13 @@ import { parsePacificDateTime } from "./map-event-time.js";
         return;
       }
     }
-    if (room === "needz") window.DemoFlows.open("G29", { resource: id });
+    if (room === "needz") {
+      const resource=resources.find(row=>row.id===id);
+      if(resource?.providerId && document.querySelector('needz-demo')?.shadowRoot?.querySelector('.nz-directory')){
+        window.__snapTo('full');
+        window.dispatchEvent(new CustomEvent('needz-focus',{detail:{id:resource.providerId}}));
+      } else window.DemoFlows.open("G29", { resource: id });
+    }
     else window.DemoFlows.open("G30", { record: eventId || id });
   }
   const scene = mount(container, {
@@ -303,7 +309,7 @@ import { parsePacificDateTime } from "./map-event-time.js";
   });
   load("needz", data => {
     resources = (data.resources || []).flatMap((row, index) => entity(row, {
-      id: "n" + index, name: row.name, category: "needz", accent: "#2bff00",
+      id: "n" + index, providerId:row.id, name: row.name, category: "needz", accent: "#2bff00",
     }));
   });
 })();

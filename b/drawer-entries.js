@@ -124,7 +124,7 @@
       room === "hub" ? node.querySelector(".pass2:last-of-type") : null;
     if (room === "hub")
       anchor = node.querySelector(".db-note")?.nextElementSibling;
-    else if (room === "eventz") anchor = node.querySelector("#ezr");
+    else if (room === "eventz") node = node.querySelector("#ezr") || node;
     else anchor = node.children[room === "scenez" ? 1 : 2] || null;
     entries(node, items, anchor);
   }

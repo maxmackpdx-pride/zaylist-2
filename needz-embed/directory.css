@@ -1,0 +1,82 @@
+/* Needz lives in a shadow root. Use the Glitz scale and the directory's service colors. */
+.nz-directory{display:block;padding:6px 4px 116px;background:#000;--red:#ff4b39}
+.nz-directory [hidden]{display:none!important}
+.nz-home,.nz-selection,.nz-profile{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.nz-home>h2{font:800 clamp(31px,8.5vw,40px)/1 var(--font-display);letter-spacing:.005em;margin:4px 0 0}
+.nz-home>h2 em{font-style:normal;color:var(--red)}
+.nz-home .nz-intro{font-size:16px;margin:-5px 0 0}
+.nz-heading .nz-saved,.nz-return,.nz-heart{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:600 15px var(--font-body);min-height:44px;color:var(--ink)}
+.nz-saved svg{width:17px;color:var(--acid-green)}
+.nz-starts>button{padding:13px 6px;gap:13px;min-height:78px;border-color:#252529}
+.nz-starts>button:last-child{border-bottom:0}
+.nz-starts>button:active{background:color-mix(in srgb,var(--nz) 12%,#080809)}
+.nz-starts strong{font-weight:800;font-size:23px}
+.nz-starts small{color:#bdbcc6;margin-top:3px}
+.nz-start-chevron{opacity:.85}
+.nz-directory .nz-search{height:48px;border-radius:28px;background:#121216}
+.nz-home .nz-browse{min-height:48px;color:#f4f4f6;font-weight:600;border-radius:24px;border:1px solid #37373c;text-decoration:none;justify-self:stretch}
+.nz-soon{margin-top:12px;padding:20px 18px 22px;border:1px solid #303034;border-radius:18px;background:radial-gradient(ellipse at 95% 0,#2bff0014,transparent 64%),#101012}
+.nz-soon small,.nz-identity small,.nz-bar span{font:500 11px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+.nz-soon small{color:var(--acid-green)}
+.nz-soon h3{font:800 27px/1.1 var(--font-display);margin:9px 0 6px;text-transform:uppercase}
+.nz-soon p,.nz-identity p{margin:0;font:400 16px/1.45 var(--font-body);color:#c0bfc8}
+.nz-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 2px 12px;position:sticky;top:0;z-index:4;background:#000f;border-bottom:1px solid #27272a}
+.nz-return{border-radius:24px;padding:0 18px;color:white;background:#121215;border:1px solid #35353b}
+.nz-bar span{color:#ccc;text-align:right}
+.nz-selection>h3,.nz-food>h3,.nz-identity h3{font:800 clamp(31px,8.7vw,38px)/1.08 var(--font-display);text-transform:uppercase;overflow-wrap:anywhere;margin:0}
+.nz-category,.nz-profile .nz-details{--nz:inherit}
+.nz-category>.nz-first-step{padding:4px 0 4px 13px;border-left:2px solid var(--nz)}
+.nz-first-step p{font-size:16px;line-height:1.45;color:#c6c5ce}
+.nz-options{gap:6px}
+.nz-options button{border-radius:24px;padding:8px 13px;font:600 14px var(--font-body)}
+.nz-options button[aria-pressed=true]{background:color-mix(in srgb,var(--nz) 22%,black);border-color:var(--nz);color:white}
+.nz-results-head{padding:8px 0 4px}
+.nz-results-head h3{font:700 25px/1.15 var(--font-display);text-transform:uppercase}
+.nz-organizations{gap:18px}
+.nz-provider,.nz-profile .nz-details{border:1px solid #313137;border-radius:17px;overflow:clip;background:linear-gradient(155deg,color-mix(in srgb,var(--nz) 5%,#121215),#0d0d10 72%)}
+.nz-provider .nz-id,.nz-profile .nz-logo-field{width:100%;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--nz) 14%,transparent),transparent 84%),#141417;border:0;border-bottom:1px solid #ffffff18;aspect-ratio:2.75;border-radius:0}
+.nz-provider .nz-id>.nz-mark,.nz-profile .nz-logo-field>.nz-mark{width:min(58%,180px);height:auto}
+.nz-provider-copy{padding:15px 16px;gap:5px}
+.nz-provider-copy strong{font:750 26px/1.08 var(--font-display);-webkit-line-clamp:unset;text-transform:uppercase}
+.nz-provider .nz-quick-call{min-height:46px;font:600 16px var(--font-body);padding:0 16px;border-color:#ffffff17;color:color-mix(in srgb,var(--nz) 55%,white)}
+.nz-profile .nz-details{display:flex;flex-direction:column;align-items:stretch;gap:17px;padding:0 16px 18px}
+.nz-profile .nz-provider-head{position:relative;margin:0 -16px}
+.nz-profile .nz-logo-field{aspect-ratio:2.2}
+.nz-profile .nz-heart{position:absolute;top:10px;right:10px;background:#070709d9;border:1px solid #fff4;border-radius:50%;width:44px}
+.nz-heart[aria-pressed=true] svg{color:var(--nz);fill:currentColor}
+.nz-identity small{color:color-mix(in srgb,var(--nz) 65%,white)}
+.nz-identity h3{margin:6px 0}
+.nz-details .nz-actions{gap:8px}
+.nz-details .nz-contact{flex:1 1 auto;min-height:46px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.nz-details .nz-call:first-child{flex-basis:100%;color:#101010;background:color-mix(in srgb,var(--nz) 68%,white);border:0}
+.nz-details .nz-first-step h4{font-size:21px}
+.nz-profile .nz-details :is(p,dd,a){overflow-wrap:anywhere}
+.nz-directory .nz-food-row{border-radius:15px;background:#111114;border:1px solid #313135;padding:16px}
+.nz-food-row h4{font-size:23px}
+.nz-food .nz-options{margin-top:10px}
+@media(max-width:360px){
+ .nz-directory{padding-inline:0}
+ .nz-starts>button{gap:9px}
+ .nz-starts strong{font-size:21px}
+ .nz-region select{font-size:13px}
+ .nz-search input::placeholder{font-size:14px}
+ .nz-options button{padding-inline:10px}
+ .nz-profile .nz-logo-field>.nz-mark{width:49%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nz-food>form{animation:nzFromLeft .26s ease-out}
+ @keyframes nzFromLeft{from{transform:translateX(-100%);opacity:0}}
+}
+.nz-results-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.nz-results-head select{order:2;margin-left:auto;font:600 14px var(--font-body);color:white;background:#17171b;border:1px solid #35353c;border-radius:10px;padding:9px 5px}
+.nz-results-head small{margin-right:auto}
+@media(min-width:360px){
+ .nz-results .nz-organizations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .nz-results .nz-provider{display:flex;flex-direction:column;min-width:0}
+ .nz-results .nz-provider-open{display:flex;flex-direction:column;align-items:stretch;flex:1}
+ .nz-provider .nz-id{aspect-ratio:1.5}
+ .nz-provider .nz-id>.nz-mark{width:78%}
+ .nz-provider-copy{padding:11px 10px}
+ .nz-provider-copy strong{font-size:21px;overflow-wrap:anywhere}
+ .nz-provider .nz-quick-call{font-size:14px;padding:0 8px}
+}

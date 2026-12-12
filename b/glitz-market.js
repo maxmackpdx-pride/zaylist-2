@@ -191,8 +191,9 @@
       $(".gm-feature-count").innerHTML = giftMeter(sec, it);
       $(".gm-title").textContent = it.title;
       $(".gm-line").innerHTML = '<span class="gm-pl">' + it.priceHtml + "</span>" + '<span class="gm-who">' + esc(it.seller) + (it.area ? " · " + esc(it.area) : "") + "</span>";
-      heart.setAttribute("aria-pressed", hearted.has(it.id) ? "true" : "false");
-      heart.setAttribute("aria-label", (hearted.has(it.id) ? "Saved: " : "Save ") + it.title);
+      const saved=opts.isSaved ? opts.isSaved(it) : hearted.has(it.id);
+      heart.setAttribute("aria-pressed", String(saved));
+      heart.setAttribute("aria-label", (saved ? "Saved: " : "Save ") + it.title);
       onFeature(it);
     }
     function load(list, startId) {
@@ -348,6 +349,7 @@
       const it = items[view.active];
       if (!it) return;
       touch();
+      if(opts.onSave) return opts.onSave(it,heart);
       const on = !hearted.has(it.id);
       on ? hearted.add(it.id) : hearted.delete(it.id);
       heart.setAttribute("aria-pressed", String(on));
@@ -412,6 +414,30 @@
     const options = (cats) => cats.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
     return config.groups ? config.groups.map((g) => '<optgroup label="' + esc(g.head) + '">' + options(g.cats) + '</optgroup>' + (g.sub ? '<optgroup label="' + esc(g.sub.head) + '">' + options(g.sub.cats) + '</optgroup>' : '')).join('') : options(config.cats);
   }
+  // Shared by the marketplace and the Eventz and Outzide directories.
+  function browseTemplate(name,copy,art,cfg){
+    return '<header class="gm-heading"><div><p class="gm-eyebrow">' + icons.star + esc(copy[0]) + '</p><h2>' + esc(copy[1]) + '</h2><p class="gm-description">' + esc(copy[2]) + '</p></div>' + button(icons.plus + esc(copy[3]), "post", "gm-primary gm-post") + '</header>' +
+      '<div class="gm-browse-section"><div class="gm-discover"><div class="gm-modes" role="group" aria-label="' + name + ' view">' +
+      button(art ? "Discover" : "Browse", "mode", "is-active", "browse") + (art ? button("Artists", "mode", "", "artists") : "") + button('Saved <span class="gm-saved-count">0</span>', "mode", "", "saved") + '</div><span class="gm-local">' + icons.pin + 'Portland</span></div>' +
+      '<div class="gm-tools"><label class="gm-search">' + icons.search + '<input type="search" aria-label="Search ' + name + '" placeholder="' + (art ? "Art, artists, a little inspiration…" : "What are you looking for?") + '"></label><select class="gm-category" aria-label="' + name + ' category"><option value="All">All categories</option>' + categoryOptions(cfg) + '</select></div>' +
+      '<div class="gm-feature"><div class="gm-feature-gallery"></div></div></div>' +
+      '<div class="gm-results-head"><h3 class="gm-results-title">' + (art ? "Find your next obsession" : "Explore the market") + '</h3><label class="gm-sort-label">Sort <select class="gm-sort" aria-label="Sort ' + name + '"><option value="curated">Curated</option><option value="low">Price: low first</option><option value="high">Price: high first</option><option value="az">A–Z</option></select></label></div>' +
+      '<p class="gm-result-count" role="status"></p><div class="gm-results"></div><p class="gm-preview-note">Demo marketplace · local previews. Meet in person; payments stay between you.</p>';
+  }
+  function productTemplate(it,index,kind,seller,area,avatar,saveButton,meter,ended=false){
+      return `<article class="gm-product" style="--card-i:${Math.min(index, 8)}">
+        <button type="button" class="gm-product-open" data-action="listing" data-value="${esc(it.id)}" aria-label="Open ${esc(it.title)}">
+          ${picture(it)}
+          <span class="gm-product-meta">
+            <span class="gm-product-identity"><span class="gm-product-kind">${esc(kind)}</span>
+              <span class="gm-product-title">${esc(it.title)}</span><span class="gm-product-seller">${avatar}${esc(seller)}</span></span>
+            <span class="gm-product-bottom"><span class="gm-product-price">${it.priceHtml}</span>
+              <span class="gm-product-location">${icons.pin}${esc(area)}</span>${meter}</span>
+          </span>
+        </button>${saveButton}${it.flag && !ended ? '<span class="gm-product-flag">' + esc(it.flag) + '</span>' : ''}
+      </article>`;
+    }
+  window.GlitzBrowse = {Gallery,browseTemplate,productTemplate,esc,icons,heartSvg,button};
   function buildPane(sec) {
     const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
     if (!pane || pane.querySelector(".gm")) return null;
@@ -425,13 +451,7 @@
     const stage = h("div", "gm-stage");
     wrap.append(home, stage);
     stage.hidden = true;
-    home.innerHTML = '<header class="gm-heading"><div><p class="gm-eyebrow">' + icons.star + esc(copy[0]) + '</p><h2>' + esc(copy[1]) + '</h2><p class="gm-description">' + esc(copy[2]) + '</p></div>' + button(icons.plus + esc(copy[3]), "post", "gm-primary gm-post") + '</header>' +
-      '<div class="gm-browse-section"><div class="gm-discover"><div class="gm-modes" role="group" aria-label="' + names[sec] + ' view">' +
-      button(art ? "Discover" : "Browse", "mode", "is-active", "browse") + (art ? button("Artists", "mode", "", "artists") : "") + button('Saved <span class="gm-saved-count">0</span>', "mode", "", "saved") + '</div><span class="gm-local">' + icons.pin + 'Portland</span></div>' +
-      '<div class="gm-tools"><label class="gm-search">' + icons.search + '<input type="search" aria-label="Search ' + names[sec] + '" placeholder="' + (art ? "Art, artists, a little inspiration…" : "What are you looking for?") + '"></label><select class="gm-category" aria-label="' + names[sec] + ' category"><option value="All">All categories</option>' + categoryOptions(cfg) + '</select></div>' +
-      '<div class="gm-feature"><div class="gm-feature-gallery"></div></div></div>' +
-      '<div class="gm-results-head"><h3 class="gm-results-title">' + (art ? "Find your next obsession" : "Explore the market") + '</h3><label class="gm-sort-label">Sort <select class="gm-sort" aria-label="Sort ' + names[sec] + '"><option value="curated">Curated</option><option value="low">Price: low first</option><option value="high">Price: high first</option><option value="az">A–Z</option></select></label></div>' +
-      '<p class="gm-result-count" role="status"></p><div class="gm-results"></div><p class="gm-preview-note">Demo marketplace · local previews. Meet in person; payments stay between you.</p>';
+    home.innerHTML = browseTemplate(names[sec],copy,art,cfg);
     const $ = (s) => home.querySelector(s);
     let mode = "browse", category = "All", query = "", sort = "curated", featured = null;
     let route = null, history = [], originalFocus = null, originalFocusKey = null, originalScroll = 0;
@@ -460,17 +480,7 @@
       const kind = ended ? (it.cat === "Giftz" || sec === "giftz" ? "Given" : "Sold") : it.cat;
       const seller = sec === "mine" ? (it.views || 0) + " views · " + (it.saves || 0) + " saves" : it.seller;
       const area = sec === "mine" || it.area === "Your listing" ? MEMBER.area : it.area;
-      return `<article class="gm-product" style="--card-i:${Math.min(index, 8)}">
-        <button type="button" class="gm-product-open" data-action="listing" data-value="${esc(it.id)}" aria-label="Open ${esc(it.title)}">
-          ${picture(it)}
-          <span class="gm-product-meta">
-            <span class="gm-product-identity"><span class="gm-product-kind">${esc(kind)}</span>
-              <span class="gm-product-title">${esc(it.title)}</span><span class="gm-product-seller">${sec === "mine" ? "" : sellerAvatar(seller)}${esc(seller)}</span></span>
-            <span class="gm-product-bottom"><span class="gm-product-price">${it.priceHtml}</span>
-              <span class="gm-product-location">${icons.pin}${esc(area)}</span>${giftMeter(sec, it)}</span>
-          </span>
-        </button>${heart(it)}${it.flag && !ended ? '<span class="gm-product-flag">' + esc(it.flag) + '</span>' : ''}
-      </article>`;
+      return productTemplate(it,index,kind,seller,area,sec==="mine"?"":sellerAvatar(seller),heart(it),giftMeter(sec,it),ended);
     }
     function makerCard(name, index) {
       const a = ARTISTS[name], pieces = allItems().filter((it) => it.seller === name), first = pieces[0];
