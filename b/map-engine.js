@@ -193,8 +193,19 @@ import { parsePacificDateTime } from "./map-event-time.js";
 
   function openRecord(id, eventId) {
     if (!records(room).some(row => row.id === id)) return;
-    if (room === "outzide") window.DemoFlows.open("G23", { id });
-    else if (room === "needz") window.DemoFlows.open("G29", { resource: id });
+    if (room === "outzide") {
+      if (!window.OzDetails?.openPin(id)) window.DemoFlows.open("G23", { id });
+      return;
+    }
+    if (room === "eventz") {
+      const event = String(eventId || id).replace(/^e/, "");
+      if (window.EventzDrawer?.records[event]) {
+        window.__snapTo("full");
+        window.EventzDrawer.open(event);
+        return;
+      }
+    }
+    if (room === "needz") window.DemoFlows.open("G29", { resource: id });
     else window.DemoFlows.open("G30", { record: eventId || id });
   }
   const scene = mount(container, {

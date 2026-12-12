@@ -1311,7 +1311,7 @@
 
   function init() {
     buildGlitzPanel();
-    armOzMorph();
+    if (!window.WorldDetails) armOzMorph();
     armOzCollapse();
     armFlyers();
     armAbout();

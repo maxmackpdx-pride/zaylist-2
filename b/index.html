@@ -214,7 +214,8 @@
 
       /* ============ THE ONE MAP (always behind) ============ */
       .map{position:absolute;inset:0;z-index:0}
-      .map svg{width:100%;height:100%;display:block}
+      /* Retired SVG stage must never intercept the MapLibre frame. */
+      .map > svg[aria-hidden="true"]{pointer-events:none;width:0;height:0}
       #mapWorld{transition:transform 1.1s cubic-bezier(.22,1,.3,1)}
       .map-vignette{position:absolute;inset:0;pointer-events:none;background:
         linear-gradient(180deg,rgba(5,5,6,.42),transparent 22%,transparent 78%,rgba(5,5,6,.55));}
@@ -2378,14 +2379,14 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./outings.css">
     <link rel="stylesheet" href="./enhance.css">
     <script src="./enhance.js" defer></script>
-<script src="./outzide-explore.js" defer></script>
+<script src="./outzide-explore.js?v=trail-1" defer></script>
 <script src="./hike-please.js?v=host-forms-20261208" defer></script>
 <script src="./afterz-tabs.js?v=host-first-20261208" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
     <link rel="stylesheet" href="./enhance-overlays.css?v=host-forms-20261208">
     <link rel="stylesheet" href="./eventz-tickets.css?v=port-cards-1">
-<link rel="stylesheet" href="./enhance-outzide.css">
+<link rel="stylesheet" href="./enhance-outzide.css?v=trail-1">
 <link rel="stylesheet" href="./enhance-afterz.css?v=host-forms-20261208">
   <style>
 /* ===== merged: Demo B drawer tree CSS (from Demo B Drawer Shell) ===== */
@@ -2823,7 +2824,8 @@ textarea.f-in{min-height:74px;resize:vertical}
 #flyerwall .fw-bending > .outing-photo,#flyerwall .outing-poster.fw-bending::after { visibility:hidden }
 #flyerwall .fw-bending > .fw-fold { display:block }
 </style>
-    </head>
+    <link rel="stylesheet" href="./world-details.css?v=1">
+</head>
   <body>
     <div class="app" id="app">
         <!-- POV SLIDER · Demo B "See it as" (design Part 6): demo chrome,
@@ -10069,7 +10071,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           body.classList.toggle('on-hub', name==='hub');
           /* Spacious worlds enter fully open; Placez and Ridez enter
              halfway. Entry defaults do not constrain later gestures. */
-          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'full',outzide:'full',afterz:'full',eventz:'full',placez:'browse',ridez:'browse'};
+          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'browse',outzide:'full',afterz:'full',eventz:'full',placez:'browse',ridez:'browse'};
           var landStop=LAND_STOPS[name];
           if(window.__worldLocked || landStop){
             suppressSnapHint=true;
@@ -11205,13 +11207,17 @@ function renderEv(id){
           window.EventzDrawer={
             records:EV,
             open:function(id, trigger){
+              if(window.EventzRedesign?.open(id,trigger)) return;
+              this.openTools(id,trigger);
+            },
+            openTools:function(id, trigger){
               if(!EV[id]) return window.openDemoOuting(id, trigger);
               renderEv(id);
               openLayer('eventcard');
               evcBody.scrollTop=0;
               document.querySelector('#eventcard [data-close]').focus({preventScroll:true});
               document.querySelector('#eventcard [data-close]').addEventListener('click',function(){
-                trigger.focus({preventScroll:true});
+                trigger?.focus({preventScroll:true});
               },{once:true});
             },
             saved:function(id){ return !!rsvpSet[id]; },
@@ -11226,8 +11232,8 @@ function renderEv(id){
           document.querySelectorAll('[data-ev]').forEach(function(el){
             el.addEventListener('click', function(e){
               if(e.target.closest('.heart')||e.target.closest('[data-rsvp]')) return;
-              renderEv(el.getAttribute('data-ev'));
-              openLayer('eventcard');
+              if(e.target.closest('.fx-heart')) return;
+              window.EventzDrawer.open(el.dataset.ev,el);
             });
           });
 
@@ -11423,8 +11429,7 @@ function renderPlace(id, srcEl) {
     el.addEventListener("click", function () {
       if (typeof renderEv === "function") {
         closeLayer("placecard");
-        renderEv(el.getAttribute("data-ev"));
-        openLayer("eventcard");
+        window.EventzDrawer.open(el.dataset.ev,el);
       }
     });
   });
@@ -11549,6 +11554,7 @@ document.addEventListener("click", function (e) {
     var id=el.getAttribute('data-spot');
     if(!SPOTS[id]) return;               /* only the 3 featured spots */
     if(e.target.closest('.heart')) return; /* the heart is its own action */
+    if(window.OzDetails && el.closest('.world[data-world="outzide"]')) return window.OzDetails.open(id,el);
     renderSpot(id);
     if(typeof openLayer==='function') openLayer('spotcard');
   });
@@ -11590,6 +11596,8 @@ document.addEventListener("click", function (e) {
   function ev(id){ return (typeof EV!=='undefined' && EV[id]) || linkedFixtures[id]; }
   function spotName(id){
     if(typeof SPOTS!=='undefined' && SPOTS && SPOTS[id]) return SPOTS[id].name;
+    const spot = window.OzSpots?.find(s => s.id === id);
+    if(spot) return spot.name;
     return {rooster:'Rooster Rock',sauvie:'Sauvie Island',silverfalls:'Silver Falls State Park'}[id] || id || '';
   }
   function ctxName(ctx){
@@ -11851,7 +11859,7 @@ document.addEventListener("click", function (e) {
         +'<label><input type="radio" name="fc-vis" value="Anonymous"><span><b>Anonymous</b><small>You count, but your name stays off the list</small></span></label></fieldset>';
       h+='<label class="fc-toggle"><span>Remind me about this event’s Afterz</span><input type="checkbox" name="fc-afterz-remind"></label>';
       h+='<p class="fc-note">Afterz reminders set at RSVP are how people find the Afterz that follows this event.</p>';
-      if(ctx&&ctx.on) h+='<button type="button" class="fc-done" data-rsvp-remove>REMOVE ME</button>';
+      if(ctx&&ctx.on) h+='<button type="button" class="fc-done" data-rsvp-remove="'+esc(ctx.event)+'">REMOVE ME</button>';
       return formWrap(h,(ctx&&ctx.on)?'UPDATE VIBE':'CONFIRM ATTENDANCE');
     },
     mizzedPost:function(ctx){
@@ -12603,12 +12611,12 @@ document.addEventListener("click", function (e) {
   document.addEventListener('click',function(e){
     var rm=e.target.closest?e.target.closest('[data-rsvp-remove]'):null;
     if(rm){
-      if(typeof curEv!=='undefined' && curEv!=null){ var id=String(curEv);
+      if(rm.dataset.rsvpRemove){ var id=rm.dataset.rsvpRemove;
         if(rsvpSet[id]){ delete rsvpSet[id];
           if(typeof syncRsvp==='function') syncRsvp(id);
           if(typeof renderStrip==='function') renderStrip();
           if(typeof renderSchedule==='function') renderSchedule();
-          if(typeof renderEv==='function') renderEv(id); } }
+          if(typeof curEv!=='undefined' && String(curEv)===id) renderEv(id); } }
       if(window.closeForm) window.closeForm(true);
       return; }
     var gp=e.target.closest?e.target.closest('[data-gigz-post]'):null;
@@ -13539,7 +13547,7 @@ document.addEventListener('click', function(e){
 <script src="./world-activity.js?v=text-invite-1"></script>
 <script src="./outings.js?v=host-forms-20261208"></script>
 <script src="./outing-card.js"></script>
-<script src="./outing-views.js?v=eventz-tickets-1"></script>
+<script src="./outing-views.js?v=eventz-tickets-2"></script>
 <script src="./eventz-tickets.js?v=port-cards-1"></script>
     <script>
 
@@ -13802,6 +13810,7 @@ document.addEventListener('click', function(e){
           saddle:{name:'Saddle Mountain',area:'Coast Range · Summit trail',wx:'47° · Windy',wind:'Strong · 18 mph',access:'Summit trail icy in winter · access road can close',season:'Open for season',checked:'Conditions checked this week · Summit trail icy in winter, check before you go.',wall:'Summit wall.'},
           smithrock:{name:'Smith Rock',area:'Central Oregon · Misery Ridge',wx:'45° · Sunny',wind:'Light · 6 mph',access:'Open · day-use permit',season:'Open for season',checked:'Conditions checked today · Misery Ridge in full sun, carry water.',wall:'High desert wall.'}
         };
+        window.demoSpotConditions = id => SPOTS[id];
         var EVENTS={
           locker:{name:'The Locker Room',when:'Tonight · 9 PM – 2 AM',venue:'Eagle Portland · Yes Coach monthly',addr:'835 N Lombard St',mc:'Accent · flyer red',tape:'background:linear-gradient(140deg,#b3202f,#4d0812)',desc:'Yes Coach\u2019s monthly at Eagle Portland. The door list, the Locker Room regulars, and a dance floor that earns it.',update:'Host update: doors moved to 10, it rides on the closed card too.',going:'212',interested:'480',price:'$15 at the door'},
           ruff:{name:'RUFF · late set',when:'Tonight · 11 PM – close',venue:'CC Slaughters · PDX Collar Guard',addr:'219 NW Davis St',mc:'Accent · flyer violet',tape:'background:linear-gradient(140deg,#2c1552,#0e0722)',desc:'The late half of Gear Night, pups, handlers, and the floor after midnight.',update:'',going:'148',interested:'301',price:'$10 at the door'},
@@ -13824,7 +13833,7 @@ document.addEventListener('click', function(e){
           });
           return holder;
         }
-        function openOL(kind, key){
+        function openOL(kind, key, trigger){
           if(!openLayer) return;
           var tplId=kind==='place'?'tpl-place':(kind==='spot'?'tpl-spot':'tpl-event');
           var tpl=document.getElementById(tplId); if(!tpl) return;
@@ -13835,6 +13844,7 @@ document.addEventListener('click', function(e){
             var isOpen=(hh>=data.oh&&hh<data.ch)||(data.ch>24&&hh<data.ch-24);
             data=Object.assign({}, data, {openline:isOpen?'Open now':'Opens later today', addr2:data.addr});
           }
+          if(kind==='spot' && window.OzDetails?.open(key,trigger)) return;
           openBody.innerHTML='';
           openBody.appendChild(fillTpl(tpl, data));
           var first=openBody.querySelector('[data-open-now]');
@@ -13861,7 +13871,7 @@ document.addEventListener('click', function(e){
         }
         document.addEventListener('click', function(e){
           var p=e.target.closest('[data-open-place]'); if(p){ openOL('place', p.getAttribute('data-open-place')); return; }
-          var s=e.target.closest('[data-open-spot]'); if(s){ if(e.target.closest('[data-oz-heart],[data-ozh-matchrow],[data-oze-inbox]')) return; openOL('spot', s.getAttribute('data-open-spot')); return; }
+          var s=e.target.closest('[data-open-spot]'); if(s){ if(e.target.closest('[data-oz-heart],[data-ozh-matchrow],[data-oze-inbox]')) return; openOL('spot', s.getAttribute('data-open-spot'),s); return; }
           var tm=e.target.closest('[data-tm-post]'); if(tm){ closeOL(); if(window.openForm) window.openForm('buddy',{}); return; }
           var ev=e.target.closest('[data-open-event]'); if(ev){ openOL('event', ev.getAttribute('data-open-event')); return; }
           if(e.target.closest('[data-expand-cd]')){ openOL('event','locker'); return; }
@@ -14200,7 +14210,7 @@ document.addEventListener('click', function(e){
     <script src="./member-events.js?v=eventz-cats26-1"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=gift-requests-1"></script>
-    <script type="module" src="./map-engine.js?v=production-80a3886"></script>
+    <script type="module" src="./map-engine.js?v=production-80a3886-cards"></script>
     <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=inline-boards-2"></script>
     <script src="./offline-drafts.js"></script>
@@ -14210,13 +14220,14 @@ document.addEventListener('click', function(e){
     <script src="./drawer-entries.js?v=needz-1"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
-    <script src="./treatments.js?v=treatments-13"></script>
+    <script src="./treatments.js?v=treatments-14"></script>
     <script src="./glitz-listing.js"></script>
+    <script src="./world-details.js"></script>
     <script src="./glitz-market.js?v=gm-workspace-14"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
     <script src="./zaydark-flow.js?v=zd-9"></script>
-    <script src="./eventz-redesign.js?v=ezr-heart-4"></script>
+    <script src="./eventz-redesign.js?v=ezr-stage-5"></script>
     <script src="./placez-redesign.js?v=pzr-heart-4"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>

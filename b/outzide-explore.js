@@ -36,6 +36,19 @@
   var byId = {};
   SPOTS.forEach(function (s) { byId[s.id] = s; });
   window.OzSpots = SPOTS;
+  // Map catalogue IDs and short Trail Mate keys represent different entities
+  // for some trailheads. Only link verified destination pairs.
+  const catalogue = {
+    timberline:'winter-timberline', silverfalls:'silver-falls', trillium:'usfs-5435010324',
+    skibowl:'winter-skibowl', bagby:'bagby-hot-springs',
+    latourell:'dayuse-or-latourell-falls-trailhead-guy-w-talbot', forestpark:'forest-park',
+    beaconrock:'beacon-rock', ecola:'dayuse-or-ecola-state-park', sauvie:'sauvie-island',
+    tabor:'mount-tabor', saddle:'saddle-mountain', rooster:'rooster-rock',
+    smithrock:'dayuse-or-smith-rock-state-park'
+  };
+  for (const s of SPOTS) {
+    window.SPOTS[s.id] ??= {name:s.name,meta:s.area,desc:s.note||s.kind};
+  }
 
   /* ---- Saves (private, in-memory + localStorage when available) ----- */
   var KEY = "zaylist.oz.saves.v1";
@@ -280,11 +293,13 @@
       if (t.hasAttribute("data-ozh-save")) {
         if (!draft.days.length || !draft.times.length) return;
         var wasNew = mode === "new";
+        // Changing a private save must not silently re-enrol the member.
+        if (!wasNew && window.OzMatch?.status(cur.id).status === 'waiting') window.OzMatch.optOut(cur.id);
         OzSaves.set(cur.id, { name: cur.name, days: draft.days, times: draft.times });
         if (wasNew) { mode = "done"; drawPanel(); } else closePanel();
         return;
       }
-      if (t.hasAttribute("data-ozh-remove")) { OzSaves.remove(cur.id); closePanel(); return; }
+      if (t.hasAttribute("data-ozh-remove")) { window.OzMatch?.optOut(cur.id); OzSaves.remove(cur.id); closePanel(); return; }
       if (t.hasAttribute("data-ozh-match")) {
         // Opt in with the saved days and times; a match lands in the Inbox.
         var sv0 = saves[cur.id];
@@ -293,7 +308,13 @@
         mode = "match"; drawPanel();
         return;
       }
-      if (t.hasAttribute("data-ozh-inbox")) { closePanel(); if (window.OzMatch) window.OzMatch.openInbox(); return; }
+      if (t.hasAttribute("data-ozh-inbox")) {
+        const key=matchRes?.thread?.key;
+        closePanel();
+        if (key) window.OzMatch.openChat(key);
+        else window.OzMatch?.openInbox();
+        return;
+      }
     });
     return panel;
   }
@@ -302,6 +323,8 @@
     if (!b) return;
     var ok = draft.days.length && draft.times.length;
     b.disabled = !ok;
+    const matchButton=panel.querySelector('[data-ozh-match]');
+    if(matchButton) matchButton.disabled=JSON.stringify(draft.days)!==JSON.stringify(saves[cur.id]?.days)||JSON.stringify(draft.times)!==JSON.stringify(saves[cur.id]?.times);
     var hint = panel.querySelector("[data-ozh-hint]");
     if (hint) hint.textContent = ok ? "Only you see this. Saving never adds you to a group chat." : "Pick at least one day and one time.";
   }
@@ -361,6 +384,8 @@
         return;
       }
     }
+    const slot = anchorBtn?.closest('.wd-stage')?.querySelector('.wd-times');
+    if (slot) { slot.append(panel); return; }
     var card = anchorBtn ? anchorBtn.closest("article") : null;
     if (!card && cur) {
       var hb = document.querySelector('[data-oz-heart="' + cur.id + '"]');
@@ -391,10 +416,12 @@
     drawPanel();
     var f = panel.querySelector(".ozh-day, [data-ozh-done]");
     if (f) f.focus({ preventScroll: true });
+    if (panel.closest('.wd-stage')) panel.scrollIntoView({block:'nearest'});
   }
   function closePanel() {
     if (!panel) return;
     panel.hidden = true;
+    if (!panel.isConnected || panel.closest(".wd-stage")) document.body.append(panel);
     panel.replaceChildren();
     cur = null;
     matchRes = null;
@@ -426,7 +453,7 @@
   }
   function tripCard(p) {
     var s = p.s;
-    return '<article class="ozt-card' + (p.fits ? "" : " nofit") + '" data-oze-spot="' + s.id + '" data-open-spot="' + s.id + '">' +
+    return '<article tabindex="0" class="ozt-card' + (p.fits ? "" : " nofit") + '" data-oze-spot="' + s.id + '" data-open-spot="' + s.id + '">' +
       '<div class="ozt-top"><img class="ozt-th" src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' +
         '<div class="ozt-ttl"><span class="ozt-t">' + esc(s.name) + '</span><span class="ozt-m">' + esc(s.area) + " · " + esc(s.kind) + "</span></div>" +
         heart(s, { compact: true }) + "</div>" +
@@ -437,13 +464,17 @@
       }).join("") + "</div>" : "") +
     "</article>";
   }
-  function renderTrip() {
-    var root = document.getElementById("ozTrip");
-    if (!root) return;
+  function tripWindow() {
     var d = new Date(), nowMin = d.getHours() * 60 + d.getMinutes();
     var leave = trip.leave === "now" ? nowMin : hm(trip.leaveAt, 540);
     var homeBy = hm(trip.home, 1080);
     if (homeBy <= leave) homeBy += 1440; // home time already passed today: home tomorrow
+    return {leave, homeBy};
+  }
+  function renderTrip() {
+    var root = document.getElementById("ozTrip");
+    if (!root) return;
+    const {leave,homeBy}=tripWindow();
     var plans = SPOTS.map(function (s) { return plan(s, leave, homeBy); });
     var fit = plans.filter(function (p) { return p.fits; }).sort(function (a, b) { return a.flags.length - b.flags.length || b.s.activityMin - a.s.activityMin; });
     var no = plans.filter(function (p) { return !p.fits; }).sort(function (a, b) { return a.home - b.home; });
@@ -475,7 +506,7 @@
     }
     box.innerHTML = all.map(function (sv) {
       var s = byId[sv.id] || { id: sv.id, name: sv.name, area: "", photo: "", trail: true, saves: 0, flags: {} };
-      return '<article class="ozt-saved" data-oze-spot="' + esc(s.id) + '" data-open-spot="' + esc(s.id) + '">' +
+      return '<article tabindex="0" class="ozt-saved" data-oze-spot="' + esc(s.id) + '" data-open-spot="' + esc(s.id) + '">' +
         (s.photo ? '<img class="ozt-th" src="' + s.photo + '" alt="" loading="lazy" decoding="async" />' : "") +
         '<div class="ozt-ttl"><span class="ozt-t">' + esc(s.name) + '</span><span class="ozt-m ozt-when">' + esc(choiceLine(sv)) + "</span></div>" +
         (byId[sv.id] ? heart(s, { compact: true }) : "") +
@@ -585,8 +616,101 @@
   document.addEventListener("input", onField);
   document.addEventListener("change", onField);
 
-  OzSaves.onChange(function (id) { refreshHearts(id); renderSaved(); });
-  function hookMatch() { if (window.OzMatch && !hookMatch.done) { hookMatch.done = true; window.OzMatch.onChange(renderSaved); } }
+  function describeSpot(id) {
+    const s=byId[id];
+    if (!s) return null;
+    const info=window.demoSpotConditions(id) || {};
+    const {leave,homeBy}=tripWindow(), p=plan(s,leave,homeBy);
+    const button=(key,text)=>'<button type="button" class="gm-button" data-wd="'+key+'">'+text+'</button>';
+    const fact=(label,value)=>value ? '<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>' : '';
+    const related=SPOTS.filter(x=>x.id!==id && !x.flags.closed)
+      .sort((a,b)=>Number(b.activity===s.activity)-Number(a.activity===s.activity) ||
+        Math.abs(a.driveMin-s.driveMin)-Math.abs(b.driveMin-s.driveMin)).slice(0,4);
+    return {
+      title:s.name, meta:s.area, color:'#ff7b00', image:s.photo, inspect:'View photo',
+      heart:heart(s)+actBadge(s), kicker:s.kind, status:count(s),
+      body:'<div class="wd-trail"><div class="wd-mate"></div></div><div class="wd-times"></div>'+
+        '<div class="wd-trip"><dl class="wd-route">'+fact('Drive',dur(s.driveMin))+fact('Visit',dur(s.activityMin))+fact(p.home>=1440?'Tomorrow':'Back by',clock(p.home%1440))+'</dl>'+
+        '<p class="gm-fine">'+(s.flags.closed?'Closed for the season':p.fits?'Fits your trip':'Outside your time window')+
+        ' · Leave '+clock(leave)+' · Home by '+clock(homeBy)+'</p>'+
+        '<p class="gm-fine">Sample times from Portland. Trip Helper allows 30 extra minutes.</p>'+
+        p.flags.filter(f=>f.k==='day').map(f=>'<p class="gm-fine">'+esc(f.t)+'</p>').join('')+
+        '<button class="gm-button" data-wd="trip">Adjust in Trip Helper</button></div>'+
+        (s.note?'<p class="gm-description">'+esc(s.note)+'</p>':'')+
+        '<div class="gm-detail-actions">'+button('host','Host outing')+button('ride','Find a ride')+button('offer','Offer a ride')+button('checkin','Check in & chat')+'</div>'+
+        '<div class="wd-outings"></div>'+
+        '<details open><summary>Conditions · sample</summary><dl class="gm-facts">'+
+        fact('Access',s.flags.access||info.access)+fact('Season',info.season)+fact('Weather',info.wx)+fact('Wind',info.wind)+
+        '</dl><p class="gm-fine">Check current conditions with the managing agency before leaving.</p></details>'+
+        (info.wall?'<details><summary>Trail notes</summary><p class="gm-description">'+esc(info.wall)+'</p></details>':''),
+      more:'More to explore',related:related.map(x=>({id:x.id,title:x.name,meta:x.kind+' · '+dur(x.driveMin),image:x.photo}))
+    };
+  }
+  function syncMate() {
+    const id=detail.id, box=detail.stage.querySelector('.wd-mate');
+    if (!id || !box) return;
+    const saved=saves[id], match=window.OzMatch?.status(id);
+    const matched=match?.status==='matched', waiting=match?.status==='waiting';
+    const line=matched ? match.line.replace(byId[id].name+' · ','') : saved ? choiceLine(saved) : 'Save your availability privately. Choose whether to match after saving.';
+    box.innerHTML='<div class="wd-mate-copy"><b>Trail Mate</b><span>'+esc(line)+'</span></div>'+
+      '<button type="button" class="gm-button" data-wd="'+(matched?'group':waiting?'stop':saved?'match':'times')+'">'+
+      (matched?'Open chat':waiting?'Stop waiting':saved?'Match me':'Pick times')+'</button>'+
+      (waiting?'<span>Waiting for a match</span>':'')+
+      (saved?'<button type="button" class="wd-edit" data-wd="times">Edit times</button>':'');
+  }
+  function syncOutings(){
+    const box=detail.stage.querySelector('.wd-outings');
+    if (!box) return;
+    const outings=window.DemoOutings.all().filter(o=>o.spot===detail.id && o.status!=='Cancelled');
+    box.innerHTML=outings.map(o=>'<button type="button" class="gm-button" data-wd="outing" data-outing-id="'+esc(o.id)+'">'+esc(o.title)+' · '+esc(o.date)+'</button>').join('');
+  }
+  function spotAction(key,id,button) {
+    const s=byId[id], ctx={spot:id};
+    if(key==='times') openSheet(id,null,button);
+    if(key==='match' && saves[id]) {
+      const result=OzMatch.optIn(id,{days:saves[id].days,times:saves[id].times});
+      openSheet(id,{match:result},button);
+    }
+    if(key==='group') OzMatch.openChat(OzMatch.status(id).thread.key);
+    if(key==='stop') { OzMatch.optOut(id); closePanel(); syncMate(); }
+    if(key==='host') window.openForm('hostOuting',ctx);
+    if(key==='checkin') window.DemoFlows.open('G24',{id:catalogue[id]});
+    if(key==='outing') window.openDemoOuting(button.dataset.outingId,button);
+    if(key==='ride'||key==='offer') window.DemoFlows.open('G27',{mode:key==='ride'?'Get a ride':'Give a ride',event:'Outzide · '+s.name});
+    if(key==='trip'){
+      detail.close();
+      document.querySelector('[data-oz-tab="trip"]').click();
+      const card=document.querySelector('#ozTrip .ozt-card[data-open-spot="'+id+'"]');
+      card?.scrollIntoView({block:'center'});
+      card?.focus({preventScroll:true});
+    }
+  }
+  const detail=WorldDetails.create('outzide','OUTZIDE',describeSpot,spotAction);
+  window.OzDetails={
+    openPin(record) {
+      const id=Object.keys(catalogue).find(k=>catalogue[k]===record);
+      if (!id) return false;
+      window.__snapTo('full');
+      return this.open(id);
+    },
+    open(id,trigger){
+    if (!byId[id]) return false;
+    return detail.show(id,trigger);
+  }};
+  detail.stage.addEventListener('wd-change',()=>{
+    if (panel && (detail.stage.contains(panel) || !panel.isConnected)) closePanel();
+    if(detail.id) pick(detail.id);
+    syncMate();syncOutings();
+  });
+  document.addEventListener('demo:outings-changed',syncOutings);
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('#ozTrip [data-open-spot]') && ['Enter',' '].includes(e.key)){
+      e.preventDefault();e.target.click();
+    }
+  });
+
+  OzSaves.onChange(function (id) { refreshHearts(id); renderSaved(); syncMate(); });
+  function hookMatch() { if (window.OzMatch && !hookMatch.done) { hookMatch.done = true; window.OzMatch.onChange(renderSaved); window.OzMatch.onChange(syncMate); } }
 
   function init() {
     hookMatch();

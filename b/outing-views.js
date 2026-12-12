@@ -7,7 +7,7 @@
     sauvie: '../outzide-art/catalog/sauvie-island-640.webp',
     silverfalls: '../outzide-art/silver-falls-summer-day-640.webp'
   };
-  window.DemoOutingArt = spot => art[spot] || '';
+  window.DemoOutingArt = spot => art[spot] || window.OzSpots?.find(s => s.id === spot)?.photo || '';
   const shortDate = new Intl.DateTimeFormat('en-US', {weekday:'short', month:'short', day:'numeric'});
   const shortTime = new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit'});
   const start = outing => new Date(outing.date + 'T' + outing.time);

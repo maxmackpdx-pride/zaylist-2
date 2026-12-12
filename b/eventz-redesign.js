@@ -261,18 +261,11 @@
   const titleEl = root.querySelector('#ezrTitle');
   world.classList.add('ezr-on');
 
-  /* Detail sheet: one per page, lives in the Eventz world. */
-  const sheet = document.createElement('div');
-  sheet.className = 'ezr-sheet';
-  sheet.id = 'ezrSheet';
-  sheet.hidden = true;
-  sheet.innerHTML = '<div class="ezr-scrim" data-ezr-close></div>' +
-    '<section class="ezr-panel" role="dialog" aria-modal="true" aria-labelledby="ezrDTitle" tabindex="-1"></section>';
-  /* Seated in #app like the Placez detail layer: absolute inside the app
-     frame, on the governed z-scale (900, under GovToast at 1000). */
-  document.getElementById('app').append(sheet);
-  const panel = sheet.querySelector('.ezr-panel');
-  let openId = null, openTrigger = null;
+  const detail = WorldDetails.create('eventz','EVENTZ',describeEvent,eventAction);
+  const closeSheet = detail.close;
+  const feature = document.createElement('div');
+  feature.className = 'wd-feature';
+  root.querySelector('.ezr-head').after(feature);
 
   /* ---------- day strip ---------- */
   function buildStrip() {
@@ -439,7 +432,10 @@
       list.insertAdjacentHTML('beforeend', '<button type="button" class="ezr-btn ghost ezr-attend" data-ezr-attend>' + svg('people', 18) + 'Attendance and event chats</button>');
     }
     list.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), {once:true}));
-    if (openId) fillSheet(openId);
+    syncDetail();
+    const first = items.find(e => e.end > t);
+    feature.hidden = !first;
+    feature.innerHTML = first ? row(first,t) : '';
   }
 
   function scrollDayIntoView(day) {
@@ -448,61 +444,56 @@
   }
 
   /* ---------- detail sheet ---------- */
-  function fillSheet(id) {
-    const e = events().find(x => x.id === String(id));
-    if (!e) { closeSheet(); return; }
-    const t = now(), c = countdown(e, t);
-    const saved = drawer.saved(e.id);
-    panel.style.setProperty('--day', dayColor(e.start));
-    panel.innerHTML =
-      '<div class="ezr-grab" aria-hidden="true"></div>' +
-      '<button type="button" class="ezr-x" data-ezr-close aria-label="Close">' + svg('close', 22) + '</button>' +
-      '<div class="ezr-hero">' + (e.poster ? '<img alt="" src="' + esc(e.poster) + '">' : '') + '<div class="ezr-hero-shade"></div>' +
-        scheduleHeart(e) +
-        '<p class="ezr-hero-day"><span>' + dayLabel(e.start) + '</span></p></div>' +
-      '<p class="ezr-kicker">' + esc(e.kinds.map(k => (KIND_TABS.find(x => x[0] === k) || [k, k])[1]).join(' / ').toUpperCase() || 'EVENT') + '</p>' +
-      '<h2 class="ezr-dtitle" id="ezrDTitle">' + esc(e.title) + '</h2>' +
-      '<div class="ezr-count-box' + (c.live ? ' live' : '') + '" role="timer" aria-label="' + esc(c.text) + '">' +
-        '<span class="ezr-cd" data-ezr-cd>' + c.label + '</span>' +
-        '<span class="ezr-cd-sub">' + (c.live ? 'Started ' + time12(e.start) : 'Starts ' + time12(e.start)) + '</span>' +
-      '</div>' +
-      '<dl class="ezr-facts">' +
-        '<div><dt>' + svg('clock', 18) + 'When</dt><dd><b>' + dayLabel(e.start) + '</b><span>' + time12(e.start) + ' to ' + time12(e.end) + (sameDay(e.start, e.end) ? '' : ' (next day)') + '</span></dd></div>' +
-        '<div><dt>' + svg('pin', 18) + 'Where</dt><dd><b>' + esc(e.venue) + '</b><span>' + esc(e.area) + (e.addr ? ' &middot; ' + esc(e.addr.replace(/, Portland.*$/, '')) : '') + '</span></dd></div>' +
-        '<div><dt>' + svg('tag', 18) + 'Entry</dt><dd><b>' + esc(price(e)) + '</b><span>' + age(e) + (e.age === '21_PLUS' || e.age === '18_PLUS' ? ', bring ID' : '') + '</span></dd></div>' +
-      '</dl>' +
-      (e.about ? '<p class="ezr-about">' + esc(e.about.replace(/\s*\u2014\s*/g, ': ')) + '</p>' : '') +
-      '<div class="ezr-actions">' +
-
-        '<div class="ezr-actions-2">' +
-          '<button type="button" class="ezr-btn ghost" data-ezr-share="' + esc(e.id) + '">' + svg('share', 18) + 'Share</button>' +
-          '<button type="button" class="ezr-btn ghost" data-open-inbox data-ezr-ask>' + svg('chat', 18) + 'Ask the host</button>' +
-        '</div>' +
-        '<button type="button" class="ezr-btn link" data-ezr-full="' + esc(e.id) + '">' + svg('open', 18) + 'Full event page' + (saved ? ' (RSVP on)' : '') + '</button>' +
-        '<p class="ezr-note" data-ezr-note role="status" hidden></p>' +
-      '</div>';
-    panel.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), {once:true}));
+  function describeEvent(id) {
+    const all = events(), e = all.find(x => x.id === id);
+    if (!e) return null;
+    const c = countdown(e, now());
+    const related = all.filter(x => x.id !== id && x.end > now())
+      .sort((a,b) => Number(b.venue === e.venue) - Number(a.venue === e.venue) ||
+        Math.abs(a.start-e.start) - Math.abs(b.start-e.start)).slice(0,4);
+    const button = (key, text, primary = false) =>
+      '<button type="button" class="gm-button'+(primary?' gm-primary':'')+'" data-wd="'+key+'">'+text+'</button>';
+    const ended = e.end <= now();
+    return {
+      color:dayColor(e.start), title:e.title, image:e.poster, inspect:'View flyer', heart:scheduleHeart(e),
+      kicker:dayLabel(e.start),status:'<span class="gm-availability" role="timer" data-ezr-cd>'+c.label+'</span>',
+      meta:time12(e.start)+' to '+time12(e.end)+(sameDay(e.start,e.end)?'':' (+1 day)')+' · '+price(e)+' · '+age(e),
+      body:'<div class="wd-venue"><b>'+esc(e.venue)+'</b><br>'+esc(e.addr || e.area)+'</div>'+
+        '<div class="gm-detail-actions">'+
+        (e.outing ? button('more','Outing details',true) : ended ? button('mizzed','Find someone in Mizzed',true) :
+          button('rsvp',drawer.saved(id)?'Going · Edit RSVP':'RSVP',true)+button('ride','Find a ride')+button('after','Host Afterz'))+
+        (e.outing?'':button('share','Share'))+button('chat','Inbox')+'</div><p data-ezr-note role="status" hidden></p>'+
+        '<p class="gm-description">'+esc(e.about)+'</p>'+
+        (!e.outing?'<footer class="gm-detail-footer">'+button('more','Lineup & event tools')+'</footer>':''),
+      more:'More Eventz', related:related.map(x=>({id:x.id,title:x.title,image:x.poster,meta:dayLabel(x.start)+' · '+time12(x.start)}))
+    };
+  }
+  function eventAction(key,id,btn) {
+    if (btn.hasAttribute('data-ezr-heart')) return toggleMine(id);
+    const e = events().find(x=>x.id===id);
+    if (!e) return;
+    if (key==='share') share(id, detail.stage.querySelector('[data-ezr-note]'));
+    if (key==='rsvp') window.openForm('rsvp',{event:id,on:drawer.saved(id)});
+    if (key==='after') window.openForm('afterzEvent',{event:id});
+    if (key==='ride') window.DemoFlows.open('G27',{mode:'Get a ride',event:e.title+' · '+e.venue});
+    if (key==='chat') document.getElementById('mailBtn').click();
+    if (key==='mizzed') window.DemoFlows.open('G17',{eventsOnly:'1',eventId:id});
+    if (key==='more') drawer.openTools(id,btn);
   }
   function openSheet(id, trigger) {
-    openId = String(id);
-    openTrigger = trigger || null;
-    fillSheet(openId);
-    sheet.hidden = false;
-    requestAnimationFrame(() => sheet.classList.add('open'));
-    panel.scrollTop = 0;
-    panel.focus({preventScroll:true});
+    if (!world.classList.contains('active')) window.openEventz();
+    return detail.show(String(id),trigger);
   }
-  function closeSheet() {
-    if (sheet.hidden) return;
-    openId = null;
-    sheet.classList.remove('open');
-    sheet.hidden = true;
-    if (openTrigger && openTrigger.isConnected) openTrigger.focus({preventScroll:true});
-    else {
-      const again = openTrigger && list.querySelector('[data-ezr-open="' + CSS.escape(openTrigger.dataset.ezrOpen || '') + '"]');
-      if (again) again.focus({preventScroll:true});
-    }
-    openTrigger = null;
+  function syncDetail() {
+    const id=detail.id;
+    if (!id) return;
+    if(!drawer.records[id] && window.DemoOutings?.get(id)?.status!=='Scheduled') return closeSheet();
+    const h=detail.stage.querySelector('[data-ezr-heart]');
+    const on=!!drawer.interested(id);
+    h.setAttribute('aria-pressed',String(on));
+    h.setAttribute('aria-label',(on?'Remove ':'Add ')+detail.stage.querySelector('h2').textContent+(on?' from':' to')+' My schedule');
+    const rsvp=detail.stage.querySelector('[data-wd="rsvp"]');
+    if(rsvp) rsvp.textContent=drawer.saved(id)?'Going · Edit RSVP':'RSVP';
   }
   async function share(id, note) {
     const e = events().find(x => x.id === String(id));
@@ -551,7 +542,7 @@
       toggleMine(heart.dataset.ezrHeart);
       heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop');
       render();
-      const again = list.querySelector('[data-ezr-heart="' + CSS.escape(heart.dataset.ezrHeart) + '"]');
+      const again = root.querySelector('[data-ezr-heart="' + CSS.escape(heart.dataset.ezrHeart) + '"]');
       if (again) { again.classList.add('pop'); again.focus({preventScroll:true}); }
       else countEl.focus?.();
       return;
@@ -595,19 +586,6 @@
       if (sib) sib.focus();
     }
   });
-  sheet.addEventListener('click', ev => {
-    const t = ev.target;
-    if (t.closest('[data-ezr-close]')) { closeSheet(); return; }
-    const heart = t.closest('[data-ezr-heart]');
-    if (heart) { toggleMine(heart.dataset.ezrHeart); render(); panel.querySelector('[data-ezr-heart]')?.focus({preventScroll:true}); return; }
-    const sh = t.closest('[data-ezr-share]');
-    if (sh) { share(sh.dataset.ezrShare, panel.querySelector('[data-ezr-note]')); return; }
-    if (t.closest('[data-ezr-ask]')) { openTrigger = null; closeSheet(); return; } /* the document handler opens Inbox */
-    const full = t.closest('[data-ezr-full]');
-    if (full) { const id = full.dataset.ezrFull, back = openTrigger || full; closeSheet(); drawer.open(id, back); }
-  });
-  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !sheet.hidden) closeSheet(); });
-
   /* Keep in step with hearts and saves made elsewhere (event card, flyer wall). */
   let pending = 0;
   const soon = () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(() => { persist(); render(); }); };
@@ -622,19 +600,25 @@
   setInterval(() => {
     if (document.hidden || !world.classList.contains('active')) return;
     const t = now();
-    if (openId) {
-      const e = events().find(x => x.id === openId);
-      const el = panel.querySelector('[data-ezr-cd]');
+    if (detail.id) {
+      const e = events().find(x => x.id === detail.id);
+      const el = detail.stage.querySelector('[data-ezr-cd]');
       if (e && el) el.textContent = countdown(e, t).label;
     }
     const minute = Math.floor(t.getTime() / 60000);
     if (minute !== lastMinute) {
       const first = lastMinute === -1;
       lastMinute = minute;
-      if (!first && !openId && !list.contains(document.activeElement)) render();
+      if (!first && !detail.id && !list.contains(document.activeElement)) render();
     }
   }, 1000);
 
+  function sharedEvent() {
+    const id = /^#event-([a-zA-Z0-9-]+)$/.exec(location.hash)?.[1];
+    if (id && drawer.records[id]) openSheet(id);
+  }
+  window.addEventListener('hashchange',sharedEvent);
+  window.addEventListener('load',()=>requestAnimationFrame(sharedEvent),{once:true});
   restore();
   render();
   requestAnimationFrame(syncMonth);
