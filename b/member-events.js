@@ -2658,6 +2658,19 @@
     const team = eventTeam(s, e);
     return team.owner === user ? "Event owner" : team.members[user] || "";
   }
+  function chooseAssignment(c,id) {
+    if(!c.p.assigned || c.p.event) return false;
+    const allowed={manage:["Event owner","Event admin","Cohost","Editor"],team:["Event owner","Event admin","Cohost"],door:["Event owner","Cohost","Bar staff","Door staff"]}[c.p.assigned]||[];
+    const choices=allEvents(c.s).filter(e=>{
+      const team=c.s.team[e.id];
+      if(!team && e.id!=="locker" && e.host!==c.user)return false;
+      return allowed.includes(permission(c.s,e,c.user));
+    });
+    if(choices.length===1){c.p.event=choices[0].id;return false;}
+    c.output(choices.length?choices.map(e=>row(e.title,when(e),btn("pick","Open",e.id))).join(""):note("No events assigned yet."),
+      {pick:event=>c.jump(id,{...c.p,event})});
+    return true;
+  }
   register("G11", "Event workspace", (c) => {
     const {
       ctx,
@@ -2674,6 +2687,7 @@
       unavailable,
     } = c;
     if (!gate()) return;
+    if (chooseAssignment(c,"G11")) return;
     const e = needEvent(c);
     if (!e) return;
     const team = eventTeam(s, e),
@@ -3121,6 +3135,7 @@
       notify,
     } = c;
     if (!gate()) return;
+    if (chooseAssignment(c,"G12")) return;
     const e = needEvent(c);
     if (!e) return;
     const passes = passSet(s),
@@ -3164,6 +3179,8 @@
         set({ result });
       };
       const actions = {
+        scanView: () => set({view:"door",result:""}),
+        listView: () => set({view:"lists",result:""}),
         kind: (kind) => set({ kind, result: "" }),
         sample: (key) => scan(key),
         manual: () => ctx.root.querySelector("[name=code]")?.focus(),
@@ -3290,8 +3307,14 @@
         },
         team: () => jump("G11", { event: e.id, tab: "Team" }),
       };
+      const roster=Object.values(passes).filter(x=>x.event===e.id && x.kind===type);
       output(
         row(e.title, when(e) + " · " + grant) +
+          (p.view==="lists" ?
+            "<h4>"+(type==="Drink"?"Drink list":"Guest list")+" · "+roster.length+"</h4>"+
+            (roster.map(x=>row(x.name||s.people[x.owner]?.name||x.owner,x.status)).join("") || note("No passes issued."))+
+            btn("scanView","Open Event Mode") :
+            btn("listView",type==="Drink"?"View drink list":"View guest list")+
           buttons(
             ...["Guest", "Drink"]
               .filter(permitted)
@@ -3321,9 +3344,9 @@
           note(
             "Fixture codes · LOCK-GUEST, LOCK-DRINK, LOCK-USED, LOCK-OLD, RUFF-GUEST",
           ) +
-          (p.result ? row("Scan result", p.result) : "") +
+          (p.result ? row("Scan result", p.result) : "")) +
           (owner
-            ? "<h4>Guest list</h4>" +
+            ? "<h4>List controls</h4>" +
               row(
                 s.freezes[e.id] ? "Frozen" : "Open",
                 "List status",

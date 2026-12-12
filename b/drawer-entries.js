@@ -114,6 +114,7 @@
   function workspace(title, caption, color, actions, roles) {
     const tile = document.createElement("section");
     tile.className = "hb-work";
+    tile.dataset.workspace = title;
     tile.style.setProperty("--work",color);
     if (roles) tile.dataset.hubRoles = roles;
     const heading = document.createElement("h3");
@@ -126,17 +127,32 @@
     entries(tile,actions);
     tile.querySelector("nav").setAttribute("aria-label",title);
   }
-  workspace("Promoter kit","Your events, crews and guest lists","#57e9ff",[
-    ["Manage event","G11",{},"promoter"],
-    ["Team & talent","G11",{tab:"Team"},"promoter"],
-    ["List an event","G10",{},"promoter"],
-    ["Guest lists","G12",{view:"lists"},"promoter"],
-    ["Send update","G11",{tab:"Updates"},"promoter"],
-    ["Event Mode","G12",{view:"door"},"promoter"],
-  ],"promoter");
-  workspace("Door staff","The Locker Room · Scan, count and check the door list","#ffce47",[
-    ["Event Mode","G12",{view:"door"},"doorstaff"],
-  ],"doorstaff");
+  workspace("Event team","Assignments, crews and guest lists","var(--tok-houz)",[
+    ["Manage event","G11",{assigned:"manage"}],
+    ["Team & talent","G11",{assigned:"team",tab:"Team"}],
+    ["List an event","G10"],
+    ["Guest lists","G12",{assigned:"door",view:"lists"}],
+    ["Send update","G11",{assigned:"team",tab:"Updates"}],
+    ["Event Mode","G12",{assigned:"door",view:"door"}],
+  ]);
+  function eventAccess(){
+    const roles = api.assignmentRoles();
+    const has = (...kinds)=>roles.some(r=>kinds.includes(r));
+    const lead=has("Event owner","Event admin","Cohost");
+    const door=has("Event owner","Cohost","Door staff","Bar staff");
+    const title=api.role()==="promoter"?"Promoter kit":has("Door staff","Bar staff")&&!lead?"Door & bar":"Event team";
+    const tile=grid.querySelector('[data-workspace="Event team"]');
+    tile.querySelector("h3").textContent=title;
+    tile.querySelector('[data-flow-entry="G12"]').textContent=has("Bar staff")&&!lead?"Drink list":"Guest lists";
+    const access=[lead||has("Editor"),lead,api.role()==="promoter",door,lead,door];
+    tile.querySelectorAll("[data-flow-entry]").forEach((button,i)=>button.hidden=!access[i]);
+    tile.hidden=!access.some(Boolean);
+    const work=$('[data-hb-tab="work"]');
+    work.hidden=!grid.querySelector(".hb-work:not([hidden])");
+    $("#youWork").hidden=work.hidden && !api.allowed("G32");
+    if(work.hidden && work.classList.contains("on")) window.hubShowTab?.("hub");
+  }
+  document.addEventListener("demo:work-saved",eventAccess);
   workspace("Venue desk","Eagle Portland · Door and bar redemptions","#ff64b7",[
     ["Venue team","G13",{id:"5"},"placezowner venueowner"],
     ["Venue details","G14",{id:"5"},"placezowner venueowner"],
@@ -171,11 +187,8 @@
       const inline=tile.querySelector(".flow-inline");
       if(inline && !inline.hidden) api.closeInline(inline);
     }
-    const work = $('[data-hb-tab="work"]');
-    work.hidden = !grid.querySelector(".hb-work:not([hidden])");
-    $("#youWork").hidden = work.hidden && !api.allowed("G32");
+    eventAccess();
     $("#youWork .dt").textContent = api.allowed("G32") ? "Hub admin" : "Work";
-    if (work.hidden && work.classList.contains("on")) window.hubShowTab?.("hub");
     for (const tab of ["owner","admin"]) {
       const t = $('[data-ib-tab="' + tab + '"]');
       const available = api.allowed(tab==="owner"?"G33":"G32");
@@ -227,6 +240,17 @@
     b.textContent = "";
     b.append(t);
   });
+  // Profile and settings expand in place. Keep notification controls inside Settings.
+  function branch(label,children){
+    const group=document.createElement("details"), summary=document.createElement("summary");
+    group.className="you-branch";summary.textContent=label;
+    group.append(summary,...children);you.insertBefore(group,$("#youAbout"));
+    group.addEventListener("toggle",()=>{
+      if(group.open)you.querySelectorAll(".you-branch").forEach(other=>{if(other!==group)other.open=false;});
+    });
+  }
+  branch("Profile & posts",[$('[data-flow-entry="G03"]',you),...rows.filter(r=>["Edit Profile","My Posts"].includes(r.textContent.trim()))]);
+  branch("Settings & access",[$(".flow-entries",you)]);
   entries(
     $("#about .dm-panel"),
     [["Help and information", "G36"]],

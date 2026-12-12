@@ -135,3 +135,10 @@
 #app #inbox #youWork .dt{color:var(--tok-houz)}
 #app #inbox [data-ib-pane="you"] button.dm-item{min-height:44px!important}
 #app .hb-work > .flow-entries{gap:8px}
+#app #inbox .you-branch {border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+#app #inbox .you-branch summary {position:relative;cursor:pointer;list-style:none;padding:15px 32px;min-height:48px;text-align:center;font:800 23px/1.1 var(--enh-display);text-transform:uppercase}
+#app #inbox .you-branch summary::-webkit-details-marker {display:none}
+#app #inbox .you-branch summary::after {content:"+";position:absolute;right:18px;color:var(--tok-houz)}
+#app #inbox .you-branch[open] summary::after {content:"−"}
+#app #inbox .you-branch[open]{background:color-mix(in srgb,var(--tok-houz) 5%,transparent)}
+#app #inbox .you-branch .dm-item .dt {font-size:18px!important}

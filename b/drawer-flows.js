@@ -169,6 +169,7 @@
   function save() {
     try {
       localStorage.setItem(storeKey, JSON.stringify(data));
+      document.dispatchEvent(new Event("demo:work-saved"));
       return true;
     } catch {
       notify(
@@ -618,6 +619,14 @@
     closeInline,
     start,
     user: actor,
+    assignmentRoles: () => {
+      const me=actor(), s=data.memberEvents;
+      const roles=Object.values(s?.team||{}).map(t=>t.owner===me?"Event owner":t.members?.[me]);
+      if (s?.published?.some(e=>e.host===me && !s.team[e.id])) roles.push("Event owner");
+      if (!s?.team?.locker && me==="promoter") roles.push("Event owner");
+      if (!s?.team?.locker && me==="doorstaff") roles.push("Door staff");
+      return roles.filter(Boolean);
+    },
     role,
     link,
     hasDraft: () => !!current?.dirty,
