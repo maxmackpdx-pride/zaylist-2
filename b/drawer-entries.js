@@ -75,6 +75,8 @@
       ["People", "G04", { tab: "People" }],
       ["Pass wallet", "G12"],
       ["Manage event", "G11", {}, "promoter"],
+      ["Event team & talent", "G11", {tab:"Team"}, "promoter"],
+      ["Venue team", "G13", {id:"5"}, "placezowner venueowner"],
       ["Event Mode", "G12", { view: "door" }, "doorstaff promoter"],
       ["Review queue", "G32"],
       ["Owner Desk", "G33"],

@@ -266,14 +266,13 @@
   const directory=worldBrowse({
     name:'Eventz',copy:['Portland · Eventz','What’s happening?','Find a show, a dance floor or a new crowd.','Post event'],
     placeholder:'Search events or venues',location:'Portland',
-    modes:[['browse','Discover'],['calendar','Calendar'],['saved','Saved']],
+    modes:[['browse','Discover'],['saved','Saved']],
     filters:[['all','All categories'],...KIND_TABS.slice(1).filter(([key])=>events().some(e=>e.kinds.includes(key))||key==='outdoors')],
     sorts:[['time','Soonest'],['reverse','Latest'],['az','A–Z']],
     title:'Upcoming events',savedTitle:'My schedule',singular:'event',plural:'events',empty:'No saved events here',
-    spotlight:'In the spotlight',openLabel:'View event',save:toggleMine,isSaved:id=>drawer.interested(id),
+    filtered:()=>!!state.day||state.range!=='ahead',spotlight:'In the spotlight',openLabel:'View event',save:toggleMine,isSaved:id=>drawer.interested(id),
     open:openSheet,post:()=>window.DemoFlows.open('G10'),
     onMode(mode){
-      root.hidden=mode!=='calendar' && mode!=='saved';
       state.day=null;state.range='ahead';state.kind='all';
       state.mine=mode==='saved';setMine(state.mine);
       render();
@@ -282,16 +281,31 @@
   world.classList.add('gm-on','wb-eventz');
   world.insertBefore(directory.root,root);
   directory.extra.append(root);
-  root.hidden=true;
+  strip.after(root.querySelector('.ezr-moods'));
+  const nav=world.querySelector('.et-actions');
+  const discover=nav.querySelector('[data-et-action="discover"]');
+  discover.onclick=()=>directory.root.querySelector('[data-value="browse"]').click();
+  const tools=directory.root.querySelector('.gm-modes');
+  for(const action of ['submit','mizzed']){
+    const original=nav.querySelector('[data-et-action="'+action+'"]');
+    original.hidden=true;
+    const proxy=document.createElement('button');
+    proxy.type='button';
+    proxy.className='gm-button';
+    proxy.textContent=action==='submit'?'Flyer Wall':'Mizzed';
+    proxy.onclick=()=>original.click();
+    tools.append(proxy);
+  }
   const post=world.querySelector('[data-et-action="submit"]');
   post.textContent='Flyer Wall';
   post.addEventListener('click',e=>{e.stopPropagation();document.getElementById('ticketBtn').click()});
   function refreshDirectory(items){
     const mode=state.mine?'saved':directory.mode==='saved'?'browse':directory.mode;
-    root.hidden=mode==='browse';
+    nav.querySelector('[data-et-action="schedule"]').setAttribute('aria-pressed',String(state.mine));
+    discover.setAttribute('aria-pressed',String(!state.mine));
     directory.update(items.map(e=>({
       id:e.id,title:e.title,src:e.poster||'../brand/sections/eventz.svg',tags:e.kinds,going:drawer.saved(e.id),
-      cat:dayLabel(e.start)+' · '+time12(e.start),seller:e.venue,area:e.area,
+      dayColor:dayColor(e.start),cat:dayLabel(e.start)+' · '+time12(e.start),seller:e.venue,area:e.area,
       price:price(e)+' · '+age(e),note:e.about
     })),mode);
   }
@@ -483,11 +497,12 @@
     return {
       color:dayColor(e.start), title:e.title, image:e.poster, inspect:'View flyer', heart:scheduleHeart(e),
       kicker:dayLabel(e.start),status:'<span class="gm-availability" role="timer" data-ezr-cd>'+c.label+'</span>',
-      meta:time12(e.start)+' to '+time12(e.end)+(sameDay(e.start,e.end)?'':' (+1 day)')+' · '+price(e)+' · '+age(e),
+      meta:time12(e.start)+' to '+time12(e.end)+(sameDay(e.start,e.end)?'':' (+1 day)') ,
       body:'<div class="wd-venue"><b>'+esc(e.venue)+'</b><br>'+esc(e.addr || e.area)+'</div>'+
+        '<div class="flyer-facts"><span>'+esc(price(e))+'</span><span>'+esc(age(e))+'</span>'+(e.area?'<span>'+esc(e.area)+'</span>':'')+'</div>'+
         '<div class="gm-detail-actions">'+
         (e.outing ? button('more','Outing details',true) : ended ? button('mizzed','Find someone in Mizzed',true) :
-          button('rsvp',drawer.saved(id)?'Going · Edit RSVP':'RSVP',true)+button('ride','Find a ride')+button('after','Host Afterz'))+
+          button('rsvp',drawer.saved(id)?'Going · Edit RSVP':'RSVP',true)+button('ride','Ridez')+button('after','Afterz'))+
         (e.outing?'':button('share','Share'))+button('chat','Inbox')+'</div><p data-ezr-note role="status" hidden></p>'+
         '<p class="gm-description">'+esc(e.about)+'</p>'+
         (!e.outing?'<footer class="gm-detail-footer">'+button('more','Lineup & event tools')+'</footer>':''),

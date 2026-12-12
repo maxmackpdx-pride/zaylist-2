@@ -2379,8 +2379,8 @@ body.ticket-wiggle #ticketBtn{animation:ticketWiggle 2.8s ease-in-out infinite;t
     <link rel="stylesheet" href="./outings.css">
     <link rel="stylesheet" href="./enhance.css">
     <script src="./enhance.js" defer></script>
-<script src="./outzide-explore.js?v=trail-2" defer></script>
-<script src="./hike-please.js?v=host-forms-20261208" defer></script>
+<script src="./outzide-explore.js?v=planner-3" defer></script>
+<script src="./hike-please.js?v=groups-1" defer></script>
 <script src="./afterz-tabs.js?v=host-first-20261208" defer></script>
     <link rel="stylesheet" href="./enhance-worlds-a.css">
     <link rel="stylesheet" href="./enhance-worlds-b.css">
@@ -2824,7 +2824,8 @@ textarea.f-in{min-height:74px;resize:vertical}
 #flyerwall .fw-bending > .outing-photo,#flyerwall .outing-poster.fw-bending::after { visibility:hidden }
 #flyerwall .fw-bending > .fw-fold { display:block }
 </style>
-    <link rel="stylesheet" href="./world-details.css?v=2">
+    <link rel="stylesheet" href="./outing-fields.css">
+    <link rel="stylesheet" href="./world-details.css?v=4">
 </head>
   <body>
     <div class="app" id="app">
@@ -3113,6 +3114,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="world active" data-world="eventz">
             <div id="evzArrival" aria-hidden="true"><div class="evz-ticket">EVENTZ<span>ADMIT ONE</span></div><div class="evz-notes">♪ ♫ ♪</div><div class="evz-flash"></div></div>
             <nav class="et-actions" aria-label="Eventz">
+              <button type="button" data-et-action="discover">Discover</button>
               <button type="button" data-et-action="schedule">My schedule</button>
               <button type="button" data-et-action="submit">Submit an event</button>
               <button type="button" data-et-action="mizzed">Mizzed</button>
@@ -3226,8 +3228,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           <div class="world" data-world="outzide">
             <div class="oz-tabs" role="tablist">
               <button class="oz-tab on" role="tab" aria-selected="true" data-oz-tab="explore">Explore</button>
-              <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="outings">Outings</button>
-              <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="trip">Trip Helper</button>
+              <button class="oz-tab" role="tab" aria-selected="false" data-oz-tab="trip">Trip planner</button>
             </div>
             <div class="oz-pane" data-oz-pane="explore">
             <!-- Outzide Explore top (Dec 8 build): rails are drawn by outzide-explore.js -->
@@ -3333,11 +3334,12 @@ textarea.f-in{min-height:74px;resize:vertical}
             </button>
             <button class="big-action alt" data-form="hostouting">Host an outing</button>
             </div>
-            <div class="oz-pane" data-oz-pane="outings" hidden></div>
             <div class="oz-pane" data-oz-pane="trip" hidden>
-              <!-- Outzide Trip Helper (Dec 8 build): results and saves are drawn by outzide-explore.js -->
-              <section class="ozt" id="ozTrip" aria-label="Trip Helper">
-                <div class="sec-title oze-h">Trip Helper <span class="sort">Sample drive times</span></div>
+              <!-- Outzide Trip planner (Dec 8 build): results and saves are drawn by outzide-explore.js -->
+              <section class="ozt" id="ozTrip" aria-label="Trip planner">
+                <div class="sec-title oze-h">Trip planner <span class="sort">Sample drive times</span></div>
+                <label class="ozt-field"><span class="ozt-k">Destination</span><select class="ozt-in" id="ozDestination"></select></label>
+                <label class="ozt-field"><span class="ozt-k">Trip date</span><input class="ozt-in" type="date" id="ozDate" required></label>
                 <div class="ozt-field">
                   <span class="ozt-k" id="oztStartK">Where are you starting?</span>
                   <button type="button" class="ozt-loc" data-ozt-loc aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></svg><span class="l" data-ozt-loc-l>Use current location</span></button>
@@ -3358,6 +3360,8 @@ textarea.f-in{min-height:74px;resize:vertical}
                   </label>
                 </div>
                 <p class="ozt-sum" data-ozt-sum aria-live="polite"></p>
+                <div id="ozItinerary"></div>
+                <div id="ozOutings"></div>
                 <div class="sec-title oze-h">Trips you can make <span class="sort">Sample times</span></div>
                 <div class="ozt-list" data-ozt-results></div>
                 <div class="sec-title oze-h">Your saved locations <span class="sort">Private</span></div>
@@ -3701,7 +3705,7 @@ textarea.f-in{min-height:74px;resize:vertical}
               <div data-zd-pane="rooms" hidden>
                 <div class="sec-title" style="margin-top:2px">Chatrooms</div>
                 <p class="db-note" style="margin-top:0">Rooms stay until you leave. City only while you're visible.</p>
-                <button class="row-card" data-open-inbox><span><span class="t">City Chat · Portland</span><div class="m">Only while you're visible · 4 mod spots · 2 open to claim</div></span><span class="tag">Claim a spot</span></button>
+                <button class="row-card" data-city-chat disabled><span><span class="t">City Chat · Portland</span><div class="m">Go visible to join City Chat</div></span><span class="tag">Map</span></button>
                 <button class="row-card" data-open-inbox><span><span class="t">After-hours Forum</span><div class="m">Threads, not a feed · 2 mod spots · 1 open</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
                 <button class="row-card" data-open-inbox><span><span class="t">Party chats</span><div class="m">Private parties · host or ask to join</div></span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></span></button>
                 <div class="db-card">
@@ -11746,6 +11750,14 @@ document.addEventListener("click", function (e) {
       h+='<label class="fc-check"><input type="checkbox" name="fc-18" required><span>I\u2019m 18+ and I take responsibility for this room: I work the door, every request gets an answer, and the address goes out only on acceptance.</span></label>';
       return formWrap(h,'Post the party');
     },
+    artistProfile:function(ctx){
+      const a=ctx.artist||{};
+      return formWrap('<div class="profile-art river"></div><div class="profile-welcome"><h2>Meet the artist</h2><p>Choose how your name and work appear in Glitz this visit.</p></div>'+
+        '<label class="profile-upload"><input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" hidden><img alt="" src="'+esc(a.photo||'./glitz-photos/items/low-sun.webp')+'"><span>Your avatar<small>JPG, PNG or WebP · 10 MB</small></span><b>Upload</b></label>'+
+        field('Artist username','<input type="text" name="handle" maxlength="32" required placeholder="@ artist name" value="'+esc(a.name||'')+'">')+
+        field('Based in','<input type="text" name="area" maxlength="60" placeholder="Portland" value="'+esc(a.area||'')+'">')+
+        field('Artist bio','<textarea name="bio" maxlength="280" placeholder="What do you make?">'+esc(a.bio||'')+'</textarea>'),'Save artist profile');
+    },
     zdProfile:function(ctx){
       var h='<p class="fc-prefill">Your ZayDark profile<small>Separate from your Zaylist profile, the profile within the profile, the face your rooms see.</small></p>';
       h+=field('ZayDark name','<input type="text" name="fc-name" placeholder="The name you go by here" required>','Never your legal name.');
@@ -11789,7 +11801,7 @@ document.addEventListener("click", function (e) {
       h+='<fieldset class="fc-pick"><legend>Who can see this outing?</legend>'
         +'<label><input type="radio" name="fc-visibility" value="public" required><span><b>Public outing</b><small>Show the outing in Eventz and on the Flyer Wall.</small></span></label>'
         +'<label><input type="radio" name="fc-visibility" value="private" required><span><b>Private outing</b><small>Keep it off the public calendar and Flyer Wall.</small></span></label></fieldset>';
-      h+=field('Date','<input type="date" name="fc-date" min="'+window.DemoOutings.minimumDate()+'" required>');
+      h+=field('Date','<input type="date" name="fc-date" data-dwp-done="1" min="'+window.DemoOutings.minimumDate()+'" required>');
       h+=field('Start time in Portland','<input type="time" name="fc-time" required>');
       h+='<div class="fc-field"><span>Difficulty</span>'+seg('difficulty',['Easy','Moderate','Hard'],true)
         +'<div class="fc-help">State the turnaround honestly, where you turn back, and when.</div></div>';
@@ -11885,6 +11897,7 @@ document.addEventListener("click", function (e) {
     checkin:['Check in','#FF7B00'],
     claimCommunity:['Claim this scene','#2E5BFF'],
     zdParty:['Host a private party','#FF0000'],
+    artistProfile:['Artist profile','#f4b28d'],
     zdProfile:['Your ZayDark profile','#FF0000'],
     createCommunity:['Create a community','#2E5BFF']
   };
@@ -11944,6 +11957,25 @@ document.addEventListener("click", function (e) {
       form.elements['fc-date'].disabled=scheduled.hidden;
       form.elements['fc-time'].disabled=scheduled.hidden;
     });
+    if(form && kind==='artistProfile'){
+      form.elements.handle.oninput=e=>e.target.setCustomValidity('');
+      form.elements.avatar.onchange=e=>{
+        const f=e.target.files[0];if(!f)return;
+        if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10485760){
+          e.target.value='';form.querySelector('.profile-upload small').textContent='Use JPG, PNG or WebP up to 10 MB.';return;
+        }
+        const img=form.querySelector('.profile-upload img');
+        const url=URL.createObjectURL(f);img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
+      };
+    }
+    if(form && kind==='hostOuting' && ctx.plan){
+      for(const [key,value] of Object.entries(ctx.plan)) {
+        const field=form.elements['fc-'+key];
+        if(field)field.value=value;
+        if(key==='difficulty')form.querySelectorAll('[data-seg="difficulty"] button').forEach(b=>b.classList.toggle('on',b.dataset.segVal===value));
+      }
+    }
+    if(kind==='hostOuting' && form) releaseOuting=window.GlitzListing?.mountOuting?.(form);
     var destination=form && form.elements['fc-spot'];
     if(destination) destination.addEventListener('change',function(){
       var area=form.elements['fc-public-area'];
@@ -11989,11 +12021,19 @@ document.addEventListener("click", function (e) {
       if(missing.length && kind!=='hostOuting'){ missing[0].focus(); missing[0].scrollIntoView({block:'center'}); return; }
       if(ctx.rideBoard && !form.reportValidity()) return;
       var saved;
-      if(kind==='hostOuting'){
-        if(!window.DemoOutings || !(saved=window.DemoOutings.save(form,ctx.spot || destination?.value))) return;
+      if(kind==='artistProfile'){
+        if(!form.reportValidity()||!ctx.save(form))return;
+        saved='Artist profile saved for this visit. New artwork will use your artist name.';
+      }else if(kind==='hostOuting'){
+        if(!window.DemoOutings || !(saved=window.DemoOutings.save(form,ctx.spot || destination?.value,ctx.privateId))) return;
       }else{
         saved=window.DemoLandingActivity && window.DemoLandingActivity.posted(kind,ctx,form);
       }
+      if(kind==='hostOuting' && form.elements['fc-visibility'].value==='private'){
+        document.querySelector('[data-oz-tab="trip"]').click();
+        document.getElementById('ozOutings').scrollIntoView({block:'center'});
+      }
+      releaseOuting?.();releaseOuting=null;
       var summary=saved || summaryFor(kind,ctx,form);
       dirty=false;
       body.innerHTML='<p class="fc-prefill">'+(saved?'Saved in Demo B':'Posted, in the demo this form is fully laid out but not wired to a server.')+'<small>'
@@ -12037,6 +12077,7 @@ document.addEventListener("click", function (e) {
   }
 
   /* ---------- open / close (the contract) ---------- */
+  var releaseOuting;
   function openForm(kind, ctx){
     var r=RENDER[kind]; if(!r) return;
     ctx=ctx||{};
@@ -12049,6 +12090,7 @@ document.addEventListener("click", function (e) {
     titleEl.textContent=meta[0];
     accentEl.style.background=meta[1];
     card.style.setProperty('--fc-accent',meta[1]);
+    releaseOuting?.();releaseOuting=null;
     body.innerHTML=r(ctx);
     body.scrollTop=0;
     wire(kind,ctx);
@@ -13500,7 +13542,7 @@ document.addEventListener('click', function(e){
 <script src="./afterz-demo.js"></script>
 <script src="./afterz-invite.js?v=1"></script>
 <script src="./world-activity.js?v=text-invite-1"></script>
-<script src="./outings.js?v=host-forms-20261208"></script>
+<script src="./outings.js?v=plans-3"></script>
 <script src="./outing-card.js"></script>
 <script src="./outing-views.js?v=eventz-tickets-2"></script>
 <script src="./eventz-tickets.js?v=port-cards-1"></script>
@@ -14162,9 +14204,9 @@ document.addEventListener('click', function(e){
     </script>
     <script type="module" src="../needz-embed/needz.js?v=profile-1"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
-    <script src="./member-events.js?v=eventz-cats26-1"></script>
+    <script src="./member-events.js?v=eventz-teams-2"></script>
     <script src="./gift-requests.js"></script>
-    <script src="./community-flows.js?v=gift-requests-1"></script>
+    <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>
     <script src="./home-globe.js?v=hs-1"></script>
     <script src="./mobility-ops.js?v=inline-boards-2"></script>
@@ -14172,18 +14214,18 @@ document.addEventListener('click', function(e){
     <script src="./home-app.js"></script>
     <script src="./hauz-photo-pass.js?v=photos-1"></script>
     <script src="./glitz-photo-pass.js?v=photos-1"></script>
-    <script src="./drawer-entries.js?v=needz-2"></script>
+    <script src="./drawer-entries.js?v=teams-3"></script>
     <script src="./vendor/gsap.min.js?v=3.15.1"></script>
     <script src="./vendor/Flip.min.js?v=3.15.1"></script>
     <script src="./treatments.js?v=treatments-14"></script>
-    <script src="./glitz-listing.js"></script>
+    <script src="./glitz-listing.js?v=forms-1"></script>
     <script src="./world-details.js?v=2"></script>
-    <script src="./glitz-market.js?v=gm-shared-15"></script>
-    <script src="./world-browse.js?v=1"></script>
+    <script src="./glitz-market.js?v=gm-artist-16"></script>
+    <script src="./world-browse.js?v=2"></script>
     <script src="./hub-bento.js?v=hub-1"></script>
     <script src="./lip-layout.js?v=lip-8"></script>
-    <script src="./zaydark-flow.js?v=zd-9"></script>
-    <script src="./eventz-redesign.js?v=ezr-gallery-6"></script>
+    <script src="./zaydark-flow.js?v=zd-10"></script>
+    <script src="./eventz-redesign.js?v=ezr-calendar-7"></script>
     <script src="./placez-redesign.js?v=pzr-heart-4"></script>
     <script src="./gel.js?v=gel-1"></script>
     <script src="./flyer-fabric.js?v=heart-2"></script>

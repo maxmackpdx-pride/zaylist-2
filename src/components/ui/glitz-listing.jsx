@@ -24,3 +24,4 @@ export function expand(card, from) {
     { transformOrigin: "top left", transform: "none" }
   ], { duration: 320, easing: "cubic-bezier(.2,.75,.22,1)" });
 }
+export { mountOuting } from './input-modal'

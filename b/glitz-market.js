@@ -398,6 +398,8 @@
     Dee: "👨🏽", Jules: "🧑🏼", Kit: "👩🏾", Mo: "👨🏻", Sol: "👩🏽", Wren: "🧑🏻",
   }));
   const sellerAvatar = (name) => {
+    const face=[...profiles.values()].find(a=>a.name===name)?.photo;
+    if(face)return '<img class="gm-person-avatar" alt="" src="'+esc(face)+'">';
     const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("");
     return '<span class="gm-person-avatar" aria-hidden="true">' + esc(demoFaces.get(name) || initials.toUpperCase()) + '</span>';
   };
@@ -438,6 +440,46 @@
       </article>`;
     }
   window.GlitzBrowse = {Gallery,browseTemplate,productTemplate,esc,icons,heartSvg,button};
+  const profiles=new Map();
+  const currentArtist=()=>profiles.get(window.DemoFlows.user())||MEMBER;
+  const profileButton=h('button','gm-button art-profile-btn');
+  profileButton.type='button';
+  function paintArtist(){
+    const a=currentArtist();
+    profileButton.innerHTML=(a.photo?'<img alt="" src="'+esc(a.photo)+'">':icons.star)+
+      '<span>'+(a===MEMBER?'Set up artist profile':'@'+esc(a.name))+'</span>'+icons.arrow;
+  }
+  profileButton.onclick=()=>{
+    const actor=window.DemoFlows.user();
+    if(window.DemoFlows.role()==='visitor')return window.DemoFlows.open('G01',{mode:'signin'});
+    window.openForm('artistProfile',{artist:profiles.get(actor),save(form){
+      if(actor!==window.DemoFlows.user())return false;
+      const name=form.elements.handle.value.trim().replace(/^@/,'');
+      const old=profiles.get(actor);
+      if(!name||name in Object.prototype||Object.hasOwn(ARTISTS,name)&&name!==old?.name||
+        [...profiles.values()].some(a=>a!==old&&a.name===name)){
+        form.elements.handle.setCustomValidity('Choose another artist name.');
+        form.elements.handle.reportValidity();return false;
+      }
+      const file=form.elements.avatar.files[0];
+      const photo=file?URL.createObjectURL(file):old?.photo;
+      const a={name,area:form.elements.area.value.trim()||MEMBER.area,bio:form.elements.bio.value.trim(),photo};
+      profiles.set(actor,a);
+      if(old?.photo&&file)URL.revokeObjectURL(old.photo);
+      if(old&&ARTISTS[old.name]?.mine){
+        const prev=ARTISTS[old.name];
+        delete ARTISTS[old.name];
+        ARTISTS[name]={...prev,about:a.bio,area:a.area};
+      }
+      for(const item of [...SECTIONS.artitz.items,...SECTIONS.mine.items]){
+        if(item.artistOwner===actor){item.seller=name;item.alt=item.title+', by '+name}
+      }
+      paintArtist();
+      world.dispatchEvent(new CustomEvent('glitz:change'));
+      return true;
+    }});
+  };
+  document.addEventListener('demo:afterz-pov',paintArtist);
   function buildPane(sec) {
     const pane = world.querySelector('[data-seg-pane="' + sec + '"]');
     if (!pane || pane.querySelector(".gm")) return null;
@@ -452,6 +494,7 @@
     wrap.append(home, stage);
     stage.hidden = true;
     home.innerHTML = browseTemplate(names[sec],copy,art,cfg);
+    if(art){paintArtist();home.querySelector('.gm-heading').after(profileButton)}
     const $ = (s) => home.querySelector(s);
     let mode = "browse", category = "All", query = "", sort = "curated", featured = null;
     let route = null, history = [], originalFocus = null, originalFocusKey = null, originalScroll = 0;
@@ -659,11 +702,12 @@
     }
     function recordDraft(form) { const data = new FormData(form); drafts[form.dataset.draft] = { budget: data.get("budget") || '', message: data.get("message") || '' }; return persist(); }
     function renderCompose() {
+      const author=art?currentArtist():MEMBER;
       stage.innerHTML = panelHead("MAKE A LITTLE SPACE") + '<div class="gm-compose"><p class="gm-eyebrow">YOUR NEXT GOOD THING</p><h2>' + esc(copy[3]) + '</h2><p class="gm-description">' + (art ? 'Let the work introduce you. Your first piece creates your artist profile.' : 'A good photo and a little detail go a long way.') + '</p><form class="gm-compose-form"><label class="gm-upload"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required><span class="gm-upload-preview"></span><span>' + icons.plus + '<b>Add a photo</b><small>JPG, PNG or WebP · up to 5 MB</small></span></label>' +
         (sec === "mine" ? '<label class="gm-field">List in<select name="section"><option value="sellz">Sellz</option><option value="artitz">Artitz</option><option value="giftz">Giftz</option></select></label>' : '') +
         '<label class="gm-field">Title<input name="title" maxlength="60" required placeholder="Give it a name"></label><div class="gm-form-row"><label class="gm-field">Category<select name="category">' + categoryOptions(cfg) + '</select></label>' + (sec !== "giftz" ? '<label class="gm-field">Price ($)<input name="price" type="number" min="0" max="99999" step="1" required placeholder="45"></label>' : '') + '</div>' + (art ? '<details class="gm-extra-categories"><summary>Add more categories</summary><div>' + cfg.cats.map((c) => '<label><input type="checkbox" name="also" value="' + esc(c) + '">' + esc(c) + '</label>').join('') + '</div></details>' : '') + '<label class="gm-field">A little about it<textarea name="note" rows="3" maxlength="300" required placeholder="Medium, dimensions, condition, the story…"></textarea></label>' +
-        (art ? '<label class="gm-field">Your artist bio<textarea name="bio" rows="3" maxlength="280" placeholder="Tell us a little about your practice">' + esc(ARTISTS[MEMBER.name]?.about || MEMBER.bio) + '</textarea></label><label class="gm-checkbox"><input type="checkbox" name="commissions"> I’m open to commissions</label>' : '') +
-        '<p class="gm-fine">Posting as ' + esc(MEMBER.name) + ' · ' + esc(MEMBER.area) + '. Demo listings last for this visit.</p><p class="gm-form-status" role="status"></p><button type="submit" class="gm-button gm-primary">Add demo listing ' + icons.arrow + '</button></form></div>';
+        (art ? '<label class="gm-field">Your artist bio<textarea name="bio" rows="3" maxlength="280" placeholder="Tell us a little about your practice">' + esc(ARTISTS[author.name]?.about || author.bio) + '</textarea></label><label class="gm-checkbox"><input type="checkbox" name="commissions"> I’m open to commissions</label>' : '') +
+        '<p class="gm-fine">Posting as ' + esc(author.name) + ' · ' + esc(author.area) + '. Demo listings last for this visit.</p><p class="gm-form-status" role="status"></p><button type="submit" class="gm-button gm-primary">Add demo listing ' + icons.arrow + '</button></form></div>';
       const form = stage.querySelector("form");
       let photoURL = null;
       const sectionSelect = form.elements.section;
@@ -697,10 +741,11 @@
         const target = sectionSelect?.value || sec;
         const file = form.elements.photo.files[0];
         const src = URL.createObjectURL(file), id = 'glitz-' + Date.now();
-        const it = { id, title, note, src, alt: title + ', by ' + MEMBER.name, cat: form.elements.category.value, also: [...form.querySelectorAll('[name="also"]:checked')].map((x) => x.value).filter((c) => c !== form.elements.category.value), price: target === 'giftz' ? undefined : Number(form.elements.price.value), seller: MEMBER.name, area: MEMBER.area, mine: true, flag: 'Just added', commissions: !!form.elements.commissions?.checked };
+        const maker=target==="artitz"?currentArtist():MEMBER;
+        const it = { artistOwner:target==="artitz"?window.DemoFlows.user():null, id, title, note, src, alt: title + ', by ' + maker.name, cat: form.elements.category.value, also: [...form.querySelectorAll('[name="also"]:checked')].map((x) => x.value).filter((c) => c !== form.elements.category.value), price: target === 'giftz' ? undefined : Number(form.elements.price.value), seller: maker.name, area: maker.area, mine: true, flag: 'Just added', commissions: !!form.elements.commissions?.checked };
         SECTIONS[target].items.unshift(it); SECTIONS[target].all.unshift(id);
         SECTIONS.mine.items.unshift({ ...it, cat: names[target], area: names[target], views: 0, saves: 0, days: 30 });
-        if (target === 'artitz') ARTISTS[MEMBER.name] = { ...(ARTISTS[MEMBER.name] || {}), area: MEMBER.area, av: id, since: new Date().getFullYear(), lead: 'Ask the artist', commissions: it.commissions || ARTISTS[MEMBER.name]?.commissions, works: it.cat, visits: 'By message', about: form.elements.bio?.value.trim() || ARTISTS[MEMBER.name]?.about || '', mine: true };
+        if (target === 'artitz') ARTISTS[maker.name] = { ...(ARTISTS[maker.name] || {}), area: maker.area, av: id, since: new Date().getFullYear(), lead: 'Ask the artist', commissions: it.commissions || ARTISTS[maker.name]?.commissions, works: it.cat, visits: 'By message', about: form.elements.bio?.value.trim() || ARTISTS[maker.name]?.about || maker.bio, mine: true };
         URL.revokeObjectURL(photoURL); photoURL = null;
         changed(); history = []; route = null; stage.hidden = true; home.hidden = false; mode = 'browse'; category = 'All'; query = ''; $(".gm-search input").value = ''; $(".gm-category").value = 'All';
         world.querySelector('.segtabs [data-seg="' + target + '"]')?.click();

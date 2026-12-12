@@ -498,10 +498,15 @@
       s.people[id].name = "River";
     return s.people[id];
   }
+  function lineup(s,id,manual=[]){
+    const talent=Object.entries(s.team[id]?.members||{}).filter(([,role])=>role==="Performer").map(([key])=>person(s,key).name);
+    return [...new Set([...manual,...talent])];
+  }
   function allEvents(s) {
     return [...catalog, ...(s.published || [])].map((e) => ({
       ...e,
       ...(s.eventEdits[e.id] || {}),
+      lineup:lineup(s,e.id,s.eventEdits[e.id]?.lineup||e.lineup||[]),
     }));
   }
   function record(s, key) {
@@ -1414,43 +1419,26 @@
         const header = t.anon ? "Anonymous conversation" : t.title;
         const archived = t.archived.includes(user),
           messages = t.messages;
-        const message = (m) =>
-          '<article class="me-row"><div><strong>' +
-          h(
-            m.by === user
-              ? "You"
-              : anonymousLabel
-                ? "Other member"
-                : person(s, m.by).name,
-          ) +
-          "</strong><p>" +
-          h(m.text) +
-          "</p>" +
-          (m.image
-            ? '<img class="me-attachment" alt="Attached image" src="' +
-              allowedImage(m.image) +
-              '">'
-            : "") +
-          "<small>" +
-          h(dateLabel(m.at)) +
-          "</small></div>" +
-          heartBtn(
-            "heart",
-            (m.likes || []).includes(user),
-            (m.likes || []).includes(user) ? "Liked" : "Like",
-            m.id,
-          ) +
-          "</article>";
+        const group=!t.anon&&(t.participants.length>2||/^(event|scene|destination|beach)-chat:/.test(key));
+        const reactionIcons=["👍","🎉","❤️"];
+        const message=m=>{
+          const name=m.by===user?"You":anonymousLabel?"Other member":person(s,m.by).name;
+          const photo=anonymousLabel?"":allowedImage(person(s,m.by).photo);
+          const avatar=photo?'<img alt="" src="'+photo+'">':h(name.slice(0,1));
+          const reactions=group?reactionIcons.map((icon,i)=>{
+            const list=i===2?m.likes||[]:m.reactions?.[i]||[];
+            return '<button type="button" data-mcmd="react" data-key="'+i+':'+h(m.id)+'" aria-pressed="'+list.includes(user)+'">'+icon+' '+(list.length||'')+'</button>';
+          }).join(''):heartBtn("heart",(m.likes||[]).includes(user),(m.likes||[]).includes(user)?"Liked":"Like",m.id);
+          return '<article class="chat-post"><span class="chat-face">'+avatar+'</span><div><strong>'+h(name)+'</strong><time>'+h(dateLabel(m.at))+'</time><p>'+h(m.text)+'</p>'+
+            (m.image?'<img class="me-attachment" alt="Attached image" src="'+allowedImage(m.image)+'">':'')+
+            '<div class="chat-reactions">'+reactions+'</div></div></article>';
+        };
         output(
-          "<h3>" +
-            h(header) +
-            "</h3>" +
-            buttons(
-              btn("list", "All messages"),
-              source,
-              btn("archive", archived ? "Restore" : "Archive"),
-              btn("report", "Report thread"),
-            ) +
+          '<section class="chat-window"><header><span class="chat-face">'+h(header.slice(0,1))+'</span><div><strong>'+h(header)+'</strong><small>'+
+          (group?(t.participants.length>2?t.participants.length+" members":"Group chat"):"Conversation")+
+          '</small></div><details><summary aria-label="Chat options">•••</summary>'+
+            buttons(btn("list","All messages"),source,btn("archive",archived?"Restore":"Archive"),btn("report","Report thread"))+
+            '</details></header>'+
             (t.anon
               ? row(
                   revealed
@@ -1472,17 +1460,21 @@
               : note("Start the conversation.")) +
             form(
               "send",
-              field(
-                "Reply",
-                textarea("text", p.draft || "", 'maxlength="900"'),
-              ) +
-                field(
-                  "Attach image",
-                  '<input type="file" name="attachment" accept="image/*">',
-                ) +
-                submit(p.retry ? "Retry message" : "Send"),
-            ),
+              textarea("text",p.draft||'','aria-label="Reply" rows="1" placeholder="Write a message…" maxlength="900"')+
+              '<label class="chat-file" title="Attach image">+<input type="file" name="attachment" aria-label="Attach image" accept="image/*"></label>'+
+              submit(p.retry?"Retry":"Send"),
+            )+'</section>',
           {
+            react: (key,button)=>{
+              if(!eligible(t)||!group)return;
+              const i=Number(key[0]),m=messages.find(m=>m.id===key.slice(2));
+              if(!m||!reactionIcons[i])return;
+              const list=i===2?(m.likes||=[]):((m.reactions||={})[i]||=[]);
+              if(list.includes(user))list.splice(list.indexOf(user),1);else list.push(user);
+              ctx.save();
+              button.setAttribute("aria-pressed",String(list.includes(user)));
+              button.textContent=reactionIcons[i]+" "+(list.length||"");
+            },
             source: () => {
               if (eligible(t) && t.source)
                 jump(t.source.id, t.source.params || {});
@@ -1909,7 +1901,7 @@
           heartBtn("save", !!self.saved[e.id], self.saved[e.id] ? "Saved" : "Save"),
           btn("attendance", self.going[e.id]?.state || "Interested"),
           btn("exports", "Tickets and travel"),
-          ["Event owner", "Cohost", "Editor", "Performer"].includes(grant)
+          ["Event owner", "Event admin", "Cohost", "Editor", "Performer"].includes(grant)
             ? btn("manage", "Event workspace")
             : "",
           ["Event owner", "Cohost", "Door staff", "Bar staff"].includes(grant)
@@ -2674,7 +2666,10 @@
             : ""),
         {
           decision: (status) => {
-            if (invitation.status !== "Pending") return;
+            if (invitation.status !== "Pending"||window.DemoFlows.user()!==user||!["Accepted","Declined"].includes(status))return;
+            const issuer=permission(s,e,invitation.by);
+            if(issuer!=="Event owner"&&(issuer!=="Event admin"||invitation.role==="Event admin"))return feedback("The inviter no longer has permission.");
+            if(team.owner===user||Object.hasOwn(team.members,user))return feedback("Already on this team.");
             invitation.status = status;
             if (status === "Accepted") team.members[user] = invitation.role;
             notify(
@@ -2692,13 +2687,13 @@
     if (grant === "Performer") {
       output(
         row(e.title, when(e) + " · Confirmed performer") +
-          row("Lineup", team.lineup.join(", ") || "Lineup pending") +
+          row("Lineup", lineup(s,e.id,team.lineup).join(", ") || "Lineup pending") +
           btn("event", "Public event detail"),
         { event: () => jump("G07", { event: e.id }) },
       );
       return;
     }
-    if (!["Event owner", "Editor", "Cohost"].includes(grant))
+    if (!["Event owner", "Event admin", "Editor", "Cohost"].includes(grant))
       return unavailable(
         "This profile has no management grant for this event.",
       );
@@ -2742,51 +2737,25 @@
           btn("preview", "Public detail"),
           grant !== "Editor" ? btn("door", "Door workspace") : "",
         );
-    if (tab === "Team")
-      body =
-        row(person(s, team.owner).name, "Event owner") +
-        Object.entries(team.members)
-          .map(([m, r]) =>
-            row(person(s, m).name, r, owner ? btn("remove", "Remove", m) : ""),
-          )
-          .join("") +
-        (owner
-          ? form(
-              "invite",
-              field(
-                "Demo member",
-                select(
-                  "to",
-                  Array.from(
-                    new Set([
-                      "user",
-                      "guest",
-                      "talent",
-                      "doorstaff",
-                      "admin",
-                      "owner",
-                      ...Object.keys(s.people),
-                    ]),
-                  ).filter((x) => x !== user && x !== "visitor"),
-                ),
-              ) +
-                field(
-                  "Access for this event",
-                  select(
-                    "role",
-                    [
-                      "Cohost",
-                      "Editor",
-                      "Door staff",
-                      "Bar staff",
-                      "Performer",
-                    ],
-                    "Cohost",
-                  ),
-                ) +
-                submit("Send invitation"),
-            )
-          : "");
+    const manager=owner||grant==="Event admin";
+    const roles=["Performer","Door staff","Bar staff","Editor","Cohost",...(owner?["Event admin"]:[])];
+    const people=[...new Set(["talent","guest","user","doorstaff","promoter","venueowner","admin",...Object.keys(s.people)])]
+      .filter(key=>key!==user&&key!==team.owner&&key!=="visitor"&&!Object.hasOwn(team.members,key));
+    const canManage=role=>manager&&roles.includes(role)&&window.DemoFlows.user()===user&&permission(s,e,user)===grant;
+    const picker=(name,items,current,display=x=>x)=>'<select name="'+name+'">'+items.map(x=>
+      '<option value="'+h(x)+'"'+(x===current?' selected':'')+'>'+h(display(x))+'</option>').join('')+'</select>';
+    if(tab==="Team"){
+      const entries=Object.entries(team.members);
+      body='<section class="access-card">'+row(e.title,(entries.length+1)+" members · This event only")+
+        note("Performers join the lineup once they accept. Event admins can invite talent and staff. Only the owner can grant admin access or transfer ownership.")+
+        (manager&&people.length?form("invite",
+          field("Invite a demo member",picker("to",people,people[0],x=>person(s,x).name+" · "+x))+
+          field("Event role",picker("role",roles,"Performer"))+submit("Invite to event")):"")+
+        row(person(s,team.owner).name,"Event owner")+
+        entries.map(([m,r])=>row(person(s,m).name,r,canManage(r)&&m!==user?btn("remove","Remove",m):"")+
+          (canManage(r)&&m!==user?form("role",input("member",m,"hidden")+
+            field("Role for "+person(s,m).name,picker("role",roles,r))+submit("Update role")):"")).join("")+"</section>";
+    }
     if (tab === "Invitations") {
       const invitations = s.invites.filter((v) => v.event === e.id);
       body = invitations.length
@@ -2795,7 +2764,7 @@
               row(
                 person(s, v.to).name,
                 v.role + " · " + v.status,
-                owner && v.status === "Pending"
+                canManage(v.role) && v.status === "Pending"
                   ? btn("revoke", "Withdraw invitation", v.id)
                   : "",
               ),
@@ -2891,7 +2860,7 @@
         door: () => jump("G12", { event: e.id, view: "door" }),
         remove: (id) => {
           if (
-            owner &&
+            canManage(team.members[id]) && id!==user &&
             Object.hasOwn(team.members, id) &&
             confirm("Remove access to " + e.title + " for " + id + "?")
           ) {
@@ -2902,7 +2871,7 @@
         },
         revoke: (id) => {
           const v = s.invites.find((x) => x.event === e.id && x.id === id);
-          if (owner && v?.status === "Pending") {
+          if (v?.status === "Pending" && canManage(v.role)) {
             v.status = "Withdrawn";
             redraw();
           }
@@ -2945,8 +2914,16 @@
           redraw();
           ctx.notify("Event saved.");
         },
+        role: (v) => {
+          if(v.member===user||!canManage(team.members[v.member])||!canManage(v.role))return;
+          if(v.role===team.members[v.member])return;
+          if(!confirm("Change "+person(s,v.member).name+" to "+v.role+" for this event?"))return;
+          team.members[v.member]=v.role;
+          notify("Event role changed to "+v.role,"G07",{event:e.id},v.member);
+          redraw();
+        },
         invite: (v) => {
-          if (!owner || v.to === user) return;
+          if(!canManage(v.role)||!people.includes(v.to)||Object.hasOwn(team.members,v.to))return;
           if (
             s.invites.some(
               (x) =>

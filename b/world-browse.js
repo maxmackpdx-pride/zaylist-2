@@ -96,7 +96,7 @@
       if(counter)counter.textContent=rows.filter(x=>isSaved(x.id)||x.going).length;
       const normalized=x=>({...x,alt:x.seller,priceHtml:'<b class="gm-price">'+esc(x.price)+'</b>'});
       const picks=set.filter(x=>x.src&&!x.closed).slice(0,5).map(normalized);
-      feature.hidden=!!q||!picks.length||mode!=='browse'||filter.value!=='all';
+      feature.hidden=!!config.filtered?.()||!!q||!picks.length||mode!=='browse'||filter.value!=='all';
       gallery.setHold(feature.hidden);
       const key=JSON.stringify(picks.map(x=>x.id));
       if(!feature.hidden&&lastPicks!==key){
@@ -119,6 +119,9 @@
         const heart='<button type="button" class="gm-save evc-heart" data-value="'+esc(x.id)+'" data-action="save" aria-pressed="'+on+'" aria-label="'+(on?'Saved: ':'Save ')+esc(x.title)+'"><span class="evc-heart-disc">'+heartSvg()+'</span></button>';
         return productTemplate(normalized(x),i,x.cat,x.seller,x.area,'',heart,'');
       }).join('');
+      result.querySelectorAll('.gm-product').forEach((card,i)=>{
+        if(set[i].dayColor)card.style.setProperty('--flyer-day',set[i].dayColor);
+      });
       result.querySelectorAll('img').forEach(img=>{
         img.onerror=()=>img.parentElement.classList.add('gm-miss');
         if(!img.getAttribute('src'))img.onerror();

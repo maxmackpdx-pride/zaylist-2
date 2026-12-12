@@ -1,6 +1,6 @@
-/* Outzide Explore + Trip Helper + shared heart/saves (Dec 8 build).
+/* Outzide Explore + Trip planner + shared heart/saves (Dec 8 build).
    Owns: the Explore top (In season rail, How Buddies works, More
-   destinations, Ridez shortcuts), the Trip Helper pane, and the heart
+   destinations, Ridez shortcuts), the Trip planner pane, and the heart
    sheet. Exposes window.OzSpots and window.OzSaves for Buddies matching
    (hike-please.js, window.OzMatch: matches arrive in the Inbox).
    Drive times are sample numbers: no routing service is wired in. */
@@ -262,7 +262,7 @@
 
   /* ---- Heart panel (Dec 10, Tucker): the save editor renders inline
      on the spot's own card \u2014 under the spot name, in its Explore card,
-     Trip Helper card or saved row \u2014 never as a rising sheet. One panel
+     Trip planner card or saved row \u2014 never as a rising sheet. One panel
      element moves to whichever card opened it. Opened from the Inbox
      (the Trail Mate Demo row), the match status renders inline inside
      that conversation instead. Plumbing is unchanged: saves stay
@@ -438,7 +438,7 @@
     document.querySelectorAll('[data-oz-count="' + id + '"]').forEach(function (c) { c.textContent = savedCount(byId[id]) + " saved"; });
   }
 
-  /* ---- Trip Helper -------------------------------------------------- */
+  /* ---- Trip planner -------------------------------------------------- */
   var SUNRISE = 7 * 60 + 45, SUNSET = 16 * 60 + 30, BUFFER = 30;
   var trip = { located: false, start: "", leave: "now", leaveAt: "09:00", home: "18:00" };
   function hm(v, fb) { var m = /^(\d{1,2}):(\d{2})/.exec(v || ""); return m ? +m[1] * 60 + +m[2] : fb; }
@@ -462,19 +462,124 @@
       (p.flags.length ? '<div class="ozt-flags">' + p.flags.map(function (f) {
         return '<span class="ozt-flag ozt-flag-' + f.k + '">' + svg(f.k === "day" ? IC.sunset : IC.alert) + "<span>" + esc(f.t) + "</span></span>";
       }).join("") + "</div>" : "") +
-    "</article>";
+    '</article><button class="oz-use" data-plan-spot="'+s.id+'">Plan this trip</button>';
   }
   function tripWindow() {
-    var d = new Date(), nowMin = d.getHours() * 60 + d.getMinutes();
+    var d = new Date(window.demoCalendarNow()), nowMin = d.getHours() * 60 + d.getMinutes();
     var leave = trip.leave === "now" ? nowMin : hm(trip.leaveAt, 540);
     var homeBy = hm(trip.home, 1080);
     if (homeBy <= leave) homeBy += 1440; // home time already passed today: home tomorrow
     return {leave, homeBy};
   }
+  const destination=document.getElementById('ozDestination');
+  const date=document.getElementById('ozDate');
+  const itinerary=document.getElementById('ozItinerary');
+  function startPlanner(id){
+    if(detail.id) detail.close();
+    if(byId[id]) destination.value=id;
+    document.querySelector('[data-oz-tab="trip"]').click();
+    renderTrip();
+    requestAnimationFrame(()=>document.querySelector('#ozTrip').scrollIntoView({block:'start'}));
+  }
+  function initPlanner(){
+    destination.replaceChildren(...SPOTS.map(s=>new Option(s.name,s.id)));
+    destination.value='silverfalls';
+    date.min=date.value=DemoOutings.minimumDate();
+    destination.onchange=renderTrip;
+    date.onchange=()=>{
+      const later=date.value!==DemoOutings.minimumDate();
+      document.querySelector('[data-ozt-leave="now"]').disabled=later;
+      if(later) document.querySelector('[data-ozt-leave="later"]').click();
+      renderTrip();
+    };
+    const el=document.querySelector('#ozTrip');
+    el.querySelector('[data-ozt-leave="later"]').click();
+    el.addEventListener('click',e=>{
+      const button=e.target.closest('[data-plan-spot]');
+      if(button)startPlanner(button.dataset.planSpot);
+    },true);
+  }
+  function drawPlan(p,leave){
+    const s=p.s;
+    const times=[['Leave',leave],['Meet',p.arrive],['Head back',p.depart],['Home',p.home]];
+    itinerary.innerHTML='<article class="oz-route"><div class="oz-scenery"><img alt="" src="'+esc(s.photo)+'"><strong>'+esc(s.name)+'</strong></div>'+
+      '<dl>'+times.map(([label,min])=>'<div><dt>'+label+'</dt><dd>'+clock(min)+'</dd></div>').join('')+'</dl>'+
+      '<p>'+esc(s.flags.closed?'Seasonal closure':p.fits?'Fits with a 30 minute buffer.':'Allow more time or choose a closer spot.')+'</p>'+
+      p.flags.map(f=>'<p>'+esc(f.t)+'</p>').join('')+
+      (s.flags.closed?'':'<div class="oz-actions"><button data-visibility="private">Invite friends</button><button data-visibility="public">Public outing</button></div>')+'</article>';
+    itinerary.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+      if(!date.reportValidity())return;
+      const [year,month,day]=date.value.split('-').map(Number);
+      const meet=new Date(year,month-1,day,0,p.arrive);
+      const pad=n=>String(n).padStart(2,'0');
+      const visibility=btn.dataset.visibility;
+      window.openForm('hostOuting',{spot:s.id,plan:{
+        title:s.name+' · '+s.kind,visibility,
+        date:[meet.getFullYear(),pad(meet.getMonth()+1),pad(meet.getDate())].join('-'),
+        time:pad(meet.getHours())+':'+pad(meet.getMinutes()),
+        plan:'Meet at '+clock(p.arrive%1440)+'. Plan for '+dur(s.activityMin)+' here and head back at '+clock(p.depart-(p.arrive>=1440?1440:0))+'.'
+      }});
+    });
+  }
+  function privatePlan(o){
+    const card=document.createElement('article');
+    card.className='oz-route';
+    const invite=o.title+'\n'+DemoOutingCard.when(o)+' · '+o.meeting+'\n'+o.description+'\nLet me know if you can make it.';
+    card.innerHTML='<small>Invite only · This tab</small><h3>'+esc(o.title)+'</h3><p>'+esc(DemoOutingCard.when(o))+' · '+esc(o.meeting)+'</p>'+
+      '<div class="oz-actions"><button>Share invite</button><button>Make public</button></div>'+
+      '<p role="status"></p><details><summary>Guest list · '+o.guests.length+' invited</summary><form><input required maxlength="60" placeholder="Friend’s name" aria-label="Friend’s name"><button>Add</button></form><div></div></details>';
+    const [share,convert]=card.querySelectorAll('button');
+    share.onclick=async()=>{
+      const message=card.querySelector('[role=status]');
+      try{
+        if(navigator.share)await navigator.share({text:invite});
+        else {await navigator.clipboard.writeText(invite);message.textContent='Invite copied. Paste it in a message.'}
+      }catch(error){if(error.name!=='AbortError')message.textContent=invite}
+    };
+    convert.onclick=()=>window.openForm('hostOuting',{spot:o.spot,privateId:o.id,plan:{
+      title:o.title,visibility:'public',date:o.date,time:o.time,plan:o.description,cap:o.capacity,
+      nudity:o.nudity,'public-area':o.meeting,meet:o.privateMeeting,difficulty:o.difficulty
+    }});
+    if(o.visibility==='public'){
+      card.querySelector('small').textContent='Public outing · Private guest tracker';
+      convert.remove();
+    }
+    const form=card.querySelector('form');
+    function drawGuests(){
+      card.querySelector('summary').textContent='Guest list · '+o.guests.length+' tracked';
+      const list=form.nextElementSibling;
+      list.replaceChildren();
+      o.guests.forEach((guest,i)=>{
+        const row=document.createElement('label');
+        row.textContent=guest.name;
+        const status=document.createElement('select');
+        for(const val of ['To invite','Invited','Going','Maybe','Declined','Remove'])status.add(new Option(val,val));
+        status.value=guest.status;
+        status.onchange=()=>{
+          if(status.value==='Remove')o.guests.splice(i,1);
+          else guest.status=status.value;
+          DemoOutings.saveGuests(o.id,o.guests);
+          drawGuests();
+        };
+        row.append(status);list.append(row);
+      });
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const name=form.elements[0].value.trim();
+      if(!name)return;
+      o.guests.push({name,status:'To invite'});
+      DemoOutings.saveGuests(o.id,o.guests);
+      form.reset();drawGuests();
+    };
+    drawGuests();
+    return card;
+  }
   function renderTrip() {
     var root = document.getElementById("ozTrip");
     if (!root) return;
     const {leave,homeBy}=tripWindow();
+    if(destination.value)drawPlan(plan(byId[destination.value],leave,homeBy),leave);
     var plans = SPOTS.map(function (s) { return plan(s, leave, homeBy); });
     var fit = plans.filter(function (p) { return p.fits; }).sort(function (a, b) { return a.flags.length - b.flags.length || b.s.activityMin - a.s.activityMin; });
     var no = plans.filter(function (p) { return !p.fits; }).sort(function (a, b) { return a.home - b.home; });
@@ -633,9 +738,9 @@
         '<div class="wd-trip"><dl class="wd-route">'+fact('Drive',dur(s.driveMin))+fact('Visit',dur(s.activityMin))+fact(p.home>=1440?'Tomorrow':'Back by',clock(p.home%1440))+'</dl>'+
         '<p class="gm-fine">'+(s.flags.closed?'Closed for the season':p.fits?'Fits your trip':'Outside your time window')+
         ' · Leave '+clock(leave)+' · Home by '+clock(homeBy)+'</p>'+
-        '<p class="gm-fine">Sample times from Portland. Trip Helper allows 30 extra minutes.</p>'+
+        '<p class="gm-fine">Sample times from Portland. Trip planner allows 30 extra minutes.</p>'+
         p.flags.filter(f=>f.k==='day').map(f=>'<p class="gm-fine">'+esc(f.t)+'</p>').join('')+
-        '<button class="gm-button" data-wd="trip">Adjust in Trip Helper</button></div>'+
+        '<button class="gm-button" data-wd="trip">Adjust in Trip planner</button></div>'+
         (s.note?'<p class="gm-description">'+esc(s.note)+'</p>':'')+
         '<div class="gm-detail-actions">'+button('host','Host outing')+button('ride','Find a ride')+button('offer','Offer a ride')+button('checkin','Check in & chat')+'</div>'+
         '<div class="wd-outings"></div>'+
@@ -677,13 +782,7 @@
     if(key==='checkin') window.DemoFlows.open('G24',{id:catalogue[id]});
     if(key==='outing') window.openDemoOuting(button.dataset.outingId,button);
     if(key==='ride'||key==='offer') window.DemoFlows.open('G27',{mode:key==='ride'?'Get a ride':'Give a ride',event:'Outzide · '+s.name});
-    if(key==='trip'){
-      detail.close();
-      document.querySelector('[data-oz-tab="trip"]').click();
-      const card=document.querySelector('#ozTrip .ozt-card[data-open-spot="'+id+'"]');
-      card?.scrollIntoView({block:'center'});
-      card?.focus({preventScroll:true});
-    }
+    if(key==='trip') startPlanner(id);
   }
   const detail=WorldDetails.create('outzide','OUTZIDE',describeSpot,spotAction);
   window.OzDetails={
@@ -715,7 +814,7 @@
   function installExplore(){
     const world=document.querySelector('.world[data-world="outzide"]');
     const browse=worldBrowse({
-      name:'Outzide',copy:['Oregon & Washington','Get out there.','Find a trail, a ride or someone to go with.','Host outing'],
+      name:'Outzide',copy:['Oregon & Washington','Get out there.','Find a trail, a ride or someone to go with.','Plan a trip'],
       elastic:true,placeholder:'Search spots or trails',location:'PNW',
       modes:[['browse','Discover'],['mates','Trail Mate'],['saved','Saved']],
       filters:[['all','All activities'],...Object.entries(ACT)],
@@ -728,7 +827,7 @@
         openSheet(id,null,detail.stage.querySelector('.oz-heart'));
       },
       open:(id,el)=>detail.show(id,el),
-      post:()=>window.openForm('hostOuting',{}),
+      post:()=>startPlanner(),
       onMode(mode,extra){extra.hidden=mode!=='mates'}
     });
     const explore=document.querySelector('#ozExplore');
@@ -761,40 +860,37 @@
       }
     }
     sync();OzSaves.onChange(sync);window.OzMatch?.onChange(sync);
-    const outings=world.querySelector('[data-oz-pane="outings"]');
+    const outings=document.getElementById('ozOutings');
+    const publicList=document.createElement('section');
+    publicList.className='wb-outing-list';
+    browse.root.after(publicList);
     function listOutings(){
       const items=window.DemoOutings.all().filter(o=>o.status!=='Cancelled').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-      outings.innerHTML='<section class="gm-workspace world-browse"><header class="gm-heading"><div><p class="gm-eyebrow">Group outings</p><h2>Go together.</h2><p class="gm-description">Pick a destination and set the plan for your group.</p></div><button class="gm-button gm-post" data-form="hostouting">+ Host outing</button></header>'+
-        '<div class="gm-sectionline"><h3>Public outings</h3></div><div class="wb-outing-list"></div></section>';
-      const list=outings.querySelector('.wb-outing-list');
-      if(!items.length)list.innerHTML='<p class="gm-description">No public outings yet. Host one to share it here, in Eventz and on the Flyer Wall. Private plans stay off these lists.</p>';
-      if(!items.length){
-        const heading=document.createElement('h3');
-        heading.textContent='Choose a starting point';
-        list.append(heading);
-        for(const id of ['forestpark','silverfalls','trillium']){
-          const spot=byId[id];
-          if(!spot||spot.flags.closed)continue;
-          const btn=document.createElement('button');
-          btn.type='button';
-          btn.className='wb-outing';
-          btn.innerHTML='<img alt="" src="'+esc(spot.photo)+'"><span><small>'+esc(spot.kind)+'</small><b>'+esc(spot.name)+'</b>Host here →</span>';
-          btn.onclick=()=>window.openForm('hostOuting',{spot:id});
-          list.append(btn);
-        }
-      }
+      outings.replaceChildren(...DemoOutings.privatePlans().map(privatePlan),...DemoOutings.hostedPlans().map(privatePlan));
+      publicList.innerHTML=items.length?'<h3>Public outings</h3>':'';
+      const list=publicList;
       for(const o of items){
         const btn=document.createElement('button');
         btn.className='wb-outing';
         btn.innerHTML='<img alt="" src="'+esc(window.DemoOutingArt(o.spot))+'"><span><small>'+esc(DemoOutingCard.when(o))+'</small><b>'+esc(o.title)+'</b>'+esc(o.spotName)+' · '+esc(o.difficulty)+' · Up to '+Number(o.capacity)+'</span>';
-        btn.onclick=()=>window.openDemoOuting(o.id,btn);
+        btn.onclick=event=>window.openDemoOuting(o.id,event.currentTarget);
         list.append(btn);
+      }
+      if(items.length){
+        const heading=document.createElement('h3');
+        heading.textContent='Join a public outing';
+        outings.append(heading);
+        for(const button of list.querySelectorAll('button')){
+          const copy=button.cloneNode(true);copy.onclick=button.onclick;outings.append(copy);
+        }
       }
     }
     listOutings();
     document.addEventListener('demo:outings-changed',listOutings);
+    new MutationObserver(listOutings).observe(document.body,{attributes:true,attributeFilter:['data-pov']});
   }
   function init() {
+    initPlanner();
     installExplore();
     hookMatch();
     renderExplore();

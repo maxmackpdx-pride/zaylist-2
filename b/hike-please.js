@@ -322,6 +322,10 @@
     if(m.type==='join') return '<div class="ozm-sys join'+nw+'"><div class="ozm-sys-k">New match</div><div class="ozm-sys-s">'+esc(m.text)+'</div><div class="ozm-facts"><span>'+ico('clock')+'Shared time is now <b>'+esc(win(m.shared))+'</b></span></div></div>';
     if(m.type==='note') return '<div class="ozm-sys note'+nw+'"><div class="ozm-sys-s">'+esc(m.text)+' <b>'+esc(win(m.shared))+'</b></div></div>';
     var mine=m.who===me;
+    if(t&&t.members){
+      return '<article class="chat-post"><span class="chat-face">'+esc(init(m.who))+'</span><div><strong>'+esc(mine?'You':mname(m.who))+'</strong><time>'+esc(m.at||'')+'</time><p>'+esc(m.text)+'</p>'+
+        '<div class="chat-reactions">'+['👍','🎉','❤️'].map((icon,j)=>'<button type="button" aria-pressed="'+!!m.reactions?.[j]+'" data-oz-react="'+i+':'+j+'">'+icon+(m.reactions?.[j]?' 1':'')+'</button>').join('')+'</div></div></article>';
+    }
     return '<div class="ozm-msg'+(mine?' mine':'')+nw+'">'+(mine?'':'<span class="ozm-mav">'+esc(init(m.who))+'</span>')
       +'<div class="ozm-bub">'+(mine?'':'<span class="ozm-who">'+esc(mname(m.who))+'</span>')+'<span class="ozm-txt">'+esc(m.text)+'</span></div></div>';
   }
@@ -497,6 +501,11 @@
     if(tg.closest('[data-ozm-back]')){ closeChat(); return; }
     if((b=tg.closest('[data-ozm-demo]'))){ demo(b.getAttribute('data-ozm-demo')); return; }
     var t=reading&&reading.indexOf('g:')===0?E.threads[reading.slice(2)]:null;
+    if((b=tg.closest('[data-oz-react]'))&&t?.members.some(m=>m.who===me)){
+      const [i,j]=b.dataset.ozReact.split(':').map(Number),m=t.msgs[i];
+      const on=(m.reactions||=[])[j]=!m.reactions[j];
+      b.setAttribute('aria-pressed',String(on));b.textContent=['👍','🎉','❤️'][j]+(on?' 1':'');return;
+    }
     if(tg.closest('[data-ozm-menu]')){ ui.menu=!ui.menu; renderInbox(); return; }
     if(!t) return;
     if(tg.closest('[data-ozm-avail]')){ ui.menu=false; ui.avail=true; renderInbox(); return; }
@@ -550,7 +559,7 @@
     var inp=f.querySelector('.ozm-in'), txt=(inp.value||'').trim(); if(!txt) return;
     var target=reading.indexOf('g:')===0?E.threads[reading.slice(2)]:E.dms[reading.slice(2)];
     if(!target) return;
-    target.msgs.push({type:'msg', who:me, text:txt});
+    target.msgs.push({type:'msg', who:me, text:txt,at:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})});
     addChat(reading); ui.newIdx=-1; renderInbox();
     var log=document.querySelector('#ozMatchThreads .ozm-log'); if(log&&log.lastElementChild) log.lastElementChild.scrollIntoView({block:'nearest'});
     var ni=document.querySelector('#ozMatchThreads .ozm-in'); if(ni) ni.focus({preventScroll:true});

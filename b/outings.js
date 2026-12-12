@@ -42,7 +42,13 @@
     return form.reportValidity();
   }
 
-  function save(form, spot) {
+  function mine(item){
+    return item.host===(window.DemoFlows?.user?.() || document.body.dataset.pov || 'user');
+  }
+  function persist(){
+    try {sessionStorage.setItem(storageKey, JSON.stringify(records))} catch {}
+  }
+  function save(form, spot, privateId) {
     if (!validOuting(form) || !Object.hasOwn(window.SPOTS || {}, spot)) return null;
     const fields = new FormData(form);
     const read = name => String(fields.get(name) || '').trim();
@@ -64,12 +70,18 @@
       host: window.DemoFlows?.user?.() || document.body.dataset.pov || 'user',
       privateMeeting: read('fc-meet')
     };
+    if(privateId){
+      const index=records.findIndex(o=>o.id===privateId&&o.visibility==='private'&&mine(o));
+      if(index===-1)return null;
+      record.guests=records[index].guests;
+      records.splice(index,1);
+    }
     records.unshift(record);
-    try { sessionStorage.setItem(storageKey, JSON.stringify(records)); } catch {}
+    persist();
     document.dispatchEvent(new Event('demo:outings-changed'));
     return visibility === 'public'
       ? 'Your outing is public in Outzide, on the Eventz schedule, and on the Flyer Wall.'
-      : 'Your private outing is saved in this tab. Only public outings appear in Eventz.';
+      : 'Private plan saved in this tab. Use Share invite in Trip planner to message friends.';
   }
 
   function canCancel(id) {
@@ -81,11 +93,18 @@
   function cancel(id) {
     if (!canCancel(id)) return false;
     records.find(item => item.id === id).status = 'Cancelled';
-    try { sessionStorage.setItem(storageKey, JSON.stringify(records)); } catch {}
+    persist();
     document.dispatchEvent(new Event('demo:outings-changed'));
     return true;
   }
   window.DemoOutings = Object.freeze({
+    privatePlans:()=>records.filter(o=>o.visibility==='private'&&mine(o)).map(o=>({...o,guests:(o.guests||[]).map(g=>({...g}))})),
+    hostedPlans:()=>records.filter(o=>o.visibility==='public'&&o.status!=='Cancelled'&&mine(o)&&o.guests?.length)
+      .map(o=>({...publicRecord(o),guests:o.guests.map(g=>({...g}))})),
+    saveGuests(id,guests){
+      const item=records.find(o=>o.id===id&&mine(o));
+      if(item){item.guests=guests;persist()}
+    },
     canCancel,
     cancel,
     all: () => records.map(publicRecord).filter(Boolean),

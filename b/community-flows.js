@@ -463,6 +463,53 @@
   function keyFor(id, user) {
     return JSON.stringify([String(id), String(user)]);
   }
+  function venueAccess(c,p,team,owner){
+    const id=String(p.id),me=c.user;
+    const actors=["user","promoter","talent","guest","doorstaff","propmanager","scenezadmin"]
+      .filter(key=>key!==me&&key!==p.steward&&!team[key]&&c.s.claims[keyFor(id,key)]?.status!=="Approved");
+    const roles=["Viewer","Editor",...(owner?["Venue admin"]:[])];
+    const active=()=>api.user()===me&&(owner||team[me]?.active&&team[me].role==="Venue admin");
+    const panel=article();
+    panel.classList.add("access-card");
+    const members=Object.entries(team);
+    const choices=(name,items,value)=>{
+      const select=document.createElement("select");
+      select.name=name;
+      select.setAttribute("aria-label",name);
+      for(const [key,label] of items)select.add(new Option(label,key));
+      select.value=value;return select;
+    };
+    const roleOptions=roles.map(r=>[r,r]);
+    add(panel,tag(p.name),title("Venue team · "+(1+members.filter(([,m])=>m.active).length)),
+      note("Editors update the description. Venue admins also manage hours, editors and viewers. Only the steward can grant admin access."),
+      note("Demo invitations appear on this venue under the invited profile."));
+    if(actors.length)add(panel,form([
+      choices("Member",actors.map(k=>[k,who(k)+" · "+k]),actors[0]),
+      choices("Permission",roleOptions,"Viewer")
+    ],"Invite to venue",values=>{
+      if(!active()||!actors.includes(values.Member)||team[values.Member]||!roles.includes(values.Permission))return;
+      team[values.Member]={role:values.Permission,active:false,by:me};
+      write(c,"Venue invite saved.");
+    }));
+    add(panel,title("Members"),note((p.steward?who(p.steward):id==="5"?"J. + K.":"Place steward")+" · Owner"));
+    for(const [key,item] of members){
+      const line=article(title(who(key)),note(item.role+" · "+(item.active?"Active":"Pending")));
+      const allowed=()=>active()&&key!==me&&team[key]===item&&roles.includes(item.role);
+      if(allowed()){
+        const select=choices("Role for "+who(key),roleOptions,item.role);
+        select.onchange=()=>{
+          if(!allowed()||!roles.includes(select.value))return;
+          item.role=select.value;write(c,"Venue access updated.");
+        };
+        add(line,select,btn(item.active?"Remove":"Withdraw",()=>{
+          if(!allowed()||!confirm("Remove "+who(key)+" from "+p.name+"?"))return;
+          delete team[key];write(c,"Venue access removed.");
+        }));
+      }
+      panel.append(line);
+    }
+    return panel;
+  }
   function placeControl(c, places, p) {
     const { s, user, host, params } = c,
       id = String(p.id);
@@ -470,7 +517,20 @@
       (["venueowner", "placezowner"].includes(c.role) && id === "5") ||
       p.steward === user ||
       s.claims[keyFor(id, user)]?.status === "Approved";
-    const partial = c.role === "promoter" && id === "5";
+    const team=((s.venueTeams ||= {})[id] ||= id==="5"?{promoter:{role:"Editor",active:true}}:{});
+    const member=team[user];
+    const admin=own||member?.active&&member.role==="Venue admin";
+    const partial=member?.active&&member.role==="Editor";
+    if(!own&&member&&!member.active){
+      const respond=accept=>{
+        if(api.user()!==user||team[user]!==member||member.active)return;
+        if(accept)member.active=true;
+        else delete team[user];
+        write(c,accept?"Joined the venue team.":"Invitation declined.");
+      };
+      add(host,article(title("Join "+p.name+"?"),note(member.role+" · This venue only"),
+        row(btn("Accept",()=>respond(true)),btn("Decline",()=>respond(false)))));
+    }
     const follow = (s.follows[id] ||= []);
     const req = s.claims[keyFor(id, user)];
     add(
@@ -487,10 +547,10 @@
         btn("Place details", () => c.go("G14", { id })),
       ),
     );
-    if (own || partial) {
+    if (admin || partial) {
       add(
         host,
-        title(own ? "Owned location" : "Linked editor"),
+        title(own ? "Owned location" : member.role),
         selector(p.name, [p.name], () => {}, "Location"),
         form(
           [
@@ -501,7 +561,7 @@
               null,
               s.edits[id]?.description ?? p.description ?? "",
             ),
-            own &&
+            admin &&
               field(
                 "Published hours",
                 "hours",
@@ -513,19 +573,17 @@
           ],
           "Save place changes",
           (values) => {
+            if(api.user()!==user||(!own&&!(team[user]?.active&&["Venue admin","Editor"].includes(team[user].role))))return;
+            if(!own&&team[user]?.role!=="Venue admin")delete values.hours;
             s.edits[id] = { ...s.edits[id], ...values };
             write(c, "Place details saved.");
           },
         ),
       );
-      if (own)
+      if (admin)
         add(
           host,
-          article(
-            title("Venue team"),
-            note(who(p.steward || user) + " · Place steward"),
-            id === "5" && note("M. · Linked description editor"),
-          ),
+          venueAccess(c,p,team,own),
           btn("Venue events", () => c.go("G14", { id })),
           btn("Preview audience", () => same(c, { id, view: "audience" })),
         );
@@ -538,6 +596,8 @@
             note("Public event details can be read by any visitor."),
           ),
         );
+    } else if(member){
+      if(member.active)add(host,tag("Venue viewer"),btn("View venue events",()=>c.go("G14",{id})));
     } else if (req)
       add(
         host,
