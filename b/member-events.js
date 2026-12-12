@@ -2444,10 +2444,9 @@
         mode === "queue"
           ? s.requests.filter((r) => r.status === "Pending")
           : my;
+      if(mode==="queue")ctx.setTitle?.("Submissions & claims");
       output(
-        "<h3>" +
-          h(mode === "queue" ? "Review submissions" : "My requests") +
-          "</h3>" +
+        (mode === "queue" ? "" : "<h3>My requests</h3>") +
           (list.length
             ? list
                 .map((r) =>
@@ -2459,7 +2458,7 @@
                 )
                 .join("")
             : note("No requests in this view.")) +
-          buttons(btn("new", "Submit an event"), ...[receipts()]),
+          (mode === "queue" ? "" : buttons(btn("new", "Submit an event"), receipts())),
         actions,
       );
       return;

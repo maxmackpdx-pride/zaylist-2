@@ -262,6 +262,14 @@
       names[world] + " · Demo B";
     heading.textContent =
       route && allowed(frame.id) ? route.title : "Unavailable";
+    const staff = ["G32","G33","G34","G35","G39"].includes(frame.id) ||
+      (frame.id==="G10" && frame.params?.mode==="queue");
+    const worldLabel = dialog.querySelector("[data-flow-world]");
+    dialog.classList.toggle("flow-staff",staff);
+    worldLabel.hidden = staff;
+    // The header carries the tool name once, with the original Back history.
+    if(staff) worldLabel.after(heading);
+    else scroller.prepend(heading);
     const nextRoot = document.createElement("section");
     nextRoot.className = "flow-content";
     content.replaceWith(nextRoot);
@@ -273,6 +281,7 @@
     else
       route.render({
         root: content,
+        setTitle: title => { if (current === frame) heading.textContent=title; },
         data,
         save,
         go: open,

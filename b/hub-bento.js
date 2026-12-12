@@ -163,6 +163,8 @@
       if(origin?.id!==id)return;
       scroll.scrollTop=0;
       if(button.dataset.staffTo==='stats'){
+        stats.closest('[data-staff-group]').open=true;
+        stats.closest('details').open=true;
         stats.scrollIntoView({block:'start'});stats.focus({preventScroll:true});
       }else back.focus({preventScroll:true});
     });

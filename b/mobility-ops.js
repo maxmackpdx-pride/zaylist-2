@@ -1624,42 +1624,60 @@
     });
     persist(c);
   }
+  // The audience picker and message share a single form. Changing the target
+  // never erases typed copy, and the final step rechecks the recipient list.
   function broadcast(c, scope, targets) {
-    const key = "preview:" + scope + ":" + c.user,
-      draft = c.db[key];
-    if (draft)
-      return section(
-        "Review " + scope + " broadcast",
-        paragraph(draft.message) +
-          paragraph(
-            targets.length +
-              " demo recipients · Inbox delivery · 60-second cooldown",
-          ) +
-          c.b("Send demo broadcast", () => {
-            const recent = c.db["broadcast:" + c.user + ":" + scope];
-            if (recent && Date.now() - recent < 60000) {
-              c.msg("Wait one minute before sending again.");
-              return;
-            }
-            delete c.db[key];
-            dispatch(c, draft, targets);
-          }) +
-          c.b("Edit message", () => {
-            delete c.db[key];
-            persist(c);
-          }),
-      );
-    return section(
-      scope + " broadcast",
-      c.form(
-        area("Message to " + targets.length + " demo recipients", "message"),
-        "Preview recipients",
-        (v) => {
-          c.db[key] = { scope, message: v.message.trim() };
-          persist(c);
-        },
-      ),
-    );
+    const key="preview:"+scope+":"+c.user;
+    const editKey="editing:"+scope+":"+c.user;
+    const draft=c.db[key];
+    const groups=typeof targets==="function"?["Community","Promoters","Staff"]:[scope];
+    const recipients=group=>typeof targets==="function"?targets(group):targets;
+    const count=group=>{
+      const n=recipients(group).length;
+      return n+" demo recipient"+(n===1?"":"s");
+    };
+    if(draft){
+      const audience=groups.includes(draft.scope)?draft.scope:scope;
+      const ids=recipients(audience);
+      const edit=()=>{
+        c.db[editKey]=draft;
+        delete c.db[key];
+        persist(c);
+      };
+      c.setTitle?.("Review broadcast");
+      return section(audience+" · "+count(audience),
+        '<blockquote class="staff-message">'+h(draft.message)+'</blockquote>'+
+        paragraph("Inbox delivery only. Wait one minute between sends.")+
+        '<div class="staff-actions">'+c.b("Edit",edit)+
+        c.b("Send demo broadcast",()=>{
+          const current=recipients(audience);
+          if(!current.length || JSON.stringify(current)!==JSON.stringify(draft.ids||ids)){
+            edit();
+            return c.msg("The audience changed. Preview again.");
+          }
+          const recent=c.db["broadcast:"+c.user+":"+audience];
+          if(recent && Date.now()-recent<60000)return c.msg("Wait one minute before sending again.");
+          delete c.db[key];
+          dispatch(c,draft,current);
+          c.msg("Sent to "+count(audience)+".");
+        })+"</div>");
+    }
+    const edited=c.db[editKey];
+    const selected=groups.includes(edited?.scope)?edited.scope:scope;
+    const picker=groups.length>1?
+      '<label class="staff-select">Audience<select name="audience">'+
+      groups.map(g=>'<option value="'+h(g)+'"'+(selected===g?" selected":"")+'>'+h(g+" · "+count(g))+'</option>').join("")+
+      "</select></label>":paragraph(count(selected));
+    const composer=c.form(picker+area("Message","message",edited?.message||""),"Preview",v=>{
+      const group=groups.includes(v.audience)?v.audience:scope;
+      const ids=recipients(group);
+      if(!ids.length)return c.msg("No eligible recipients.");
+      if(!v.message.trim())return c.msg("Write a message first.");
+      delete c.db[editKey];
+      c.db[key]={scope:group,message:v.message.trim(),ids};
+      persist(c);
+    });
+    return groups.length>1?composer:section(scope+" broadcast",composer);
   }
   render("G31", "Notifications & devices", (c) => {
     const prefs = (c.db.preferences[c.user] ||= {}),
@@ -1728,25 +1746,13 @@
               : c.b("Enable on this device", () => c.nav({ preview: true }))
             : ""),
       ) +
-      section(
-        "Inbox categories",
-        ["Replies", "Rides", "Events"]
-          .map((k) =>
-            c.b(
-              k,
-              () => {
-                c.db.preferences[c.user] = {
-                  ...prefs,
-                  [k]: prefs[k] === false,
-                };
-                persist(c);
-              },
-              prefs[k] === false ? "Muted" : "Enabled",
-              prefs[k] !== false,
-            ),
-          )
-          .join("") + paragraph("Muted categories remain available in Inbox."),
-      ) +
+      section("Inbox categories",
+        '<div class="staff-switches">'+["Replies","Rides","Events"].map(k=>
+          c.b(k,()=>{
+            c.db.preferences[c.user]={...prefs,[k]:prefs[k]===false};
+            persist(c);
+          },"",prefs[k]!==false)
+        ).join("")+'</div>'+paragraph("Muted categories stay in Inbox."))+
       section(
         "Inbox notices",
         shown.length
@@ -1997,33 +2003,13 @@
               ? ["Approved", "Rejected"].includes(r.status)
               : r.status === t;
         });
-      return (
-        '<div class="mo-toolbar">' +
-        tabs
-          .map((t) =>
-            c.b(t, () => c.nav({ tab: t }), String(byTab(t).length), tab === t),
-          )
-          .join("") +
-        "</div>" +
-        section(
-          tab,
-          byTab(tab)
-            .map((e) =>
-              c.b(e.title, () => c.nav({ case: e.id }), e.id + " · " + e.kind),
-            )
-            .join("") || paragraph("No cases in this view."),
-        ) +
-        (["owner", "admin", "fullaccess"].includes(c.role)
-          ? c.b(
-              "Review event submissions & claims",
-              () => c.go("G10", { mode: "queue" }),
-              (c.data.memberEvents?.requests || []).filter(
-                (r) => r.status === "Pending",
-              ).length + " pending",
-            )
-          : "") +
-        c.b("Administration", () => c.go("G34", {}))
-      );
+      c.setTitle("Review queue");
+      return '<div class="staff-filters" role="group" aria-label="Review status">'+
+        tabs.map(t=>c.b(t,()=>{c.p.tab=t;c.refresh();}, String(byTab(t).length),tab===t)).join("")+"</div>"+
+        '<div class="staff-rows">'+(byTab(tab).map(e=>
+          c.b(e.title,()=>c.nav({case:e.id}),e.kind)).join("")||paragraph("No cases in this view."))+"</div>"+
+        (["owner","admin","fullaccess"].includes(c.role)?c.b("Event submissions & claims",()=>c.go("G10",{mode:"queue"}),
+          (c.data.memberEvents?.requests||[]).filter(r=>r.status==="Pending").length+" pending"):"");
     },
     (c) => adminRoles.includes(c.role),
   );
@@ -2032,72 +2018,46 @@
     "Owner Desk",
     (c) => {
       const tab = c.p.tab || "Review queue";
-      let inner = "";
-      if (tab === "Review queue")
-        inner =
-          c.b("Open escalations", () => c.go("G32", { tab: "Escalated" })) +
-          c.b("Operations", () => c.go("G39", {})) +
-          auditList(c);
-      if (tab === "Owner inbox") inner = ownerInbox(c);
-      if (tab === "Team") {
-        const grant = c.db.grants.keyholder || ["Report", "Housing flag"];
-        inner =
-          section(
-            "Keyholder · queue access",
-            paragraph(grant.join(" · ") || "No queue kinds granted") +
-              (c.p.reviewGrant && cases.some((x) => x.kind === c.p.reviewGrant)
-                ? section(
-                    "Confirm role change",
-                    paragraph(
-                      "Keyholder · " +
-                        c.p.reviewGrant +
-                        " · " +
-                        (grant.includes(c.p.reviewGrant) ? "Remove" : "Grant") +
-                        " review and decision access",
-                    ) +
-                      c.b("Apply role change", () => {
-                        const k = c.p.reviewGrant;
-                        c.db.grants.keyholder = grant.includes(k)
-                          ? grant.filter((v) => v !== k)
-                          : [...grant, k];
-                        c.db.audit.unshift({
-                          title: "Keyholder scope updated · " + k,
-                          time: Date.now(),
-                          by: c.user,
-                        });
-                        c.save();
-                        c.go("G33", { tab });
-                      }),
-                  )
-                : cases
-                    .map((e) =>
-                      c.b(
-                        e.kind,
-                        () => c.nav({ reviewGrant: e.kind }),
-                        grant.includes(e.kind) ? "Granted" : "Available",
-                      ),
-                    )
-                    .join("")),
-          ) +
-          section(
-            "Researcher grant",
-            paragraph(
-              "Demo researcher · Midnight Matinee · " + c.db.research.grant,
-            ) +
-              c.b(
-                c.db.research.grant === "active"
-                  ? "Revoke researcher grant"
-                  : "Reissue researcher grant",
-                () => {
-                  c.db.research.grant =
-                    c.db.research.grant === "active" ? "revoked" : "active";
-                  c.db.research.paired = false;
-                  persist(c);
-                },
-              ),
-          );
+      if(tab==="Review queue"){
+        c.setTitle("Audit log");
+        return auditList(c)||paragraph("No changes yet.");
       }
+      if(tab==="Owner inbox"){
+        c.setTitle("Owner inbox");
+        return ownerInbox(c);
+      }
+      if(tab==="Team"){
+        const researcher=c.p.person==="qsearch";
+        c.setTitle(researcher?"Researcher":"Keyholder");
+        const grant=c.db.grants.keyholder||["Report","Housing flag"];
+        const options=researcher?["Midnight Matinee"]:[...new Set(cases.map(x=>x.kind))];
+        const enabled=kind=>researcher?c.db.research.grant==="active":grant.includes(kind);
+        const rows=options.map((kind,i)=>
+          '<label>'+h(kind)+'<input type="checkbox" role="switch" name="scope'+i+'"'+(enabled(kind)?" checked":"")+'></label>'
+        ).join("");
+        return paragraph(researcher?"Allow the researcher to review this event.":"Choose which cases this keyholder can review and decide.")+
+          c.form('<div class="staff-switches">'+rows+"</div>","Save permissions",v=>{
+            const next=options.filter((kind,i)=>v["scope"+i]);
+            if(researcher){
+              const status=next.length?"active":"revoked";
+              if(status!==c.db.research.grant){
+                c.db.research.grant=status;
+                c.db.research.paired=false;
+                c.db.audit.unshift({title:"Researcher access "+status,by:c.user,time:Date.now()});
+              }
+            }else{
+              c.db.grants.keyholder=next;
+              for(const kind of options.filter(k=>grant.includes(k)!==next.includes(k))){
+                c.db.audit.unshift({title:"Keyholder · "+kind+(next.includes(kind)?" granted":" removed"),by:c.user,time:Date.now()});
+              }
+            }
+            persist(c);
+            c.msg("Permissions saved.");
+          });
+      }
+      let inner="";
       if (tab === "Place/Scene links") {
+        c.setTitle("Place & scene links");
         const pair = c.p.pair;
         inner = section(
           "Link a place and a scene",
@@ -2125,31 +2085,18 @@
                 .join(""),
         );
       }
-      if (tab === "Broadcast") {
-        const groups=["Community","Promoters","Staff"];
-        const scope=groups.includes(c.p.scope)?c.p.scope:groups[0];
-        const targets=directory(c).filter(x=>x.id!==c.user &&
+      if(tab==="Broadcast"){
+        c.setTitle("Broadcast");
+        const targets=scope=>directory(c).filter(x=>x.id!==c.user &&
           c.db.preferences[x.id]?.Events!==false &&
           (scope==="Community" || (scope==="Promoters"?x.role==="promoter":
-            ["admin","keyholder","doorstaff","qsearch"].includes(x.role)))).map(x=>x.id);
-        inner='<div class="mo-toolbar">'+groups.map(g=>c.b(g,()=>c.nav({scope:g}),"",scope===g)).join("")+"</div>"+
-          (targets.length?broadcast(c,scope,targets):paragraph("No eligible recipients."))+auditList(c,c.user);
+            ["admin","fullaccess","keyholder","doorstaff","qsearch"].includes(x.role)))).map(x=>x.id);
+        const history=c.db.audit.filter(x=>x.by===c.user&&x.title.includes("broadcast")).slice(0,8);
+        inner=broadcast(c,"Community",targets)+(history.length?
+          '<details class="staff-history"><summary>Recent broadcasts</summary>'+
+          history.map(x=>paragraph(when(x.time)+" · "+x.title)).join("")+"</details>":"");
       }
-      return (
-        '<div class="mo-toolbar">' +
-        ["Owner inbox", "Review queue", "Team", "Place/Scene links", "Broadcast"]
-          .map((t) =>
-            c.b(
-              t,
-              () => c.nav({ tab: t, pair: null, reviewGrant: null }),
-              "",
-              t === tab,
-            ),
-          )
-          .join("") +
-        "</div>" +
-        inner
-      );
+      return inner;
     },
     (c) => c.role === "owner",
   );
@@ -2184,6 +2131,7 @@
     const rows = directory(c);
     const editing = rows.find(x=>x.id===c.p.person);
     if(owner && editing) {
+      c.setTitle("Member access");
       const {id,name,role} = editing;
       const editable = ["guest","talent","user","promoter","admin"].includes(id);
       const next = c.p.change;
@@ -2205,7 +2153,14 @@
       (rows.filter(x=>(tab==="Members" || (tab==="Promoters" ? x.role==="promoter" :
         ["admin","owner","keyholder","qsearch","fullaccess"].includes(x.role))) &&
         (x.id+" "+x.name+" "+x.role).toLowerCase().includes(q))
-        .map(x=>owner?c.b(x.name,()=>c.nav({person:x.id}),x.id+" · "+x.role):paragraph(x.name+" · "+x.role)).join("") || paragraph("No matching members."));
+        .sort((a,b)=>Number(["keyholder","qsearch"].includes(b.id))-Number(["keyholder","qsearch"].includes(a.id)))
+        .map(x=>{
+          if(!owner) return paragraph(x.name+" · "+x.role);
+          if(x.id==="keyholder"||x.id==="qsearch")
+            return c.b(x.name,()=>c.go("G33",{tab:"Team",person:x.id}),x.id==="keyholder"?"Review permissions":"Event access");
+          const role=x.role==="user"?"Member":x.role==="fullaccess"?"Full access":x.role;
+          return c.b(x.name,()=>c.nav({person:x.id}),x.name.toLowerCase()===role.toLowerCase()?"":role[0].toUpperCase()+role.slice(1));
+        }).join("") || paragraph("No matching members."));
   }
   function sponsors(c) {
     const ads=c.db.sponsors ||= [];
@@ -2226,6 +2181,7 @@
     if(["owner","fullaccess"].includes(c.role)) tabs.push("Activity");
     if(c.role==="owner") tabs.push("Team","Members","Sponsors");
     const tab=tabs.includes(c.p.tab)?c.p.tab:tabs[0];
+    c.setTitle(tab==="Team"?"Team & permissions":tab);
     const q=sourceText(c.p.q).toLowerCase();
     let inner="";
     if(tab==="Activity") {
@@ -2235,7 +2191,9 @@
         paragraph(Object.values(c.db.cases).filter(x=>["Approved","Rejected"].includes(x.status)).length+" reviewed cases · "+c.db.notices.length+" notices"));
     } else if(tab==="Sponsors") inner=sponsors(c);
     else {
-      if(!c.p.person) inner=c.form(input("Search "+tab,"q",q),"Search",v=>c.go("G34",{tab,q:v.q}));
+      if(!c.p.person) inner='<div class="staff-search">'+c.form(
+        '<input type="search" placeholder="Search '+h(tab.toLowerCase())+'" aria-label="Search '+h(tab)+'" name="q" value="'+h(q)+'">',
+        "Search",v=>{Object.assign(c.p,{q:v.q,start:0});c.refresh();})+"</div>";
       if(tab==="Eventz" || tab==="Gigz") {
         const rows=catalogRows(c).filter(x=>x.dest===(tab==="Eventz"?"G07":"G20") &&
           (x.name+" "+x.subtitle).toLowerCase().includes(q));
@@ -2247,8 +2205,7 @@
             (start+12<rows.length?c.b("Next",()=>c.nav({start:start+12})):""));
       } else inner+=memberList(c,tab,q);
     }
-    return '<div class="mo-toolbar">'+tabs.map(t=>c.b(t,()=>c.go("G34",{tab:t}),"",tab===t)).join("")+"</div>"+inner+
-      c.b("Review queue",()=>c.go("G32",{}));
+    return inner;
   },c=>adminRoles.includes(c.role));
   render(
     "G35",

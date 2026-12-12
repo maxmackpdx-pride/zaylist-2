@@ -122,8 +122,7 @@
     const detail = document.createElement("p");
     detail.textContent = caption;
     tile.append(heading,detail);
-    if(title==="Admin tools"||title==="Owner desk")document.getElementById("staffTools").append(tile);
-    else grid.insertBefore(tile,firstPersonal);
+    grid.insertBefore(tile,firstPersonal);
     entries(tile,actions);
     tile.querySelector("nav").setAttribute("aria-label",title);
   }
@@ -157,23 +156,61 @@
     ["Venue team","G13",{id:"5"},"placezowner venueowner"],
     ["Venue details","G14",{id:"5"},"placezowner venueowner"],
   ],"placezowner venueowner");
-  workspace("Owner desk","Site access and operations","#ffce47",[
-    ["Members","G34",{tab:"Members"}],
-    ["Promoters","G34",{tab:"Promoters"}],
-    ["Site team","G34",{tab:"Team"}],
-    ["Audit log","G33"],
-    ["Review permissions","G33",{tab:"Team"}],
-    ["Place & scene links","G33",{tab:"Place/Scene links"}],
-    ["Push & Inbox","G33",{tab:"Broadcast"}],
-    ["Operations","G39"],
-  ],"owner");
-  workspace("Admin tools","Submissions and moderation","#bf9bff",[
+  // Admin shares the Hub sheet. Show only routes the active member can use.
+  const staffTools = $("#staffTools");
+  function staffGroup(title, icon, actions) {
+    const group = document.createElement("details");
+    group.name = "staff-tools";
+    group.dataset.staffGroup = title;
+    const head = document.createElement("summary");
+    head.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + icon + '"/></svg><span>' + title + '<small></small></span>' + CHEV_SVG;
+    group.append(head);
+    staffTools.append(group);
+    entries(group,actions);
+    group.querySelector("nav").setAttribute("aria-label",title);
+    return group;
+  }
+  staffGroup("People","M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M16 4a3.5 3.5 0 0 1 0 6.5M17 14q5 0 5 6",[
+    ["Team & permissions","G34",{tab:"Team"},"owner"],
+    ["Promoters","G34",{tab:"Promoters"},"owner admin fullaccess"],
+    ["Members","G34",{tab:"Members"},"owner"],
+  ]);
+  staffGroup("Review","M8 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 3h8v4H8zM8 14l3 3 5-6",[
     ["Review queue","G32"],
-    ["Eventz & Gigz","G34",{tab:"Eventz"},"owner admin fullaccess"],
-    ["Promoters","G34",{tab:"Promoters"},"admin fullaccess"],
-    ["Activity stats","G34",{tab:"Activity"},"owner fullaccess"],
+    ["Event submissions & claims","G10",{mode:"queue"},"owner admin fullaccess"],
+    ["Owner inbox","G33",{tab:"Owner inbox"}],
+  ]);
+  staffGroup("Publishing","M3 10v5h4l13 5V4L7 10H3zM7 15l2 6h3l-1-4M7 10v5",[
+    ["Broadcast","G33",{tab:"Broadcast"}],
+    ["Eventz","G34",{tab:"Eventz"},"owner admin fullaccess"],
+    ["Gigz","G34",{tab:"Gigz"},"owner admin fullaccess"],
+    ["Place & scene links","G33",{tab:"Place/Scene links"}],
     ["Sponsors","G34",{tab:"Sponsors"},"owner"],
   ]);
+  const insights=staffGroup("Insights","M4 4v16h16M8 16v-5m5 5V5m5 11V8",[
+    ["Activity","G34",{tab:"Activity"},"owner fullaccess"],
+    ["Audit log","G33",{tab:"Review queue"}],
+    ["Operations","G39"],
+  ]);
+  const analytics=document.createElement("details");
+  analytics.className="staff-analytics";
+  analytics.innerHTML="<summary>Analytics</summary>";
+  analytics.append($("#staffStats"));
+  insights.append(analytics);
+  function refreshStaff(){
+    for(const group of staffTools.children){
+      const visible = [...group.querySelectorAll("[data-flow-entry]:not([hidden])")];
+      group.hidden=!visible.length;
+      group.open=false;
+      const hints = {"Team & permissions":"Team","Review queue":"Cases","Event submissions & claims":"Submissions","Owner inbox":"Inbox"};
+      const labels=visible.map(b=>hints[b.textContent]||b.textContent);
+      if(group===insights) labels.unshift("Analytics");
+      group.querySelector("summary small").textContent=labels.slice(0,3).join(" · ");
+    }
+    analytics.open=false;
+    const groups=[...staffTools.querySelectorAll(":scope > details:not([hidden])")];
+    if(groups.length===1)groups[0].open=true;
+  }
   workspace("Workspace","Your assignments and listings","#a5fb52",[
     ["Scene team","G15",{},"scenezadmin"],
     ["Research workspace","G35"],
@@ -181,6 +218,7 @@
     ["Managed listings","G21",{view:"manage"},"propmanager"],
   ]);
   function refreshWorkspaces(){
+    refreshStaff();
     for(const tile of world("hub").querySelectorAll(".hb-work")){
       const roles=tile.dataset.hubRoles;
       tile.hidden=roles ? !roles.split(" ").includes(api.role()) : !tile.querySelector("[data-flow-entry]:not([hidden])");

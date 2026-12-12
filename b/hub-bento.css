@@ -142,3 +142,47 @@
 #app #inbox .you-branch[open] summary::after {content:"−"}
 #app #inbox .you-branch[open]{background:color-mix(in srgb,var(--tok-houz) 5%,transparent)}
 #app #inbox .you-branch .dm-item .dt {font-size:18px!important}
+
+/* Hub admin. Each category shows only the actions in this account. */
+#app #staffTools {
+  --staff-hairline: color-mix(in srgb,var(--ink-dim) 20%,transparent);
+  --staff-accent: var(--tok-houz);
+  display:block;
+  border:1px solid var(--staff-hairline);
+  border-radius:16px;
+  background:color-mix(in srgb,var(--z-oled) 95%,var(--text-hi));
+  overflow:hidden;
+}
+#app #staffTools > details[hidden] {display:none!important}
+#staffTools > details:not([hidden]) ~ details {border-top:1px solid var(--staff-hairline)}
+#staffTools summary {cursor:pointer;list-style:none}
+#staffTools summary::-webkit-details-marker {display:none}
+#staffTools > details > summary {
+  display:flex;align-items:center;gap:14px;min-height:68px;padding:14px 16px;
+  color:var(--text-hi);font:700 21px/1.1 var(--enh-display);
+}
+#staffTools > details > summary svg {flex:none;width:21px;height:21px;color:var(--staff-accent)}
+#staffTools > details > summary svg:last-child {margin-left:auto;color:var(--ink-dim);width:16px}
+#staffTools > details[open] > summary svg:last-child {transform:rotate(90deg)}
+#staffTools > details[open] > summary {color:var(--staff-accent);min-height:56px}
+#staffTools > details[open] > summary small {display:none}
+#staffTools > details > summary small {display:block;color:var(--ink-dim);font:400 14px/1.35 var(--enh-body);margin-top:4px}
+#app #staffTools .flow-entries {display:block;padding:0;margin:0;overflow:visible;mask:none}
+#app #staffTools .flow-entries button,#app #staffTools .staff-analytics > summary {
+  display:flex;align-items:center;justify-content:space-between;
+  min-height:48px;width:calc(100% - 51px);margin:0 0 0 51px;padding:9px 18px 9px 0;
+  text-align:left;white-space:normal;letter-spacing:normal;text-transform:none;
+  color:var(--text-hi);font:600 16px/1.3 var(--enh-body);
+  border:0;border-top:1px solid var(--staff-hairline);border-radius:0;box-shadow:none;background:transparent;
+}
+#app #staffTools .flow-entries button::after,#app #staffTools .staff-analytics > summary::after {
+  content:"";width:6px;height:6px;flex:none;margin-right:3px;transform:rotate(45deg);
+  border:solid var(--ink-dim);border-width:1.6px 1.6px 0 0;
+}
+#app #staffTools .staff-analytics[open] > summary::after {transform:rotate(135deg)}
+#app #staffTools :is(button,summary):focus-visible {outline:2px solid var(--staff-accent);outline-offset:-3px}
+#app #staffTools :is(button,summary):active {color:var(--staff-accent)}
+#app #staffTools #staffStats {padding:0 14px 14px;margin:0}
+#app #staffTools #staffStats summary {min-height:44px;display:flex;align-items:center}
+#app #staffTools #staffStats summary::after {content:"+";margin-left:auto;color:var(--staff-accent)}
+#app #staffTools #staffStats details[open]>summary::after {content:"−"}
