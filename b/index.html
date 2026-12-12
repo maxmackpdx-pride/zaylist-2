@@ -943,6 +943,7 @@
       .track{position:relative;height:56px}
       .track::before{display:none}
       .track .fill,.track .thumb,.dotstop{display:none !important}
+      #gelCanvas.arrival{top:-90px;height:calc(100% + 180px);pointer-events:none}
       #gelCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       /* ZayDark steam overlay: a full-app, pointer-through layer
          seated ABOVE the sheet — over its scrollable area and its
@@ -4291,6 +4292,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           </div>
           <div data-ib-pane="msg">
           <div class="dm-items">
+            <button type="button" class="row-card" id="memberChats"><span class="t">Group chats &amp; messages</span><span class="tag">Open</span></button>
             <div id="landingInboxThreads"></div>
             <div id="azRoofRoom" hidden></div>
             <button class="thread dm-item" style="--i:0"><span class="av" style="background:#ff0000">M</span><span><span class="t">Mizzed reply · Eagle Portland post</span><div class="m">"That was me by the pool table. Red hanky, guilty. Coffee?"</div><div class="src">From Placez · Mizzed Connections</div></span><span class="unread">1</span></button>
@@ -4975,10 +4977,10 @@ textarea.f-in{min-height:74px;resize:vertical}
             <div class="form-head"><span class="ft">Create a chat</span><button type="button" class="form-x" data-form-close aria-label="Close form">✕</button></div>
             <p class="form-sub">1 a month, 3 a year. Delete at 15 members or fewer and the creation is refunded.</p>
             <div class="f-lab">Chat name</div>
-            <input class="f-in" type="text" placeholder="Night Owls PDX" />
+            <input class="f-in" name="roomName" type="text" required maxlength="60" pattern=".*\S.*" placeholder="Night Owls PDX" />
             <div class="f-lab">Topic</div>
-            <input class="f-in" type="text" placeholder="What the room is for" />
-            <button type="button" class="big-action" style="background:#ff0000;color:#fff" data-form-submit="Chat created, two mod spots are open, and anyone can claim one.">Create the chat</button>
+            <input class="f-in" name="topic" type="text" maxlength="120" placeholder="What the room is for" />
+            <button type="submit" class="big-action" style="background:#ff0000;color:#fff">Create the chat</button>
             <div class="f-warn" data-f-warn><span>You have unsaved changes.</span><span class="btnrow"><button type="button" class="mini-btn2" data-form-discard>Discard</button><button type="button" class="mini-btn2 go" data-form-keep>Keep editing</button></span></div>
           </form>
 
@@ -8310,6 +8312,12 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(cv._gelHidden){ cv._gelHidden=false; cv.style.visibility='visible'; }
         }
         function drawGelBottom(){
+          // Grow only the drawing surface. Keep the track and its hit area fixed.
+          var beating=gel.ekgBeam>0.004;
+          if(beating!==gelCanvas.classList.contains('arrival')){
+            gelCanvas.classList.toggle('arrival',beating);
+            gelCanvas._gelSize=null; gelMxCache=null;
+          }
           var s=gelSizeCanvas(gelCanvas); if(!s) return;
           var ctx=s.ctx, W=s.W, H=s.H, cy=H/2, F=0.185;
           ctx.clearRect(0,0,W,H);
@@ -8346,29 +8354,15 @@ textarea.f-in{min-height:74px;resize:vertical}
           function ekgOff(x){
             if(nek<=0.004) return 0;
             var u=(x-W/2)/(W/2);
-            /* the heartbeat runs 2x LARGER (Tucker, Dec 1):
-               11.5 → 23 units of throw — the trace that goes
-               through the (now much smaller) centre dot beats
-               twice as tall while the beats run. The shape the
-               box keeps on the final stop is just 1x — that
-               lives in gelEkgSelector at its original throw.
-               PEAKS (Tucker, Dec 1): like a real monitor, a
-               peak GROWS as the pulse — the writing head —
-               reaches it, and the CENTRE complex runs 2–3x
-               the side complexes: the sides stand at 0.36 of
-               the throw, the centre at 0.88 (≈2.4x), and each
-               surges as the head crosses it (the head crosses
-               u=-0.63 / 0 / +0.63 at beat phases ≈0.09 /
-               0.225 / 0.36 — the sweep the trace below is
-               drawn with). A soft knee at the top keeps the
-               surging centre spike on the glass. */
+            /* Stronger, wider centre complex during the arrival sweep.
+               Keep the trough within the bottom safe area. */
             var eph2=gel.ekgPhase||0;
             function ekgPulse(c){ var d=(eph2-c)*4.2; return Math.exp(-d*d); }
             var tot=gelQrs((u+0.63)/0.17)*0.36*(1+0.50*ekgPulse(0.09))
                   + gelQrs((u-0.63)/0.17)*0.36*(1+0.50*ekgPulse(0.36))
-                  + gelQrs(u/0.17)*0.88*(1+0.62*ekgPulse(0.225));
+                  + gelQrs(u/0.32)*2.6*(1+0.52*ekgPulse(0.225));
             var th=23*nek*tot;
-            if(th>24) th=24+(th-24)*0.35; else if(th<-24) th=-24+(th+24)*0.35;
+            if(th<-20) th=-20+(th+20)*0.25;
             return -th;
           }
           /* ---- the beam: one continuous fluid curve. Thickness is
@@ -8406,7 +8400,7 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(shapeSection==='giftz') shapeY+=5.25*(.25+.75*shapeAmount);
           else if(shapeSection!=='sellz') shapeX+=1;
           var topPts=[], botPts=[], ekgPts=[];
-          for(var d=-2.6; d<=2.601; d+=0.06){
+          for(var d=-2.6; d<=2.601; d+=(beating?0.02:0.06)){
             var x=sx(wheelX(d,W,F)), y=arcY(x)+ekgOff(x);
             if(nek>0.004) ekgPts.push([x,y]);
             var ad=Math.abs(d);
@@ -8592,6 +8586,14 @@ textarea.f-in{min-height:74px;resize:vertical}
             }
             ctx.save();
             ctx.lineCap='round'; ctx.lineJoin='round';
+            // Give the tall central stroke a consistent width even on steep segments.
+            ctx.beginPath();
+            for(var ei=0;ei<ekgPts.length;ei++){
+              var pt=ekgPts[ei];
+              if(Math.abs(pt[0]-W/2)>W*0.14) ctx.moveTo(pt[0],pt[1]);
+              else ctx.lineTo(pt[0],pt[1]);
+            }
+            ctx.lineWidth=3.2;ctx.strokeStyle='rgba(43,255,0,'+nek+')';ctx.stroke();
             /* afterglow pass: wide and faint, blurred */
             ctx.shadowColor='#2bff00'; ctx.shadowBlur=13;
             for(var ep=1; ep<ekgPts.length; ep++){
@@ -14127,6 +14129,18 @@ document.addEventListener('click', function(e){
           return true;
         }
         window.__closeForm=closeForm;
+        document.getElementById('memberChats').onclick=function(){
+          document.querySelector('#inbox .dm-close').click();
+          window.DemoFlows.open('G05',{});
+        };
+        document.querySelector('[data-form-card="zdchat"]').onsubmit=function(e){
+          e.preventDefault();
+          var api=window.DemoFlows;
+          if(api.role()==='visitor'){closeForm(true);api.open('G01',{mode:'signin'});return}
+          var params={thread:'zd-chat:'+crypto.randomUUID(),title:this.elements.roomName.value.trim(),topic:this.elements.topic.value.trim(),participants:[api.user()]};
+          this.reset(); closeForm(true);
+          api.open('G05',params);
+        };
         document.addEventListener('click', function(e){
           var f=e.target.closest('[data-form]');
           if(f){ openForm(f.getAttribute('data-form')); return; }
@@ -14204,7 +14218,7 @@ document.addEventListener('click', function(e){
     </script>
     <script type="module" src="../needz-embed/needz.js?v=profile-1"></script>
     <script src="./drawer-flows.js?v=inline-boards-2"></script>
-    <script src="./member-events.js?v=eventz-teams-2"></script>
+    <script src="./member-events.js?v=zd-rooms-3"></script>
     <script src="./gift-requests.js"></script>
     <script src="./community-flows.js?v=venue-teams-2"></script>
     <script type="module" src="./map-engine.js?v=production-80a3886-needz"></script>

@@ -1387,6 +1387,7 @@
         const thread = {
           key,
           title: String(p.title),
+          topic: key.startsWith("zd-chat:") ? String(p.topic || "") : "",
           participants: [...new Set(members)],
           source: p.source?.id ? p.source : null,
           anon: !!p.anonymous,
@@ -1419,7 +1420,7 @@
         const header = t.anon ? "Anonymous conversation" : t.title;
         const archived = t.archived.includes(user),
           messages = t.messages;
-        const group=!t.anon&&(t.participants.length>2||/^(event|scene|destination|beach)-chat:/.test(key));
+        const group=!t.anon&&(t.participants.length>2||/^(event|scene|destination|beach|zd)-chat:/.test(key));
         const reactionIcons=["👍","🎉","❤️"];
         const message=m=>{
           const name=m.by===user?"You":anonymousLabel?"Other member":person(s,m.by).name;
@@ -1438,7 +1439,7 @@
           (group?(t.participants.length>2?t.participants.length+" members":"Group chat"):"Conversation")+
           '</small></div><details><summary aria-label="Chat options">•••</summary>'+
             buttons(btn("list","All messages"),source,btn("archive",archived?"Restore":"Archive"),btn("report","Report thread"))+
-            '</details></header>'+
+            '</details></header>'+(t.topic?note(t.topic):'')+
             (t.anon
               ? row(
                   revealed
