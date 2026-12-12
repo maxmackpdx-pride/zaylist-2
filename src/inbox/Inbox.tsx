@@ -5,7 +5,7 @@ import FormCard from "../components/dropins/FormCard";
 import {DarkPhotoGallery} from "../worlds/DarkPhotos";
 import {RoomChat,useRoomRows,MessageReport} from "./RoomChat";
 import {previewDirect,previewRows,removePreviewCopy,roomLabels,type RoomRow} from "./previewRooms";
-import {openMember} from "../you/memberNavigation";
+import {memberPath,openMember} from "../you/memberNavigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { openAccount, useAccount } from "../you/account";
 import type { NotifRow, NotifTarget } from "../shell/Drawer";
@@ -17,6 +17,14 @@ type Thread = {id:number; name:string; handle:string;canSend?:number;profileAvai
 type Message = {id:number; mine:number; body:string; sentAt:string};
 type Page = {thread:Thread; messages:Message[]; older:boolean};
 export type InboxState = {rows:Notice[]; unread:number; mailUnread:number; latestMail:number|null; state:"loading"|"ready"|"guest"|"error"};
+
+function DirectMessageBody({body,onClose}:{body:string;onClose:()=>void}){
+  const share=/^@([a-zA-Z0-9_]{3,32}) on Zaylist\n(.+)$/.exec(body);
+  if(share && share[2]===new URL(memberPath(share[1]),location.origin).href){
+    return <button type="button" className="btn-word" onClick={()=>{onClose();openMember(share[1]);}}>View @{share[1]}</button>;
+  }
+  return <p>{body}</p>;
+}
 
 async function request<T>(path:string, body?:unknown):Promise<T> {
   const response = await fetch("/api/inbox"+path, body===undefined ? {cache:"no-store"} : {
@@ -172,7 +180,7 @@ function MailContent({state,initialThread,onClose,notices,initialRoom}:{initialR
     {mode==="thread" && page && <><h3>{page.thread.name} · @{page.thread.handle}</h3>
       {!!page.thread.profileAvailable && <button className="btn-word" onClick={()=>{onClose();openMember(page.thread.handle);}}>View profile</button>}
       {page.older && <button className="btn-word" disabled={busy} onClick={older}>Earlier messages</button>}
-      <ol className="inbox-thread">{page.messages.map(m=><li key={m.id}><strong>{m.mine?"You":page.thread.name}</strong><p>{m.body}</p><time dateTime={m.sentAt}>{new Date(m.sentAt).toLocaleString()}</time>{!m.mine && <MessageReport kind="dm" refId={page.thread.id} message={m.id}/>}</li>)}</ol>
+      <ol className="inbox-thread">{page.messages.map(m=><li key={m.id}><strong>{m.mine?"You":page.thread.name}</strong><DirectMessageBody body={m.body} onClose={onClose}/><time dateTime={m.sentAt}>{new Date(m.sentAt).toLocaleString()}</time>{!m.mine && <MessageReport kind="dm" refId={page.thread.id} message={m.id}/>}</li>)}</ol>
     </>}
     {mode==="thread" && page && <button className="btn-word" onClick={async()=>{if(!window.confirm("Delete your copy of this conversation?"))return;
       try{await request("/threads/"+threadId+"/hide",{});enter("threads");refresh();}catch(e){setError((e as Error).message);}

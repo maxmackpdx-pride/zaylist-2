@@ -267,7 +267,7 @@ mountInbox(app, box, snap);
 mountPasses(app, box, snap);
 mountEventSubmissions(app,box,snap);
 mountPush(app, box, {snapshot:snap});
-mountMembers(app, box, profileShape);
+mountMembers(app, box, profileShape, snap);
 const venueDirectory = mountPlaceClaims(app, box, snap);
 mountWorlds(app, box, Date.now, snap);
 mountCommunity(app, box, {places:placeById,snapshot:snap});

@@ -13,7 +13,7 @@ import {demoState} from "./preview/demoState";
 
 type Mode="Anonymous"|"Profile";
 type Profile={tags?:string[];gender?:string;identity?:string;pronouns?:string;matchesOnly?:boolean;complete?:boolean;persona:string;description:string;intents:string[];discoverable:boolean};
-type Peer={id:string;name:string;description:string;intents:string[]};
+type Peer={shared?:boolean;id:string;name:string;description:string;intents:string[]};
 type Deck={self:Profile|null;night:{mode:Mode;ends:number}|null;peers:Peer[];likes:number;passes:number};
 const goals=["Hookup","Dates","Friends","Chat","Buddy"];
 const samples:Peer[]=[
@@ -98,7 +98,7 @@ export default function DarkLobby({controls}:{controls:ReactNode}){
   return <section className="wz zd world-form-stack">
     <div className="world-action-rail" aria-label="ZayDark pages">{["Map","Deck","Chats","Events","Parties","Profile","Guide"].map(v=><button className="chip wz-cat-chip" aria-pressed={page===v} key={v} onClick={()=>setPage(v)}>{v}</button>)}</div>
     {page==="Map"&&<><p className="eyebrow">{night.mode==="Profile"?current.self?.persona:"Anonymous"} · until {new Date(night.ends).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</p>{controls}<button className="btn-word" onClick={()=>setEditNight(true)}>Change tonight’s mode</button></>}
-    {page==="Deck"&&<><p className="eyebrow">{current.likes} swipes · {current.passes} passes</p>{!current.self?.discoverable?<button className="btn-word" onClick={profile}>Set your matching preferences</button>:peer?<article className="zd-panel glass"><h3 className="display">{peer.name}</h3><p>{peer.intents.join(" · ")}</p><p>{peer.description}</p><DarkPhotoGallery peer={peer.id}/><div className="world-action-rail"><button className="btn-word" disabled={busy||!current.passes} onClick={()=>swipe(peer,false)}>Pass</button><button className="btn-word" disabled={busy||!current.likes} onClick={()=>swipe(peer,true)}>Like</button></div><DarkReport kind="profile" refId={peer.id}/></article>:<p>No more matching profiles tonight.</p>}</>}
+    {page==="Deck"&&<><p className="eyebrow">{current.likes} swipes · {current.passes} passes</p>{!current.self?.discoverable?<button className="btn-word" onClick={profile}>Set your matching preferences</button>:peer?<article className="zd-panel glass">{peer.shared&&<p className="eyebrow">Shared with you tonight</p>}<h3 className="display">{peer.name}</h3><p>{peer.intents.join(" · ")}</p><p>{peer.description}</p><DarkPhotoGallery peer={peer.id}/><div className="world-action-rail"><button className="btn-word" disabled={busy||!current.passes} onClick={()=>swipe(peer,false)}>Pass</button><button className="btn-word" disabled={busy||!current.likes} onClick={()=>swipe(peer,true)}>Like</button></div><DarkReport kind="profile" refId={peer.id}/></article>:<p>No more matching profiles tonight.</p>}</>}
     {page==="Events"&&<DarkEvents mode={night.mode} credit={n=>demo.update(s=>({...s,bank:(s.bank||0)+n}))}/>}
     {page==="Chats"&&<DarkRooms/>}{page==="Parties"&&<DarkParties/>}{page==="Profile"&&<><p>{current.self?.persona||"Create your separate ZayDark persona."}</p><button className="btn-word" onClick={profile}>{current.self?"Edit ZayDark profile":"Create ZayDark profile"}</button><DarkPhotos onChange={()=>{tick(Date.now());void load();}}/></>}
     {page==="Guide"&&<><Guide/><DarkAppeals/><IntakeForm kind="ZayDark idea"/></>}{error&&<p role="alert">{error}</p>}

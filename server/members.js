@@ -1,3 +1,4 @@
+import {publicEvent} from "./snapshot.js";
 // The sandbox projects only profile fields a member explicitly publishes.
 export function installMemberRelations(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS member_publications(member INTEGER PRIMARY KEY, published INTEGER NOT NULL);
@@ -13,7 +14,7 @@ export function membersBlocked(db, first, second) {
     .get(first,second,second,first);
 }
 
-export function mountMembers(app, db, profileShape) {
+export function mountMembers(app, db, profileShape, snapshot) {
   installMemberRelations(db);
   const lookup=db.prepare(`SELECT p.*,coalesce(m.published,0) AS published FROM account_profiles p
     LEFT JOIN member_publications m ON m.member=p.id WHERE p.handle=? COLLATE NOCASE
@@ -24,6 +25,14 @@ export function mountMembers(app, db, profileShape) {
   function person(req) {
     return lookup.get(String(req.params.handle).trim().replace(/^@/,""),Date.now());
   }
+  function publicHosting(member) {
+    if (!snapshot) return [];
+    const ids=db.prepare("SELECT event FROM host_event_roles WHERE member=? UNION SELECT event FROM pass_lists WHERE owner=?")
+      .all(member,member).map(r=>r.event);
+    if(!ids.length)return [];
+    return snapshot.prepare(`SELECT id,title,date_start AS start,venue_name AS venue FROM events
+      WHERE ${publicEvent} AND id IN (SELECT value FROM json_each(?)) ORDER BY date_start,id`).all(JSON.stringify(ids));
+  }
   function info(row, viewer) {
     const self=row.id===viewer;
     if (!self && (!row.published || membersBlocked(db,row.id,viewer))) return null;
@@ -32,7 +41,7 @@ export function mountMembers(app, db, profileShape) {
       (SELECT count(*) FROM member_follows f JOIN account_profiles p ON p.id=f.followed WHERE f.follower=@member AND ${publishedMember}) AS following`)
       .get({member:row.id,viewer,now:Date.now()});
     const following=!!db.prepare("SELECT 1 FROM member_follows WHERE follower=? AND followed=?").get(viewer,row.id);
-    return {...profileShape(row), self, published:!!row.published, isFollowing:following, counts};
+    return {...profileShape(row), self, published:!!row.published, isFollowing:following, counts, hostedEvents:row.published?publicHosting(row.id):[]};
   }
   function unavailable(res) {return res.status(404).json({error:"This member profile is unavailable."});}
   function requireAccount(req,res,next) {
