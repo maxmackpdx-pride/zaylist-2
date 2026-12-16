@@ -9937,6 +9937,11 @@ textarea.f-in{min-height:74px;resize:vertical}
         }
         /* ROOM MEMORY (live demo, Dec 2 — "remember each room on the wheel"): the outgoing room's scroll is saved below and the incoming room's restored, so a room reopens where you left it instead of restarting at the top. Sub-state (Placez category, Needz filter, wall filter) lives in the DOM and persists on its own. First visit to a room starts at the top. */
         var roomMemory={};
+        /* DRAWER MEMORY (Tucker, Dec 16, 2026): the worlds already
+           entered this session. A world's landing stop applies on its
+           FIRST entry only; coming back to a visited world keeps the
+           drawer exactly where it was. */
+        var visitedWorlds={};
         window.__setWorld=setWorld;
   function setWorld(name, fromSlider){
           syncDockRow(name);
@@ -9982,12 +9987,22 @@ textarea.f-in{min-height:74px;resize:vertical}
              halfway. Entry defaults do not constrain later gestures. */
           var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'browse',outzide:'full',afterz:'full',eventz:'full',placez:'browse',ridez:'browse'};
           var landStop=LAND_STOPS[name];
-          if(window.__worldLocked || landStop){
+          /* first entry lands on the world's stop; a return visit keeps
+             the drawer's current stage untouched (drawer memory, above).
+             Locked worlds are the exception: they enter full every time. */
+          var firstEntry=!visitedWorlds[name];
+          visitedWorlds[name]=1;
+          if(window.__worldLocked){
             suppressSnapHint=true;
-            snapTo(window.__worldLocked ? 'full' : landStop);
+            snapTo('full');
             suppressSnapHint=false;
           }
-          else if(wasLocked && prevWorldName!==name){
+          else if(landStop && firstEntry){
+            suppressSnapHint=true;
+            snapTo(landStop);
+            suppressSnapHint=false;
+          }
+          else if(wasLocked && prevWorldName!==name && firstEntry){
             suppressSnapHint=true;
             snapTo('full');
             suppressSnapHint=false;

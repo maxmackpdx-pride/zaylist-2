@@ -191,6 +191,32 @@ import { parsePacificDateTime } from "./map-event-time.js";
   padding.observe(sheet);
   padding.observe(container);
 
+  /* The renderer sizes its canvas from the frame at mount and only
+     re-measures on its own resize observer. On iOS the frame's final
+     height can settle after mount (browser chrome, a webview growing
+     to full screen), which leaves the canvas stuck at the height it
+     first measured: the map renders in the top slice of the screen
+     with black below it (Tucker, Dec 16, 2026). The host owns the
+     frame, so the host re-points the map at its real size whenever
+     the frame's world moves. resize() is a no-op when the size
+     already matches, so these pokes cost nothing when all is well. */
+  let resizeTimer;
+  function pokeResize() {
+    if (!map) return;
+    try { map.resize(); } catch { /* renderer gone; nothing to size */ }
+  }
+  function queueResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(pokeResize, 120);
+  }
+  window.addEventListener("resize", queueResize);
+  window.visualViewport?.addEventListener("resize", queueResize);
+  window.addEventListener("orientationchange", queueResize);
+  window.addEventListener("pageshow", queueResize);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) queueResize();
+  });
+
   function openRecord(id, eventId) {
     if (!records(room).some(row => row.id === id)) return;
     if (room === "outzide") {
@@ -226,6 +252,9 @@ import { parsePacificDateTime } from "./map-event-time.js";
       lastPad = undefined;
       moveTo(positions.get(room) || initialPose());
       syncPadding();
+      pokeResize();
+      setTimeout(pokeResize, 250);
+      setTimeout(pokeResize, 1000);
     },
     onUnavailable() {
       status.textContent = "Map unavailable. Browse this room in the drawer.";
@@ -247,6 +276,7 @@ import { parsePacificDateTime } from "./map-event-time.js";
     room = next;
     scene.update(mapState());
     moveTo(positions.get(room) || initialPose());
+    queueResize();
   });
   document.addEventListener("demo:map-pins", () => scene.update(mapState()));
 
