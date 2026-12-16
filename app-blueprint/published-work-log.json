@@ -1,0 +1,83 @@
+{
+  "about": "Published work log for Zaylist. Muse's nightly routine logs every AI's published work here, attributed to whoever did it, because Muse can see everyone's pushes. Published work only: work that actually shipped (deployed or live-verified), never drafts, local builds, or plans. This is a log, not a gate: nothing here blocks anything. It exists so the whole body of published work can be reviewed someday, including as the raw material for the App Blueprint Library and the someday Expo (iOS/Android) conversion.",
+  "entries": [
+    {
+      "date": "2026-12-15",
+      "ai": "Codex",
+      "work": "Integrate consent-based cohost invitations into the Inbox",
+      "surface": "zaylist.com production (pdx-pride-guide), Inbox and host surfaces",
+      "state": "deployed",
+      "ref": "f1fc2bb67cfec0f75b4eb798744df1154a4758bb",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same cohost invite consent flow, backed by the shared cohost invite API and native Inbox notifications, not a separate mobile-only invite path."
+    },
+    {
+      "date": "2026-12-15",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 34 events live, ids 2722 to 2755",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2722-2755; ~/workspace/qsearch-new/run-2026-12-15-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-15",
+      "ai": "Muse",
+      "work": "QSearch poster repair attached 5 posters live and read them back with posterText set (events 2611, 2568, 2621, 2589, 2613)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2611, 2568, 2621, 2589, 2613; read back on GET /api/events",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need poster image and posterText from the shared event API, with native image caching for the flyer wall."
+    },
+    {
+      "date": "2026-12-15",
+      "ai": "Muse",
+      "work": "QSearch series keeper closed 5 recurrence gaps, all read back live (events 2756 to 2760)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2756-2760",
+      "api_check": "through-api",
+      "app_note": "Theory: recurring series in the Expo app should come from the same catalog API, so keeper-filled editions need no separate mobile series logic."
+    },
+    {
+      "date": "2026-12-15",
+      "ai": "Muse",
+      "work": "Fridays Are A Drag start time resolved to 21:30 across all 12 upcoming catalog editions, read back live, with the mirror record pushed",
+      "surface": "zaylist.com Eventz catalog and QSearch GitHub mirror",
+      "state": "live-verified",
+      "ref": "8d180daf1270 (master) and aa623cd8546b (main), pdx-pride-guide; event ids 2242, 2456-2464, 2669, 2759",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app must handle timezone and DST shifts from the shared event times, since this fix was a post-DST shift error in the catalog times."
+    },
+    {
+      "date": "2026-12-15",
+      "ai": "Muse",
+      "work": "QSearch drift repair Dec 15: corrected the Sapphic Sunday PDX citation in the host watch list and synced the Dec 14 and Dec 15 changelog and source memory to the GitHub mirror",
+      "surface": "QSearch GitHub mirror (pdx-pride-guide, qsearch/)",
+      "state": "live-verified",
+      "ref": "efb79113188f (master) and d86d6c37798d (main), pdx-pride-guide",
+      "api_check": "no-api",
+      "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    }
+  ],
+  "entry_fields": {
+    "ai": "The AI that published the work (Muse, Claude, Codex, Grok, Astra, or another named tool), per the commit's Made-by signature or author.",
+    "app_note": "Optional, high level: what the someday Expo conversion needs to know about this work.",
+    "date": "YYYY-MM-DD, the day the work published (America/Los_Angeles).",
+    "ref": "Commit hash, release name, or link that proves the publish.",
+    "state": "deployed or live-verified, whichever is true.",
+    "surface": "Where it lives: the website section, repo, library, or space it belongs to.",
+    "work": "What published, in one plain line."
+  },
+  "rules": [
+    "Append only. Entries are never edited or deleted. Corrections go in as a new entry that names the entry it corrects.",
+    "Published work only. If it did not ship, it does not get an entry.",
+    "One entry per published piece of work. Batch a single push's contents into one entry.",
+    "Attribution comes from the record: the commit's Made-by signature or author. An entry is never credited to the wrong AI, and a push whose author cannot be told gets no entry rather than a guess.",
+    "Commits that carry this file are signed Made-by: Muse (Muse maintains the log).",
+    "app_note is optional and high level: one or two lines on what the someday iOS/Android (Expo) version of this work will need. Labeled theory is fine. It never shapes a current web decision."
+  ],
+  "set_up": "2026-12-15, on Tucker's ruling replacing the App Blueprint gate with a routine and this log."
+}
