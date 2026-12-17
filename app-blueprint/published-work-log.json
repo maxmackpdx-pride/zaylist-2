@@ -60,6 +60,36 @@
       "ref": "efb79113188f (master) and d86d6c37798d (main), pdx-pride-guide",
       "api_check": "no-api",
       "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    },
+    {
+      "date": "2026-12-16",
+      "ai": "Muse",
+      "work": "Foundations compliance pass (item 4) shipped via PR #129: empty state wording in SiteSearch, PlaceModal and SuspendedAccountGate, Barlow Condensed poster font replacing Archivo in fontData, and tokenized colors, with the PlacezBrowse wording change dropped per Tucker",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "live-verified",
+      "ref": "e733e9dddb27a2dd39c4661d6a4df117876d4bad",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should read its empty state copy, poster font and color tokens from the same shared sources as the web, so this pass carries over instead of being reworded and recolored for mobile."
+    },
+    {
+      "date": "2026-12-16",
+      "ai": "Muse",
+      "work": "Demo B: map canvas resize pokes in the map host and drawer memory on world switches, so a visited world keeps the drawer where it was (drawer fix live-verified in Chromium at 390x844, map fix deployed)",
+      "surface": "Demo B (zaylist-2, gh-pages)",
+      "state": "deployed",
+      "ref": "21888c3c809e9552c09b8cc0c6a7a54d8d8583d9",
+      "api_check": "no-api",
+      "app_note": "Theory: the Expo app will need the same two behaviours natively, resizing the map view when its container settles and preserving per-world drawer position on tab switches, with no web service worker in the way."
+    },
+    {
+      "date": "2026-12-16",
+      "ai": "Muse",
+      "work": "QSearch poster diagnosis attached the series poster to Jiffy Kink: Speed Date (event 2347), read back live with posterText set",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event id 2347; ~/workspace/qsearch-new/poster-diagnosis-2026-12-16/DIAGNOSIS.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so this fill carries over with no extra mobile work."
     }
   ],
   "entry_fields": {
