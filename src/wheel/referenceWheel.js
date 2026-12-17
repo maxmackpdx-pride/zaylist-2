@@ -754,7 +754,7 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
        and bottom in orange; E and W at the ring's sides
        in black, given a soft orange halo so the black
        letterforms read against the dark wheel */
-    ctx.font='800 9.5px "Archivo", sans-serif';
+    ctx.font='800 9.5px "Barlow Condensed", sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle='#ff7b00';
     ctx.fillText('N', cx, cy-rad+10.5);
@@ -1211,9 +1211,9 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
        over the white as gel.hubRain rises */
     if(rain>0.01){
       var rg=ctx.createLinearGradient(cx-ov,cy,cx+ov,cy);
-      rg.addColorStop(0,'#ff3355'); rg.addColorStop(0.2,'#ff8a3d');
-      rg.addColorStop(0.4,'#ffd23d'); rg.addColorStop(0.58,'#3ddc74');
-      rg.addColorStop(0.76,'#3d9bff'); rg.addColorStop(0.9,'#8a3dff');
+      rg.addColorStop(0,'#ff3355'); rg.addColorStop(0.2,'#ff7b00');
+      rg.addColorStop(0.4,'#ffd23d'); rg.addColorStop(0.58,'#2bff00');
+      rg.addColorStop(0.76,'#0066ff'); rg.addColorStop(0.9,'#8a3dff');
       rg.addColorStop(1,'#ff3355');
       ctx.save();
       ctx.globalAlpha=alpha*rain;
@@ -1802,7 +1802,7 @@ export function mountReferenceWheel({ root, appEl, gelCanvas, zdSteamCanvas, hou
          box's own width: 68. */
       var numStr='68';
       ctx.save();
-      ctx.font='600 7px "Archivo Narrow", monospace';
+      ctx.font='600 7px "JetBrains Mono", monospace';
       ctx.textAlign='center'; ctx.textBaseline='bottom';
       for(var ni=0;ni<numStr.length;ni++){
         var np=gelSmooth(0.95+ni*0.30, 1.30+ni*0.30, age);
