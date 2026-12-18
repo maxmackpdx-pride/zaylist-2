@@ -200,17 +200,27 @@ import { parsePacificDateTime } from "./map-event-time.js";
      frame, so the host re-points the map at its real size whenever
      the frame's world moves. resize() is a no-op when the size
      already matches, so these pokes cost nothing when all is well. */
-  let resizeTimer;
+  /* DRAFT FIX (Dec 16 investigation, NOT shipped): a single 120ms poke
+     measures whatever intermediate size iOS Safari happens to be at
+     while its chrome / home-screen webview is still settling, and then
+     never fires again. Replace it with a burst across the whole settle
+     window, plus a ResizeObserver on the map container itself (the
+     container can change size without any window event, e.g. the demo
+     clearance or display-mode changing), plus a repaint. */
+  let resizeTimers = [];
   function pokeResize() {
     if (!map) return;
-    try { map.resize(); } catch { /* renderer gone; nothing to size */ }
+    try { map.resize(); map.triggerRepaint?.(); } catch { /* renderer gone; nothing to size */ }
   }
   function queueResize() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(pokeResize, 120);
+    for (const t of resizeTimers) clearTimeout(t);
+    resizeTimers = [0, 120, 350, 800, 1600].map(ms => setTimeout(pokeResize, ms));
   }
+  const containerResize = new ResizeObserver(() => { syncPadding(); queueResize(); });
+  containerResize.observe(container);
   window.addEventListener("resize", queueResize);
   window.visualViewport?.addEventListener("resize", queueResize);
+  window.visualViewport?.addEventListener("scroll", queueResize);
   window.addEventListener("orientationchange", queueResize);
   window.addEventListener("pageshow", queueResize);
   document.addEventListener("visibilitychange", () => {
@@ -253,8 +263,9 @@ import { parsePacificDateTime } from "./map-event-time.js";
       moveTo(positions.get(room) || initialPose());
       syncPadding();
       pokeResize();
-      setTimeout(pokeResize, 250);
-      setTimeout(pokeResize, 1000);
+      queueResize();
+      setTimeout(pokeResize, 2500);
+      setTimeout(pokeResize, 4000);
     },
     onUnavailable() {
       status.textContent = "Map unavailable. Browse this room in the drawer.";

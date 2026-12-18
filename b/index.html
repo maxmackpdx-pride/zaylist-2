@@ -419,7 +419,8 @@
       .solve-tag{font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--accent);
         text-transform:uppercase;margin-bottom:5px;transition:color 360ms cubic-bezier(.2,.8,.2,1)}
       .sheet-sub{font-size:13px;color:var(--ink-dim);margin-top:2px}
-      .sheet-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 216px;
+      .sheet-scroll{flex:1 1 auto;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;padding:4px 18px 216px;
+        touch-action:pan-y;
         scrollbar-width:none}
       .sheet-scroll::-webkit-scrollbar{display:none}
 
@@ -10246,6 +10247,12 @@ textarea.f-in{min-height:74px;resize:vertical}
           var el=target;
           while(el && el!==sheet){
             if(el.id==='gelTop'||el.id==='handle') return true;
+            /* #sheetScroll is the drawer's own content box, not a rail. Its
+               computed overflow-x is "auto" (overflow-y:auto forces it) and
+               its scrollWidth can exceed its clientWidth, so the rail rule
+               below blocked EVERY swipe starting anywhere in the drawer
+               content. Stop the walk at the scroll box. */
+            if(el.id==='sheetScroll') return false;
             if(el.classList && el.classList.contains('dropmenu')) return true;
             if(el.matches && el.matches('button,a,input,select,textarea,[contenteditable]')) return true;
             if(el.scrollWidth>el.clientWidth+4){
@@ -10278,9 +10285,10 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(s.dead || gel.dragging) return;
           var dx=e.clientX-s.x, dy=e.clientY-s.y, dt=performance.now()-s.t;
           var adx=Math.abs(dx);
-          if(adx<84) return;                /* real distance */
-          if(adx<Math.abs(dy)*2.4) return;  /* clear horizontal dominance */
-          if(dt>700 || adx/dt<0.5) return;  /* hard means fast */
+          if(adx<60) return;                 /* real distance */
+          if(adx<Math.abs(dy)*2.0) return;   /* clear horizontal dominance */
+          if(dt>900) return;                 /* not a drag */
+          if(adx/dt<0.35 && adx<120) return; /* a flick, or a long decisive swipe */
           stepWorldByKey(dx<0?1:-1);        /* swipe left = next, right = previous */
         });
 

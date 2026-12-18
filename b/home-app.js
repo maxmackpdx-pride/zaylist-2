@@ -74,7 +74,7 @@
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker
-      .register("./demo-worker.js?v=discover1", { scope: "./" })
+      .register("./demo-worker.js?v=swipe-mapfix1" /* DRAFT: keep in step with the edition in demo-worker.js */, { scope: "./" })
       .then(async (reg) => {
         registration = reg;
         const ready = await navigator.serviceWorker.ready;

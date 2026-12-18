@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261216-worlds4-discover1-react19-1";
+const edition = "zaylist-demo-b-20261217-swipe-mapfix1"; /* DRAFT: bump on every fix batch, and bump the register() query in home-app.js with it */
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",
@@ -150,11 +150,23 @@ const artwork = [
 ].map((path) => new URL(path, shell).href);
 self.addEventListener("install", (e) =>
   e.waitUntil(
-    caches.open(edition)
-      .then((cache) => cache.addAll(files.map((url) => new Request(url, { cache: "reload" }))))
+    (async () => {
+      const cache = await caches.open(edition);
+      /* DRAFT FIX (Dec 16 investigation, NOT shipped): cache.addAll is
+         all-or-nothing — one 404 in a ~150-file list rejects the whole
+         install, the new worker never activates, and the phone keeps
+         serving the previous edition forever with no visible error.
+         Cache per file instead; a missing asset must not veto the
+         edition. The shell itself is still required. */
+      const results = await Promise.allSettled(
+        files.map((url) => cache.add(new Request(url, { cache: "reload" }))),
+      );
+      const shellResult = results[0];
+      if (shellResult.status === "rejected") throw shellResult.reason;
       // Activate a complete edition for the next navigation. The current
       // document stays mounted, so active gestures and drafts are preserved.
-      .then(() => self.skipWaiting()),
+      await self.skipWaiting();
+    })(),
   ),
 );
 self.addEventListener("message", (e) => {
