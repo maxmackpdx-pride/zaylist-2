@@ -361,6 +361,11 @@
     me.blocks=fresh().blocks;opened='';render();
   });
   document.addEventListener('demo:map-pins',syncMap);
-  new MutationObserver(()=>{if(on()){view='map';target=opened=message='';setup('');snap('browse')}else{pins.hidden=launcher.hidden=true;toggleFallback();city.close()}}).observe(world,{attributes:true,attributeFilter:['class']});
+  /* Drawer never moves on a world switch (Tucker, Dec 17, 2026): arriving
+     in ZayDark used to snap('browse') here, which yanked the drawer to
+     browse from wherever the user left it. The arrival reset stays, the
+     snap goes. snap() survives below for deliberate in-world taps only
+     (opening the editor, a person, or Back). */
+  new MutationObserver(()=>{if(on()){view='map';target=opened=message='';setup('')}else{pins.hidden=launcher.hidden=true;toggleFallback();city.close()}}).observe(world,{attributes:true,attributeFilter:['class']});
   setInterval(tick,500);render();
 })();

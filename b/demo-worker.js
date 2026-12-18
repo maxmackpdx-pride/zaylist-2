@@ -1,5 +1,5 @@
 /* Only the published static edition may enter this cache. Member records live in the demo browser. */
-const edition = "zaylist-demo-b-20261217-swipe-mapfix1"; /* DRAFT: bump on every fix batch, and bump the register() query in home-app.js with it */
+const edition = "zaylist-demo-b-20261217-drawerfix1"; /* DRAFT: bump on every fix batch, and bump the register() query in home-app.js with it */
 const shell = new URL("./", self.location.href).href;
 const files = [
   "./",

@@ -9938,11 +9938,15 @@ textarea.f-in{min-height:74px;resize:vertical}
         }
         /* ROOM MEMORY (live demo, Dec 2 — "remember each room on the wheel"): the outgoing room's scroll is saved below and the incoming room's restored, so a room reopens where you left it instead of restarting at the top. Sub-state (Placez category, Needz filter, wall filter) lives in the DOM and persists on its own. First visit to a room starts at the top. */
         var roomMemory={};
-        /* DRAWER MEMORY (Tucker, Dec 16, 2026): the worlds already
-           entered this session. A world's landing stop applies on its
-           FIRST entry only; coming back to a visited world keeps the
-           drawer exactly where it was. */
-        var visitedWorlds={};
+        /* DRAWER NEVER MOVES ON A WORLD SWITCH (Tucker, Dec 17, 2026):
+           per-world landing stops made the drawer flap up and down
+           while swiping between worlds, so world switching no longer
+           snaps the drawer at all, on first entry or on a revisit.
+           The only landing left is the drawer's initial position when
+           the demo first opens (see the setWorld('hub') + snapTo at
+           init); after that the stage is exactly where the user left
+           it, across every world switch. This supersedes the Dec 16
+           first-entry drawer memory. */
         window.__setWorld=setWorld;
   function setWorld(name, fromSlider){
           syncDockRow(name);
@@ -9973,10 +9977,12 @@ textarea.f-in{min-height:74px;resize:vertical}
           /* Scenez is a drawer world like the others: the same sheet
              over the same map, the same lip, the same staged drag —
              no full-screen hub mode */
-          /* These worlds still enter fully open. The shared drawer now
+          /* Locked worlds are still flagged as locked (the grip bars
+             hide), but they no longer enter fully open on a switch:
+             per the Dec 17 ruling above, a world switch never moves
+             the drawer, locked worlds included. The shared drawer
              remains draggable in every world (Tucker, Dec 11). */
           var LOCKED_WORLDS={mizzed:1,gigz:1,glitz:1};
-          var wasLocked=!!LOCKED_WORLDS[prevWorldName];
           window.__worldLocked=!!LOCKED_WORLDS[name];
           body.classList.toggle('world-locked', window.__worldLocked);
           /* THE HOMEPAGE BEHIND THE HUB (Tucker, Dec 11, 2026): the Hub's
@@ -9984,30 +9990,13 @@ textarea.f-in{min-height:74px;resize:vertical}
              counter bar — #homeStage), not the map. Every other world
              keeps the map behind it, exactly as before. */
           body.classList.toggle('on-hub', name==='hub');
-          /* Spacious worlds enter fully open; Placez and Ridez enter
-             halfway. Entry defaults do not constrain later gestures. */
-          var LAND_STOPS={mizzed:'full',glitz:'full',hub:'full',gigz:'full',needz:'full',zaydark:'browse',outzide:'full',afterz:'full',eventz:'full',placez:'browse',ridez:'browse'};
-          var landStop=LAND_STOPS[name];
-          /* first entry lands on the world's stop; a return visit keeps
-             the drawer's current stage untouched (drawer memory, above).
-             Locked worlds are the exception: they enter full every time. */
-          var firstEntry=!visitedWorlds[name];
-          visitedWorlds[name]=1;
-          if(window.__worldLocked){
-            suppressSnapHint=true;
-            snapTo('full');
-            suppressSnapHint=false;
-          }
-          else if(landStop && firstEntry){
-            suppressSnapHint=true;
-            snapTo(landStop);
-            suppressSnapHint=false;
-          }
-          else if(wasLocked && prevWorldName!==name && firstEntry){
-            suppressSnapHint=true;
-            snapTo('full');
-            suppressSnapHint=false;
-          }
+          /* NO LANDING ON A WORLD SWITCH (Tucker, Dec 17, 2026):
+             there is deliberately no snapTo here. Whatever stage the
+             drawer is at, peek, browse, or full, is the stage the new
+             world opens at. Per-world LAND_STOPS and the locked-world
+             full entry that used to sit here are removed, not
+             retuned: different heights per world are what made the
+             drawer flap while swiping. */
           /* the centre slot's word is DRAG on every world, the world's
              name lives in the slot's name element, never squeezed into
              the DRAG label (that squeeze was the clipped "GLITZ H…") */
@@ -10057,14 +10046,12 @@ textarea.f-in{min-height:74px;resize:vertical}
           if(fromSlider && prevWorldIdx>=0){ var nwIdx=order.indexOf(name); if(nwIdx>=0 && nwIdx!==prevWorldIdx && typeof pulseEdgeLean==='function') pulseEdgeLean(circDelta(nwIdx-prevWorldIdx)>0?1:-1); }
           if(i>=0) setMapProgress(i);
           applySheet(sheetTop);
-          /* DRAWER LANDING HEIGHTS (Tucker, Dec 8, 22:11): changing
-             worlds seats the drawer at the new world's default stop
-             (see LAND_STOPS in the landing block above): full, the 80%
-             stop, or half, by world. Scenez and Our Haüz, unruled,
-             keep the old persistence: whatever stop the drawer sits at
-             is the stop they open at. The centre sequence owns the
-             hint timing for a world landing, so a landing never pulses
-             DRAG on its own. */
+          /* DRAWER ON A WORLD SWITCH (Tucker, Dec 17, 2026): the
+             drawer keeps whatever stop it sits at, on every world,
+             Scenez and Our Haüz included, the same persistence the
+             Dec 8 landing heights used to override. The centre
+             sequence owns the hint timing, so a world change never
+             pulses DRAG on its own. */
           /* the centre sequence, same on every world: while the wheel is
              still travelling, the passing world's name simply holds the
              slot (the landing starts the 5s count); at rest, the count
