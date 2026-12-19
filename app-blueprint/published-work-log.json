@@ -90,6 +90,136 @@
       "ref": "Event id 2347; ~/workspace/qsearch-new/poster-diagnosis-2026-12-16/DIAGNOSIS.md",
       "api_check": "through-api",
       "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so this fill carries over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Codex",
+      "work": "Keep the drawer height when sliding between worlds",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "28c199f7c8d5765b02a45a8973db627305f80e30",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same drawer behaviour natively, holding the sheet height steady while the user moves between worlds."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 23 events live, ids 2761 to 2783, hid the 2 canceled Dojo editions (2391, 2408) and renamed record 2458 per the Badlands API",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2761-2783; ~/workspace/qsearch-new/run-2026-12-17-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached the verified series flyer to Sexy Senior Social at Hawks PDX, Dec 23 and Dec 30 editions, read back live with posterText set (events 985, 995)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 985, 995; ~/workspace/qsearch-new/poster-hunt-2026-12-17/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Codex",
+      "work": "Align Inbox typography with the shared Zaylist button standard",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "f8197fcbce69716fb2f7aa6d4a4e2dbe13e514c0",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should take its Inbox type and button styling from the same shared standard, so this alignment carries over instead of being restyled for mobile."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Codex",
+      "work": "Recheck roster membership before reopening private chat history",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "2b0113f00ee888f12a3726c6305ff2ce91b6730d",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app must run the same roster membership recheck before showing private chat history, using the shared membership check rather than a mobile only rule."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "TWIRL record 2715 corrected to Fri Dec 18, 2026, 9 PM to 1 AM at Star Theater and verified live",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event id 2715",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads event dates and times from the shared catalog API, so this correction carries over with no separate mobile fix."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Demo B swipe and map fix: unblocked drawer hard swipes and added the map resize burst, live-verified in Chromium at 390px",
+      "surface": "Demo B (zaylist-2, gh-pages)",
+      "state": "live-verified",
+      "ref": "7fe0cf3b933699ea2beadaa6b14cfa954c8368b7",
+      "api_check": "no-api",
+      "app_note": "Theory: the Expo app will need the same gesture and map resize behaviour natively, with swipe thresholds and a map view that resizes when its container settles."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Foundations B2 radius safe batch merged to production master via PR #130: 38 pill swaps from 99px and 100px to 999px across 14 CSS files, radius numbers only",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "36b15615ca4965c9c49485028bd0d45d76703d77",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should take its corner radius values from the same shared tokens, so this batch carries over instead of being remeasured for mobile."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Glass rebind fixes merged to production master via PR #131: the four accent rules compounded with .pdx-glass-rebind and the class added to the matching elements in MarketBuilder, DemoBEventCards and map-drawers",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "55c0d2de3afdd0252327afb7c85c04765837d933",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same glass rebind contract natively, so a card accent change rebinds the glass recipe instead of leaving a stale accent."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Foundation Library release 2026-12-17.1: 18 specimen pill values from 99px to 999px across 9 files, deployed and live-verified",
+      "surface": "Foundation Library (zaylist-foundation-library)",
+      "state": "live-verified",
+      "ref": "0b13b0bdea0b03e569e04e96bc935e40c84084f1; release 2026-12-17.1",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should read its pill radius from the same library tokens, so the 999px standard carries over as one shared value."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Foundation Library release 2026-12-17.2: v1 package pill values fixed, 20 swaps (16 at 99px and 4 at 100px) to 999px across 7 files, live-verified",
+      "surface": "Foundation Library (zaylist-foundation-library)",
+      "state": "live-verified",
+      "ref": "d5e8fff8d3dd2b5d5294f67d866888ba5849e9bb; release 2026-12-17.2",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should read its pill radius from the same library tokens, so the versioned v1 package now matches the 999px standard the app will inherit."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Foundation Library release 2026-12-17.3: two principles published in the design guide, One continuous place and Judge the gesture, not the screenshot, live-verified",
+      "surface": "Foundation Library (zaylist-foundation-library)",
+      "state": "live-verified",
+      "ref": "5025e7afe8fa75bfdb6515b7003fcde44ddb183b; release 2026-12-17.3",
+      "api_check": "no-api",
+      "app_note": "No direct Expo build impact: guide principles only, though they will shape how the Expo app's world switching and gestures are judged."
+    },
+    {
+      "date": "2026-12-17",
+      "ai": "Muse",
+      "work": "Demo B drawer never moves on a world switch: setWorld no longer snaps the drawer on any switch, live-verified in Chromium with 16 of 16 world switches holding the drawer position",
+      "surface": "Demo B (zaylist-2, gh-pages)",
+      "state": "live-verified",
+      "ref": "c59ae15997633f715fce280d9caf262e42d06dac",
+      "api_check": "no-api",
+      "app_note": "Theory: the Expo app will need the same rule natively, the sheet stays where the user left it while worlds change underneath."
     }
   ],
   "entry_fields": {
