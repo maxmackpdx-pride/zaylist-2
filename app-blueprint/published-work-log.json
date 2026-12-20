@@ -220,6 +220,26 @@
       "ref": "c59ae15997633f715fce280d9caf262e42d06dac",
       "api_check": "no-api",
       "app_note": "Theory: the Expo app will need the same rule natively, the sheet stays where the user left it while worlds change underneath."
+    },
+    {
+      "date": "2026-12-19",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 3 events live, ids 2784 to 2786",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2784-2786; ~/workspace/qsearch-new/run-2026-12-19-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-19",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 3 posters live and read them back with posterText set (events 1263, 2640, 2584)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 1263, 2640, 2584; ~/workspace/qsearch-new/poster-hunt-2026-12-19/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
     }
   ],
   "entry_fields": {
