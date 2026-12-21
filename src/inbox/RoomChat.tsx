@@ -2,7 +2,7 @@ import {HouseholdIntroduction} from "../worlds/HouseholdIntroductions";
 import DarkBlock from "./DarkBlock";
 import { openAccount, useAccount } from "../you/account";
 import { checkinExpiresAt } from "../shared/pacificTime.js";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { request, staticPreview } from "../community/client";
 import { ConversationView } from "../community/Controls";
 import FormCard from "../components/dropins/FormCard";
@@ -12,7 +12,6 @@ import {
   previewPin,
   type Governance,
   changePreviewMessage,
-  nightMode,
   previewForumAction,
   previewForums,
   previewPage,

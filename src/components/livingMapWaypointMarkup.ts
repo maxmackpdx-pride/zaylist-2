@@ -69,16 +69,6 @@ export const WAYPOINT_COLOR: Record<WaypointId, string> = {
   "goon-buds": "#FF0000",
 };
 
-const DAY_COLOR: Record<string, string> = {
-  mon: "#7B00FF",
-  tue: "#0066FF",
-  wed: "#FFDD00",
-  thu: "#00ffff",
-  fri: "#FF1FA0",
-  sat: "#2BFF00",
-  sun: "#FF7B00",
-};
-
 function svg(body: string) {
   return `<svg viewBox="0 0 24 24" class="wp__mark" aria-hidden="true">${body}</svg>`;
 }

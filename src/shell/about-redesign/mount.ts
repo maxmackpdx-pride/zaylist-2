@@ -328,7 +328,6 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
           var a = (0.57 - Math.sqrt(disc)) / 0.06;
           return s * a;
         }
-        var NO_LIGHTS = { zdOff:0, azOff:0, hubOff:0, hubGrey:0 };
         function colorHot(p, alpha, L){
           var hubGrey = L.hubGrey || 0;
           if(hubGrey > 0.004 && (L.zdOff || 0) <= 0.004 && (L.azOff || 0) <= 0.004){
@@ -380,17 +379,11 @@ export function mountAboutRedesign(root: HTMLElement, scrollElParam: HTMLElement
           return r < 0 ? 0 : r;
         }
         var BLOOM_BASE = 8;
-        var BLOOM_TOP = 5;
-        var GEL_BLOOM_TOP = BLOOM_TOP;
         function bloomBlur(pos, isCentre, base){
           if(base === undefined) base = BLOOM_BASE;
           var taper = 1 - smooth(0, 0.91, Math.min(1, pos));
           if(taper <= 0) return 0;
           return base * taper * (isCentre ? 1.1 : 1);
-        }
-        function capsuleBloomBlur(offWorld, base){
-          if(base === undefined) base = BLOOM_BASE;
-          return bloomBlur(0, true, base) * TIMING.capsuleBloomFactor * (offWorld ? TIMING.offBloomBoost : 1);
         }
         function dropletBloomBlur(pos, isCentre, key, zdDark, azDark, L, base){
           if(base === undefined) base = BLOOM_BASE;
@@ -917,69 +910,6 @@ function gelAfterzSpotPool(ctx, cx, cy, now, landAt, reduced) {
   ctx.beginPath(); ctx.arc(bx, cy, 27, 0, Math.PI * 2);
   ctx.fillStyle = pg; ctx.fill(); ctx.restore();
   ctx.restore();
-}
-
-/* ------------- Hub house (clone 1688-1759) ------------- */
-function gelHouseSelector(ctx, cx, cy, size, alpha, bloom, rain) {
-  const ov = size * 1.34, ww = size * 1.12, pk = size * 1.18, ev = size * 0.42, bs = size * 0.52;
-  rain = rain || 0;
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = "#ffffff";
-  ctx.fillStyle = `rgba(255,255,255,${0.07 * (1 - rain * 0.6)})`;
-  ctx.lineWidth = 2.1; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  if (bloom > 0.15) { ctx.shadowColor = "#ffffff"; ctx.shadowBlur = bloom; }
-  ctx.beginPath();
-  ctx.moveTo(cx - ov, cy - ev);
-  ctx.lineTo(cx, cy - pk);
-  ctx.lineTo(cx + ov, cy - ev);
-  ctx.lineTo(cx + ww, cy - ev);
-  ctx.lineTo(cx + ww, cy + bs);
-  ctx.lineTo(cx - ww, cy + bs);
-  ctx.lineTo(cx - ww, cy - ev);
-  ctx.closePath();
-  ctx.fill();
-  if (rain < 0.99) ctx.stroke();
-  if (rain > 0.01) {
-    const rg = ctx.createLinearGradient(cx - ov, cy, cx + ov, cy);
-    rg.addColorStop(0, "#ff3355"); rg.addColorStop(0.2, "#ff8a3d");
-    rg.addColorStop(0.4, "#ffd23d"); rg.addColorStop(0.58, "#3ddc74");
-    rg.addColorStop(0.76, "#3d9bff"); rg.addColorStop(0.9, "#7b00ff");
-    rg.addColorStop(1, "#ff3355");
-    ctx.save();
-    ctx.globalAlpha = alpha * rain;
-    ctx.strokeStyle = rg;
-    ctx.beginPath();
-    ctx.moveTo(cx - ov, cy - ev);
-    ctx.lineTo(cx, cy - pk);
-    ctx.lineTo(cx + ov, cy - ev);
-    ctx.lineTo(cx + ww, cy - ev);
-    ctx.lineTo(cx + ww, cy + bs);
-    ctx.lineTo(cx - ww, cy + bs);
-    ctx.lineTo(cx - ww, cy - ev);
-    ctx.closePath();
-    ctx.stroke();
-    /* the THIN LINE IN THE CENTRE, slightly bloomed */
-    ctx.lineWidth = 1.1;
-    ctx.shadowColor = "#ffffff"; ctx.shadowBlur = Math.max(2, bloom * 0.8);
-    ctx.beginPath();
-    ctx.moveTo(cx - ww, cy);
-    ctx.lineTo(cx + ww, cy);
-    ctx.stroke();
-    ctx.restore();
-  }
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.1;
-  const dw = size * 0.84;
-  ctx.beginPath();
-  ctx.moveTo(cx - dw, cy + bs);
-  ctx.lineTo(cx - dw, cy - size * 0.05);
-  ctx.arc(cx, cy - size * 0.05, dw, Math.PI, 0);
-  ctx.lineTo(cx + dw, cy + bs);
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-  ctx.restore(); ctx.globalAlpha = 1;
 }
 
 /* ------------- Placez icons (clone 1773-1817): pin → heart → house ------------- */
