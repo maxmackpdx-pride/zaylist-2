@@ -240,6 +240,66 @@
       "ref": "Event ids 1263, 2640, 2584; ~/workspace/qsearch-new/poster-hunt-2026-12-19/POSTER-LOG.md",
       "api_check": "through-api",
       "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-20",
+      "ai": "Codex",
+      "work": "Switch desktop Home and Placez to the 2.0 drawer",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "993a9add313e7d1a92af18fc1ed4dd4984b5f87c",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same 2.0 drawer behaviour natively on larger screens, with the drawer pattern shared rather than a separate tablet only design."
+    },
+    {
+      "date": "2026-12-20",
+      "ai": "Muse",
+      "work": "Foundation Library release 2026-12-20.3: Logo Store update with the new 12 world logo family, live drawer headers and the full logo kit, old marks retired to history, and the Logo Letter Library page fixed to inventory the new family, live-verified",
+      "surface": "Foundation Library (zaylist-foundation-library)",
+      "state": "live-verified",
+      "ref": "1e7ede4f8b8fbae2d556eea0207a066a9436aa06; release 2026-12-20.3",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should pull its world logos and headers from this same Logo Store family, so the Dec 20 logo set carries over as the single source for mobile assets."
+    },
+    {
+      "date": "2026-12-21",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 10 events live, ids 2787 to 2796",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2787-2796; ~/workspace/qsearch-new/run-2026-12-21-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-21",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 2 posters live and read them back with posterText set (events 2632, 2659)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2632, 2659; ~/workspace/qsearch-new/poster-hunt-2026-12-21/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-21",
+      "ai": "Muse",
+      "work": "Foundation Library release 2026-12-21.1: typography standard published, caps titles including pill titles, the button type standard, and the waived tab row and counter exceptions, live-verified",
+      "surface": "Foundation Library (zaylist-foundation-library)",
+      "state": "live-verified",
+      "ref": "f6615fe9d34d3d64a521740c88eba777d022ab17 and ade8531c86e034d90a7942fdd160e46bd22e4012; release 2026-12-21.1",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app should take its title, button, tab and counter type rules from this same typography standard, so the Dec 21 rules carry over instead of being restyled for mobile."
+    },
+    {
+      "date": "2026-12-21",
+      "ai": "Muse",
+      "work": "QSearch GitHub keeper synced the Dec 16 to 21 source memory, host watch list and changelog to the GitHub mirror, read back verified",
+      "surface": "QSearch GitHub mirror (pdx-pride-guide, qsearch/)",
+      "state": "live-verified",
+      "ref": "fc7624cbd2bcc924b2f726944a3c7758a45372fe",
+      "api_check": "no-api",
+      "app_note": "No Expo impact: QSearch process records only, no product surface changed."
     }
   ],
   "entry_fields": {
