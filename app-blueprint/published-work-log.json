@@ -300,6 +300,26 @@
       "ref": "fc7624cbd2bcc924b2f726944a3c7758a45372fe",
       "api_check": "no-api",
       "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    },
+    {
+      "date": "2026-12-22",
+      "ai": "Muse",
+      "work": "QSearch series keeper closed 8 recurrence gaps, all read back live (events 2797 to 2804)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2797-2804; ~/workspace/qsearch-new/run-2026-12-22-series-keeper/",
+      "api_check": "through-api",
+      "app_note": "Theory: recurring series in the Expo app should come from the same catalog API, so keeper-filled editions need no separate mobile series logic."
+    },
+    {
+      "date": "2026-12-22",
+      "ai": "Muse",
+      "work": "QSearch GitHub keeper added the Dec 21 venue hunter changelog entry and synced source memory to the GitHub mirror, mirror read back fully current",
+      "surface": "QSearch GitHub mirror (pdx-pride-guide, qsearch/)",
+      "state": "live-verified",
+      "ref": "c12536e39881c04eed6cbd7d75213c42f09f3542 (master) and 3a653eb2515cec6dee12e7232146c28c3b1eaa5b (main), pdx-pride-guide",
+      "api_check": "no-api",
+      "app_note": "No Expo impact: QSearch process records only, no product surface changed."
     }
   ],
   "entry_fields": {
