@@ -320,6 +320,36 @@
       "ref": "c12536e39881c04eed6cbd7d75213c42f09f3542 (master) and 3a653eb2515cec6dee12e7232146c28c3b1eaa5b (main), pdx-pride-guide",
       "api_check": "no-api",
       "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    },
+    {
+      "date": "2026-12-23",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 62 events live, ids 2805 to 2866",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2805-2866; ~/workspace/qsearch-new/run-2026-12-23-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-23",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 15 posters live and read them back with posterText set (events 2826, 2827, 2828, 2829, 2830, 1657, 2782, 2806, 2805, 2809, 2641, 2807, 2808, 2822, 2823)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2826, 2827, 2828, 2829, 2830, 1657, 2782, 2806, 2805, 2809, 2641, 2807, 2808, 2822, 2823; ~/workspace/qsearch-new/poster-hunt-2026-12-23/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-23",
+      "ai": "Muse",
+      "work": "QSearch monthly re-verification pass re-verified 69 registry entries, flipped 2 to needs verification, mirrored to the GitHub mirror and read back matched",
+      "surface": "QSearch GitHub mirror (pdx-pride-guide, qsearch/)",
+      "state": "live-verified",
+      "ref": "8eb3279f59f805f113882a55449c32961d4b3424 (master), pdx-pride-guide",
+      "api_check": "no-api",
+      "app_note": "No Expo impact: QSearch process records only, no product surface changed."
     }
   ],
   "entry_fields": {
