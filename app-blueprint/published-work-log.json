@@ -350,6 +350,106 @@
       "ref": "8eb3279f59f805f113882a55449c32961d4b3424 (master), pdx-pride-guide",
       "api_check": "no-api",
       "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    },
+    {
+      "date": "2026-12-24",
+      "ai": "Codex",
+      "work": "Route About to the approved redesigned drawer",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "e2dbfff28a753f5fb7b3c896167131445c70c314",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same About routing natively, opening the redesigned About drawer rather than a separate mobile About page."
+    },
+    {
+      "date": "2026-12-24",
+      "ai": "Codex",
+      "work": "Settle the About wheel with reduced motion",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "3014c6728271ab20ba6e37274fa12d2521efe5ed",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same reduced motion behaviour for the About wheel, respecting the system reduce motion setting instead of running the full animation."
+    },
+    {
+      "date": "2026-12-24",
+      "ai": "Codex",
+      "work": "Retire the replaced About page implementation",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "863d54a53aae747c8ab6b0bc970d3f713846bd63",
+      "api_check": "unknown",
+      "app_note": "Theory: no Expo carryover for the retired web implementation; the app should build only the redesigned About drawer that replaced it."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Codex",
+      "work": "Connect Eventz submissions, dates, group ballots, time edits and scoped night shifts",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "9541ffc65b5fe402906f01db57cd093ab467e27c",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same Eventz submission, ballot and time edit flows, backed by the shared event APIs and schema this commit extended on the server."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Codex",
+      "work": "Connect Scenez club notices and arrival cues without disclosing attendance",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "5a80886abcd77b7737935640f5dbbebd884687f4",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same Scenez meetup notices and arrival cues, using the shared community meetup API so attendance stays undisclosed on mobile too."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Codex",
+      "work": "Connect ride requests, seat approval, pickup changes and private return points",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "21f7ab6d2c0f6053fd5cec09b79983c8ccf0b7a7",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same ride request, seat approval and pickup flows natively, backed by the shared ride APIs this commit extended."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Codex",
+      "work": "Connect Needz services, intake, ZIP food search and urgent support during account setup",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "8ea30fc91f9342ca9c17ae212d87f0da1872ef87",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same Needz directory, intake and ZIP food search, reading the shared food resource and directory sources rather than a mobile only copy."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Codex",
+      "work": "Restore dinner stops, private expense splits, area picks and Help across Hub workflows",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "6f4355933aa35794074a0cac2c2e742cbe14a45c",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app will need the same Hub plan, dinner and expense split workflows, backed by the shared friend plans and expense APIs this commit extended."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 8 events live, ids 2867 to 2874",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2867-2874; ~/workspace/qsearch-new/run-2026-12-25-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-25",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 3 posters live and read them back with posterText set (events 1005, 2810, 1015)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 1005, 2810, 1015; ~/workspace/qsearch-new/poster-hunt-2026-12-25/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
     }
   ],
   "entry_fields": {
