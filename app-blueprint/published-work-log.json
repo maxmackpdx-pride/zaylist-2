@@ -450,6 +450,46 @@
       "ref": "Event ids 1005, 2810, 1015; ~/workspace/qsearch-new/poster-hunt-2026-12-25/POSTER-LOG.md",
       "api_check": "through-api",
       "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-27",
+      "ai": "Codex",
+      "work": "Restore V9 drawer headers and reconcile mobile drawer navigation",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "f2192560348b5a92863ac86761d871393df33656",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same V9 drawer headers and mobile drawer navigation natively, holding a stable halfway stop while worlds change underneath."
+    },
+    {
+      "date": "2026-12-27",
+      "ai": "Codex",
+      "work": "Preserve full-bleed artwork and native aspect ratios on Flyer Wall",
+      "surface": "zaylist.com production (pdx-pride-guide), Flyer Wall",
+      "state": "deployed",
+      "ref": "673b1507b57598bf91f42b7d285270a0817cb010",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same Flyer Wall sizing natively, using each artwork's intrinsic proportions so landscape art spans wider without stretching portrait flyers."
+    },
+    {
+      "date": "2026-12-27",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 21 events live, ids 2875 to 2895, plus 37 posterText backfills",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2875-2895; ~/workspace/qsearch-new/run-2026-12-27-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings and posterText backfills carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-27",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 15 posters live and read them back with posterText set (events 2813, 2860, 2861, 2876, 2877, 2885, 2886, 2888, 2889, 2890, 2891, 2892, 2893, 2894, 2895)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2813, 2860, 2861, 2876, 2877, 2885, 2886, 2888, 2889, 2890, 2891, 2892, 2893, 2894, 2895; ~/workspace/qsearch-new/poster-hunt-2026-12-27/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
     }
   ],
   "entry_fields": {
