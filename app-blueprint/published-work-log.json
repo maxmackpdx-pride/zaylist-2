@@ -490,6 +490,16 @@
       "ref": "Event ids 2813, 2860, 2861, 2876, 2877, 2885, 2886, 2888, 2889, 2890, 2891, 2892, 2893, 2894, 2895; ~/workspace/qsearch-new/poster-hunt-2026-12-27/POSTER-LOG.md",
       "api_check": "through-api",
       "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-28",
+      "ai": "Grok",
+      "work": "Replace GIGZ drawer hero header with centered wordmark",
+      "surface": "zaylist.com production (pdx-pride-guide), Gigz drawer, home tour and world picker",
+      "state": "deployed",
+      "ref": "9418b36e220865e0e154b15dd64e822ed86fbc07",
+      "api_check": "no-api",
+      "app_note": "Theory: the Expo app should pull the Gigz header from the same shared brand asset at the same path, so the centered wordmark carries over with no separate mobile crop."
     }
   ],
   "entry_fields": {
