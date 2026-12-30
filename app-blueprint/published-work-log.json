@@ -500,6 +500,56 @@
       "ref": "9418b36e220865e0e154b15dd64e822ed86fbc07",
       "api_check": "no-api",
       "app_note": "Theory: the Expo app should pull the Gigz header from the same shared brand asset at the same path, so the centered wordmark carries over with no separate mobile crop."
+    },
+    {
+      "date": "2026-12-29",
+      "ai": "Codex",
+      "work": "Keep one interactive map behind the world drawer, using the pinned host for direct world entries and preserving camera and privacy across switches",
+      "surface": "zaylist.com production (pdx-pride-guide)",
+      "state": "deployed",
+      "ref": "94ddbb952644cff5b3b881e4454270b7a4ae0849",
+      "api_check": "unknown",
+      "app_note": "Theory: the Expo app will need the same single map behind its world drawer natively, preserving camera and privacy across world switches instead of mounting a separate map per world."
+    },
+    {
+      "date": "2026-12-29",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 12 events live, ids 2896 to 2907",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2896-2907; ~/workspace/qsearch-new/run-2026-12-29-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-29",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 12 posters live and read them back with posterText set (events 2898, 2899, 2900, 2901, 2878, 2814, 2903, 1911, 2887, 2842, 2862, 2863)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2898, 2899, 2900, 2901, 2878, 2814, 2903, 1911, 2887, 2842, 2862, 2863; ~/workspace/qsearch-new/poster-hunt-2026-12-29/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
+    },
+    {
+      "date": "2026-12-29",
+      "ai": "Muse",
+      "work": "QSearch series keeper closed 6 recurrence gaps, all read back live (events 2908 to 2913)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2908-2913; ~/workspace/qsearch-new/run-2026-12-29-series-keeper/",
+      "api_check": "through-api",
+      "app_note": "Theory: recurring series in the Expo app should come from the same catalog API, so keeper-filled editions need no separate mobile series logic."
+    },
+    {
+      "date": "2026-12-29",
+      "ai": "Muse",
+      "work": "QSearch GitHub keeper synced the Dec 22 to 29 source memory, host watch list, registry and changelog to the GitHub mirror, read back matched",
+      "surface": "QSearch GitHub mirror (pdx-pride-guide, qsearch/)",
+      "state": "live-verified",
+      "ref": "4dbdd73e13778372295f865a8045f3349a7d7af4 (master) and 90f0bc93dd2c2a116868c34f0b674a9daf842d4f (main), pdx-pride-guide",
+      "api_check": "no-api",
+      "app_note": "No Expo impact: QSearch process records only, no product surface changed."
     }
   ],
   "entry_fields": {
