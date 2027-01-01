@@ -550,6 +550,26 @@
       "ref": "4dbdd73e13778372295f865a8045f3349a7d7af4 (master) and 90f0bc93dd2c2a116868c34f0b674a9daf842d4f (main), pdx-pride-guide",
       "api_check": "no-api",
       "app_note": "No Expo impact: QSearch process records only, no product surface changed."
+    },
+    {
+      "date": "2026-12-31",
+      "ai": "Muse",
+      "work": "QSearch discovery sweep published 41 events live, ids 2914 to 2954, and hid 2 canceled Q Center Dojo sessions (2678, 2679)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2914-2954; ~/workspace/qsearch-new/run-2026-12-31-sweep/RUN-REPORT.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads the same events API, so these listings carry over with no extra mobile work beyond rendering the shared event objects."
+    },
+    {
+      "date": "2026-12-31",
+      "ai": "Muse",
+      "work": "QSearch poster hunt attached 7 posters live and read them back live (events 2916, 2933, 2937, 2939, 2942, 2952, 2953)",
+      "surface": "zaylist.com Eventz catalog",
+      "state": "live-verified",
+      "ref": "Event ids 2916, 2933, 2937, 2939, 2942, 2952, 2953; ~/workspace/qsearch-new/poster-hunt-2026-12-31/POSTER-LOG.md",
+      "api_check": "through-api",
+      "app_note": "Theory: the Expo app reads poster image and posterText from the shared event API, so these fills carry over with no extra mobile work."
     }
   ],
   "entry_fields": {
